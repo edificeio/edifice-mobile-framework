@@ -22,7 +22,7 @@ import {
   publishBlogPostResourceRight,
   submitBlogPostResourceRight,
 } from '~/framework/modules/blog/rights';
-import { startLoadNotificationsAction } from '~/framework/modules/timeline/actions';
+import { startLoadNotificationsAction } from '~/framework/modules/home/actions';
 import { timelineRouteNames } from '~/framework/modules/timeline/navigation';
 
 import styles from './styles';
