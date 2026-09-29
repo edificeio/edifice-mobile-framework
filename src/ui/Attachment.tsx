@@ -6,9 +6,6 @@ import Permissions, { PERMISSIONS } from 'react-native-permissions';
 import { connect } from 'react-redux';
 import { ThunkDispatch } from 'redux-thunk';
 
-import { IconButton } from './IconButton';
-
-import { I18n } from '~/app/i18n';
 import { IGlobalState } from '~/app/store';
 import theme from '~/app/theme';
 import { UI_SIZES } from '~/framework/components/constants';
@@ -19,8 +16,10 @@ import { assertSession, getSession } from '~/framework/modules/auth/redux/reduce
 import { IDistantFile, IDistantFileWithId, LocalFile, SyncedFile } from '~/framework/util/fileHandler';
 import { openDocument } from '~/framework/util/fileHandler/actions';
 import fileTransferService from '~/framework/util/fileHandler/service';
-import Notifier from '~/framework/util/notifier';
 import { getPlatformUrl } from '~/framework/util/transport/common';
+import { I18n } from '~/util/i18n';
+
+import { IconButton } from './IconButton';
 
 export interface IRemoteAttachment {
   charset?: string;
@@ -178,7 +177,6 @@ class Attachment extends React.PureComponent<
 
     return (
       <View style={{ ...style }}>
-        <Notifier id={notifierId} />
         <View
           style={{
             alignItems: 'center',

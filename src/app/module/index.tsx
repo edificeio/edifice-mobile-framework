@@ -3,126 +3,115 @@
  * Defines module logic & handle loading
  */
 
-import React from 'react';
+import { createNativeStackScreen } from '@react-navigation/native-stack';
+import type { Action } from 'redux';
 
-import { ParamListBase } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { Action } from 'redux';
+import type { ScreenComponent } from '~/app/navigation-new';
 
-import { AuthActiveAccount } from '~/framework/modules/auth/model';
-import { StorageTypeMap } from '~/framework/util/storage/types';
-
-import { Modules } from './all';
-import { AllModules, CoreModuleConfig, EntModuleConfig, EntTabModule, ModuleConfig, StrictNavigationParams } from './types';
+import {
+  CoreModuleConfig,
+  EntModuleConfig,
+  ModuleConfig,
+  ModuleScreensConfig,
+  ModuleStaticScreens,
+  StrictModuleScreens,
+} from './types';
 
 export * from './types';
-
-// ToDo: type Action
+export * from './hooks';
+export * from './loader';
 
 // ToDo: does the hasRight must check token scope too ?
 
 export abstract class Module<
   Name extends string,
-  NavigationParams extends ParamListBase & StrictNavigationParams<Name, NavigationParams> = {},
+  Screens extends Record<string, ScreenComponent> & StrictModuleScreens<Name, Screens> = {},
+  Modals extends Record<string, ScreenComponent> & StrictModuleScreens<Name, Modals> = {},
   ReduxState = undefined,
-  ReduxAction extends Action = Action,
-  StorageType extends StorageTypeMap = object,
-  PreferencesType extends StorageTypeMap = object,
-> implements ModuleConfig<Name, ReduxState, ReduxAction, StorageType, PreferencesType> {
-  name: ModuleConfig<Name, ReduxState, ReduxAction, StorageType, PreferencesType>['name'];
-  scope: ModuleConfig<Name, ReduxState, ReduxAction, StorageType, PreferencesType>['scope'];
+  ReduxAction extends Action = never,
+> {
+  name: ModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction>['name'];
+  scope: ModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction>['scope'];
+  tab: ModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction>['tab'];
+  redux: ModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction>['redux'];
+  storages: NonNullable<ModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction>['storages']>;
+  onSessionRelease: ModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction>['onSessionRelease'];
+  onSessionStart: ModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction>['onSessionStart'];
+  sessionSetup: ModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction>['sessionSetup'];
+  screens: ModuleStaticScreens<Screens>;
+  modals: ModuleStaticScreens<Modals>;
+  /** Routes (screens and modals) that only host another navigation container, which tracks them itself (`delegatesTelemetry`). */
+  telemetryDelegatedRoutes: ReadonlySet<string>;
 
-  redux: ModuleConfig<Name, ReduxState, ReduxAction, StorageType, PreferencesType>['redux'];
-  storage: ModuleConfig<Name, ReduxState, ReduxAction, StorageType, PreferencesType>['storage'];
-  renderScreens?: (Stack: ReturnType<typeof createNativeStackNavigator<NavigationParams>>) => React.ReactElement;
+  constructor(opts: ModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction>) {
+    this.name = opts.name;
+    this.scope = opts.scope;
+    this.tab = opts.tab;
+    this.redux = opts.redux;
+    this.storages = opts.storages ?? [];
+    this.screens = Module.createScreens(opts.screens);
+    this.modals = Module.createScreens(opts.modals);
+    this.telemetryDelegatedRoutes = new Set([
+      ...Module.getDelegatedRoutes(opts.screens),
+      ...Module.getDelegatedRoutes(opts.modals),
+    ]);
+    this.onSessionRelease = opts.onSessionRelease;
+    this.onSessionStart = opts.onSessionStart;
+    this.sessionSetup = opts.sessionSetup;
+  }
 
-  constructor(
-    config: ModuleConfig<Name, ReduxState, ReduxAction, StorageType, PreferencesType>,
-    screens?: (Stack: ReturnType<typeof createNativeStackNavigator<NavigationParams>>) => React.ReactElement,
+  // Screens and modals will always be added to a native stack navigator.
+  // `delegatesTelemetry` is for the app only: the navigator doesn't get it.
+  private static createScreens<Components extends Record<string, ScreenComponent>>(
+    configs: ModuleScreensConfig<Components> | undefined,
   ) {
-    this.name = config.name;
-    this.scope = config.scope;
-    this.redux = config.redux;
-    this.storage = config.storage;
-    this.renderScreens = screens;
+    return Object.fromEntries(
+      Object.entries(configs ?? {}).map(([route, config]) => {
+        const { delegatesTelemetry: _delegatesTelemetry, ...navigatorConfig } = config;
+        return [route, createNativeStackScreen(navigatorConfig)];
+      }),
+    ) as ModuleStaticScreens<Components>;
+  }
+
+  private static getDelegatedRoutes<Components extends Record<string, ScreenComponent>>(
+    configs: ModuleScreensConfig<Components> | undefined,
+  ) {
+    return Object.entries(configs ?? {})
+      .filter(([, config]) => config.delegatesTelemetry)
+      .map(([route]) => route);
   }
 }
 
 export class CoreModule<
   Name extends string,
-  NavigationParams extends ParamListBase & StrictNavigationParams<Name, NavigationParams> = {},
+  Screens extends Record<string, ScreenComponent> & StrictModuleScreens<Name, Screens> = {},
+  Modals extends Record<string, ScreenComponent> & StrictModuleScreens<Name, Modals> = {},
   ReduxState = undefined,
-  ReduxAction extends Action = Action,
-  StorageType extends StorageTypeMap = object,
-  PreferencesType extends StorageTypeMap = object,
+  ReduxAction extends Action = never,
 >
-  extends Module<Name, NavigationParams, ReduxState, ReduxAction, StorageType, PreferencesType>
-  implements CoreModuleConfig<Name, ReduxState, ReduxAction, StorageType, PreferencesType> {}
+  extends Module<Name, Screens, Modals, ReduxState, ReduxAction>
+  implements Omit<CoreModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction>, 'screens' | 'modals'> {}
 
 export class EntModule<
   Name extends string,
-  NavigationParams extends ParamListBase & StrictNavigationParams<Name, NavigationParams> = {},
+  Screens extends Record<string, ScreenComponent> & StrictModuleScreens<Name, Screens> = {},
+  Modals extends Record<string, ScreenComponent> & StrictModuleScreens<Name, Modals> = {},
   ReduxState = undefined,
-  ReduxAction extends Action = Action,
-  StorageType extends StorageTypeMap = object,
-  PreferencesType extends StorageTypeMap = object,
+  ReduxAction extends Action = never,
 >
-  extends Module<Name, NavigationParams, ReduxState, ReduxAction, StorageType, PreferencesType>
-  implements EntModuleConfig<Name, NavigationParams, ReduxState, ReduxAction, StorageType, PreferencesType>
+  extends Module<Name, Screens, Modals, ReduxState, ReduxAction>
+  implements Omit<EntModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction>, 'screens' | 'modals'>
 {
-  matchEntcoreApp: EntModuleConfig<
-    Name,
-    NavigationParams,
-    ReduxState,
-    ReduxAction,
-    StorageType,
-    PreferencesType
-  >['matchEntcoreApp'];
-  matchEntcoreWidget: EntModuleConfig<
-    Name,
-    NavigationParams,
-    ReduxState,
-    ReduxAction,
-    StorageType,
-    PreferencesType
-  >['matchEntcoreWidget'];
-  hasRight: EntModuleConfig<Name, NavigationParams, ReduxState, ReduxAction, StorageType, PreferencesType>['hasRight'];
-  tab: EntModuleConfig<Name, NavigationParams, ReduxState, ReduxAction, StorageType, PreferencesType>['tab'];
-  entTrackingName: EntModuleConfig<
-    Name,
-    NavigationParams,
-    ReduxState,
-    ReduxAction,
-    StorageType,
-    PreferencesType
-  >['entTrackingName'];
+  matchEntcoreApp: EntModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction>['matchEntcoreApp'];
+  matchEntcoreWidget: EntModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction>['matchEntcoreWidget'];
+  hasRight: EntModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction>['hasRight'];
+  entTrackingName: EntModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction>['entTrackingName'];
 
-  constructor(
-    config: EntModuleConfig<Name, NavigationParams, ReduxState, ReduxAction, StorageType, PreferencesType>,
-    screens?: (Stack: ReturnType<typeof createNativeStackNavigator<NavigationParams>>) => React.ReactElement,
-  ) {
-    super(config, screens);
+  constructor(config: EntModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction>) {
+    super(config);
     this.matchEntcoreApp = config.matchEntcoreApp;
     this.matchEntcoreWidget = config.matchEntcoreWidget;
     this.hasRight = config.hasRight;
-    this.tab = config.tab;
     this.entTrackingName = config.entTrackingName;
-  }
-
-  static getAvailableForAccount(_session: AuthActiveAccount) {
-    // ToDo: write predicate to filter with modules that are available to the user
-    const predicate = () => true;
-    return Modules.getAllOfType(EntModule).filter(predicate);
-  }
-
-  private static isTabModule<N extends string, Np extends ParamListBase & StrictNavigationParams<N, Np>>(
-    m: ArrayElement<AllModules>,
-  ) {
-    return m instanceof EntModule && !!m.tab;
-  }
-
-  static filterTabModules(modules: ReturnType<typeof EntModule.getAvailableForAccount>) {
-    const tabModules = modules.filter(EntModule.isTabModule);
-    return tabModules.sort((a, b) => (a.tab?.order ?? 0) - (b.tab?.order ?? 0)) as EntTabModule<string>[];
   }
 }

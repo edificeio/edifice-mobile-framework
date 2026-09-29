@@ -3,16 +3,16 @@
  */
 import React from 'react';
 
-import IncludedModules from '~/app/override/modules';
-import { AuthActiveAccount } from '~/framework/modules/auth/model';
+// import IncludedModules from '~/app/override/modules';
 import {
   AnyModule,
   dynamiclyRegisterModules,
-  loadModules,
+  // loadModules,
   ModuleArray,
   NavigableModule,
   NavigableModuleArray,
 } from '~/framework/util/moduleTool';
+import { AuthActiveAccount } from '~/modules/auth/model';
 
 // We first imports all modules and their code hierarchy. Registrations are executed,
 // and then, we call initModules to instanciate RootComponents for each module.
@@ -25,20 +25,19 @@ let AllModules: ModuleArray<AnyModule> | undefined;
 export default () => {
   if (AllModules) return AllModules;
   else {
-    const moduleDeclarations = [
-      // Built-in modules
-      // require('~/framework/modules/auth'),
-      // require('~/framework/modules/timeline'),
-      require('~/framework/modules/audience').default,
-      require('~/framework/modules/explorer').default,
-      require('~/framework/modules/myapps'),
-      // Included modules from override
-      ...(IncludedModules || []),
-
-      // Built-in modules that depends on other
-    ];
-    AllModules = loadModules(moduleDeclarations);
-    return AllModules;
+    // const moduleDeclarations = [
+    //   // Built-in modules
+    //   // require('~/framework/modules/auth'),
+    //   // require('~/framework/modules/timeline'),
+    //   // require('~/framework/modules/audience').default,
+    //   // require('~/framework/modules/explorer').default,
+    //   // require('~/framework/modules/myapps'),
+    //   // // Included modules from override
+    //   // ...(IncludedModules || []),
+    //   // Built-in modules that depends on other
+    // ];
+    // AllModules = loadModules(moduleDeclarations);
+    return [];
   }
 };
 

@@ -1,63 +1,87 @@
-import { StorageHandler } from './handler';
-import { mmkvHandler } from './mmkv';
-import { StorageSlice } from './slice';
-import { StorageTypeMap } from './types';
-
-import { AuthLoggedAccount } from '~/framework/modules/auth/model';
-import { AuthState } from '~/framework/modules/auth/redux/types';
-import { IModuleConfig } from '~/framework/util/moduleTool';
 import { Trackers } from '~/framework/util/tracker';
+
+import { AccountStorageHandler } from './account-storage-handler';
+import type { AccountStorageMigration, DeviceStorageMigration } from './migrations';
+import { mmkvHandler } from './mmkv';
+import { StorageHandler } from './storage-handler';
+import { StorageTypeMap } from './types';
 
 /**
  * Use MMKV as the storage technology.
  */
-const defaultStorage = mmkvHandler;
+const defaultStorageLib = mmkvHandler;
+
+export interface DeviceStorageOptions<Types extends StorageTypeMap> {
+  /** What the keys of the storage start with. Never change it once data was saved with it. */
+  namespace: string;
+  /** Steps that bring data of a former version to the shape read by the storage (see `migrations.ts`). They run at the app startup. */
+  migrations?: DeviceStorageMigration<StorageHandler<Types>>[];
+}
+
+export interface AccountStorageOptions<Types extends StorageTypeMap> {
+  /** What the keys of the storage start with. Never change it once data was saved with it. */
+  namespace: string;
+  /** Steps that bring data of a former version to the shape read by the storage (see `migrations.ts`). They run for each account. */
+  migrations?: AccountStorageMigration<AccountStorageHandler<Types>>[];
+}
 
 /**
  * Storage API
  */
 export class Storage {
-  static global = defaultStorage;
+  static global = defaultStorageLib;
 
-  static slice<Types extends StorageTypeMap>() {
-    return new StorageSlice<Types>(defaultStorage);
+  /**
+   * Storage of what belongs to the device. Keys are typed (`Types`) and prefixed with `namespace` automatically.
+   * The namespace is what the keys of the storage start with in the device: choose it once and never change it (it is not the
+   * name of a module, so renaming a module leaves the keys alone).
+   * To bring data of a former version to the shape read here, give `migrations` (see `migrations.ts`): such a storage must
+   * then be declared in the `storages` of its module, or its use throws.
+   */
+  static device<Types extends StorageTypeMap>(options: DeviceStorageOptions<Types>) {
+    const handler = new StorageHandler<Types>(Storage.global).setPrefix(options.namespace);
+    return handler.setMigrations(
+      (options.migrations ?? []).map(migration => ({
+        id: migration.id,
+        namespace: options.namespace,
+        run: () => migration.run(handler),
+        type: 'device',
+      })),
+    );
   }
 
-  static compose<StorageType extends StorageHandler>(subStorage: StorageType) {
-    return new StorageSlice(subStorage, subStorage.name) as unknown as StorageType;
+  /**
+   * Same as `device`, for what belongs to the current account: its keys are also prefixed with the id of the account.
+   * The account is found when each key is read or written, so the same handler serves whichever account is signed in.
+   * To bring data of a former version to the shape read here, give `migrations` (see `migrations.ts`).
+   * @throws when used while there is no account.
+   */
+  static account<Types extends StorageTypeMap>(options: AccountStorageOptions<Types>) {
+    const handler = new AccountStorageHandler<Types>(Storage.global).setPrefix(options.namespace);
+    return handler.setMigrations(
+      (options.migrations ?? []).map(migration => ({
+        id: migration.id,
+        namespace: options.namespace,
+        run: accountId => migration.run(handler.for(accountId), { accountId }),
+        type: 'account',
+      })),
+    );
   }
 
-  static create<Types extends StorageTypeMap>(module: IModuleConfig<string, any>) {
-    return Storage.slice<Types>().withModule(module);
-  }
+  /**
+   * Tells how to get the id of the current account, for the account storages. Called once, by the module that manages the accounts.
+   */
+  static setAccountResolver = AccountStorageHandler.setAccountResolver;
 
-  static PREFERENCES_PREFIX = '@';
-
-  static preferences<Types extends StorageTypeMap>(
-    module: IModuleConfig<string, any>,
-    initFn: (this: StorageSlice<Types>, session: AuthLoggedAccount) => void,
-  ) {
-    const ret = Storage.compose(Storage.create<Types>(module));
-    ret.setSessionInit(function (session) {
-      this.setPrefix(`${Storage.PREFERENCES_PREFIX}${session.user.id}`);
-      initFn.call(this, session);
-    });
-    return ret;
-  }
-
-  static erasePreferences(id: keyof AuthState['accounts']) {
-    const keys = Storage.global.getAllKeys().filter(k => k.startsWith(`${Storage.PREFERENCES_PREFIX}${id}`));
+  /**
+   * Erases what the account storages hold for the account (and what comes with it, like the markers of its migrations).
+   */
+  static eraseForAccount(id: string) {
+    const prefix = `${AccountStorageHandler.PREFIX_ACCOUNT}${id}${StorageHandler.PREFIX_SEPARATOR}`;
+    const keys = Storage.global.getAllKeys().filter(k => k.startsWith(prefix));
     for (const key of keys) {
       Storage.global.remove(key);
     }
-  }
-
-  static async init() {
-    await StorageHandler.initAllStorages();
-  }
-
-  static async sessionInit(session: AuthLoggedAccount) {
-    await StorageHandler.sessionInitAllStorages(session);
   }
 }
 
@@ -184,15 +208,6 @@ export const OldStorageFunctions = {
     }
   },
 
-  //
-  //
-  //
-  //
-  // === Legacy zone ===
-  //
-  //
-  //
-  //
   /**
    * Set item JSON
    * - Convert data into JSON string

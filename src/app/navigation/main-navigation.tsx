@@ -4,7 +4,7 @@ import { BottomTabNavigationOptions, BottomTabNavigatorProps, createBottomTabNav
 import { createNativeStackNavigator, NativeStackNavigationOptions } from '@react-navigation/native-stack';
 import { useSelector } from 'react-redux';
 
-import { EntModule, EntTabModule } from '~/app/module';
+import { EntModule, TabModule } from '~/app/module';
 import { UI_SIZES } from '~/framework/components/constants';
 import { Picture, PictureProps, Svg } from '~/framework/components/picture';
 import { CaptionText } from '~/framework/components/text';
@@ -19,7 +19,7 @@ import { defaultTabOptions, tabBarIconSize, TabScreenLayout } from './layout';
 import { createLeafStackNavigator } from './leaf-stack';
 import { renderCoreModulesScreens } from './root-navigation';
 import { AllModulesNavigationParams } from './types';
-import { useConfirmChangeTab } from './use-confirm-remove';
+import { useConfirmChangeTab } from '../navigation-new/confirm-remove';
 
 const MainTabs = createBottomTabNavigator();
 const LeafStack = createLeafStackNavigator<AllModulesNavigationParams>();
@@ -203,7 +203,7 @@ function TabIcon({
   module,
   size,
 }: {
-  module: EntTabModule<string>;
+  module: TabModule<string>;
   focused: boolean;
   color: string;
   size: number;

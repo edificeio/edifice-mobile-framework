@@ -1,14 +1,12 @@
 import { Moment } from 'moment';
 
-import moduleConfig from './module-config';
-
 import { Storage } from '~/framework/util/storage';
 
 export interface SplashadsStorageData {
   splashads: Record<string, { date: Moment; url: string }>;
 }
 
-export const storage = Storage.slice<SplashadsStorageData>().withModule(moduleConfig);
+export const storage = Storage.device<SplashadsStorageData>({ namespace: 'splashads' });
 
 const SPLASHADS_KEY = 'splashads';
 
