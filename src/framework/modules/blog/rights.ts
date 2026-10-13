@@ -10,6 +10,7 @@ import { registerTimelineWorkflow } from '~/framework/util/timelineWorkflows';
 import { getPublishableBlogListAction } from './actions';
 import moduleConfig from './module-config';
 import { blogRouteNames } from './navigation';
+import { dispatchBlogPostOnSuccessAction } from './navigation/actions';
 import { Blog } from './reducer';
 
 export const createBlogPostResourceRight = 'org-entcore-blog-controllers-PostController|create';
@@ -66,7 +67,7 @@ export const getBlogWorkflowInformation = (session: AuthActiveAccount) => ({
 });
 
 export default () =>
-  registerTimelineWorkflow((session, navigation) => {
+  registerTimelineWorkflow((session, navigation, source) => {
     const wk = getBlogWorkflowInformation(session);
     return (
       wk.blog.create && {
@@ -76,8 +77,12 @@ export default () =>
             const hasOneBlog = blogsData?.length === 1;
 
             if (hasOneBlog) {
-              navigation.navigate(blogRouteNames.blogCreatePost, { blog: blogsData[0] });
-            } else navigation.navigate(blogRouteNames.home, { blogsData });
+              navigation.navigate(blogRouteNames.blogCreatePost, {
+                blog: blogsData[0],
+                navActionOnSuccess: dispatchBlogPostOnSuccessAction(blogsData[0].id, session),
+                source,
+              });
+            } else navigation.navigate(blogRouteNames.home, { blogsData, source });
           } catch {
             Toast.showError(I18n.get('blog-rights-error-text'));
           }
