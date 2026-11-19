@@ -1,7 +1,23 @@
-import config from './module-config';
-import getRoot from './navigation/navigator';
-import reducer from './reducer';
+import { EntModule } from '~/app/module';
 
-import { NavigableModule } from '~/framework/util/moduleTool';
+import supportCreateTicketScreen from './screens/create-ticket';
 
-module.exports = new NavigableModule({ config, getRoot, reducer });
+export default new EntModule({
+  entries: {
+    myApps: { route: 'support/create-ticket' },
+  },
+  entTrackingName: 'Support',
+  fileManager: {
+    attachments: {
+      allow: ['image', 'video', 'document'],
+      multiple: true,
+      sources: ['camera', 'gallery', 'documents'],
+    },
+  } as const,
+  matchEntcoreApp: 'Aide et support',
+  name: 'support',
+  scope: ['support'],
+  screens: {
+    'support/create-ticket': supportCreateTicketScreen,
+  },
+});
