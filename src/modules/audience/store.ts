@@ -2,16 +2,16 @@ import { create } from 'zustand';
 
 import type { Platform } from '~/framework/util/appConf';
 
-type State = {
+type ReactionTypesState = {
   /** Valid reaction types for audience of each platform, by platform name. Remote config of the platform: does not depend on the session. */
   types: Record<Platform['name'], string[] | undefined>;
 };
 
-type Action = {
+type ReactionTypesAction = {
   setReactionTypes: (platform: Platform['name'], types: string[]) => void;
 };
 
-export const usePlatformReactionTypesStore = create<State & Action>()(set => ({
+export const usePlatformReactionTypesStore = create<ReactionTypesState & ReactionTypesAction>()(set => ({
   setReactionTypes: (platform, types) => set(state => ({ types: { ...state.types, [platform]: types } })),
   types: {},
 }));
