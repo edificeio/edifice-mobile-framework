@@ -40,6 +40,7 @@ Règles valables **pour toute la durée de la migration**, pour tous les modules
 - « **requirements** », jamais « prérequis » (étape d'auth : CGU, mot de passe, MFA…). Pour « étape à faire avant », écrire « préalable ».
 - Noms de dossiers, modules et routes en kebab-case.
 - **Routes** : `<module>/<dossier de l'écran>` (`support/create-ticket`), renommées pendant la bascule. Le suffixe de la route d'accueil d'un module ancien (souvent le nom du module seul) se demande au développeur. Les noms de la télémétrie changent avec la route : la fiche du module les note (décidé le 2026-11-19).
+- **Routes écrites en clair**, jamais en constantes (`navigate('blog/list', { blogId })`) : la navigation est typée, une faute de frappe ou un paramètre manquant ne compile pas, et `tsc` liste les appels à corriger quand une route est renommée. Une valeur qui porte une route (paramètre, champ, retour de fonction) est typée par l'union des noms de routes, jamais `string` ; pas de `as` sur une route. Mieux : ne pas passer de route en paramètre (revenir par `goBack` / `pop`). Code porté pendant la bascule qui passe une route en `string` (ex. `referrer`) : gardé avec un `ToDo(<module>-migration)`, au backlog (décidé le 2026-11-24).
 
 ## Structure d'un module
 
@@ -61,11 +62,12 @@ Exemple : `src/modules/myapps` (décidé le 2026-11-06 ; voir §5.2 et §5.3 de 
 - `store/` : la **plomberie** du gestionnaire d'état (type du state, reducer ou store zustand, action creators Redux dans `action-creators.ts`, sélecteurs), sans les actions de l'utilisateur. Le type du state n'est pas dans le modèle.
 - `session.ts` : les hooks de session du module (`sessionSetup`, `onSessionStart`…), créés par une fonction qui reçoit ses dépendances (dispatch, traduction) pour être testables ; `index.ts` les branche.
 - `storage.ts` : le storage et le format de ce qu'il garde.
+- `intents.ts` : ce que le module ouvre quand on le lui demande d'ailleurs (`export const intents: ConfigForIntents`, ressources et notifications) ; `index.ts` l'importe et le passe tel quel. Jamais en ligne dans la config, pour garder `index.ts` léger (décidé le 2026-11-24, modèle : `src/framework/modules/blog/intents.ts`). Il se crée dès la bascule (gestes 19 et `intents.resource`).
 - **Fichiers de hooks** : les hooks d'un composant (ou d'un dossier) sont dans `hooks.ts`, pas dans un fichier par hook nommé `useXxx.ts`. Les regrouper dans un seul fichier est la règle, sauf s'il devient vraiment long.
 - **Types** : un type utile à **plusieurs fichiers** va dans le fichier de types de son dossier : `types.ts` (ex. `src/app/module/types.ts`, `hooks/types.ts`), `model/index.ts` pour le domaine, `store/state.ts` pour le state, `service/types.ts` pour l'API. Un type **interne**, qui ne sert qu'à un fichier, reste dans ce fichier, non exporté, voire sans nom (type écrit directement dans la signature).
 - Chaque fichier de logique pure a son test à côté (`*.test.ts`). Un test qui a besoin de modules fictifs ne prend pas les modules de test de l'app (`amodule`…, voués à disparaître) : il surcharge le type de la fonction testée pour accepter un nom quelconque (exemple : `src/app/module/rights.test.ts`). Mocker un service ancien exporté par défaut demande `jest.mock('…', () => ({ __esModule: true, default: { … } }))` (exemple : `src/framework/modules/support/actions.test.ts`).
 - **Droits par fonction** (ancien `rights.ts`, actions autorisées de la session) : des règles pures de `model/business.ts` (`canCreateTicket(authorizedActions)`), testées.
-- **N'imiter que les couches que le module possède** : un module sans state n'a ni `store/`, ni `session.ts`, ni `storage.ts`.
+- **N'imiter que les couches que le module possède** : un module sans state n'a ni `store/`, ni `session.ts`, ni `storage.ts` ; un module sans intent n'a pas d'`intents.ts`.
 - **Dossier d'un écran** (décidé le 2026-11-19) :
   - écran **avec un template** (contenu d'écran fourni par un autre module, ex. les templates de `src/modules/auth/templates/` ; voir « Trois types de composants ») : un seul fichier `screens/<écran>.tsx`, avec le composant qui consomme le template et son `defineScreen` (modèle : `src/modules/auth/sign-in/screens/wayf.tsx`) ;
   - écran **sans template** : un dossier `screens/<écran>/` ; `defineScreen` dans `screen.tsx` ; `index.ts` ne fait que réexporter ; `styles.ts` à côté ; `types.ts` seulement pour des types utilisés par plusieurs fichiers (modèle : `src/framework/modules/support/screens/create-ticket/`) ;
@@ -73,18 +75,18 @@ Exemple : `src/modules/myapps` (décidé le 2026-11-06 ; voir §5.2 et §5.3 de 
 
 ## Trois types de composants
 
-Décidé le 2026-11-23. Ce qu'un composant reçoit dit ce qu'il est.
+Décidé le 2026-11-23 (route du template revue le 2026-11-25). Ce qu'un composant reçoit dit ce qu'il est.
 
 | Type | Reçoit | Navigation | Où | Modèle |
 | --- | --- | --- | --- | --- |
 | **Écran** | sa `route` seulement (et ses params, `route.params`) | oui | `screens/<écran>/screen.tsx`, déclaré par `defineScreen` / `defineModal` | `src/framework/modules/support/screens/create-ticket/` |
-| **Template** | la `route` de l'écran qui l'affiche, et ses props propres | oui | `templates/<template>/` | `src/modules/auth/templates/` (navigation par `useNavigation()` ; ils ne reçoivent pas encore la `route`) |
+| **Template** | ses props propres ; il lit la route de l'écran qui l'affiche par `useRoute()` | oui | `templates/<template>/` | `src/framework/modules/explorer/templates/resource-explorer/` (`useRoute`, `push(route.name, …)`) ; `src/modules/auth/templates/` (navigation par `useNavigation()`) |
 | **Composant d'interface** | ses props propres | non | `components/<composant>/` (module) ou `src/framework/components/` | `src/modules/myapps/components/` |
 
 - **Écran** : un point d'entrée de la navigation. Il assemble les données (store, service, session) et l'interface d'une route, et décide où l'on va ensuite. Personne ne l'appelle avec des props : tout ce dont il a besoin passe par les params de sa route, typés (`StaticScreenProps<Params>`). Les props ajoutées par le framework (`session` par `withSession`) ne sont pas des props d'appel. La navigation : `useNavigation()`, jamais une prop `navigation`.
-- **Template** : un contenu d'écran réutilisable tel quel, par plusieurs écrans (souvent d'autres modules). L'écran qui l'affiche lui passe sa `route` et ce qui le personnalise (contexte, titres, `emptyComponent`, `onOpenResource`…). Il peut utiliser la navigation directement (`useNavigation()`, `useIsFocused`, `push(route.name, …)`), mais ne reçoit jamais `navigation` en prop. Un écran qui consomme un template tient en un fichier (« Dossier d'un écran »).
+- **Template** : un contenu d'écran réutilisable tel quel, par plusieurs écrans (souvent d'autres modules). L'écran qui l'affiche lui passe seulement ce qui le personnalise (contexte, titres, `emptyComponent`, `onOpenResource`…). S'il a besoin de la route de cet écran (ses params, son nom pour `push(route.name, …)`), il la lit par `useRoute()`, typé par ses params (`useRoute<RouteProp<Record<string, Params | undefined>>>()`) : jamais en prop, car `StaticScreenProps` ne type pas `route.name`, et le typer par les noms de routes rend circulaires les types des modules, inférés des props de leurs écrans. L'écran déclare simplement `StaticScreenProps<Params>`, avec les params du template (un `type`, pas une `interface`). Le template peut utiliser la navigation directement (`useNavigation()`, `useIsFocused`), mais ne reçoit jamais `navigation` ni `route` en prop (décidé le 2026-11-25, [explorer.md](journal/explorer.md) décision 14). Un écran qui consomme un template tient en un fichier (« Dossier d'un écran »).
 - **Composant d'interface** : une brique réutilisable, qui ne connaît ni la route ni la navigation. Tout passe par ses props, et ce qui doit naviguer remonte par une prop d'événement (`onPress`, `onOpen…`) que l'écran ou le template traite. Règles d'écriture : `.claude/rules/COMPONENTS.md`.
-- Un composant partagé par plusieurs écrans **du même module**, sans `route`, est un composant d'interface, pas un template (« Dossier d'un écran »).
+- Un composant partagé par plusieurs écrans **du même module**, qui ne lit pas la route, est un composant d'interface, pas un template (« Dossier d'un écran »).
 - Code existant qui ne suit pas cette répartition (composant d'interface qui navigue, écran qui reçoit des props d'appel) : porté tel quel pendant la bascule, noté dans la fiche du module (§5) ou dans [later.md](journal/later.md) pour le framework, corrigé en assainissement.
 
 ## Styles
