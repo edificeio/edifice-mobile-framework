@@ -2,8 +2,8 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { IModalsNavigationParams, ModalsRouteNames } from '~/framework/navigation/modals';
 
-export interface H5PPlayerNavParams {
+export interface H5PViewerNavParams {
   contentId: string;
 }
 
-export interface H5PPlayerScreenProps extends NativeStackScreenProps<IModalsNavigationParams, ModalsRouteNames.H5PPlayer> {}
+export interface H5PViewerScreenProps extends NativeStackScreenProps<IModalsNavigationParams, ModalsRouteNames.H5PViewer> {}
