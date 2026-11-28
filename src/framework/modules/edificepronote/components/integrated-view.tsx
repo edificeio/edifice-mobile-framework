@@ -70,8 +70,11 @@ export const IntegratedView = ({ mode }: { mode: IntegratedMode | null }) => {
 
   const handleRefresh = React.useCallback(async () => {
     setIsRefreshing(true);
-    await refreshMountedQueries(dispatch);
-    setIsRefreshing(false);
+    try {
+      await refreshMountedQueries(dispatch);
+    } finally {
+      setIsRefreshing(false);
+    }
   }, [dispatch]);
 
   if (error && !data) return <UnavailableState messageKey={errorI18nKey(error)} onRetry={refetch} />;
@@ -90,7 +93,7 @@ export const IntegratedView = ({ mode }: { mode: IntegratedMode | null }) => {
       {TabContent ? (
         <>
           <IntegratedOverview key={`overview-${child}`} child={child} capabilities={capabilities} />
-          <IntegratedSegmented options={tabOptions} value={tab} onChange={setSelectedTab} />
+          <IntegratedSegmented key={capabilities.join('|')} options={tabOptions} value={tab} onChange={setSelectedTab} />
           <TabContent key={`${tab}-${child}`} child={child} />
         </>
       ) : null}

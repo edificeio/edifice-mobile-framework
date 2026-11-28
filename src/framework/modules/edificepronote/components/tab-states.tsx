@@ -70,7 +70,7 @@ export const IntegratedEmpty = ({ kind }: { kind: IntegratedEmptyKind }) => (
 );
 
 export const IntegratedErrorState = ({ error }: { error: IntegratedRequestError }) => (
-  <View style={styles.error} accessibilityRole="alert">
+  <View style={styles.error} accessible accessibilityRole="alert">
     <Svg
       name="ui-error"
       fill={TONE_COLORS.danger.accent}
@@ -82,7 +82,7 @@ export const IntegratedErrorState = ({ error }: { error: IntegratedRequestError 
 );
 
 export const IntegratedLoader = () => (
-  <View style={styles.loader} accessibilityLabel={I18n.get('edificepronote-integrated-loading')}>
+  <View style={styles.loader} accessible accessibilityLabel={I18n.get('edificepronote-integrated-loading')}>
     <LoadingIndicator small />
   </View>
 );
