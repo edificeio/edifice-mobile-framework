@@ -15,7 +15,8 @@ const startOfDay = (value: Date | string) => {
   return date;
 };
 
-export const formatTime = (iso: string) => moment(iso).format('LT');
+// 24-hour times in every language, as on school timetables.
+export const formatTime = (iso: string) => moment(iso).format('HH:mm');
 
 export const formatLongDay = (iso: string) => moment(iso).format('dddd D MMMM');
 

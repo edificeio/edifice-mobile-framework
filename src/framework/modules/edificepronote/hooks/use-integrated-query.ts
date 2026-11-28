@@ -23,14 +23,18 @@ export const useIntegratedQuery = <R extends IntegratedResource>(resource: R, pa
   const key = queryKey(resource, query);
   const entry = useSelector(selectQuery(key));
 
+  const refetch = React.useCallback(
+    () => loadQuery(dispatch, key, () => fetchIntegrated(resource, query)),
+    [dispatch, key, query, resource],
+  );
+
   React.useEffect(() => {
     if (!enabled) return;
-    const fetcher = () => fetchIntegrated(resource, query);
-    const unmount = mountQuery(key, fetcher);
+    const unmount = mountQuery(key, () => fetchIntegrated(resource, query));
     const hasData = selectQuery(key)(store.getState())?.data !== undefined;
-    if (!hasData || !isFresh(key)) loadQuery(dispatch, key, fetcher);
+    if (!hasData || !isFresh(key)) refetch();
     return unmount;
-  }, [dispatch, enabled, key, query, resource, store]);
+  }, [enabled, key, query, refetch, resource, store]);
 
   // The store holds every resource as unknown: the key, built from the resource, tells the type.
   const data = entry?.data as IntegratedData[R] | undefined;
@@ -44,5 +48,6 @@ export const useIntegratedQuery = <R extends IntegratedResource>(resource: R, pa
     latestData: data ?? latestData,
     query,
     queryKey: key,
+    refetch,
   };
 };
