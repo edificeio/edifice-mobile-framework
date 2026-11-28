@@ -4,6 +4,7 @@ export default [
   require("~/framework/modules/communities"),
   require("~/framework/modules/connectors/lvs"),
   require("~/framework/modules/connectors/pronote"),
+  require("~/framework/modules/edificepronote"),
   require("~/framework/modules/form"),
   require("~/framework/modules/homework"),
   require("~/framework/modules/homework-assistance"),
