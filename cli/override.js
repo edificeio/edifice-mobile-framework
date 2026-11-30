@@ -78,7 +78,7 @@ const _override_specialUpdates = {
   'ios.plist': 'ios/appe/Info.plist',
   'ios.pbxproj': 'ios/appe.xcodeproj/project.pbxproj',
   'android.manifest': 'android/app/src/main/AndroidManifest.xml',
-  'android.poperties': 'android/gradle.properties',
+  'android.properties': 'android/gradle.properties',
 };
 
 const _override_forceCopy = ['assets/animations/audio/disque.json', 'android/app/google-services.json'];
@@ -599,7 +599,7 @@ async function _override_performSpecialUpdates() {
     .replace(/(<key>CFBundleIdentifier<\/key>\s*<string>)(.*)(<\/string>)/, '$1' + appidIos + '$3')
     .replace(/(<key>CFBundleDisplayName<\/key>\s*<string>)(.*)(<\/string>)/, '$1' + appnameIos + '$3')
     .replace(/(<key>BundleVersionOverride<\/key>\s*<string>)(.*)(<\/string>)/, '$1' + override + '$3')
-    .replace(/(<string>screeb-<YOUR-CHANNEL-ID>)(.*)(<\/string>)/, '$1' + screebChannel + '$3')
+    .replace(/(<string>screeb-)(.*)(<\/string>)/, '$1' + screebChannel + '$3')
   opts.verbose && console.info(`Update ${_override_specialUpdates['ios.plist']}`);
   await writeFile(infoPlistPath, infoPlist);
   ret.push(_override_specialUpdates['ios.plist']);
@@ -614,9 +614,9 @@ async function _override_performSpecialUpdates() {
 
   // 4. Android Gradle Properties
   const manifestPath = path.resolve(_projectPathAbsolute, _override_specialUpdates['android.manifest']);
-  let manifest = await readFile(gradlePropertiesPath, { encoding: 'utf-8' });
+  let manifest = await readFile(manifestPath, { encoding: 'utf-8' });
   manifest = manifest
-    .replace(/(<data android:scheme="screeb-<YOUR-CHANNEL-ID>")(.*)( \/>)/, '$1' + screebChannel + '$3')
+    .replace(/(<data android:scheme="screeb-)(.*)(" \/>)/, '$1' + screebChannel + '$3')
   opts.verbose && console.info(`Update ${_override_specialUpdates['android.manifest']}`);
   await writeFile(manifestPath, manifest);
   ret.push(_override_specialUpdates['android.manifest']);
