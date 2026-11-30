@@ -7,6 +7,7 @@ import { RichEditorViewer } from '~/framework/components/inputs/rich-text';
 import { HeadingSText, SmallBoldText } from '~/framework/components/text';
 import Audience from '~/framework/modules/audience/components';
 import { AuthActiveAccount } from '~/framework/modules/auth/model';
+import PinnedPill from '~/framework/modules/blog/components/pinned-pill';
 import { type Blog, type BlogPostWithAudience, countComments } from '~/framework/modules/blog/reducer';
 import { hasPermissionManager } from '~/framework/modules/blog/rights';
 
@@ -31,6 +32,7 @@ export function BlogPostDetails(props: BlogPostDetailsProps) {
   return (
     <View style={styles.container}>
       <View style={styles.content}>
+        {post.pinned ? <PinnedPill style={styles.pinnedPill} /> : null}
         <View style={styles.contentHeader}>
           <ContentCardHeader
             icon={<ContentCardIcon userIds={[post.author.userId || require('ASSETS/images/system-avatar.png')]} />}

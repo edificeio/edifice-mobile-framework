@@ -20,6 +20,9 @@ export default StyleSheet.create({
     padding: UI_SIZES.spacing.medium,
     paddingTop: 0,
   },
+  pinnedPill: {
+    marginBottom: UI_SIZES.spacing.small,
+  },
   postCommentsIcon: {
     marginRight: UI_SIZES.spacing.minor,
   },

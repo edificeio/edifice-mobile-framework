@@ -9,7 +9,6 @@ const styles = StyleSheet.create({
     borderWidth: UI_SIZES.border.small,
   },
   pinnedPill: {
-    alignSelf: 'flex-start',
     marginTop: UI_SIZES.spacing.minor,
   },
 });

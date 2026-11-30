@@ -196,6 +196,11 @@ export const deleteBlogPostAction = (blogPostId: { blogId: string; postId: strin
   }
 };
 
+export const pinBlogPostAction = (blogPostId: { blogId: string; postId: string }, pinned: boolean) => async () => {
+  const session = assertSession();
+  return blogService.post.pin(session, blogPostId, pinned);
+};
+
 /**
  * Publish a comment for a given blog post.
  * Info: no reducer is used in this action.
