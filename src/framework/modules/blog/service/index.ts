@@ -102,6 +102,12 @@ export const blogService = {
       // Run the adapter for the received blog post
       return blogPostAdapter(entcoreBlogPost);
     },
+    pin: async (session: AuthActiveAccount, blogPostId: { blogId: string; postId: string }, pinned: boolean): Promise<void> => {
+      const { blogId, postId } = blogPostId;
+      const api = `/blog/post/${blogId}/${postId}`;
+      const body = JSON.stringify({ pinned });
+      await sessionFetch(api, { body, method: 'PUT' });
+    },
     publish: async (session: AuthActiveAccount, blogId: string, postId: string) => {
       const api = `/blog/post/publish/${blogId}/${postId}`;
       return sessionFetch.json<{ number: number }>(api, { method: 'PUT' });
