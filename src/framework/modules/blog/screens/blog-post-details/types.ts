@@ -22,6 +22,7 @@ export interface BlogPostDetailsScreenEventProps {
   }): Promise<number | undefined>;
   handleDeleteBlogPost(blogPostCommentId: { blogId: string; postId: string }): Promise<number | undefined>;
   handlePublishBlogPost(blogPostId: { blogId: string; postId: string }): Promise<{ number: number } | undefined>;
+  handlePinBlogPost(blogPostId: { blogId: string; postId: string }, pinned: boolean): Promise<void>;
   dispatch: ThunkDispatch<any, any, any>;
 }
 export interface BlogPostDetailsScreenNavParams {
