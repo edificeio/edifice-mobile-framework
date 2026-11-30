@@ -1,7 +1,6 @@
 import * as React from 'react';
 
 import moduleConfig from '~/framework/modules/blog/module-config';
-import BlogPostDetailsScreen, { computeNavBar as blogPostDetailsNavBar } from '~/framework/modules/blog/screens/blog-post-details';
 import BlogCreatePostScreen, { computeNavBar as blogCreatePostNavBar } from '~/framework/modules/blog/screens/create-post';
 import BlogEditPostScreen, { computeNavBar as blogEditPostNavBar } from '~/framework/modules/blog/screens/edit';
 import BlogExplorerScreen, { computeNavBar as blogExplorerNavBar } from '~/framework/modules/blog/screens/explorer';
@@ -9,6 +8,8 @@ import BlogPostListScreen, { computeNavBar as blogPostListNavBar } from '~/frame
 import BlogSelectScreen, { computeNavBar as blogSelectNavBar } from '~/framework/modules/blog/screens/select';
 import { setModalModeForRoutes } from '~/framework/navigation/hideTabBarAndroid';
 import { createModuleNavigator } from '~/framework/navigation/moduleScreens';
+
+import BlogPostDetailsScreen, { BlogPostDetailsScreenOptions } from '../screens/blog-post-details';
 
 import { BlogNavigationParams, blogRouteNames } from '.';
 

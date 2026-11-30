@@ -318,8 +318,7 @@ export const BlogPostDetailsScreen = connect(
       setBlogData(await blogService.get(session, blogId));
       let blogPostState: string | undefined;
       const newBlogPostData = (await handleGetBlogPostDetails({ blogId, postId }, blogPostState)) as
-        | BlogPostWithAudience
-        | undefined;
+        BlogPostWithAudience | undefined;
       if (!newBlogPostData) throw new Error('blogPostData is undefined');
       setPostData(newBlogPostData);
       await loadAudienceData();

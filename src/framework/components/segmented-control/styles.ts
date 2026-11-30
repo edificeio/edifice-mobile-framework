@@ -1,7 +1,7 @@
 import { PixelRatio, StyleSheet } from 'react-native';
 
 import theme from '~/app/theme';
-import { UI_SIZES } from '~/framework/components/constants';
+import { getScaleWidth, UI_SIZES } from '~/framework/components/constants';
 import { TextSizeStyle } from '~/framework/components/text';
 
 const LOADER_HEIGHT =
@@ -38,11 +38,16 @@ export const styles = StyleSheet.create({
     height: LOADER_HEIGHT,
     width: UI_SIZES.elements.segmentedControl.segmentWidth,
   },
+
+  loaderContentFullWidth: {
+    width: '100%',
+  },
   // The width travels down from the parent to the segments, one level per style. A segment never
   // drops below its own, so enough of them overflow the row and it scrolls.
   matchParentWidthContent: {
     flexGrow: 1,
   },
+
   matchParentWidthItem: {
     flexGrow: 1,
     width: UI_SIZES.elements.segmentedControl.segmentWidth,
@@ -57,9 +62,6 @@ export const styles = StyleSheet.create({
     borderColor: theme.palette.primary.pale,
     borderRadius: UI_SIZES.radius.input,
     borderWidth: UI_SIZES.border.thin,
-  },
-  loaderContentFullWidth: {
-    width: '100%',
   },
   scrollContainer: {
     borderColor: theme.palette.primary.pale,
