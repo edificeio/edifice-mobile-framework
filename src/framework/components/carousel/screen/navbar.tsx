@@ -5,6 +5,7 @@ import { ParamListBase } from '@react-navigation/native';
 import { NativeStackHeaderBackProps, NativeStackNavigationOptions, NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { I18n } from '~/app/i18n';
+import { transparentHeaderOptions } from '~/app/navigation/layout';
 import { headerAction, modalScreenOptions } from '~/app/navigation/util';
 import theme from '~/app/theme';
 import { showPrivacyAlert } from '~/framework/components/carousel/utils';

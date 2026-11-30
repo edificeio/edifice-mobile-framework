@@ -1,236 +1,238 @@
 import * as React from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, View } from 'react-native';
 
-import type { NativeStackNavigationOptions, NativeStackScreenProps } from '@react-navigation/native-stack';
+import { Temporal } from '@js-temporal/polyfill';
+import { FlashListRef } from '@shopify/flash-list';
 import moment from 'moment';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import { runOnJS } from 'react-native-reanimated';
-import { useDispatch, useSelector } from 'react-redux';
+import { GestureDetector } from 'react-native-gesture-handler';
+import { useDerivedValue, useSharedValue } from 'react-native-reanimated';
 
 import { I18n } from '~/app/i18n';
-import { EmptyScreen } from '~/framework/components/empty-screens';
-import { PageView } from '~/framework/components/page';
+import { modalScreenOptions } from '~/app/navigation/util';
+import { UI_SIZES } from '~/framework/components/constants';
 import DayPicker from '~/framework/components/pickers/day';
 import DropdownPicker from '~/framework/components/pickers/dropdown';
-import ScrollView from '~/framework/components/scrollView';
-import { SmallBoldText, SmallText } from '~/framework/components/text';
-import { getSession } from '~/framework/modules/auth/redux/reducer';
-import MenuCard from '~/framework/modules/widgets/cantine/components/MenuCard';
-import { CantineData } from '~/framework/modules/widgets/cantine/model';
-import { CantineNavigationParams, cantineRouteNames } from '~/framework/modules/widgets/cantine/navigation';
-import { actions, getCacheKey, getCantineData, shouldRetryCantineData } from '~/framework/modules/widgets/cantine/reducer';
-import { navBarOptions } from '~/framework/navigation/navBar';
-import { sessionFetch } from '~/framework/util/transport';
-import { Loading } from '~/ui/Loading';
+import SegmentedControl from '~/framework/components/segmented-control';
+import type { StepperRow } from '~/framework/components/stepper';
+import { withSession } from '~/framework/modules/auth/util';
+import { DaySwipeCell, DaySwipeProvider } from '~/framework/modules/widgets/cantine/components/day-swipe-cell';
+import { MenuLegend, MenuSteps, MenuStepsPlaceholder } from '~/framework/modules/widgets/cantine/components/menu';
+import { useDaySwipe } from '~/framework/modules/widgets/cantine/hooks/day-swipe';
+import { useCantineMenu } from '~/framework/modules/widgets/cantine/hooks/menu';
+import { useCantineStructure } from '~/framework/modules/widgets/cantine/hooks/structure';
+import type { MenuItem } from '~/framework/modules/widgets/cantine/model';
+import { WidgetMessage } from '~/framework/modules/widgets/components/message';
+import { momentToPlainDate } from '~/framework/util/date';
 
 import styles from './styles';
-import { SwipeDirection } from './types';
 
-export const computeNavBar = ({
-  navigation,
-  route,
-}: NativeStackScreenProps<CantineNavigationParams, typeof cantineRouteNames.home>): NativeStackNavigationOptions => ({
-  ...navBarOptions({
-    navigation,
-    route,
-    title: I18n.get('widget-cantine-home-title'),
-  }),
-});
+const LUNCH_SEGMENT = 0;
+const DINNER_SEGMENT = 1;
+// frames to wait for the new day to be tall enough to restore the scroll.
+const DAY_OFFSET_MAX_FRAMES = 30;
 
-export default function CantineHomeScreen({ embedded = false, noScroll = false }: { embedded?: boolean; noScroll?: boolean }) {
-  const dispatch = useDispatch();
-  const session = getSession();
-  const userStructures = session?.user?.structures || [];
+export const computeNavBar = modalScreenOptions('modal', () => ({ title: I18n.get('widget-cantine-home-title') }));
 
-  // Convert structures to DropDownPicker format
-  const dropdownItemsStructures = userStructures.map(structure => ({
-    label: structure.name,
-    value: structure.UAI,
-  }));
+const CantineHomeScreen = withSession<{ embedded?: boolean; noScroll?: boolean }>(
+  ({ embedded = false, noScroll = false, session }) => {
+    const [selectedDate, setSelectedDate] = React.useState<Temporal.PlainDate>(() => Temporal.Now.plainDateISO());
 
-  // Set default structure to the first one if available
-  const defaultStructure = dropdownItemsStructures.length > 0 ? dropdownItemsStructures[0] : null;
-  const defaultStructureValue = defaultStructure?.value || null;
+    const headerHeight = useSharedValue(0);
+    const scrollY = useSharedValue(0);
+    // scroll offset that puts the meal segments, or the menu without them, at the top.
+    const menuAnchor = React.useRef<number>(0);
+    const getMenuOnTopOffset = React.useCallback(() => Math.min(scrollY.value, menuAnchor.current), [scrollY]);
+    // offset to restore once the new day is displayed.
+    const dayOffset = React.useRef<number | null>(null);
 
-  // default date is today
-  const [selectedDate, setSelectedDate] = React.useState<string>(() => {
-    const today = new Date();
-    return today.toISOString().split('T')[0]; // Format: YYYY-MM-DD
-  });
-  const [selectedStructureValue, setSelectedStructureValue] = React.useState<string | null>(defaultStructureValue);
-  const [isOpen, setIsOpen] = React.useState<boolean>(false);
-  const [isLoading, setIsLoading] = React.useState<boolean>(false);
-  const [selectedMeal, setSelectedMeal] = React.useState<'lunch' | 'dinner'>('lunch');
+    const menuListRef = React.useRef<FlashListRef<StepperRow<MenuItem>>>(null);
+    const selectDate = React.useCallback(
+      (date: Temporal.PlainDate) => {
+        // the day picker also calls back with the current day when it mounts.
+        if (date.equals(selectedDate)) return;
+        dayOffset.current = getMenuOnTopOffset();
+        // placed right away so the header does not move while the new day loads.
+        menuListRef.current?.scrollToOffset({ animated: false, offset: dayOffset.current });
+        setSelectedDate(date);
+      },
+      [getMenuOnTopOffset, selectedDate],
+    );
+    const selectedDay = selectedDate.toString();
+    const { cantineStructures, select: selectStructure, structure } = useCantineStructure(session.user.structures);
+    const dropdownItemsStructures = cantineStructures.map(s => ({ label: s.name, value: s.UAI }));
+    const selectedStructureValue = structure?.UAI ?? null;
+    const [isOpen, setIsOpen] = React.useState<boolean>(false);
+    const [isDinner, setIsDinner] = React.useState<boolean>(false);
 
-  // Get data from Redux store
-  const cantineInfo = useSelector((state: any) =>
-    selectedStructureValue ? getCantineData(state, selectedStructureValue, selectedDate) : null,
-  );
-  const shouldRetry = useSelector((state: any) =>
-    selectedStructureValue ? shouldRetryCantineData(state, selectedStructureValue, selectedDate) : true,
-  );
+    const { dinnerItems, isError, isLoading, loadMenu, lunchItems } = useCantineMenu(structure?.UAI, selectedDate);
 
-  const getCantineInfo = async () => {
-    if (!selectedStructureValue) {
-      console.warn('No structure selected');
-      return;
-    }
+    React.useEffect(() => {
+      setIsDinner(false);
+      loadMenu();
+    }, [loadMenu]);
 
-    const cacheKey = getCacheKey(selectedStructureValue, selectedDate);
+    const onMealChange = React.useCallback((index?: number) => setIsDinner(index === DINNER_SEGMENT), []);
 
-    // Check if we should retry (no data cached or previous result was empty)
-    if (!shouldRetry) {
-      return;
-    }
+    const mealSegments = React.useMemo(
+      () => [
+        { id: 'lunch', text: I18n.get('widget-cantine-meal-lunch') },
+        { id: 'dinner', text: I18n.get('widget-cantine-meal-dinner') },
+      ],
+      [],
+    );
 
-    setIsLoading(true);
-    try {
-      const cantineInfoResponse = await sessionFetch.json<CantineData>(
-        `/appregistry/${selectedStructureValue}/cantine/menu?date=${selectedDate}`,
-      );
+    const onStructureChange = React.useCallback(
+      (callback: (value: string | null) => string | null) => {
+        const newValue = callback(selectedStructureValue);
+        if (newValue) selectStructure(newValue);
+      },
+      [selectStructure, selectedStructureValue],
+    );
 
-      // Check if the response has menu items
-      if (cantineInfoResponse && cantineInfoResponse.menu && cantineInfoResponse.menu.length > 0) {
-        // Cache the data only if it has menu items
-        dispatch(actions.setData(cacheKey, cantineInfoResponse));
-      } else {
-        // Don't cache empty results, just mark as empty so we can retry later
-        dispatch(actions.setEmptyResult(cacheKey));
-      }
-    } catch (fetchError) {
-      // Don't cache errors, treat them the same as empty results
-      dispatch(actions.setEmptyResult(cacheKey));
-      console.error('Error getting cantine info:', fetchError);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    // while the new day loads, the segments of the previous day stay so the header keeps its height.
+    const [hasMealSegments, setHasMealSegments] = React.useState<boolean>(false);
+    React.useEffect(() => {
+      if (!isLoading) setHasMealSegments(Boolean(dinnerItems && lunchItems.length));
+    }, [dinnerItems, isLoading, lunchItems.length]);
+    // the loading placeholder is at least as tall as the list, so the header can stay up.
+    const [menuHeight, setMenuHeight] = React.useState<number>(0);
+    const onMenuLayout = React.useCallback((event: LayoutChangeEvent) => setMenuHeight(event.nativeEvent.layout.height), []);
+    const loadingStyle = React.useMemo(() => ({ minHeight: menuHeight }), [menuHeight]);
 
-  React.useEffect(() => {
-    if (selectedDate.length === 0 || !selectedStructureValue) {
-      return;
-    }
-    setSelectedMeal('lunch');
-    getCantineInfo();
-  }, [selectedDate, selectedStructureValue]);
+    const menuTop = useDerivedValue(() => headerHeight.value - scrollY.value);
+    const onHeaderLayout = React.useCallback(
+      (event: LayoutChangeEvent) => {
+        const headerBottom = event.nativeEvent.layout.y + event.nativeEvent.layout.height;
+        headerHeight.value = headerBottom;
+        if (!hasMealSegments) menuAnchor.current = headerBottom;
+      },
+      [hasMealSegments, headerHeight],
+    );
+    const onMealSegmentsLayout = React.useCallback((event: LayoutChangeEvent) => {
+      menuAnchor.current = event.nativeEvent.layout.y - UI_SIZES.spacing.medium;
+    }, []);
+    const onMenuScroll = React.useCallback(
+      (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+        scrollY.value = event.nativeEvent.contentOffset.y;
+      },
+      [scrollY],
+    );
 
-  const onStructureChange = React.useCallback(
-    (callback: (value: string | null) => string | null) => {
-      const newValue = callback(selectedStructureValue);
-      setSelectedStructureValue(newValue);
-    },
-    [selectedStructureValue],
-  );
+    // bring the menu start up only when it has scrolled out of sight.
+    React.useEffect(() => {
+      const offset = getMenuOnTopOffset();
+      if (offset < scrollY.value) menuListRef.current?.scrollToOffset({ animated: true, offset });
+    }, [getMenuOnTopOffset, isDinner, scrollY]);
+    // the list shrinks while the new day loads, so the offset is restored afterwards.
+    // android stops at the content height it knows, so it is tried again on the next frames.
+    React.useEffect(() => {
+      if (isLoading) return;
+      let frame = 0;
+      let frameId: number | undefined;
+      const restore = () => {
+        const offset = dayOffset.current;
+        if (offset === null) return;
+        if (Math.abs(scrollY.value - offset) < 1 || frame++ >= DAY_OFFSET_MAX_FRAMES) {
+          dayOffset.current = null;
+          return;
+        }
+        menuListRef.current?.scrollToOffset({ animated: false, offset });
+        frameId = requestAnimationFrame(restore);
+      };
+      restore();
+      return () => {
+        if (frameId !== undefined) cancelAnimationFrame(frameId);
+      };
+    }, [isLoading, scrollY, selectedDay]);
+    // the user scrolls by hand, the offset to restore no longer matters.
+    const onMenuScrollBeginDrag = React.useCallback(() => {
+      dayOffset.current = null;
+    }, []);
 
-  const renderContent = () => (
-    <View style={styles.contentHeader}>
-      {dropdownItemsStructures.length > 1 && (
-        <DropdownPicker
-          open={isOpen}
-          value={selectedStructureValue}
-          items={dropdownItemsStructures}
-          setOpen={setIsOpen}
-          setValue={onStructureChange}
-          placeholder={I18n.get('widget-cantine-home-select-structure')}
-          style={styles.dropdownContainer}
+    const renderPickers = () => (
+      <>
+        {dropdownItemsStructures.length > 1 && (
+          <DropdownPicker
+            open={isOpen}
+            value={selectedStructureValue}
+            items={dropdownItemsStructures}
+            setOpen={setIsOpen}
+            setValue={onStructureChange}
+            placeholder={I18n.get('widget-cantine-home-select-structure')}
+            style={styles.dropdownContainer}
+          />
+        )}
+        <DayPicker
+          onDateChange={date => {
+            selectDate(momentToPlainDate(date));
+          }}
+          initialSelectedDate={moment(selectedDay)}
+          style={styles.dayPicker}
+          key={selectedDay} // the picker only reads its initial date.
         />
-      )}
-      <DayPicker
-        onDateChange={date => {
-          setSelectedDate(date.format('YYYY-MM-DD'));
-        }}
-        initialSelectedDate={moment(selectedDate)}
-        key={selectedDate} // Force re-render when date changes
-      />
-    </View>
-  );
+      </>
+    );
 
-  const handleSwipe = (direction: SwipeDirection) => {
-    const current = selectedDate;
-    const dayOfWeek = moment(current).day();
-    const step =
-      (direction === SwipeDirection.LEFT && dayOfWeek === 6) || (direction === SwipeDirection.RIGHT && dayOfWeek === 1) ? 2 : 1;
-    const newDate =
-      direction === SwipeDirection.LEFT
-        ? moment(current).add(step, 'day').format('YYYY-MM-DD')
-        : moment(current).subtract(step, 'day').format('YYYY-MM-DD');
-    setSelectedDate(newDate);
-  };
+    const daySwipe = useDaySwipe(selectedDate, selectDate, menuTop);
 
-  const panGesture = Gesture.Pan()
-    .minDistance(50)
-    .activeOffsetX([-10, 10])
-    .onEnd(event => {
-      if (event.translationX < -50) {
-        runOnJS(handleSwipe)(SwipeDirection.LEFT);
-      } else if (event.translationX > 50) {
-        runOnJS(handleSwipe)(SwipeDirection.RIGHT);
-      }
-    });
+    const renderMealSegments = () =>
+      hasMealSegments ? (
+        <View style={styles.mealSegments} onLayout={onMealSegmentsLayout}>
+          <SegmentedControl
+            initialSelectedIndex={LUNCH_SEGMENT}
+            key={selectedDay}
+            matchParentWidth
+            onChange={onMealChange}
+            segments={mealSegments}
+          />
+        </View>
+      ) : null;
 
-  const renderMenuContent = () => {
-    if (isLoading) {
-      return <Loading />;
-    }
+    const isLoaded = !isLoading && !isError && lunchItems.length > 0;
+    const mealItems = isDinner && dinnerItems ? dinnerItems : lunchItems;
 
-    if (cantineInfo && cantineInfo.menu.length > 0) {
-      const menuItems = selectedMeal === 'dinner' && cantineInfo.dinnerMenu ? cantineInfo.dinnerMenu : cantineInfo.menu;
-      return (
-        <>
-          {cantineInfo.dinnerAvailable && (
-            <View style={styles.mealSwitcher}>
-              <TouchableOpacity
-                style={[
-                  styles.mealSwitcherItem,
-                  selectedMeal === 'lunch' ? styles.mealSwitcherItemActive : styles.mealSwitcherItemInactive,
-                ]}
-                onPress={() => setSelectedMeal('lunch')}>
-                {selectedMeal === 'lunch' ? (
-                  <SmallBoldText style={styles.mealSwitcherText}>{I18n.get('widget-cantine-meal-lunch')}</SmallBoldText>
-                ) : (
-                  <SmallText style={styles.mealSwitcherText}>{I18n.get('widget-cantine-meal-lunch')}</SmallText>
-                )}
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[
-                  styles.mealSwitcherItem,
-                  selectedMeal === 'dinner' ? styles.mealSwitcherItemActive : styles.mealSwitcherItemInactive,
-                ]}
-                onPress={() => setSelectedMeal('dinner')}>
-                {selectedMeal === 'dinner' ? (
-                  <SmallBoldText style={styles.mealSwitcherText}>{I18n.get('widget-cantine-meal-dinner')}</SmallBoldText>
-                ) : (
-                  <SmallText style={styles.mealSwitcherText}>{I18n.get('widget-cantine-meal-dinner')}</SmallText>
-                )}
-              </TouchableOpacity>
-            </View>
-          )}
-          <MenuCard menuItems={menuItems} />
-        </>
-      );
-    }
+    const renderStatus = () => {
+      if (isLoading)
+        return (
+          <View style={loadingStyle}>
+            <MenuStepsPlaceholder />
+          </View>
+        );
+      if (isError) return <WidgetMessage illustration="illu-error" text={I18n.get('widget-cantine-widget-error-text')} />;
+      return <WidgetMessage illustration="illu-error" text={I18n.get('widget-cantine-widget-empty-text')} />;
+    };
 
-    // Show empty screen if no data is cached
-    // This handles both truly empty results, errors, and cases where we haven't fetched yet
-    return <EmptyScreen svgImage="empty-search" title={I18n.get('widget-cantine-home-empty-title')} />;
-  };
-
-  const inner = (
-    <View style={styles.container}>
-      <View style={styles.contentContainer}>
-        {renderContent()}
-        <GestureDetector gesture={panGesture}>
-          <View style={styles.menuWrapper}>{renderMenuContent()}</View>
-        </GestureDetector>
+    const renderHeader = () => (
+      <View style={styles.headerContent} onLayout={onHeaderLayout}>
+        {renderPickers()}
+        {renderMealSegments()}
       </View>
-    </View>
-  );
+    );
 
-  if (embedded) return noScroll ? inner : <ScrollView bottomInset={false}>{inner}</ScrollView>;
+    return (
+      <DaySwipeProvider value={daySwipe.style}>
+        <GestureDetector gesture={daySwipe.gesture}>
+          <View style={styles.menuWrapper} onLayout={onMenuLayout}>
+            <MenuSteps
+              ref={menuListRef}
+              menuItems={isLoaded ? mealItems : []}
+              showAllergens
+              scrollEnabled={!(embedded && noScroll)}
+              contentContainerStyle={styles.menuContent}
+              ListHeaderComponent={renderHeader()}
+              ListHeaderComponentStyle={styles.header}
+              ListEmptyComponent={renderStatus()}
+              ListFooterComponent={isLoaded ? <MenuLegend /> : null}
+              CellRendererComponent={DaySwipeCell}
+              onScroll={onMenuScroll}
+              onScrollBeginDrag={onMenuScrollBeginDrag}
+              scrollEventThrottle={16}
+            />
+          </View>
+        </GestureDetector>
+      </DaySwipeProvider>
+    );
+  },
+);
 
-  return (
-    <PageView>
-      <ScrollView bottomInset={false}>{inner}</ScrollView>
-    </PageView>
-  );
-}
+export default CantineHomeScreen;

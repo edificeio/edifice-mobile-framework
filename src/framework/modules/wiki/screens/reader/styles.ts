@@ -53,6 +53,10 @@ export default StyleSheet.create({
     flex: 1,
     marginTop: UI_SIZES.border.thin,
   },
+  page: {
+    backgroundColor: theme.ui.background.card,
+    flex: 1,
+  },
   scrollContent: {
     flexGrow: 1,
   },

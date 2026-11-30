@@ -126,6 +126,11 @@ export const UI_SIZES = {
       large: 4,
       thin: 1,
     },
+
+    checkbox: {
+      default: { box: getScaleWidth(22), mark: getScaleWidth(19) },
+      small: { box: getScaleWidth(20), mark: getScaleWidth(17) },
+    },
     editor: {
       toolbarHeight: getScaleWidth(20) + 2 * getScaleWidth(8) + getScaleWidth(4) * 2,
     },
@@ -149,10 +154,23 @@ export const UI_SIZES = {
     logoSize: { height: getScaleHeight(64), width: getScaleWidth(300) },
 
     navbarButtonSize: 36,
+    // What a finger needs, not what the icon measures. HeaderButton leaves iOS without any hitSlop,
+    // so the view itself has to be tall enough to be hit on the first try. Height only: widening
+    // the actions as well would push them apart from each other.
+    navbarButtonTouchSize: 44,
     /** @todo replace these constants by native ones. For the moment, use useHeaderHeight() instead if possible. */
     navbarHeight: Platform.select({ default: 56, ios: 44 }),
     navbarIconSize: 24,
     navbarMargin: 16,
+    radio: {
+      default: getScaleWidth(24),
+      small: getScaleWidth(22),
+    },
+    segmentedControl: {
+      // The width the design gives a segment, which it keeps unless the control is told to fill
+      // the width it is given.
+      segmentWidth: getScaleWidth(124),
+    },
     statusbarHeight: Platform.select({ default: 0, ios: 19 }),
     tabbarHeight: 56,
     textFieldMaxHeight: 105,
@@ -160,6 +178,11 @@ export const UI_SIZES = {
     thumbnailFetchSize: {
       medium: '150x150',
       small: '100x100',
+    },
+    toggle: {
+      height: getScaleWidth(22),
+      thumb: getScaleWidth(18),
+      width: getScaleWidth(39),
     },
     videoThumbnail: 200,
   },
@@ -241,9 +264,28 @@ export const UI_VALUES = {
   },
 };
 
+export const UI_SHADOWS = {
+  card: [
+    {
+      blurRadius: 5,
+      color: 'rgba(0, 0, 0, 0.2)',
+      offsetX: 0,
+      offsetY: 2,
+    },
+  ],
+};
+
 export const genericHitSlop: Insets = {
   bottom: UI_SIZES.spacing.minor,
   left: UI_SIZES.spacing.minor,
   right: UI_SIZES.spacing.minor,
   top: UI_SIZES.spacing.minor,
+};
+
+// the chevrons are small icons: the generic slop leaves them below the 44pt a touch target should reach.
+export const CHEVRON_HIT_SLOP: Insets = {
+  bottom: UI_SIZES.spacing.medium,
+  left: UI_SIZES.spacing.medium,
+  right: UI_SIZES.spacing.medium,
+  top: UI_SIZES.spacing.medium,
 };

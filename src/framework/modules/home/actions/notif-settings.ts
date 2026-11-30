@@ -1,0 +1,98 @@
+import { ThunkDispatch } from 'redux-thunk';
+
+import { I18n } from '~/app/i18n';
+import moduleConfig from '~/framework/modules/home/module-config';
+import { TimelineState } from '~/framework/modules/home/reducer';
+import * as notifDefinitionsStateHandler from '~/framework/modules/home/reducer/notif-definitions';
+import {
+  INotifFilterSettings,
+  actions as notifFilterSettingsActions,
+} from '~/framework/modules/home/reducer/notif-settings/notif-filter-settings';
+import {
+  IPushNotifsSettings,
+  actions as pushNotifsSettingsActions,
+} from '~/framework/modules/home/reducer/notif-settings/push-notifs-settings';
+import { pushNotifsService } from '~/framework/modules/home/service';
+import { preferences } from '~/framework/modules/home/storage';
+import { notifierShowAction } from '~/framework/util/notifier/actions';
+
+import { loadNotificationsDefinitionsAction } from './notif-definitions';
+
+export const loadNotificationFiltersSettingsAction = () => async (dispatch: ThunkDispatch<any, any, any>, getState: () => any) => {
+  try {
+    dispatch(notifFilterSettingsActions.request());
+    // 1 - Load notification definitions if necessary
+    let state = moduleConfig.getState(getState()) as TimelineState;
+    if (!notifDefinitionsStateHandler.getAreNotificationDefinitionsLoaded(state.notifDefinitions)) {
+      await dispatch(loadNotificationsDefinitionsAction());
+    }
+    state = moduleConfig.getState(getState());
+
+    let settings = preferences.getJSON('notif-filters');
+
+    // 3 - merge with defaults
+    const defaults = {};
+    for (const v of state.notifDefinitions.notifFilters.data) {
+      defaults[v.type] = v.type !== 'MESSAGERIE'; // ToDo remove specific check here in favor in declarative in conversation module.
+    }
+    settings = { ...defaults, ...settings };
+
+    // 4 - Save loaded notif settings for persistency
+    preferences.setJSON('notif-filters', settings);
+    dispatch(notifFilterSettingsActions.receipt(settings));
+  } catch (e) {
+    // ToDo: Error handling
+    dispatch(notifFilterSettingsActions.error(e as Error));
+  }
+};
+
+export const setFiltersAction =
+  (selectedFilters: INotifFilterSettings) => async (dispatch: ThunkDispatch<any, any, any>, getState: () => any) => {
+    try {
+      dispatch(notifFilterSettingsActions.setRequest(selectedFilters));
+      preferences.setJSON('notif-filters', selectedFilters);
+      dispatch(notifFilterSettingsActions.setReceipt(selectedFilters));
+    } catch {
+      // ToDo: Error handling
+      dispatch(notifFilterSettingsActions.setError(selectedFilters));
+    }
+  };
+
+export const loadPushNotifsSettingsAction = () => async (dispatch: ThunkDispatch<any, any, any>, getState: () => any) => {
+  try {
+    dispatch(pushNotifsSettingsActions.request());
+    // 1 - Load notification definitions if necessary
+    let state = moduleConfig.getState(getState()) as TimelineState;
+    if (!notifDefinitionsStateHandler.getAreNotificationDefinitionsLoaded(state.notifDefinitions)) {
+      await dispatch(loadNotificationsDefinitionsAction());
+    }
+    state = moduleConfig.getState(getState());
+
+    // 2 - Load notif settings from API
+    const pushNotifsSettings = await pushNotifsService.list();
+    dispatch(pushNotifsSettingsActions.receipt(pushNotifsSettings));
+  } catch (e) {
+    // ToDo: Error handling
+    dispatch(pushNotifsSettingsActions.error(e as Error));
+  }
+};
+
+export const updatePushNotifsSettingsAction =
+  (changes: IPushNotifsSettings) => async (dispatch: ThunkDispatch<any, any, any>, getState: () => any) => {
+    try {
+      dispatch(pushNotifsSettingsActions.setRequest(changes));
+      await pushNotifsService.set(changes);
+      dispatch(pushNotifsSettingsActions.setReceipt(changes));
+      dispatch(loadPushNotifsSettingsAction()); // no await here it's for refreshing datas
+    } catch (e) {
+      // ToDo: Error handling
+      dispatch(pushNotifsSettingsActions.setError(e as INotifFilterSettings));
+      dispatch(
+        notifierShowAction({
+          id: 'timeline/push-notifications',
+          text: I18n.get('timeline-notifsettings-error-text'),
+          type: 'error',
+        }),
+      );
+    }
+  };

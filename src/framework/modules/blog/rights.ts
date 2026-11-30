@@ -1,13 +1,9 @@
-import { ThunkDispatch } from 'redux-thunk';
-
 import { I18n } from '~/app/i18n';
-import { getStore } from '~/app/store';
-import Toast from '~/framework/components/toast';
-import { AuthActiveAccount, AuthLoggedAccount } from '~/framework/modules/auth/model';
-import { registerTimelineWorkflow } from '~/framework/modules/timeline/timeline-modules';
+import { AuthActiveAccount } from '~/framework/modules/auth/model';
 import { computeRights, resourceHasRight } from '~/framework/util/resourceRights';
+import { registerTimelineWorkflow } from '~/framework/util/timelineWorkflows';
 
-import { getPublishableBlogListAction } from './actions';
+import moduleConfig from './module-config';
 import { blogRouteNames } from './navigation';
 import { Blog } from './reducer';
 
@@ -28,7 +24,7 @@ export const deleteBlogResourceRight = 'org-entcore-blog-controllers-BlogControl
 
 export const addBlogFolderResourceRight = 'org.entcore.blog.controllers.FoldersController|add';
 
-export const getBlogPostRight = (blog: Blog, session: AuthLoggedAccount) => {
+export const getBlogPostRight = (blog: Blog, session: AuthActiveAccount) => {
   const hasPublishRight = resourceHasRight(blog, publishBlogPostResourceRight, session);
   const hasSubmitRight = resourceHasRight(blog, submitBlogPostResourceRight, session);
   const hasCreateRight = resourceHasRight(blog, createBlogPostResourceRight, session);
@@ -46,11 +42,11 @@ export const getBlogPostRight = (blog: Blog, session: AuthLoggedAccount) => {
   } else return undefined;
 };
 
-export const hasPermissionManager = (blog: Blog, session: AuthLoggedAccount) => {
+export const hasPermissionManager = (blog: Blog, session: AuthActiveAccount) => {
   return blog && (blog.author.userId === session.user.id || resourceHasRight(blog, deleteBlogResourceRight, session));
 };
 
-export const getBlogWorkflowInformation = (session: AuthLoggedAccount) => ({
+export const getBlogWorkflowInformation = (session: AuthActiveAccount) => ({
   blog: {
     create: session.rights.authorizedActions.some(a => a.name === createBlogResourceRight),
     createPublic: session.rights.authorizedActions.some(a => a.name === createPublicBlogResourceRight),
@@ -65,21 +61,15 @@ export const getBlogWorkflowInformation = (session: AuthLoggedAccount) => ({
 });
 
 export default () =>
-  registerTimelineWorkflow((session, navigation) => {
+  registerTimelineWorkflow((session, navigation, source) => {
     const wk = getBlogWorkflowInformation(session);
     return (
       wk.blog.create && {
-        action: async () => {
-          try {
-            const blogsData = await (getStore().dispatch as ThunkDispatch<any, any, any>)(getPublishableBlogListAction());
-            const hasOneBlog = blogsData?.length === 1;
-
-            if (hasOneBlog) {
-              navigation.navigate(blogRouteNames.blogCreatePost, { blog: blogsData[0] });
-            } else navigation.navigate(blogRouteNames.home, { blogsData });
-          } catch {
-            Toast.showError(I18n.get('blog-rights-error-text'));
-          }
+        action: () => navigation.navigate(blogRouteNames.select, { source }),
+        appName: moduleConfig.name,
+        icon: {
+          android: 'ic_blog',
+          ios: 'ic_blog',
         },
         title: I18n.get('blog-resourcename'),
       }

@@ -1,19 +1,49 @@
+diff --git a/node_modules/@react-navigation/elements/lib/module/Header/HeaderButton.js b/node_modules/@react-navigation/elements/lib/module/Header/HeaderButton.js
+index 0075a54..5ab2ba5 100644
+--- a/node_modules/@react-navigation/elements/lib/module/Header/HeaderButton.js
++++ b/node_modules/@react-navigation/elements/lib/module/Header/HeaderButton.js
+@@ -16,6 +16,7 @@ function HeaderButtonInternal({
+   children
+ }, ref) {
+   return /*#__PURE__*/_jsx(PlatformPressable, {
++    gestureHandler: true,
+     ref: ref,
+     disabled: disabled,
+     href: href,
 diff --git a/node_modules/@react-navigation/elements/lib/module/PlatformPressable.js b/node_modules/@react-navigation/elements/lib/module/PlatformPressable.js
-index 14c17f2..ef800c9 100644
+index 14c17f2..4b0c152 100644
 --- a/node_modules/@react-navigation/elements/lib/module/PlatformPressable.js
 +++ b/node_modules/@react-navigation/elements/lib/module/PlatformPressable.js
-@@ -2,11 +2,12 @@
+@@ -2,11 +2,13 @@
  
  import { useTheme } from '@react-navigation/native';
  import * as React from 'react';
 -import { Animated, Easing, Platform, Pressable } from 'react-native';
 +import { Animated, Easing, Platform, Pressable as PressableIOS } from 'react-native';
-+import { Pressable as PressableAndroid } from 'react-native-gesture-handler';
++import { Pressable as GestureHandlerPressable } from 'react-native-gesture-handler';
  
  // Same as `React.ComponentRef<typeof AnimatedPressable>`, but can be named in declaration files
  import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
 -const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-+const AnimatedPressable = Animated.createAnimatedComponent(Platform.select({ios: PressableIOS, default: PressableAndroid}));
++const AnimatedPressable = Animated.createAnimatedComponent(Platform.select({ios: PressableIOS, default: GestureHandlerPressable}));
++const AnimatedIOSPressable = Animated.createAnimatedComponent(GestureHandlerPressable);
  const ANDROID_VERSION_LOLLIPOP = 21;
  const ANDROID_SUPPORTS_RIPPLE = Platform.OS === 'android' && Platform.Version >= ANDROID_VERSION_LOLLIPOP;
  const useNativeDriver = Platform.OS !== 'web';
+@@ -25,6 +27,7 @@ function PlatformPressableInternal({
+   hoverEffect,
+   style,
+   children,
++  gestureHandler,
+   ...rest
+ }, ref) {
+   const {
+@@ -103,7 +106,7 @@ function PlatformPressableInternal({
+       element.removeEventListener('auxclick', preventNavigation, true);
+     };
+   }, [disabled, rest.href]);
+-  return /*#__PURE__*/_jsxs(AnimatedPressable, {
++  return /*#__PURE__*/_jsxs(gestureHandler ? AnimatedIOSPressable : AnimatedPressable, {
+     ref: handleRef,
+     accessible: true,
+     disabled: disabled,

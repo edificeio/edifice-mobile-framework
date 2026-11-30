@@ -4658,6 +4658,43 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@react-navigation/elements@npm:^2.9.36":
+  version: 2.9.40
+  resolution: "@react-navigation/elements@npm:2.9.40"
+  dependencies:
+    color: "npm:^4.2.3"
+    use-latest-callback: "npm:^0.2.4"
+    use-sync-external-store: "npm:^1.5.0"
+  peerDependencies:
+    "@react-native-masked-view/masked-view": ">= 0.2.0"
+    "@react-navigation/native": ^7.3.18
+    react: ">= 18.2.0"
+    react-native: "*"
+    react-native-safe-area-context: ">= 4.0.0"
+  peerDependenciesMeta:
+    "@react-native-masked-view/masked-view":
+      optional: true
+  checksum: 10/fedea8eadc62fee35414014d31f3b891d390fd25fd20e9fca291c1483fcda1589f00f2c506bea0da1949cf35550f4f919a10fd84272a28560c28723b7b8698be
+  languageName: node
+  linkType: hard
+
+"@react-navigation/material-top-tabs@npm:7.6.13":
+  version: 7.6.13
+  resolution: "@react-navigation/material-top-tabs@npm:7.6.13"
+  dependencies:
+    "@react-navigation/elements": "npm:^2.9.36"
+    color: "npm:^4.2.3"
+    react-native-tab-view: "npm:^4.3.2"
+  peerDependencies:
+    "@react-navigation/native": ^7.3.14
+    react: ">= 18.2.0"
+    react-native: "*"
+    react-native-pager-view: ">= 6.0.0"
+    react-native-safe-area-context: ">= 4.0.0"
+  checksum: 10/f71ce6c375022b51e29db28587cf3da5d03b8b8369d7423b810ba839a7ceaf0e31f12b98d172d69a2f3a7ae12d4253e25d29e402ec64164b233de8bd9016a86c
+  languageName: node
+  linkType: hard
+
 "@react-navigation/native-stack@npm:7.21.1":
   version: 7.21.1
   resolution: "@react-navigation/native-stack@npm:7.21.1"
@@ -6304,6 +6341,7 @@ __metadata:
     "@react-navigation/devtools": "npm:7.1.18"
     "@react-navigation/drawer": "npm:7.14.5"
     "@react-navigation/elements": "npm:2.9.46"
+    "@react-navigation/material-top-tabs": "npm:7.6.13"
     "@react-navigation/native": "npm:7.5.2"
     "@react-navigation/native-stack": "npm:7.21.1"
     "@shopify/flash-list": "npm:2.3.3"
@@ -14377,6 +14415,19 @@ __metadata:
   languageName: node
   linkType: hard
 
+"react-native-tab-view@npm:^4.3.2":
+  version: 4.3.2
+  resolution: "react-native-tab-view@npm:4.3.2"
+  dependencies:
+    use-latest-callback: "npm:^0.2.4"
+  peerDependencies:
+    react: ">= 18.2.0"
+    react-native: "*"
+    react-native-pager-view: ">= 6.0.0"
+  checksum: 10/715aaef13b6e07c84bc802337f35017ec5c5709865ec80c75c5a35d2a1ee53bf1950a2e0c87c58db2f8ffd7487e7497ce1d37241805dd355e3ead56467711a4c
+  languageName: node
+  linkType: hard
+
 "react-native-toast-message@npm:2.5.2":
   version: 2.5.2
   resolution: "react-native-toast-message@npm:2.5.2"
@@ -16417,6 +16468,15 @@ __metadata:
   peerDependencies:
     react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
   checksum: 10/cc102e193d079dda118846627f97ac8d34059ae7e1112188ed6330bd42a6b31c209cbb39923d4d663ddc42e5969913015778397131fcd3249909756c88ba9906
+  languageName: node
+  linkType: hard
+
+"use-sync-external-store@npm:^1.5.0":
+  version: 1.6.0
+  resolution: "use-sync-external-store@npm:1.6.0"
+  peerDependencies:
+    react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+  checksum: 10/b40ad2847ba220695bff2d4ba4f4d60391c0fb4fb012faa7a4c18eb38b69181936f5edc55a522c4d20a788d1a879b73c3810952c9d0fd128d01cb3f22042c09e
   languageName: node
   linkType: hard
 

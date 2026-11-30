@@ -6,7 +6,7 @@ import { headerAction, screenOptions } from '~/app/navigation/util';
 import theme from '~/app/theme';
 import { UI_SIZES } from '~/framework/components/constants';
 import { EmptyScreen } from '~/framework/components/empty-screens';
-import CustomBottomSheetModal, { BottomSheetModalMethods } from '~/framework/components/modals/bottom-sheet';
+import CustomBottomSheetModal from '~/framework/components/modals/bottom-sheet';
 import { Svg, SvgProps } from '~/framework/components/picture';
 import { Toggle } from '~/framework/components/toggle';
 import { MAOSProps, MyAppsFilters, MyAppsList, MyAppsMenuItem, MyAppsOnboardingModal } from '~/framework/modules/myapps/components';
@@ -33,6 +33,7 @@ const MyAppsHomeScreen = ({ navigation, route }: MyAppsHomeScreenProps) => {
     appsListRef,
     areAppsShowed,
     bottomSheetMode,
+    bottomSheetRef,
     closeBottomSheet,
     completeOnboarding,
     filter,
@@ -42,7 +43,6 @@ const MyAppsHomeScreen = ({ navigation, route }: MyAppsHomeScreenProps) => {
     hasSeenOnboarding,
     isAggregatedAppsEmpty,
     isAllAppsTab,
-    isBottomSheetVisible,
     isFavoritesFilter,
     loadingMenuItem,
     modalRef,
@@ -58,16 +58,6 @@ const MyAppsHomeScreen = ({ navigation, route }: MyAppsHomeScreenProps) => {
     selectedApp,
     setFilter,
   } = useMyAppsHomeController();
-
-  const bottomSheetRef = React.useRef<BottomSheetModalMethods>(null);
-
-  React.useEffect(() => {
-    if (isBottomSheetVisible) {
-      bottomSheetRef.current?.present();
-    } else {
-      bottomSheetRef.current?.close();
-    }
-  }, [isBottomSheetVisible, navigation]);
 
   const slides: MAOSProps[] = [
     {
@@ -124,26 +114,6 @@ const MyAppsHomeScreen = ({ navigation, route }: MyAppsHomeScreenProps) => {
           }
         </>
       ),
-      unstable_headerRightItems: props => [
-        headerAction(
-          {
-            disabled: isAggregatedAppsEmpty,
-            icon: hasSeenOnboarding ? 'ui-notif-empty' : 'ui-notif',
-            onPress: handleOpenOnboarding,
-            testID: hasSeenOnboarding ? 'myapps-navbar-notif-empty' : 'myapps-navbar-notif',
-          },
-          props,
-        ),
-        headerAction(
-          {
-            disabled: isAggregatedAppsEmpty,
-            icon: 'ui-options',
-            onPress: () => openBottomSheet('home_menu'),
-            testID: 'myapps-navbar-context-menu',
-          },
-          props,
-        ),
-      ],
     });
   }, [handleOpenOnboarding, hasSeenOnboarding, isAggregatedAppsEmpty, navigation, openBottomSheet]);
 
@@ -295,7 +265,7 @@ const MyAppsHomeScreen = ({ navigation, route }: MyAppsHomeScreenProps) => {
         <View style={styles.bottomSheetContainer}>{renderBottomSheetContent()}</View>
       </CustomBottomSheetModal>
     ),
-    [handleDismissBottomSheet, renderBottomSheetContent],
+    [handleDismissBottomSheet, renderBottomSheetContent, bottomSheetRef],
   );
 
   const renderEmptyScreen = React.useCallback(

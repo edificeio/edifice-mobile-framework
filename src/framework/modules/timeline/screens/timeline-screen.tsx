@@ -1,7 +1,6 @@
 import * as React from 'react';
-import { Alert, ListRenderItemInfo, RefreshControl, StyleSheet, View } from 'react-native';
+import { Alert, ListRenderItemInfo, RefreshControl, View } from 'react-native';
 
-import { HeaderButton } from '@react-navigation/elements';
 import { NavigationProp, ParamListBase } from '@react-navigation/native';
 import { NativeStackHeaderItem } from '@react-navigation/native-stack';
 import { SwipeListView } from 'react-native-swipe-list-view';
@@ -13,35 +12,37 @@ import { ModuleScreenProps } from '~/app/navigation/types';
 import { headerAction, screenOptions } from '~/app/navigation/util';
 import type { IGlobalState } from '~/app/store';
 import theme from '~/app/theme';
-import { SelfAvatar } from '~/framework/components/avatar/self';
 import { cardPaddingMerging } from '~/framework/components/card/base';
 import { getScaleWidth, UI_SIZES, UI_STYLES } from '~/framework/components/constants';
 import { EmptyScreen } from '~/framework/components/empty-screens';
 import { LoadingIndicator } from '~/framework/components/loading';
 import PopupMenu from '~/framework/components/menus/popup';
+import { NavBarProfileButton } from '~/framework/components/navigation';
 import { pageGutterSize } from '~/framework/components/page';
 import SwipeableList from '~/framework/components/swipeableList';
 import { HeadingSText, SmallText } from '~/framework/components/text';
 import Toast from '~/framework/components/toast';
 import { AuthActiveAccount } from '~/framework/modules/auth/model';
 import { getSession } from '~/framework/modules/auth/redux/reducer';
-import { checkAndShowSplashAds } from '~/framework/modules/splashads';
 import {
   dismissFlashMessageAction,
   loadNotificationsPageAction,
   startLoadNotificationsAction,
-} from '~/framework/modules/timeline/actions';
+} from '~/framework/modules/home/actions';
+import moduleConfig from '~/framework/modules/home/module-config';
+import { FlashMessagesStateData, IEntcoreFlashMessage } from '~/framework/modules/home/reducer/flash-messages';
+import { INotifFilterSettings } from '~/framework/modules/home/reducer/notif-settings/notif-filter-settings';
+import { NotificationsState } from '~/framework/modules/home/reducer/notifications';
+import { getTimelineWorkflowInformation } from '~/framework/modules/home/rights';
+import { notificationsService } from '~/framework/modules/home/service';
+import { checkAndShowSplashAds } from '~/framework/modules/splashads';
 import TimelineNotification from '~/framework/modules/timeline/components/notification';
 import TimelineSpace from '~/framework/modules/timeline/components/space';
 import TimelineFlashMessage from '~/framework/modules/timeline/components/timeline-flash-message';
 import { WidgetChip } from '~/framework/modules/timeline/components/widget-chip';
-import moduleConfig from '~/framework/modules/timeline/module-config';
-import { FlashMessagesStateData, IEntcoreFlashMessage } from '~/framework/modules/timeline/reducer/flash-messages';
-import { NotificationsState } from '~/framework/modules/timeline/reducer/notifications';
-import { getTimelineWorkflowInformation } from '~/framework/modules/timeline/rights';
-import { notificationsService } from '~/framework/modules/timeline/service';
-import { getTimelineWorkflows, timelineWidgets } from '~/framework/modules/timeline/timeline-modules';
+import timelineModuleConfig from '~/framework/modules/timeline/module-config';
 import { userRouteNames } from '~/framework/modules/user/navigation';
+import { ModalsRouteNames } from '~/framework/navigation/modals';
 import { openUrl } from '~/framework/util/linking';
 import { NavigableModuleArray } from '~/framework/util/moduleTool';
 import {
@@ -55,11 +56,13 @@ import {
   handleNotificationAction,
   NotifHandlerThunkAction,
 } from '~/framework/util/notifications/routing';
+import { getTimelineWorkflows, timelineWidgets } from '~/framework/util/timelineWorkflows';
 
 // TYPES ==========================================================================================
 
 export interface ITimelineScreenDataProps {
   flashMessages: FlashMessagesStateData;
+  notifFilterSettings: INotifFilterSettings;
   notifications: NotificationsState;
   session?: AuthActiveAccount;
 }
@@ -99,8 +102,6 @@ export interface ITimelineItem {
 const NOTIFICATION_THROTLE_DELAY = 250;
 let notificationOpenThrottle = true;
 
-const styles = StyleSheet.create({ avatarHeaderButton: { marginLeft: 0 } });
-
 // UTILS ==========================================================================================
 
 const getTimelineItems = (flashMessages: FlashMessagesStateData, notifications: NotificationsState) => {
@@ -120,30 +121,11 @@ const getTimelineItems = (flashMessages: FlashMessagesStateData, notifications: 
 
 export const TimelineScreenOptions = screenOptions<'timeline'>(({ navigation }) => {
   return {
-    headerLeft: () => (
-      <HeaderButton
-        style={styles.avatarHeaderButton}
-        testID="timeline-profile-button"
-        onPress={() => navigation.navigate('user')}
-        pressColor="transparent">
-        <View style={{ padding: UI_SIZES.border.small }}>
-          <SelfAvatar size="sm" />
-        </View>
-      </HeaderButton>
-    ),
+    headerLeft: () => <NavBarProfileButton onPress={() => navigation.navigate('user')} />,
     title: I18n.get('timeline-appname'),
     unstable_headerLeftItems: () => [
       {
-        element: (
-          <HeaderButton
-            style={styles.avatarHeaderButton}
-            testID="timeline-profile-button"
-            onPress={() => navigation.navigate('user')}>
-            <View style={{ padding: UI_SIZES.border.small }}>
-              <SelfAvatar size="sm" />
-            </View>
-          </HeaderButton>
-        ),
+        element: <NavBarProfileButton onPress={() => navigation.navigate('user')} />,
         type: 'custom',
       },
     ],
@@ -387,7 +369,10 @@ export class TimelineScreen extends React.PureComponent<ITimelineScreenProps, IT
       navigation.setParams({ reloadWithNewSettings: undefined });
     }
 
-    const workflows = session ? getTimelineWorkflows(session, navigation) : [];
+    // The filters modal only saves the settings, so the screen showing them reloads on its own.
+    if (this.props.notifFilterSettings !== prevProps.notifFilterSettings) this.doInit();
+
+    const workflows = session ? getTimelineWorkflows(session, navigation, timelineModuleConfig.trackingName) : [];
 
     this.props.navigation.setOptions({
       headerRight: props => {
@@ -396,7 +381,7 @@ export class TimelineScreen extends React.PureComponent<ITimelineScreenProps, IT
             {
               icon: 'ui-filter',
               onPress: () => {
-                this.props.navigation.navigate('timeline/filters');
+                this.props.navigation.navigate(ModalsRouteNames.NotificationFilters);
               },
               testID: 'timeline-filter-button',
             },
@@ -411,7 +396,11 @@ export class TimelineScreen extends React.PureComponent<ITimelineScreenProps, IT
             },
             props,
           );
-          ret.push(<PopupMenu actions={workflows}>{action.element}</PopupMenu>);
+          ret.push(
+            <PopupMenu actions={workflows} testID="timeline-add-menu">
+              {action.element}
+            </PopupMenu>,
+          );
         }
         return ret;
       },
@@ -421,7 +410,7 @@ export class TimelineScreen extends React.PureComponent<ITimelineScreenProps, IT
             {
               icon: 'ui-filter',
               onPress: () => {
-                this.props.navigation.navigate('timeline/filters');
+                this.props.navigation.navigate(ModalsRouteNames.NotificationFilters);
               },
               testID: 'timeline-filter-button',
             },
@@ -438,7 +427,11 @@ export class TimelineScreen extends React.PureComponent<ITimelineScreenProps, IT
           );
           ret.push({
             ...action,
-            element: <PopupMenu actions={workflows}>{action.element}</PopupMenu>,
+            element: (
+              <PopupMenu actions={workflows} testID="timeline-add-menu">
+                {action.element}
+              </PopupMenu>
+            ),
           });
         }
         return ret;
@@ -508,7 +501,7 @@ export class TimelineScreen extends React.PureComponent<ITimelineScreenProps, IT
         {
           onPress: async () => {
             try {
-              await notificationsService.report(this.props.session, notif.id);
+              await notificationsService.report(notif.id);
               resolve(true);
               Toast.showSuccess(I18n.get('timeline-reportaction-success'));
             } catch (e) {
@@ -538,6 +531,7 @@ const mapStateToProps: (s: IGlobalState) => ITimelineScreenDataProps = s => {
   const session = getSession();
   return {
     flashMessages: ts.flashMessages.data,
+    notifFilterSettings: ts.notifSettings.notifFilterSettings.data,
     notifications: ts.notifications,
     session,
   };

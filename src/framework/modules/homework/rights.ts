@@ -7,12 +7,14 @@ import { I18n } from '~/app/i18n';
 import { getStore } from '~/app/store';
 import Toast from '~/framework/components/toast';
 import { AccountType, AuthActiveAccount } from '~/framework/modules/auth/model';
-import { registerTimelineWorkflow } from '~/framework/modules/timeline/timeline-modules';
 import { resourceHasRight } from '~/framework/util/resourceRights';
+import { registerTimelineWorkflow } from '~/framework/util/timelineWorkflows';
 
 import { fetchHomeworkDiaryList } from './actions/diaryList';
 import { homeworkDiarySelected } from './actions/selectedDiary';
+import moduleConfig from './module-config';
 import { homeworkRouteNames } from './navigation';
+import { goToHomeworkTasksAction } from './navigation/actions';
 import { IHomeworkDiary } from './reducers/diaryList';
 
 export const deleteHomeworkEntryResourceRight = 'fr-wseduc-homeworks-controllers-HomeworksController|deleteEntry';
@@ -64,11 +66,19 @@ export default () =>
 
             if (hasOneDiary) {
               (getStore().dispatch as ThunkDispatch<any, any, any>)(homeworkDiarySelected(diaryListWithCreationRight[0].id));
-              navigation.navigate(homeworkRouteNames.homeworkCreate);
+              navigation.navigate(homeworkRouteNames.homeworkCreate, {
+                diaryId: diaryListWithCreationRight[0].id,
+                navActionOnSuccess: goToHomeworkTasksAction(session),
+              });
             } else navigation.navigate(homeworkRouteNames.homeworkSelect);
           } catch {
             Toast.showError(I18n.get('homework-rights-error-text'));
           }
+        },
+        appName: moduleConfig.name,
+        icon: {
+          android: 'ic_homework',
+          ios: 'ic_homework',
         },
         title: I18n.get('homework-resourcename'),
       }

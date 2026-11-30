@@ -6,9 +6,7 @@ import { NavigationAction, NavigationProp, ParamListBase } from '@react-navigati
 import { Action, AnyAction } from 'redux';
 import { ThunkAction, ThunkDispatch } from 'redux-thunk';
 
-import timelineModuleConfig from '~/framework/modules/timeline/module-config';
-import { timelineRouteNames } from '~/framework/modules/timeline/navigation';
-import { computeTabRouteName } from '~/framework/navigation/tabModules';
+import { navigateToHome } from '~/framework/navigation/homeTab';
 import { openUrl } from '~/framework/util/linking';
 
 import { getAsResourceUriNotification, IAbstractNotification } from '.';
@@ -71,32 +69,21 @@ const defaultNotificationActions: { [k: string]: NotifHandlerThunkAction } = {
     };
   },
 
-  // Only redirect to the timeline
+  // Only redirect to the home
   timelineRedirection: (n, trackCategory, navigation) => async () => {
-    navigation.navigate(computeTabRouteName(timelineModuleConfig.routeName), {
-      initial: true,
-      params: {
-        notification: n,
-      },
-      screen: timelineRouteNames.Home,
-    });
+    navigateToHome(navigation, { notification: n });
     return { managed: 1 };
   },
 
-  // Redirect the user to the timeline + go to native browser
+  // Redirect the user to the home + go to native browser
   webRedirection: (n, trackCategory, navigation) => async () => {
     const notifWithUri = getAsResourceUriNotification(n);
     if (!notifWithUri) {
       return { managed: 0 };
     }
-    // We want to navigate on timeline even if this is a web redirection.
-    navigation.navigate(computeTabRouteName(timelineModuleConfig.routeName), {
-      initial: true,
-      params: {
-        notification: n,
-      },
-      screen: timelineRouteNames.Home,
-    });
+
+    // We want to navigate on home even if this is a web redirection.
+    navigateToHome(navigation, { notification: n });
     openUrl(notifWithUri.resource.uri);
     return { managed: 1 };
   },
