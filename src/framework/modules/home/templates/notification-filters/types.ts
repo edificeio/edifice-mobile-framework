@@ -24,7 +24,7 @@ export interface NotificationFiltersTemplateProps {
   };
   navigation: NavigationProp<ParamListBase>;
   onSave: (selection: NotificationFilterSelection) => void | Promise<void>;
-  savedSelection: NotificationFilterSelection;
+  initialState: NotificationFilterSelection;
 }
 
 export interface NotificationFilterRowProps extends NotificationFilterItem {

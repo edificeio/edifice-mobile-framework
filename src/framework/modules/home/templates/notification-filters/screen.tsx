@@ -51,13 +51,13 @@ const FilterRow = React.memo(({ checked, color, icon, id, labelI18n, onPress }: 
 const keyExtractor = (item: NotificationFilterItem) => item.id;
 
 export function NotificationFiltersTemplate({
+  initialState,
   items,
   labelsI18n,
   navigation,
   onSave,
-  savedSelection,
 }: Readonly<NotificationFiltersTemplateProps>) {
-  const [selection, setSelection] = React.useState(savedSelection);
+  const [selection, setSelection] = React.useState(initialState);
 
   const { bottom } = useSafeAreaInsets();
   const listContentStyle = React.useMemo(() => ({ paddingBottom: UI_SIZES.spacing.big + bottom }), [bottom]);
@@ -68,8 +68,8 @@ export function NotificationFiltersTemplate({
   const isPartiallySelected = !areAllSelected && !areNoneSelected;
 
   const hasUnsavedChanges = React.useMemo(
-    () => items.some(({ id }) => !!savedSelection[id] !== !!selection[id]),
-    [items, savedSelection, selection],
+    () => items.some(({ id }) => !!initialState[id] !== !!selection[id]),
+    [items, initialState, selection],
   );
   const canSave = hasUnsavedChanges && !areNoneSelected;
 

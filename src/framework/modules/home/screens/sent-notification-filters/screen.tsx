@@ -39,24 +39,27 @@ export default function HomeSentNotificationFiltersScreen({ navigation }: Readon
     [appsByName, availableFilters, notifTypes],
   );
 
-  const [saved, setSaved] = React.useState<NotificationFilterSelection | null>(null);
+  const initialStateRef = React.useRef(getSentNotificationsFilters(items.map(({ id }) => id)));
+  const [data, setData] = React.useState(initialStateRef.current);
 
-  const savedSelection = React.useMemo(() => saved ?? getSentNotificationsFilters(items.map(({ id }) => id)), [items, saved]);
-
-  // leaving once the template knows the selection is saved, otherwise it asks to confirm the leave.
-  React.useEffect(() => {
-    if (!saved) return;
-    setSentNotificationsFilters(saved);
-    navigation.goBack();
-  }, [navigation, saved]);
+  const saveFilters = React.useCallback(
+    async (selection: NotificationFilterSelection) => {
+      setSentNotificationsFilters(selection);
+      setData(selection);
+      requestAnimationFrame(() => {
+        navigation.goBack();
+      });
+    },
+    [navigation],
+  );
 
   return (
     <NotificationFiltersTemplate
       items={items}
       labelsI18n={LABELS_I18N}
       navigation={navigation}
-      onSave={setSaved}
-      savedSelection={savedSelection}
+      onSave={saveFilters}
+      initialState={data}
     />
   );
 }
