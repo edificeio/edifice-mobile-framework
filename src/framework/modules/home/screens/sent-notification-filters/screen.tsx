@@ -7,13 +7,12 @@ import { modalScreenOptions } from '~/app/navigation/util';
 import moduleConfig from '~/framework/modules/home/module-config';
 import { registeredNotificationTypesData } from '~/framework/modules/home/reducer/notif-definitions/selectors';
 import { buildFilterItems } from '~/framework/modules/home/screens/notification-filters/items';
-import { getSentNotificationsFilters } from '~/framework/modules/home/storage';
+import { getSentNotificationsFilters, setSentNotificationsFilters } from '~/framework/modules/home/storage';
 import NotificationFiltersTemplate, {
   NotificationFilterSelection,
   saveFiltersAction,
 } from '~/framework/modules/home/templates/notification-filters';
 import { selectAggregatedApps } from '~/framework/modules/myapps/reducer';
-import { userRouteNames } from '~/framework/modules/user/navigation';
 
 import type { HomeSentNotificationFiltersScreen } from './types';
 
@@ -30,12 +29,7 @@ export const HomeSentNotificationFiltersScreenOptions = modalScreenOptions('full
   title: I18n.get('timeline-filters-title'),
 }));
 
-export default function HomeSentNotificationFiltersScreen({
-  navigation,
-  route: {
-    params: { selection },
-  },
-}: Readonly<HomeSentNotificationFiltersScreen.AllProps>) {
+export default function HomeSentNotificationFiltersScreen({ navigation }: Readonly<HomeSentNotificationFiltersScreen.AllProps>) {
   const availableFilters = useSelector(state => moduleConfig.getState(state).notifDefinitions.notifFilters.data);
   const appsByName = useSelector(selectAggregatedApps);
   const notifTypes = useSelector(registeredNotificationTypesData);
@@ -47,14 +41,13 @@ export default function HomeSentNotificationFiltersScreen({
 
   const [saved, setSaved] = React.useState<NotificationFilterSelection | null>(null);
 
-  const savedSelection = React.useMemo(
-    () => saved ?? selection ?? getSentNotificationsFilters(items.map(({ id }) => id)),
-    [items, saved, selection],
-  );
+  const savedSelection = React.useMemo(() => saved ?? getSentNotificationsFilters(items.map(({ id }) => id)), [items, saved]);
 
   // leaving once the template knows the selection is saved, otherwise it asks to confirm the leave.
   React.useEffect(() => {
-    if (saved) navigation.popTo(userRouteNames.sentNotifications, { selection: saved });
+    if (!saved) return;
+    setSentNotificationsFilters(saved);
+    navigation.goBack();
   }, [navigation, saved]);
 
   return (

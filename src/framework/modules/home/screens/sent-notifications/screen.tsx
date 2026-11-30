@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Alert, TouchableOpacity, View } from 'react-native';
 
+import { useFocusEffect } from '@react-navigation/native';
 import { useDispatch } from 'react-redux';
 
 import { I18n } from '~/app/i18n';
@@ -21,7 +22,7 @@ import { NotificationList } from '~/framework/modules/home/components/notificati
 import { isUserbookNotification } from '~/framework/modules/home/components/notification/util';
 import { useRefresh } from '~/framework/modules/home/hooks';
 import { notificationsService } from '~/framework/modules/home/service';
-import { getSentNotificationsFilters, setSentNotificationsFilters } from '~/framework/modules/home/storage';
+import { getSentNotificationsFilters } from '~/framework/modules/home/storage';
 import type { NotificationFilterSelection } from '~/framework/modules/home/templates/notification-filters';
 import { userRouteNames } from '~/framework/modules/user/navigation';
 import { openUrl } from '~/framework/util/linking';
@@ -52,6 +53,17 @@ const openInBrowser: NotifHandlerThunkAction = notification => async () => {
 
 const SENT_NOTIFICATION_ACTION_STACK = [defaultNotificationActions.moduleRedirection, openInBrowser];
 
+const getSelectedTypes = (selection: NotificationFilterSelection | null) =>
+  Object.keys(selection ?? {}).filter(type => selection?.[type]);
+
+// false as soon as a type is checked in one selection and not in the other.
+const isSameSelection = (a: NotificationFilterSelection | null, b: NotificationFilterSelection) => {
+  if (!a) return false;
+  for (const type of Object.keys(a)) if (!!a[type] !== !!b[type]) return false;
+  for (const type of Object.keys(b)) if (!!a[type] !== !!b[type]) return false;
+  return true;
+};
+
 const EMPTY_TEXTS_I18N = { text: 'user-sentnotifications-emptyscreen-text', title: 'user-sentnotifications-emptyscreen-title' };
 
 const renderHeaderActions = (onPressInfo: () => void, onPressFilter: () => void) => () => (
@@ -63,7 +75,7 @@ const renderHeaderActions = (onPressInfo: () => void, onPressFilter: () => void)
   />
 );
 
-export default function HomeSentNotificationsScreen({ navigation, route }: Readonly<HomeSentNotificationsScreen.AllProps>) {
+export default function HomeSentNotificationsScreen({ navigation }: Readonly<HomeSentNotificationsScreen.AllProps>) {
   const dispatch = useDispatch<AppDispatch>();
 
   const [notifications, setNotifications] = React.useState<ITimelineNotification[]>([]);
@@ -86,12 +98,13 @@ export default function HomeSentNotificationsScreen({ navigation, route }: Reado
 
   // unset until the notification types are loaded.
   const [selection, setSelection] = React.useState<NotificationFilterSelection | null>(null);
+  const authorizedTypes = React.useRef<readonly string[] | null>(null);
 
   // the types are loaded once: a page then only asks for its notifications.
   const loadSelection = React.useCallback(async () => {
     try {
-      const authorizedTypes = await dispatch(loadAuthorizedNotificationTypesAction());
-      setSelection(getSentNotificationsFilters(authorizedTypes));
+      authorizedTypes.current = await dispatch(loadAuthorizedNotificationTypesAction());
+      setSelection(getSentNotificationsFilters(authorizedTypes.current));
     } catch (e) {
       console.error('Error while loading the notification types', e);
       setLoadFailed(true);
@@ -103,18 +116,17 @@ export default function HomeSentNotificationsScreen({ navigation, route }: Reado
     loadSelection();
   }, [loadSelection]);
 
-  const savedSelection = route.params?.selection;
-  React.useEffect(() => {
-    if (!savedSelection) return;
-    setSentNotificationsFilters(savedSelection);
-    setSelection(savedSelection);
-  }, [savedSelection]);
+  // reloads only if the filters screen saved a new selection.
+  useFocusEffect(
+    React.useCallback(() => {
+      if (!authorizedTypes.current) return;
+      const stored = getSentNotificationsFilters(authorizedTypes.current);
+      setSelection(current => (isSameSelection(current, stored) ? current : stored));
+    }, []),
+  );
 
   const fetchPage = React.useCallback(
-    (page: number) => {
-      const types = Object.keys(selection ?? {}).filter(type => selection?.[type]);
-      return notificationsService.getSentNotificationsPage(page, types);
-    },
+    (page: number) => notificationsService.getSentNotificationsPage(page, getSelectedTypes(selection)),
     [selection],
   );
 
@@ -165,10 +177,7 @@ export default function HomeSentNotificationsScreen({ navigation, route }: Reado
   const closeInfo = React.useCallback(() => infoRef.current?.dismiss(), []);
 
   const openInfo = React.useCallback(() => infoRef.current?.present(), []);
-  const openFilters = React.useCallback(
-    () => navigation.navigate(userRouteNames.sentNotificationsFilters, { selection: selection ?? undefined }),
-    [navigation, selection],
-  );
+  const openFilters = React.useCallback(() => navigation.navigate(userRouteNames.sentNotificationsFilters, {}), [navigation]);
 
   React.useEffect(() => {
     navigation.setOptions({ headerRight: renderHeaderActions(openInfo, openFilters) });
