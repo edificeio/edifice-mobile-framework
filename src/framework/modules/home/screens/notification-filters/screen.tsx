@@ -56,7 +56,7 @@ export function NotificationFiltersScreen({ navigation }: Readonly<NotificationF
       labelsI18n={LABELS_I18N}
       navigation={navigation}
       onSave={saveFilters}
-      savedSelection={savedFilters}
+      initialState={savedFilters}
     />
   );
 }
