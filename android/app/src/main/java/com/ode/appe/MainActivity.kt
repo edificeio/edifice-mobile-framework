@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.os.Build
 import android.os.Bundle
+import app.screeb.sdk.Screeb
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
@@ -20,6 +21,7 @@ class MainActivity : ReactActivity() {
         supportFragmentManager.fragmentFactory = RNScreensFragmentFactory()
         RNBootSplash.init(this, R.style.SplashScreenTheme)
         super.onCreate(null)
+        Screeb.handleDeepLink(intent)
     }
 
     override fun onResume() {
@@ -48,8 +50,8 @@ class MainActivity : ReactActivity() {
         )
     }
 
-    override fun onNewIntent(intent: Intent) {
+    override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
-        setIntent(intent)
+        Screeb.handleDeepLink(intent)
     }
 }

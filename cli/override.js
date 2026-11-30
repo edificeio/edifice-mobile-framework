@@ -77,7 +77,8 @@ const _override_copyMergePaths = {
 const _override_specialUpdates = {
   'ios.plist': 'ios/appe/Info.plist',
   'ios.pbxproj': 'ios/appe.xcodeproj/project.pbxproj',
-  'android': 'android/gradle.properties',
+  'android.manifest': 'android/app/src/main/AndroidManifest.xml',
+  'android.poperties': 'android/gradle.properties',
 };
 
 const _override_forceCopy = ['assets/animations/audio/disque.json', 'android/app/google-services.json'];
@@ -588,6 +589,8 @@ async function _override_performSpecialUpdates() {
   const appnameAndroid = overrideJson['appname.android'] || overrideJson.appname;
   if (!overrideJson.override) throw new Error(`Missing override information in ${_override_entryPoint}.`);
   const override = overrideJson.override;
+  if (!overrideJson.screeb) throw new Error(`Missing screeb information in ${_override_entryPoint}.`);
+  const screebChannel = overrideJson.screeb;
 
   // 2. iOS plist
   const infoPlistPath = path.resolve(_projectPathAbsolute, _override_specialUpdates['ios.plist']);
@@ -595,7 +598,8 @@ async function _override_performSpecialUpdates() {
   infoPlist = infoPlist
     .replace(/(<key>CFBundleIdentifier<\/key>\s*<string>)(.*)(<\/string>)/, '$1' + appidIos + '$3')
     .replace(/(<key>CFBundleDisplayName<\/key>\s*<string>)(.*)(<\/string>)/, '$1' + appnameIos + '$3')
-    .replace(/(<key>BundleVersionOverride<\/key>\s*<string>)(.*)(<\/string>)/, '$1' + override + '$3');
+    .replace(/(<key>BundleVersionOverride<\/key>\s*<string>)(.*)(<\/string>)/, '$1' + override + '$3')
+    .replace(/(<string>screeb-<YOUR-CHANNEL-ID>)(.*)(<\/string>)/, '$1' + screebChannel + '$3')
   opts.verbose && console.info(`Update ${_override_specialUpdates['ios.plist']}`);
   await writeFile(infoPlistPath, infoPlist);
   ret.push(_override_specialUpdates['ios.plist']);
@@ -609,15 +613,24 @@ async function _override_performSpecialUpdates() {
   ret.push(_override_specialUpdates['ios.pbxproj']);
 
   // 4. Android Gradle Properties
-  const gradlePropertiesPath = path.resolve(_projectPathAbsolute, _override_specialUpdates.android);
+  const manifestPath = path.resolve(_projectPathAbsolute, _override_specialUpdates['android.manifest']);
+  let manifest = await readFile(gradlePropertiesPath, { encoding: 'utf-8' });
+  manifest = manifest
+    .replace(/(<data android:scheme="screeb-<YOUR-CHANNEL-ID>")(.*)( \/>)/, '$1' + screebChannel + '$3')
+  opts.verbose && console.info(`Update ${_override_specialUpdates['android.manifest']}`);
+  await writeFile(manifestPath, manifest);
+  ret.push(_override_specialUpdates['android.manifest']);
+
+  // 5. Android Gradle Properties
+  const gradlePropertiesPath = path.resolve(_projectPathAbsolute, _override_specialUpdates['android.properties']);
   let gradleProperties = await readFile(gradlePropertiesPath, { encoding: 'utf-8' });
   gradleProperties = gradleProperties
     .replace(/(APPID=)(.*)/, '$1' + appidAndroid)
     .replace(/(APPNAME=)(.*)/, '$1' + appnameAndroid.toUnicode())
     .replace(/(APPOVERRIDE=)(.*)/, '$1' + override);
-  opts.verbose && console.info(`Update ${_override_specialUpdates.android}`);
+  opts.verbose && console.info(`Update ${_override_specialUpdates['android.properties']}`);
   await writeFile(gradlePropertiesPath, gradleProperties);
-  ret.push(_override_specialUpdates.android);
+  ret.push(_override_specialUpdates['android.properties']);
 
   return ret;
 }

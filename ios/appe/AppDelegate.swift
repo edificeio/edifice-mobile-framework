@@ -4,6 +4,7 @@ import UserNotifications
 import React
 import ReactAppDependencyProvider
 import RNBootSplash
+import Screeb
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterDelegate {
@@ -98,7 +99,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
     }
 
     func application(_ application: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
-        return RCTLinkingManager.application(application, open: url, options: options)
+        Screeb.handleDeepLink(url: url)
+        return true
+        //return RCTLinkingManager.application(application, open: url, options: options)
     }
 
     // MARK: - Push Notifications
