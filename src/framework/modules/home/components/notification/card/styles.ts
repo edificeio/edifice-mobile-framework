@@ -22,6 +22,9 @@ export default StyleSheet.create({
     paddingRight: UI_SIZES.spacing.small,
     paddingVertical: UI_SIZES.spacing.tinyExtra,
   },
+  chipIcon: {
+    margin: UI_SIZES.spacing.tinyExtra,
+  },
   chipText: {
     flexShrink: 1,
   },
