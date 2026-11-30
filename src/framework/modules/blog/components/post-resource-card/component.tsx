@@ -5,9 +5,9 @@ import { I18n } from '~/app/i18n';
 import theme from '~/app/theme';
 import { ContentCardHeader, ContentCardIcon, ContentCardTitle, TouchableResourceCard } from '~/framework/components/card';
 import { UI_SIZES } from '~/framework/components/constants';
-import Pill from '~/framework/components/pill';
 import { SmallBoldText, SmallText } from '~/framework/components/text';
 import Audience from '~/framework/modules/audience/components';
+import PinnedPill from '~/framework/modules/blog/components/pinned-pill';
 import { extractMediaFromHtml, extractTextFromHtml, renderMediaPreview } from '~/framework/util/htmlParser/content';
 import { isStringEmpty } from '~/framework/util/string';
 import { ArticleContainer } from '~/ui/ContainerContent';
@@ -63,17 +63,7 @@ export const BlogPostResourceCard = React.memo(
                 </SmallBoldText>
               ) : null}
               <ContentCardTitle>{title}</ContentCardTitle>
-              {pinned ? (
-                <View style={styles.pinnedPill}>
-                  <Pill
-                    color={theme.palette.complementary.purple.pale}
-                    icon="ui-pin"
-                    size="normal"
-                    text={I18n.get('blog-postlist-pinned')}
-                    textColor={theme.palette.complementary.purple.regular}
-                  />
-                </View>
-              ) : null}
+              {pinned ? <PinnedPill style={styles.pinnedPill} /> : null}
             </>
           }
           footer={
