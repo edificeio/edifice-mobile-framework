@@ -127,6 +127,8 @@
     "react-native-device-info": "15.0.2",
     "react-native-draggable-flatlist": "4.0.3",
     "react-native-dropdown-picker": "5.4.7-beta.1",
+    "react-native-enriched-html": "1.2.0",
+    "react-native-enriched-markdown": "1.2.0",
     "react-native-error-boundary": "3.1.0",
     "react-native-file-viewer": "2.1.5",
     "react-native-fs": "2.20.0",
@@ -136,7 +138,7 @@
     "react-native-image-pan-zoom": "2.1.12",
     "react-native-image-picker": "8.2.1",
     "react-native-keyboard-avoiding-scroll-view": "1.0.1",
-    "react-native-keyboard-controller": "1.21.11",
+    "react-native-keyboard-controller": "1.22.4",
     "react-native-layout-debug": "1.1.1",
     "react-native-localize": "3.7.0",
     "react-native-logs": "5.6.0",
@@ -181,7 +183,8 @@
     "ts-polyfill": "3.8.2",
     "unorm": "1.6.0",
     "whatwg-fetch": "3.6.20",
-    "yargs": "18.0.0"
+    "yargs": "18.0.0",
+    "zustand": "5.0.15"
   },
   "devDependencies": {
     "@babel/core": "7.29.7",
@@ -297,6 +300,11 @@
       "prettier --write",
       "eslint --fix"
     ]
+  },
+  "enriched-markdown": {
+    "enableCodeHighlight": false,
+    "enableMath": true,
+    "enableVideo": false
   },
   "ode": {
     "override": {
