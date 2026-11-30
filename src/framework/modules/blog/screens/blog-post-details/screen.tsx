@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Alert, FlatListProps } from 'react-native';
 
+import { CommonActions } from '@react-navigation/native';
 import { connect, useDispatch } from 'react-redux';
 import { ThunkDispatch } from 'redux-thunk';
 
@@ -9,7 +10,7 @@ import { screenOptions } from '~/app/navigation/util';
 import { IGlobalState } from '~/app/store';
 import { BottomButtonSheet } from '~/framework/components/BottomButtonSheet';
 import { BottomSheet } from '~/framework/components/BottomSheet';
-import { deleteAction } from '~/framework/components/menus/actions';
+import { deleteAction, MenuAction } from '~/framework/components/menus/actions';
 import PopupMenu from '~/framework/components/menus/popup';
 import { NavBarAction } from '~/framework/components/navigation';
 import { SmallBoldText } from '~/framework/components/text';
@@ -23,6 +24,7 @@ import {
   deleteBlogPostAction,
   deleteBlogPostCommentAction,
   getBlogPostDetailsAction,
+  pinBlogPostAction,
   publishBlogPostAction,
   publishBlogPostCommentAction,
   updateBlogPostCommentAction,
@@ -40,6 +42,23 @@ import { resourceHasRight } from '~/framework/util/resourceRights';
 import styles from './styles';
 import { BlogPostDetailsScreenEventProps, BlogPostDetailsScreenProps } from './types';
 
+const PIN_ACTION_CONFIG = {
+  pin: {
+    confirm: 'blog-postdetails-pin-confirm',
+    confirmStyle: 'default',
+    icon: { android: 'ic_pin', ios: 'pin' },
+    text: 'blog-postdetails-pin-text',
+    title: 'blog-postdetails-pin',
+  },
+  unpin: {
+    confirm: 'blog-postdetails-unpin-confirm',
+    confirmStyle: 'destructive',
+    icon: { android: 'ic_pin_off', ios: 'pin.slash' },
+    text: 'blog-postdetails-unpin-text',
+    title: 'blog-postdetails-unpin',
+  },
+} as const;
+
 export const BlogPostDetailsScreenOptions = screenOptions(() => ({ title: '' }));
 
 const BlogPostDetailsScreenLoaded = withSession<
@@ -54,6 +73,7 @@ const BlogPostDetailsScreenLoaded = withSession<
   handleDeleteBlogPost,
   handleDeleteBlogPostComment,
   handleGetBlogPostDetails,
+  handlePinBlogPost,
   handlePublishBlogPost,
   handlePublishBlogPostComment,
   handleUpdateBlogPostComment,
@@ -86,6 +106,20 @@ const BlogPostDetailsScreenLoaded = withSession<
       Alert.alert(I18n.get('blog-postdetails-error-title'), I18n.get('blog-postdetails-error-text'));
     }
   }, [blogId, handleDeleteBlogPost, navigation, postId]);
+
+  const pinPost = React.useCallback(async () => {
+    const pinned = !postData.pinned;
+    try {
+      await handlePinBlogPost({ blogId, postId }, pinned);
+      await refresh();
+      const listRoute = navigation.getState().routes.find(r => r.name === blogRouteNames.blogPostList);
+      if (listRoute) navigation.dispatch({ ...CommonActions.setParams({ forceReload: true }), source: listRoute.key });
+      Toast.showSuccess(I18n.get(pinned ? 'blog-postdetails-pin-success' : 'blog-postdetails-unpin-success'));
+    } catch (e) {
+      console.error('Error while pinning blog post', e);
+      Toast.showError(I18n.get('blog-postdetails-error-text'));
+    }
+  }, [blogId, handlePinBlogPost, navigation, postData.pinned, postId, refresh]);
 
   const submitComment = React.useCallback<NonNullable<CommentsTreeProps['onSubmit']>>(
     async (comment, replyTo) => {
@@ -129,6 +163,29 @@ const BlogPostDetailsScreenLoaded = withSession<
 
   // Navbar actions
   React.useEffect(() => {
+    const canPin = !!blogData && !!postData && hasPermissionManager(blogData, session) && postData.state === 'PUBLISHED';
+    const pinConfig = postData?.pinned ? PIN_ACTION_CONFIG.unpin : PIN_ACTION_CONFIG.pin;
+    const pinActions: MenuAction[] = canPin
+      ? [
+          {
+            action: () =>
+              Alert.alert(I18n.get(pinConfig.title), I18n.get(pinConfig.text), [
+                {
+                  style: 'default',
+                  text: I18n.get('common-cancel'),
+                },
+                {
+                  isPreferred: !postData.pinned,
+                  onPress: pinPost,
+                  style: pinConfig.confirmStyle,
+                  text: I18n.get(pinConfig.confirm),
+                },
+              ]),
+            icon: pinConfig.icon,
+            title: I18n.get(pinConfig.title),
+          },
+        ]
+      : [];
     const menuData =
       blogData && postData && (hasPermissionManager(blogData, session) || postData.author.userId === session.user.id)
         ? [
@@ -145,8 +202,9 @@ const BlogPostDetailsScreenLoaded = withSession<
                 android: 'ic_edit',
                 ios: 'pencil',
               },
-              title: I18n.get('common-edit'),
+              title: I18n.get('blog-postdetails-edit'),
             },
+            ...pinActions,
             deleteAction({
               action: () => {
                 Alert.alert(I18n.get('blog-postdetails-deletion-title'), I18n.get('blog-postdetails-deletion-text'), [
@@ -161,6 +219,7 @@ const BlogPostDetailsScreenLoaded = withSession<
                   },
                 ]);
               },
+              title: I18n.get('blog-postdetails-delete'),
             }),
           ]
         : [];
@@ -169,16 +228,15 @@ const BlogPostDetailsScreenLoaded = withSession<
       title: postData?.title,
       ...(menuData.length
         ? {
-            headerRight: () =>
-              menuData.length > 0 ? (
-                <PopupMenu actions={menuData}>
-                  <NavBarAction icon="ui-options" />
-                </PopupMenu>
-              ) : undefined,
+            headerRight: () => (
+              <PopupMenu actions={menuData}>
+                <NavBarAction icon="ui-options" />
+              </PopupMenu>
+            ),
           }
         : undefined),
     });
-  }, [blogData, postData, deletePost, navigation, session]);
+  }, [blogData, postData, deletePost, pinPost, navigation, session]);
 
   const publishPost = React.useCallback(async () => {
     try {
@@ -250,6 +308,11 @@ const mapDispatchToProps: (
 
   handleGetBlogPostDetails: async (blogPostId: { blogId: string; postId: string }, blogPostState?: string) => {
     return (await dispatch(getBlogPostDetailsAction(blogPostId, blogPostState))) as unknown as BlogPostWithAudience | undefined;
+  },
+
+  // TS BUG: dispatch mishandled
+  handlePinBlogPost: async (blogPostId: { blogId: string; postId: string }, pinned: boolean) => {
+    await dispatch(pinBlogPostAction(blogPostId, pinned));
   },
 
   // TS BUG: dispatch mishandled
