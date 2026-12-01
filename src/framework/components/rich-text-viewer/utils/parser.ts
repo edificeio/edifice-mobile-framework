@@ -9,7 +9,7 @@ import {
   RichContentPaneType,
   RichContentSegment,
   RichContentSegmentType,
-} from '~/framework/components/inputs/rich-text/native-viewer/types';
+} from '~/framework/components/rich-text-viewer/types';
 import { computeVideoThumbnail } from '~/framework/modules/workspace/service';
 import { extractVideoResolution } from '~/framework/util/htmlParser/content';
 

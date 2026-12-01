@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { I18n } from '~/app/i18n';
 import { ContentCardHeader, ContentCardIcon } from '~/framework/components/card';
-import { RichEditorViewer } from '~/framework/components/inputs/rich-text';
+import { RichTextViewer } from '~/framework/components/rich-text-viewer';
 import { HeadingSText, SmallBoldText } from '~/framework/components/text';
 import Audience from '~/framework/modules/audience/components';
 import { AuthActiveAccount } from '~/framework/modules/auth/model';
@@ -16,15 +16,14 @@ interface BlogPostDetailsProps {
   blog: Blog;
   post: BlogPostWithAudience;
   session: AuthActiveAccount;
-  onReady?: () => void;
 }
 
 export function BlogPostDetails(props: BlogPostDetailsProps) {
-  const { blog, onReady, post, session } = props;
+  const { blog, post, session } = props;
 
   const richContent = React.useMemo(() => {
-    return <RichEditorViewer content={post.content} onLoad={onReady} />;
-  }, [post.content, onReady]);
+    return <RichTextViewer content={post.content} />;
+  }, [post.content]);
 
   const totalComments = React.useMemo(() => countComments(post), [post]);
 

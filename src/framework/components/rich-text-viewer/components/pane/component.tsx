@@ -2,8 +2,8 @@ import * as React from 'react';
 import { View } from 'react-native';
 
 import { UI_SIZES } from '~/framework/components/constants';
-import { RichContentPaneType } from '~/framework/components/inputs/rich-text/native-viewer/types';
 import { Svg, SvgIconName } from '~/framework/components/picture';
+import { RichContentPaneType } from '~/framework/components/rich-text-viewer/types';
 
 import styles, { getPaneStyle, PANE_COLORS } from './styles';
 import { PaneProps } from './types';
