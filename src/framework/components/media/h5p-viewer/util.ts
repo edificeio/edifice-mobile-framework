@@ -12,9 +12,17 @@ export const H5P_ACTIVITY_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-
 export const isH5PActivityId = (value: unknown): value is string =>
   typeof value === 'string' && H5P_ACTIVITY_ID_PATTERN.test(value);
 
-/** Standalone page of an activity on the platform. */
-export const H5P_EMBED_PATH = '/h5p/embed/';
+/**
+ * Standalone page of an activity on the platform, served by the Exercices service.
+ * The app opens it with the queryparam_token of the session, that the server swaps for the session cookies
+ * before redirecting to the same URL without it.
+ */
+export const H5P_EMBED_PATH = '/exercices/embed/';
 
+/**
+ * The id is encoded, so the URL stays on the platform whatever the value: it can name neither another host,
+ * nor a query, nor a fragment. Check the id with `isH5PActivityId` first, so that it also stays on the embed page.
+ */
 export const h5pEmbedPath = (activityId: string) => `${H5P_EMBED_PATH}${encodeURIComponent(activityId)}`;
 
 /** Frames of an H5P preview: the embed page of the platform, then the about:blank frame where H5P plays the activity. */
