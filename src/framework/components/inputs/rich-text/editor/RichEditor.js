@@ -4,7 +4,7 @@ import { Keyboard, Platform, StyleSheet, TextInput, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 
 import theme from '~/app/theme';
-import { isH5PContentId, isH5PPreviewFrameUrl } from '~/framework/components/media/h5p-viewer/util';
+import { isH5PActivityId, isH5PPreviewFrameUrl } from '~/framework/components/media/h5p-viewer/util';
 import { getSession } from '~/framework/modules/auth/redux/reducer';
 import { ModalsRouteNames } from '~/framework/navigation/modals';
 import { openUrl } from '~/framework/util/linking';
@@ -196,10 +196,10 @@ export default class RichEditor extends Component {
     }
   }
 
-  _onH5PTouched(contentId) {
+  _onH5PTouched(activityId) {
     const { disabled } = this.props;
-    if (disabled && isH5PContentId(contentId)) {
-      this.props.navigation?.navigate(ModalsRouteNames.H5PViewer, { contentId });
+    if (disabled && isH5PActivityId(activityId)) {
+      this.props.navigation?.navigate(ModalsRouteNames.H5PViewer, { activityId });
     }
   }
 

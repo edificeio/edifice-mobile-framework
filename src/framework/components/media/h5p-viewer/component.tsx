@@ -36,8 +36,8 @@ export default function H5PViewerScreen({ navigation, route }: H5PViewerScreenPr
       contentInsets={contentInsets}
       navigation={navigation}
       source={React.useMemo(
-        () => platformURISource(session.platform, toURISource<WebViewSourceUri>(h5pEmbedPath(route.params.contentId))),
-        [route.params.contentId, session.platform],
+        () => platformURISource(session.platform, toURISource<WebViewSourceUri>(h5pEmbedPath(route.params.activityId))),
+        [route.params.activityId, session.platform],
       )}
     />
   );
