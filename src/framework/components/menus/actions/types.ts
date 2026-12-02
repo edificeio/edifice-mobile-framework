@@ -13,6 +13,8 @@ export type DocumentPicked = Required<Pick<DocumentPickerResponse, 'uri'>> & {
 };
 
 export interface MenuAction {
+  // Shows the action as the selected one (a check mark), for menus that pick a value.
+  checked?: boolean;
   disabled?: boolean;
   title: string;
   action: () => void;

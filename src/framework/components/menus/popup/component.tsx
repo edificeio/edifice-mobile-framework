@@ -22,6 +22,7 @@ const PopupMenu = (props: React.PropsWithChildren<MenuProps>) => {
       id: id.toString(),
       image: action.icon ? action.icon[Platform.OS] : '',
       imageColor: action.destructive ? ICON_COLOR_DESTRUCTIVE : ICON_COLOR,
+      state: action.checked ? ('on' as const) : undefined,
       title: action.title,
     };
   });
