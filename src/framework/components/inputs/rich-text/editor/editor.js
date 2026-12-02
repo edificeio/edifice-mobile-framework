@@ -5,12 +5,7 @@ import RNFS from 'react-native-fs';
 import { I18n } from '~/app/i18n';
 import theme from '~/app/theme';
 import { getScaleFontSize, getScaleWidth, UI_SIZES } from '~/framework/components/constants';
-import {
-  H5P_ACTIVITY_ID_ATTRIBUTE,
-  H5P_ACTIVITY_ID_PATTERN,
-  H5P_BLOCK_SELECTOR,
-  H5P_EMBED_PATH,
-} from '~/framework/components/media/h5p-viewer/util';
+import { H5P_ACTIVITY_ID_ATTRIBUTE, H5P_BLOCK_SELECTOR } from '~/framework/components/media/h5p-viewer/util';
 import { TextSizeStyle } from '~/framework/components/text';
 import { getSession } from '~/framework/modules/auth/redux/reducer';
 
@@ -181,14 +176,10 @@ function createHTML(options = {}) {
         .conversation-history > div {margin-left: 10px; padding-left: 10px; border-left: 1px ridge #C7C7C7;}
         .pell-content p { margin: 0; }
         .pell-content p:empty::before { content: "\\200B"; }
-        ${H5P_BLOCK_SELECTOR} {position: relative; display: flex; align-items: center; min-height: ${playIconSize + UI_SIZES.spacing.small * 2}px; margin: ${UI_SIZES.spacing.minor}px 0; padding: ${UI_SIZES.spacing.small}px; padding-left: ${playIconSize + UI_SIZES.spacing.small * 2}px; background-color: ${theme.palette.grey.fog}; border: ${UI_SIZES.elements.border.thin}px solid ${theme.palette.grey.pearl}; border-radius: ${UI_SIZES.radius.newCard}px;}
+        ${H5P_BLOCK_SELECTOR} {position: relative; display: block; min-height: ${playIconSize + UI_SIZES.spacing.small * 2}px; margin: ${UI_SIZES.spacing.minor}px 0; padding: ${UI_SIZES.spacing.small}px; padding-left: ${playIconSize + UI_SIZES.spacing.small * 2}px; background-color: ${theme.palette.grey.fog}; border: ${UI_SIZES.elements.border.thin}px solid ${theme.palette.grey.pearl}; border-radius: ${UI_SIZES.radius.newCard}px;}
         ${H5P_BLOCK_SELECTOR}::before {content: ""; position: absolute; left: ${UI_SIZES.spacing.small}px; top: 50%; transform: translateY(-50%); background-image: url(${playIcon}); background-size: cover; background-repeat: no-repeat; height: ${playIconSize}px; width: ${playIconSize}px;}
         ${H5P_BLOCK_SELECTOR} a {display: flex; flex-direction: column; font-size: 0; line-height: 0; text-decoration: none;}
-        ${H5P_BLOCK_SELECTOR} {margin: ${UI_SIZES.spacing.minor}px 0; overflow: hidden; background-color: ${theme.palette.grey.fog}; border: ${UI_SIZES.elements.border.thin}px solid ${theme.palette.grey.pearl}; border-radius: ${UI_SIZES.radius.newCard}px;}
-        ${H5P_BLOCK_SELECTOR} iframe.h5p-preview {display: block; width: 100% !important; height: ${ui.h5pPreview.height}px !important; pointer-events: none !important; background-color: ${theme.palette.grey.white}; border-bottom: ${UI_SIZES.elements.border.thin}px solid ${theme.palette.grey.pearl};}
-        ${H5P_BLOCK_SELECTOR} a {display: flex; flex-direction: column; padding: ${UI_SIZES.spacing.minor}px ${UI_SIZES.spacing.small}px; font-size: 0; line-height: 0; text-decoration: none;}
         ${H5P_BLOCK_SELECTOR} a::before {content: ${JSON.stringify(I18n.get('h5p-activity-title'))}; color: ${theme.palette.grey.black}; font-weight: 700; font-size: ${TextSizeStyle.Medium.fontSize}px; line-height: ${TextSizeStyle.Medium.lineHeight}px;}
-        ${H5P_BLOCK_SELECTOR} iframe.h5p-preview + a::before {content: none;}
         ${H5P_BLOCK_SELECTOR} a::after {content: ${JSON.stringify(I18n.get('h5p-activity-start'))}; color: ${theme.palette.primary.regular}; font-size: ${TextSizeStyle.Normal.fontSize}px; line-height: ${TextSizeStyle.Normal.lineHeight}px;}
         #content>p:first-child { margin-block-start: 0;}
         #content>p:last-child { margin-block-end: 0;}
@@ -558,7 +549,7 @@ function createHTML(options = {}) {
                 }
             },
             content: {
-                setDisable: function(dis){ this.blur(); editor.content.contentEditable = !dis; Actions.FORMAT_H5P();},
+                setDisable: function(dis){ this.blur(); editor.content.contentEditable = !dis},
                 setHtml: function(html) {
                     editor.content.innerHTML = html;
                     Actions.content.init();
@@ -595,7 +586,6 @@ function createHTML(options = {}) {
                     Actions.FORMAT_AUDIOS();
                     Actions.FORMAT_IMAGES();
                     Actions.FORMAT_VIDEOS();
-                    Actions.FORMAT_H5P();
                     Actions.GET_MEDIAS_URLS();
                     Actions.GET_LINKS_URLS();
                     for (var t=0; t < 5; t=t+2) {
@@ -633,7 +623,6 @@ function createHTML(options = {}) {
                     Actions.FORMAT_AUDIOS();
                     Actions.FORMAT_IMAGES();
                     Actions.FORMAT_VIDEOS();
-                    Actions.FORMAT_H5P();
                     Actions.GET_MEDIAS_URLS();
                     Actions.GET_LINKS_URLS();
                     for (var t=0; t <= 10; t=t+2) {
@@ -727,29 +716,6 @@ function createHTML(options = {}) {
                     iframe.style.height = width * 10 / 16 + 'px';
                     setTimeout(() => { Actions.UPDATE_HEIGHT(); }, ${ui.insertElementTimeout});
                 }
-            },
-
-            FORMAT_H5P: function() {
-                // Previews in read mode only, so that the edited HTML stays the one of the web editor
-                var readOnly = editor.content.contentEditable === 'false';
-                var blocks = document.querySelectorAll(${JSON.stringify(H5P_BLOCK_SELECTOR)});
-                for (var i = 0; i < blocks.length; i++) {
-                    const block = blocks[i];
-                    const preview = block.querySelector('iframe.h5p-preview');
-                    const activityId = block.getAttribute(${JSON.stringify(H5P_ACTIVITY_ID_ATTRIBUTE)});
-                    if (!readOnly) {
-                        if (preview) preview.remove();
-                    } else if (!preview && ${H5P_ACTIVITY_ID_PATTERN}.test(activityId)) {
-                        const iframe = document.createElement('iframe');
-                        iframe.className = 'h5p-preview';
-                        iframe.setAttribute('src', ${JSON.stringify(H5P_EMBED_PATH)} + activityId);
-                        iframe.setAttribute('tabindex', '-1');
-                        iframe.setAttribute('scrolling', 'no');
-                        iframe.setAttribute('title', ${JSON.stringify(I18n.get('h5p-activity-title'))});
-                        block.insertBefore(iframe, block.firstChild);
-                    }
-                }
-                setTimeout(() => { Actions.UPDATE_HEIGHT(); }, ${ui.insertElementTimeout});
             },
 
             GET_MEDIAS_URLS: function() {

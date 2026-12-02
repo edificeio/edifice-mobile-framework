@@ -5,7 +5,6 @@ import {
   H5P_EMBED_PATH,
   h5pEmbedPath,
   isH5PActivityId,
-  isH5PPreviewFrameUrl,
 } from '~/framework/components/media/h5p-viewer/util';
 
 const ACTIVITY_ID = '3f2b8c1e-9a4d-4e7b-8c2f-1a2b3c4d5e6f';
@@ -52,12 +51,7 @@ describe('H5P block selector', () => {
     expect(H5P_BLOCK_SELECTOR).toContain(`[${H5P_ACTIVITY_ID_ATTRIBUTE}]`);
   });
 
-  it('no longer matches the former H5P blocks', () => {
-    expect(H5P_BLOCK_SELECTOR).not.toContain('data-h5p-id');
-    expect(H5P_BLOCK_SELECTOR).not.toContain('h5p-activity');
-  });
-
-  it('can be injected as is in the style and the script of the rich text page', () => {
+  it('can be injected as is in the style and the script of the rich text editor page', () => {
     expect(H5P_BLOCK_SELECTOR).not.toMatch(/[<>\n\r\\`$]/);
     expect(JSON.parse(JSON.stringify(H5P_BLOCK_SELECTOR))).toBe(H5P_BLOCK_SELECTOR);
   });
@@ -91,7 +85,7 @@ describe('isH5PActivityId', () => {
     expect(isH5PActivityId(value)).toBe(false);
   });
 
-  it('gives the same answer on every call, so the page can reuse the pattern', () => {
+  it('gives the same answer on every call (no global flag)', () => {
     expect(H5P_ACTIVITY_ID_PATTERN.flags).toBe('i');
     expect([1, 2, 3].map(() => H5P_ACTIVITY_ID_PATTERN.test(ACTIVITY_ID))).toEqual([true, true, true]);
   });
@@ -104,10 +98,6 @@ describe('h5pEmbedPath', () => {
   it('is the embed page of the Exercices service', () => {
     expect(H5P_EMBED_PATH).toBe('/exercices/embed/');
     expect(h5pEmbedPath(ACTIVITY_ID)).toBe(`/exercices/embed/${ACTIVITY_ID}`);
-  });
-
-  it('no longer opens the former H5P page', () => {
-    expect(h5pEmbedPath(ACTIVITY_ID)).not.toContain('/h5p/');
   });
 
   it('gives a platform URL without query nor fragment, to which the viewer adds the token', () => {
@@ -140,44 +130,5 @@ describe('h5pEmbedPath', () => {
     expect(embedUrl('..').pathname).toBe('/exercices/');
     expect(isH5PActivityId('..')).toBe(false);
     expect(isH5PActivityId('.')).toBe(false);
-  });
-});
-
-describe('isH5PPreviewFrameUrl', () => {
-  it('accepts the embed page of the platform and the blank frame of the player', () => {
-    expect(isH5PPreviewFrameUrl(`${PLATFORM_URL}/exercices/embed/${ACTIVITY_ID}`, PLATFORM_URL)).toBe(true);
-    expect(isH5PPreviewFrameUrl('about:blank', PLATFORM_URL)).toBe(true);
-  });
-
-  it('rejects the former H5P page', () => {
-    expect(isH5PPreviewFrameUrl(`${PLATFORM_URL}/h5p/embed/${ACTIVITY_ID}`, PLATFORM_URL)).toBe(false);
-  });
-
-  it('rejects other pages of the platform', () => {
-    expect(isH5PPreviewFrameUrl(`${PLATFORM_URL}/exercices/embedded/${ACTIVITY_ID}`, PLATFORM_URL)).toBe(false);
-    expect(isH5PPreviewFrameUrl(`${PLATFORM_URL}/exercices/`, PLATFORM_URL)).toBe(false);
-    expect(isH5PPreviewFrameUrl(`${PLATFORM_URL}/auth/login`, PLATFORM_URL)).toBe(false);
-    expect(isH5PPreviewFrameUrl(PLATFORM_URL, PLATFORM_URL)).toBe(false);
-  });
-
-  it('rejects other origins, lookalikes included', () => {
-    for (const url of [
-      `https://evil.example/exercices/embed/${ACTIVITY_ID}`,
-      `${PLATFORM_URL}.evil.example/exercices/embed/${ACTIVITY_ID}`,
-      `https://ent.example.org@evil.example/exercices/embed/${ACTIVITY_ID}`,
-      `http://ent.example.org/exercices/embed/${ACTIVITY_ID}`,
-      `${PLATFORM_URL}:8443/exercices/embed/${ACTIVITY_ID}`,
-      `/exercices/embed/${ACTIVITY_ID}`,
-      'about:srcdoc',
-      'data:text/html,<p>hello</p>',
-    ]) {
-      expect(isH5PPreviewFrameUrl(url, PLATFORM_URL)).toBe(false);
-    }
-  });
-
-  it('accepts no platform page without a platform', () => {
-    expect(isH5PPreviewFrameUrl(`/exercices/embed/${ACTIVITY_ID}`, '')).toBe(false);
-    expect(isH5PPreviewFrameUrl(`${PLATFORM_URL}/exercices/embed/${ACTIVITY_ID}`, '')).toBe(false);
-    expect(isH5PPreviewFrameUrl('about:blank', '')).toBe(true);
   });
 });

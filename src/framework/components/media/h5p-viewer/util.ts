@@ -1,7 +1,8 @@
 /**
  * Activity block of a rich content, as written by the `h5p` node of the web editor:
  * `<div data-type="h5p" data-activity-id="…">`, which holds a fallback link to the embed page.
- * The rich text viewer injects these values in its page, so the page and the app read blocks the same way.
+ * The native viewer and the page of the rich text editor read blocks with these values.
+ * Neither shows a preview of the activity: its card opens the player.
  */
 export const H5P_BLOCK_SELECTOR = 'div[data-type="h5p"][data-activity-id]';
 export const H5P_ACTIVITY_ID_ATTRIBUTE = 'data-activity-id';
@@ -24,7 +25,3 @@ export const H5P_EMBED_PATH = '/exercices/embed/';
  * nor a query, nor a fragment. Check the id with `isH5PActivityId` first, so that it also stays on the embed page.
  */
 export const h5pEmbedPath = (activityId: string) => `${H5P_EMBED_PATH}${encodeURIComponent(activityId)}`;
-
-/** Frames of an H5P preview: the embed page of the platform, then the about:blank frame where H5P plays the activity. */
-export const isH5PPreviewFrameUrl = (url: string, platformUrl: string) =>
-  url === 'about:blank' || (!!platformUrl && url.startsWith(`${platformUrl}${H5P_EMBED_PATH}`));
