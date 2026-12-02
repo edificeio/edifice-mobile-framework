@@ -176,6 +176,10 @@ export interface ITheme {
     checkbox: ICheckboxColors;
     dayPicker?: {
       arrowTint?: ColorValue;
+      futureBorder?: ColorValue;
+      futureText?: ColorValue;
+      pastBorder?: ColorValue;
+      pastText?: ColorValue;
       selectedBackground: ColorValue;
       selectedBorder: ColorValue;
       todayBorder: ColorValue;
