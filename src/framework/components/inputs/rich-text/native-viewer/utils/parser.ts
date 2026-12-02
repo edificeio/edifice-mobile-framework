@@ -10,6 +10,7 @@ import {
   RichContentSegment,
   RichContentSegmentType,
 } from '~/framework/components/inputs/rich-text/native-viewer/types';
+import { H5P_ACTIVITY_ID_ATTRIBUTE, isH5PActivityId } from '~/framework/components/media/h5p-viewer/util';
 import { computeVideoThumbnail } from '~/framework/modules/workspace/service';
 import { extractVideoResolution } from '~/framework/util/htmlParser/content';
 
@@ -28,9 +29,12 @@ const MEDIA_CONTENT_REGEX = /<(?:audio|iframe|img|video)\b|class\s*=\s*["'][^"']
 const TABLE_CONTENT_REGEX = /<table\b/i;
 // Tiptap math nodes are empty tags that carry their formula in `data-latex`
 const EMPTY_SPAN_REGEX = /<span\b((?:[^>"']|"[^"]*"|'[^']*')*)>\s*<\/span\s*>/gi;
+// Activity block of the Exercices service: `<div data-type="h5p" data-activity-id="…">`
+const H5P_BLOCK_TYPE = 'h5p';
+const H5P_CONTENT_REGEX = /data-type\s*=\s*["']h5p["']/i;
 
 export const hasNonTextContent = (html: string): boolean =>
-  [MEDIA_CONTENT_REGEX, TABLE_CONTENT_REGEX, LATEX_CONTENT_REGEX].some(regex => regex.test(html));
+  [MEDIA_CONTENT_REGEX, TABLE_CONTENT_REGEX, LATEX_CONTENT_REGEX, H5P_CONTENT_REGEX].some(regex => regex.test(html));
 
 const WRAPPER_CLASSES: Record<string, RichContentSegmentType> = {
   'attachments': RichContentSegmentType.ATTACHMENTS,
@@ -60,6 +64,25 @@ const getPaneType = (tagName: string, attributes: Record<string, string>): RichC
   if (tagName !== 'div' || attributes['data-information-pane'] === undefined) return undefined;
   const type = attributes['data-type'];
   return PANE_TYPES.has(type) ? (type as RichContentPaneType) : RichContentPaneType.INFO;
+};
+
+/**
+ * Id of an activity block, undefined for any other tag. A block with an invalid id is not an activity:
+ * its content (the fallback link) is displayed as any other html.
+ */
+const getActivityId = (tagName: string, attributes: Record<string, string>): string | undefined => {
+  if (tagName !== 'div' || attributes['data-type'] !== H5P_BLOCK_TYPE) return undefined;
+  const activityId = decode(attributes[H5P_ACTIVITY_ID_ATTRIBUTE] ?? '');
+  return isH5PActivityId(activityId) ? activityId : undefined;
+};
+
+// Block rendered as a single segment read from its opening tag (formula, activity): its content is skipped
+const getAtomicSegment = (tagName: string, attributes: Record<string, string>): RichContentSegment | undefined => {
+  const latex = getBlockLatex(tagName, attributes);
+  if (latex) return { latex, type: RichContentSegmentType.LATEX };
+  const activityId = getActivityId(tagName, attributes);
+  if (activityId) return { activityId, type: RichContentSegmentType.H5P };
+  return undefined;
 };
 
 export const getAbsoluteUrl = (url: string, platformUrl?: string): string => {
@@ -190,8 +213,8 @@ const getAuthenticatedImage = (rawAttributes: string, platformUrl?: string): Ric
 
 // Elements to identify the currently open block to skip its content until its closing tag
 interface SplitState {
+  atomicBlock?: { depth: number; segment: RichContentSegment; start: number };
   html: string;
-  latexBlock?: { depth: number; latex: string; start: number };
   mediaBlock?: { depth: number; start: number; tagName: string; type: RichContentSegmentType };
   paneBlock?: { contentStart: number; depth: number; start: number; type: RichContentPaneType };
   tableBlock?: { contentStart: number; depth: number; start: number };
@@ -234,17 +257,17 @@ const handleTableTag = (state: SplitState, tableBlock: NonNullable<SplitState['t
   state.tableBlock = undefined;
 };
 
-const closeLatexBlockIfDone = (state: SplitState, latexBlock: NonNullable<SplitState['latexBlock']>, end: number) => {
-  if (latexBlock.depth !== 0) return;
-  state.segments.push({ latex: latexBlock.latex, type: RichContentSegmentType.LATEX });
+const closeAtomicBlockIfDone = (state: SplitState, atomicBlock: NonNullable<SplitState['atomicBlock']>, end: number) => {
+  if (atomicBlock.depth !== 0) return;
+  state.segments.push(atomicBlock.segment);
   state.textStart = end;
-  state.latexBlock = undefined;
+  state.atomicBlock = undefined;
 };
 
-// The formula is on the opening tag: the content of the block (if any) is skipped
-const handleLatexTag = (state: SplitState, latexBlock: NonNullable<SplitState['latexBlock']>, tag: ParsedTag) => {
-  if (tag.tagName === 'div' && !tag.isSelfClosing) latexBlock.depth += tag.isClosing ? -1 : 1;
-  closeLatexBlockIfDone(state, latexBlock, tag.end);
+// The segment is read from the opening tag: the content of the block (if any) is skipped
+const handleAtomicTag = (state: SplitState, atomicBlock: NonNullable<SplitState['atomicBlock']>, tag: ParsedTag) => {
+  if (tag.tagName === 'div' && !tag.isSelfClosing) atomicBlock.depth += tag.isClosing ? -1 : 1;
+  closeAtomicBlockIfDone(state, atomicBlock, tag.end);
 };
 
 const closeMediaBlockIfDone = (state: SplitState, mediaBlock: NonNullable<SplitState['mediaBlock']>, end: number) => {
@@ -272,12 +295,12 @@ const openTableBlock = (state: SplitState, tag: ParsedTag) => {
   state.tableBlock = { contentStart: tag.end, depth: 1, start: tag.start };
 };
 
-const openLatexBlock = (state: SplitState, tag: ParsedTag, latex: string) => {
+const openAtomicBlock = (state: SplitState, tag: ParsedTag, segment: RichContentSegment) => {
   flush(state, tag.start);
   state.topLevelDepth = 0;
-  const latexBlock = { depth: tag.isSelfClosing ? 0 : 1, latex, start: tag.start };
-  state.latexBlock = latexBlock;
-  closeLatexBlockIfDone(state, latexBlock, tag.end);
+  const atomicBlock = { depth: tag.isSelfClosing ? 0 : 1, segment, start: tag.start };
+  state.atomicBlock = atomicBlock;
+  closeAtomicBlockIfDone(state, atomicBlock, tag.end);
 };
 
 const openMediaBlock = (state: SplitState, tag: ParsedTag, type: RichContentSegmentType) => {
@@ -307,11 +330,11 @@ const handleBlockTag = (state: SplitState, tag: ParsedTag) => {
 const handleContentTag = (state: SplitState, tag: ParsedTag) => {
   const attributes = tag.isClosing ? undefined : getAttributes(tag.rawAttributes);
   const paneType = attributes && !tag.isSelfClosing ? getPaneType(tag.tagName, attributes) : undefined;
-  const mathLatex = attributes && !paneType ? getBlockLatex(tag.tagName, attributes) : undefined;
-  const mediaBlockType = attributes && !paneType && !mathLatex ? getMediaBlockType(tag.tagName, attributes) : undefined;
+  const atomicSegment = attributes && !paneType ? getAtomicSegment(tag.tagName, attributes) : undefined;
+  const mediaBlockType = attributes && !paneType && !atomicSegment ? getMediaBlockType(tag.tagName, attributes) : undefined;
   if (paneType) openPaneBlock(state, tag, paneType);
   else if (tag.tagName === 'table' && attributes && !tag.isSelfClosing) openTableBlock(state, tag);
-  else if (mathLatex) openLatexBlock(state, tag, mathLatex);
+  else if (atomicSegment) openAtomicBlock(state, tag, atomicSegment);
   else if (mediaBlockType) openMediaBlock(state, tag, mediaBlockType);
   else if (tag.tagName === 'img') handleImageTag(state, tag);
   else if (!tag.isSelfClosing && !VOID_TAGS.has(tag.tagName)) handleBlockTag(state, tag);
@@ -320,7 +343,7 @@ const handleContentTag = (state: SplitState, tag: ParsedTag) => {
 const handleTag = (state: SplitState, tag: ParsedTag) => {
   if (state.paneBlock) handlePaneTag(state, state.paneBlock, tag);
   else if (state.tableBlock) handleTableTag(state, state.tableBlock, tag);
-  else if (state.latexBlock) handleLatexTag(state, state.latexBlock, tag);
+  else if (state.atomicBlock) handleAtomicTag(state, state.atomicBlock, tag);
   else if (state.mediaBlock) handleMediaTag(state, state.mediaBlock, tag);
   else handleContentTag(state, tag);
 };
@@ -334,7 +357,7 @@ export const splitRichContent = (html: string, platformUrl?: string): RichConten
   const state: SplitState = { html, pendingHtml: '', pendingImages: [], platformUrl, segments: [], textStart: 0, topLevelDepth: 0 };
   for (const match of html.matchAll(TAG_REGEX)) handleTag(state, toParsedTag(match));
   if (state.mediaBlock) state.textStart = state.mediaBlock.start;
-  if (state.latexBlock) state.textStart = state.latexBlock.start;
+  if (state.atomicBlock) state.textStart = state.atomicBlock.start;
   if (state.paneBlock) state.textStart = state.paneBlock.start;
   if (state.tableBlock) state.textStart = state.tableBlock.start;
   flush(state, html.length);

@@ -13,6 +13,7 @@ import { openUrl } from '~/framework/util/linking';
 
 import LatexContent from './components/latex-content';
 import Pane from './components/pane';
+import ActivityPreview from './components/preview/activity';
 import AttachmentPreview from './components/preview/attachment';
 import ImagePreview from './components/preview/image';
 import MediaPreview from './components/preview/media';
@@ -64,6 +65,8 @@ const RichEditorNativeViewer = ({ content }: Readonly<RichEditorNativeViewerProp
         return segment.items.map(attachment => (
           <AttachmentPreview key={`${index}-${attachment.href}`} attachment={attachment} onPress={onOpenMedia} />
         ));
+      case RichContentSegmentType.H5P:
+        return <ActivityPreview key={index} activityId={segment.activityId} />;
       default:
         return <MediaPreview key={index} segment={segment} onOpenMedia={onOpenMedia} onOpenLink={onOpenLink} />;
     }
