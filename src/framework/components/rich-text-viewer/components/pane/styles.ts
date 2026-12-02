@@ -2,7 +2,7 @@ import { ColorValue, StyleSheet } from 'react-native';
 
 import theme from '~/app/theme';
 import { UI_SIZES } from '~/framework/components/constants';
-import { RichContentPaneType } from '~/framework/components/inputs/rich-text/native-viewer/types';
+import { RichContentPaneType } from '~/framework/components/rich-text-viewer/types';
 
 export const PANE_COLORS: Record<RichContentPaneType, { background: ColorValue; icon: ColorValue }> = {
   [RichContentPaneType.INFO]: { background: theme.palette.complementary.blue.pale, icon: theme.palette.complementary.blue.regular },

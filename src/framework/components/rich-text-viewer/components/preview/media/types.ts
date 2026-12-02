@@ -1,4 +1,4 @@
-import type { RichContentSegment, RichContentSegmentType } from '~/framework/components/inputs/rich-text/native-viewer/types';
+import type { RichContentSegment, RichContentSegmentType } from '~/framework/components/rich-text-viewer/types';
 
 export interface MediaPreviewProps {
   onOpenLink: (url: string) => void;

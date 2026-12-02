@@ -10,11 +10,11 @@ import { I18n } from '~/app/i18n';
 import theme from '~/app/theme';
 import SecondaryButton from '~/framework/components/buttons/secondary';
 import { getScaleHeight, UI_SIZES } from '~/framework/components/constants';
-import { RichEditorViewer } from '~/framework/components/inputs/rich-text';
 import { deleteAction } from '~/framework/components/menus/actions';
 import PopupMenu from '~/framework/components/menus/popup';
 import NavBarAction from '~/framework/components/navigation/navbar-action';
 import { Svg } from '~/framework/components/picture';
+import { RichTextViewer } from '~/framework/components/rich-text-viewer';
 import { HeadingSText, TextSizeStyle } from '~/framework/components/text';
 import Toast from '~/framework/components/toast';
 import { AuthActiveAccount } from '~/framework/modules/auth/model';
@@ -195,7 +195,7 @@ export class HomeworkTaskDetailsScreen extends React.PureComponent<IHomeworkTask
         </View>
         <ScrollView contentContainerStyle={styles.contentContainer}>
           {title && <HeadingSText>{title}</HeadingSText>}
-          {content && <RichEditorViewer content={content} />}
+          {content && <RichTextViewer content={content} />}
 
           {hasCheckHomeworkResourceRight ? (
             <View style={styles.checkboxButtonContainer}>

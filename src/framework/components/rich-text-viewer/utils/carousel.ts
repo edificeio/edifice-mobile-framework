@@ -3,7 +3,7 @@
  */
 import { decode } from 'html-entities';
 
-import { RichContentSegment, RichContentSegmentType } from '~/framework/components/inputs/rich-text/native-viewer/types';
+import { RichContentSegment, RichContentSegmentType } from '~/framework/components/rich-text-viewer/types';
 import { FileMedia, MediaType } from '~/framework/modules/media';
 
 import { getAbsoluteUrl } from './parser';

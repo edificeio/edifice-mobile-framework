@@ -1,7 +1,7 @@
 import * as React from 'react';
 
-import { RichContentSegmentType } from '~/framework/components/inputs/rich-text/native-viewer/types';
 import MediaButton from '~/framework/components/media/button';
+import { RichContentSegmentType } from '~/framework/components/rich-text-viewer/types';
 import { MediaType } from '~/framework/modules/media';
 
 import { MediaPreviewProps } from './types';

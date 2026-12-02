@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { useNavigation } from '@react-navigation/native';
 
-import { RichEditorViewer } from '~/framework/components/inputs/rich-text';
+import { RichTextViewer } from '~/framework/components/rich-text-viewer';
 import Audience from '~/framework/modules/audience/components';
 import { ANNOUNCEMENT_AUDIENCE_REFERER } from '~/framework/modules/communities/service/announcements';
 import { MediaGrid } from '~/framework/modules/media/components/grid';
@@ -15,7 +15,7 @@ const PostDetails = React.memo((props: Readonly<PostDetailsProps<number>>) => {
 
   const richContent = React.useMemo(() => {
     if (!content) return;
-    return <RichEditorViewer content={content} />;
+    return <RichTextViewer content={content} />;
   }, [content]);
 
   const referer = React.useMemo(() => ({ ...ANNOUNCEMENT_AUDIENCE_REFERER, resourceId: resourceId.toString() }), [resourceId]);

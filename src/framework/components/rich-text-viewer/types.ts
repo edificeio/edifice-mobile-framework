@@ -56,6 +56,6 @@ export enum RichContentPaneType {
   WARNING = 'warning',
 }
 
-export interface RichEditorNativeViewerProps {
+export interface RichTextViewerProps {
   content: string;
 }

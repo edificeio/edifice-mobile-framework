@@ -2,7 +2,7 @@ import { StyleSheet, ViewStyle } from 'react-native';
 
 import theme from '~/app/theme';
 import { UI_SIZES } from '~/framework/components/constants';
-import type { RichContentTableCell } from '~/framework/components/inputs/rich-text/native-viewer/types';
+import type { RichContentTableCell } from '~/framework/components/rich-text-viewer/types';
 
 // Used for the columns without a width in the html: about 2.5 columns visible on screen, the others are scrolled to
 export const DEFAULT_COLUMN_WIDTH = UI_SIZES.screen.width / 2.5;

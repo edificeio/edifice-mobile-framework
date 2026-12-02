@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { ScrollView, View } from 'react-native';
 
-import type { RichContentTableCell } from '~/framework/components/inputs/rich-text/native-viewer/types';
+import type { RichContentTableCell } from '~/framework/components/rich-text-viewer/types';
 
 import styles, { DEFAULT_COLUMN_WIDTH, getCellStyle } from './styles';
 import { TableProps } from './types';

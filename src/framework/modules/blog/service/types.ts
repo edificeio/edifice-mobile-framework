@@ -1,3 +1,5 @@
+import { Moment } from 'moment';
+
 export interface IEntcoreBlog {
   'allowReplies': boolean;
   '_id': string;
@@ -90,3 +92,24 @@ export interface BlogPostIdType {
 export interface BlogPostCommentIdType extends BlogPostIdType {
   commentId: string;
 }
+
+export interface BlogPostComment {
+  author: {
+    login: string;
+    userId: string;
+    username: string;
+  };
+  coauthor?: {
+    login: string;
+    userId: string;
+    username: string;
+  };
+  comment: string;
+  created: Moment;
+  id: string;
+  modified?: Moment;
+  state: string;
+  deleted?: boolean;
+}
+
+export type BlogPostComments = BlogPostComment[];

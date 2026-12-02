@@ -1,8 +1,8 @@
 {
   "WARNING": "¡¡¡ USED AND UPDATED BY prepare-build.js - DO NOT EDIT MANUALLY !!!",
-  "last": "2026-11-26 16:21:56",
-  "notes": "feat(component): PEDAGO-4532 laTeX content visualization\nfeat(editor-viewer): PEDAGO-4533, adding tables visualization\nfix(homework): PEDAGO-4508, synchronizing task statuses\nrelease: 1.17.10-peda.7(1171002)",
-  "version": "1.17.10-peda.8(1171003)",
+  "last": "2026-12-02 11:13:51",
+  "notes": "fix(media): PEDAGO-4568, keep image loaded when its source is rebuilt with the same content\nfix(notifications): PEDAGO-4565, comparing notification app names case-insensitively\nUpdated translations from Phrase (376)\nchore(i18n): add de && pt to phrase sync\nUpdated translations from Phrase (375)\nfix(blog): PEDAGO-4557, comments count\nrefactor(framework): PEDAGO-4519, replacing RichEditorViewer with RichTextViewer\nMerging dev/peda into dev/1.17.10",
+  "version": "1.17.10-rc.2(1171004)",
   "track": "1.17.10",
-  "order": "peda.8"
+  "order": "rc.2"
 }

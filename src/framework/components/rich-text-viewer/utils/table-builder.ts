@@ -2,11 +2,7 @@
  * Builds the `TABLE` segment of a table found by the parser: rows, cells (with colspan, rowspan and background color)
  * and column widths. Only table structure tags are read here.
  */
-import {
-  RichContentSegment,
-  RichContentSegmentType,
-  RichContentTableCell,
-} from '~/framework/components/inputs/rich-text/native-viewer/types';
+import { RichContentSegment, RichContentSegmentType, RichContentTableCell } from '~/framework/components/rich-text-viewer/types';
 
 import { getAttributes, getBackgroundColor, ParsedTag, TAG_REGEX, toParsedTag } from './html-tokenizer';
 

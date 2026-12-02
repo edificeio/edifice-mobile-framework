@@ -14,9 +14,8 @@ import { getStore, IGlobalState } from '~/app/store';
 import { SingleAvatar } from '~/framework/components/avatar';
 import { AvatarSizes } from '~/framework/components/avatar/styles';
 import GhostButton from '~/framework/components/buttons/ghost';
-import { RichEditorViewer } from '~/framework/components/inputs/rich-text/viewer';
-import { RichEditorViewerProps } from '~/framework/components/inputs/rich-text/viewer/types';
 import { BottomSheetModalMethods } from '~/framework/components/modals/bottom-sheet';
+import { RichTextViewer } from '~/framework/components/rich-text-viewer';
 import { BodyBoldText, HeadingMText, SmallText, TextSizeStyle } from '~/framework/components/text';
 import { ContentLoader, ContentLoaderProps } from '~/framework/hooks/loader';
 import { useAudience } from '~/framework/modules/audience';
@@ -97,12 +96,6 @@ const WikiReaderScreenPlaceholder = () => (
   </View>
 );
 
-const WikiReaderPlaceholderWithData = () => (
-  <View style={styles.loader}>
-    <WikiReaderContentPlaceholder />
-  </View>
-);
-
 const WikiPageNavigationWrapper = ({
   children,
   onGoToPage,
@@ -162,13 +155,11 @@ const WikiPageNavigationWrapper = ({
 
 const WikiReaderContent = ({
   onGoToPage,
-  onLoad,
   pageId,
   resourceId,
-}: Pick<WikiReaderScreen.NavParams, 'pageId' | 'resourceId'> &
-  Pick<RichEditorViewerProps, 'onLoad'> & {
-    onGoToPage: (id: WikiPage['id'], reverse?: boolean) => void;
-  }) => {
+}: Pick<WikiReaderScreen.NavParams, 'pageId' | 'resourceId'> & {
+  onGoToPage: (id: WikiPage['id'], reverse?: boolean) => void;
+}) => {
   const wiki = useSelector(selectors.wiki(resourceId))!;
   const page = useSelector(selectors.page(pageId));
 
@@ -182,7 +173,7 @@ const WikiReaderContent = ({
   return (
     <WikiPageNavigationWrapper wiki={wiki} page={page} onGoToPage={onGoToPage}>
       <View style={styles.content} testID="page-content">
-        <RichEditorViewer content={page.content} onLoad={onLoad} />
+        <RichTextViewer content={page.content} />
       </View>
       <View style={styles.bottomNavigation}>
         <GhostButton
@@ -228,18 +219,6 @@ export function WikiReaderScreenLoaded({
     },
     [navigation, resourceId],
   );
-  const [loaded, setLoaded] = React.useState(false);
-  const onLoad = React.useCallback(() => {
-    setLoaded(true);
-  }, []);
-  const renderPlaceholder = React.useCallback(
-    () => (
-      <WikiPageNavigationWrapper onGoToPage={switchToPage} page={page} wiki={wiki}>
-        <WikiReaderPlaceholderWithData />
-      </WikiPageNavigationWrapper>
-    ),
-    [page, switchToPage, wiki],
-  );
   const dispatch = useDispatch<ThunkDispatch<IGlobalState, any, WikiAction | WikiPageAction>>();
 
   const [autoScrollItem, setAutoScrollItem] = React.useState<ArrayElement<CommentsTreeProps['data']>['id'] | undefined>(undefined);
@@ -276,24 +255,19 @@ export function WikiReaderScreenLoaded({
   );
 
   return (
-    <>
-      <ResourceWithCommentsTemplate
-        navigation={navigation}
-        route={route}
-        canAddComment={canAddComment}
-        canAddReply
-        data={page.comments}
-        onSubmit={onSubmit}
-        onEdit={onEdit}
-        onDelete={onDelete}
-        focusItem={autoScrollItem}
-        refreshControl={refreshControl}
-        ListHeaderComponent={
-          <WikiReaderContent onGoToPage={switchToPage} pageId={pageId} resourceId={resourceId} onLoad={onLoad} />
-        }
-      />
-      {!loaded && <View style={styles.webViewPlaceholder}>{renderPlaceholder()}</View>}
-    </>
+    <ResourceWithCommentsTemplate
+      navigation={navigation}
+      route={route}
+      canAddComment={canAddComment}
+      canAddReply
+      data={page.comments}
+      onSubmit={onSubmit}
+      onEdit={onEdit}
+      onDelete={onDelete}
+      focusItem={autoScrollItem}
+      refreshControl={refreshControl}
+      ListHeaderComponent={<WikiReaderContent onGoToPage={switchToPage} pageId={pageId} resourceId={resourceId} />}
+    />
   );
 }
 
