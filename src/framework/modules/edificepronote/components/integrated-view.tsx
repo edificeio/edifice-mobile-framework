@@ -10,7 +10,7 @@ import { SmallText } from '~/framework/components/text';
 import { useIntegratedQuery } from '~/framework/modules/edificepronote/hooks/use-integrated-query';
 import { errorI18nKey } from '~/framework/modules/edificepronote/service/error';
 import { refreshMountedQueries } from '~/framework/modules/edificepronote/service/query-cache';
-import type { IntegratedAccount, IntegratedCapability, IntegratedMode } from '~/framework/modules/edificepronote/service/types';
+import type { IntegratedAccount, IntegratedCapability } from '~/framework/modules/edificepronote/service/types';
 
 import { EvaluationsTab } from './evaluations-tab';
 import { GradesTab } from './grades-tab';
@@ -52,7 +52,7 @@ const TABS: Record<IntegratedCapability, React.ComponentType<{ child: number }>>
 const resolveChild = (account: IntegratedAccount | undefined, requested: number) =>
   account?.children.length && !account.children.some(({ index }) => index === requested) ? account.children[0].index : requested;
 
-export const IntegratedView = ({ mode }: { mode: IntegratedMode | null }) => {
+export const IntegratedView = () => {
   const dispatch = useDispatch();
   const { data, error, isPending, refetch } = useIntegratedQuery('account');
   const [requestedChild, setRequestedChild] = React.useState(0);
@@ -84,7 +84,7 @@ export const IntegratedView = ({ mode }: { mode: IntegratedMode | null }) => {
       style={styles.page}
       contentContainerStyle={styles.content}
       refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />}>
-      <IntegratedHeader account={data} mode={mode} child={child} onChildSelect={setRequestedChild} />
+      <IntegratedHeader account={data} child={child} onChildSelect={setRequestedChild} />
       {isPending ? <IntegratedLoader /> : null}
       {error ? <IntegratedErrorState error={error} /> : null}
       {data && capabilities.length === 0 ? (

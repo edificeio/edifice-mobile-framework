@@ -1,6 +1,6 @@
 import type { IntegratedNotebook, IntegratedSubjectAverage } from '~/framework/modules/edificepronote/service/types';
 import { gradesBySubject, latestGrades } from '~/framework/modules/edificepronote/utils/grades';
-import { greetingName, missedMinutes, nextLesson, unjustifiedCount } from '~/framework/modules/edificepronote/utils/summary';
+import { missedMinutes, nextLesson, unjustifiedCount } from '~/framework/modules/edificepronote/utils/summary';
 import { grade, lesson } from '~/framework/modules/edificepronote/utils/test-fixtures';
 
 const average = (subject: string): IntegratedSubjectAverage => ({
@@ -74,16 +74,5 @@ describe('notebook counts', () => {
   it('adds the missed lesson time up', () => {
     expect(missedMinutes(notebook.absences)).toBe(180);
     expect(missedMinutes(notebook.absences, { unjustifiedOnly: true })).toBe(120);
-  });
-});
-
-describe('greetingName', () => {
-  it('keeps the given names of a "NOM Prénom" name', () => {
-    expect(greetingName('DUPONT Jean-Marc')).toBe('Jean-Marc');
-    expect(greetingName('DE LA FONTAINE Marie Anne')).toBe('Marie Anne');
-  });
-
-  it('keeps a name written in capitals only', () => {
-    expect(greetingName('MARTIN')).toBe('MARTIN');
   });
 });

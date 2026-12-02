@@ -10,28 +10,56 @@ import type { TimetableDay } from '~/framework/modules/edificepronote/utils/time
 
 import { sharedStyles } from './styles';
 
+const BUBBLE_SIZE = UI_SIZES.elements.icon.xlarge;
+const DOT_SIZE = UI_SIZES.spacing.tiny;
+
 const styles = StyleSheet.create({
-  day: {
+  bubble: {
     alignItems: 'center',
     borderColor: 'transparent',
-    borderRadius: UI_SIZES.radius.medium,
-    borderWidth: UI_SIZES.border.thin,
-    flex: 1,
-    paddingVertical: UI_SIZES.spacing.minor,
+    borderRadius: BUBBLE_SIZE / 2,
+    borderWidth: UI_SIZES.border.small,
+    height: BUBBLE_SIZE,
+    justifyContent: 'center',
+    width: BUBBLE_SIZE,
   },
-  selected: {
-    backgroundColor: theme.palette.primary.pale,
+  bubbleSelected: {
+    backgroundColor: theme.palette.primary.regular,
+    borderColor: theme.palette.primary.regular,
+  },
+  bubbleToday: {
+    borderColor: theme.palette.primary.regular,
+  },
+  day: {
+    alignItems: 'center',
+    flex: 1,
+    gap: UI_SIZES.spacing.tiny,
+  },
+  dot: {
+    backgroundColor: theme.palette.primary.regular,
+    borderRadius: DOT_SIZE / 2,
+    height: DOT_SIZE,
+    width: DOT_SIZE,
+  },
+  dotHidden: {
+    backgroundColor: 'transparent',
+  },
+  numberEmpty: {
+    color: theme.palette.grey.stone,
+  },
+  numberSelected: {
+    color: theme.ui.text.inverse,
+  },
+  numberToday: {
+    color: theme.palette.primary.regular,
   },
   strip: {
     flexDirection: 'row',
-    gap: UI_SIZES.spacing.tiny,
-    padding: UI_SIZES.spacing.tiny,
+    paddingHorizontal: UI_SIZES.spacing.tiny,
+    paddingVertical: UI_SIZES.spacing.small,
   },
-  today: {
-    borderColor: theme.palette.primary.regular,
-  },
-  withoutLessons: {
-    color: theme.palette.grey.stone,
+  weekdaySelected: {
+    color: theme.palette.primary.regular,
   },
 });
 
@@ -40,6 +68,12 @@ type DayButtonProps = {
   isSelected: boolean;
   isToday: boolean;
   onSelect: (key: string) => void;
+};
+
+const numberStyle = ({ hasLessons, isSelected, isToday }: { hasLessons: boolean; isSelected: boolean; isToday: boolean }) => {
+  if (isSelected) return styles.numberSelected;
+  if (isToday) return styles.numberToday;
+  return hasLessons ? undefined : styles.numberEmpty;
 };
 
 const DayButton = ({ day, isSelected, isToday, onSelect }: DayButtonProps) => {
@@ -55,9 +89,12 @@ const DayButton = ({ day, isSelected, isToday, onSelect }: DayButtonProps) => {
       accessibilityRole="button"
       accessibilityState={{ selected: isSelected }}
       onPress={handlePress}
-      style={[styles.day, isSelected ? styles.selected : undefined, isToday ? styles.today : undefined]}>
-      <CaptionText style={sharedStyles.muted}>{formatShortWeekday(day.date)}</CaptionText>
-      <BodyBoldText style={hasLessons ? undefined : styles.withoutLessons}>{formatDayNumber(day.date)}</BodyBoldText>
+      style={styles.day}>
+      <CaptionText style={isSelected ? styles.weekdaySelected : sharedStyles.muted}>{formatShortWeekday(day.date)}</CaptionText>
+      <View style={[styles.bubble, isToday ? styles.bubbleToday : undefined, isSelected ? styles.bubbleSelected : undefined]}>
+        <BodyBoldText style={numberStyle({ hasLessons, isSelected, isToday })}>{formatDayNumber(day.date)}</BodyBoldText>
+      </View>
+      <View style={[styles.dot, hasLessons ? undefined : styles.dotHidden]} />
     </TouchableOpacity>
   );
 };

@@ -16,9 +16,3 @@ export const unjustifiedCount = (notebook: IntegratedNotebook) =>
 
 export const missedMinutes = (absences: IntegratedAbsence[], { unjustifiedOnly = false } = {}) =>
   absences.filter(({ justified }) => !unjustifiedOnly || !justified).reduce((total, absence) => total + absence.missedMinutes, 0);
-
-// PRONOTE writes names "NOM Prénom": the given names are the words not in capitals.
-export const greetingName = (name: string) => {
-  const givenNames = name.split(/\s+/).filter(word => word !== word.toUpperCase());
-  return givenNames.length > 0 ? givenNames.join(' ') : name;
-};

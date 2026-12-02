@@ -34,7 +34,7 @@ export default sessionScreen<Readonly<EdificePronoteHomeScreen.AllProps>>(functi
 
   return (
     <IntegratedProfileContext.Provider value={data.mode === 'demo' ? integratedProfileOf(session.user.type) : undefined}>
-      <IntegratedView mode={data.mode} />
+      <IntegratedView />
     </IntegratedProfileContext.Provider>
   );
 });

@@ -8,8 +8,8 @@ import type { IntegratedHomework } from '~/framework/modules/edificepronote/serv
 import { formatLongDay, groupByDay } from '~/framework/modules/edificepronote/utils/format';
 import { formatRelativeDay } from '~/framework/modules/edificepronote/utils/relative-day';
 
+import { FilterMenu } from './filter-menu';
 import { HomeworkItem } from './homework-item';
-import { IntegratedSegmented } from './integrated-segmented';
 import { SectionCard } from './section-card';
 import { SoftLabel } from './soft-label';
 import { sharedStyles } from './styles';
@@ -39,7 +39,7 @@ export const HomeworkTab = ({ child }: { child: number }) => {
 
   return (
     <View style={sharedStyles.stack}>
-      <IntegratedSegmented options={filterOptions} value={filter} onChange={setFilter} />
+      <FilterMenu options={filterOptions} value={filter} onChange={setFilter} />
       {weekNumber !== undefined ? (
         <WeekNav weekNumber={weekNumber} weekStart={data?.weekStart} isCurrentWeek={isCurrentWeek} onChange={changeWeek} />
       ) : null}
