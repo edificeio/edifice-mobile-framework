@@ -183,6 +183,7 @@ export interface ITheme {
     toggle: ISelectionColors;
     navigation: {
       navBar: {
+        actionTint?: ColorValue;
         tint: ColorValue;
         background: ColorValue;
       };
@@ -669,5 +670,9 @@ export function setThemeAfterLogin(structuresLevels?: number[]) {
   const levelIndex = themes.findIndex(t => t.level === resolveLevel(structuresLevels));
   setTheme(isValidThemeIndex(levelIndex) ? levelIndex : currentIndex);
 }
+
+export const navBarActionColor = (
+  currentTheme.ui.navigation.navBar.actionTint ?? currentTheme.ui.navigation.navBar.tint
+).toString();
 
 export default currentTheme;

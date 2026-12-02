@@ -15,7 +15,7 @@ import ErrorBoundary from 'react-native-error-boundary';
 import { initialWindowMetrics } from 'react-native-safe-area-context';
 import { StackPresentationTypes } from 'react-native-screens';
 
-import theme from '~/app/theme';
+import theme, { navBarActionColor } from '~/app/theme';
 import { getScaleWidth, UI_SIZES } from '~/framework/components/constants';
 import { BarBackground } from '~/framework/components/navigation';
 import ErrorScreenView from '~/framework/components/screen/error';
@@ -95,8 +95,9 @@ export const defaultScreenOptions = ({ theme: navTheme }) =>
       ),
       headerShadowVisible: false,
     }),
-    headerTintColor: navTheme.colors.text,
+    headerTintColor: navBarActionColor,
     headerTitleAlign: 'center',
+    headerTitleStyle: { color: navTheme.colors.text },
     statusBarStyle: theme.ui.navigation.statusBarStyle,
   }) satisfies NativeStackNavigatorProps['screenOptions'];
 
