@@ -175,6 +175,11 @@ export interface ITheme {
     };
     checkbox: ICheckboxColors;
     dayPicker?: {
+      arrowTint?: ColorValue;
+      futureBorder?: ColorValue;
+      futureText?: ColorValue;
+      pastBorder?: ColorValue;
+      pastText?: ColorValue;
       selectedBackground: ColorValue;
       selectedBorder: ColorValue;
       todayBorder: ColorValue;
@@ -183,6 +188,7 @@ export interface ITheme {
     toggle: ISelectionColors;
     navigation: {
       navBar: {
+        actionTint?: ColorValue;
         tint: ColorValue;
         background: ColorValue;
       };
@@ -669,5 +675,9 @@ export function setThemeAfterLogin(structuresLevels?: number[]) {
   const levelIndex = themes.findIndex(t => t.level === resolveLevel(structuresLevels));
   setTheme(isValidThemeIndex(levelIndex) ? levelIndex : currentIndex);
 }
+
+export const navBarActionColor = (
+  currentTheme.ui.navigation.navBar.actionTint ?? currentTheme.ui.navigation.navBar.tint
+).toString();
 
 export default currentTheme;

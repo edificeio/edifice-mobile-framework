@@ -21,6 +21,8 @@ import {
 import styles from './styles';
 import { DayPickerProps } from './types';
 
+const CHEVRON_COLOR = theme.ui.dayPicker?.arrowTint ?? theme.palette.grey.black;
+
 export const defaultSelectedDate = today().day() === 6 ? addTime(today(), 2, 'day') : addTime(today(), 1, 'day');
 
 const DayPicker = ({ initialSelectedDate = defaultSelectedDate, maximumWeeks = 8, onDateChange, style }: DayPickerProps) => {
@@ -79,7 +81,7 @@ const DayPicker = ({ initialSelectedDate = defaultSelectedDate, maximumWeeks = 8
       <View style={[styles.weekContainer, weekContainerStyle]}>
         <IconButton
           icon="ui-rafterLeft"
-          color={isPastDisabled ? theme.palette.grey.grey : theme.palette.grey.black}
+          color={isPastDisabled ? theme.palette.grey.grey : CHEVRON_COLOR}
           disabled={isPastDisabled}
           action={onSetPreviousWeek}
           hitSlop={CHEVRON_HIT_SLOP}
@@ -87,7 +89,7 @@ const DayPicker = ({ initialSelectedDate = defaultSelectedDate, maximumWeeks = 8
         <SmallText style={styles.week}>{displayWeekRange(startDate)}</SmallText>
         <IconButton
           icon="ui-rafterRight"
-          color={isFutureDisabled ? theme.palette.grey.grey : theme.palette.grey.black}
+          color={isFutureDisabled ? theme.palette.grey.grey : CHEVRON_COLOR}
           disabled={isFutureDisabled}
           action={onSetNextWeek}
           hitSlop={CHEVRON_HIT_SLOP}

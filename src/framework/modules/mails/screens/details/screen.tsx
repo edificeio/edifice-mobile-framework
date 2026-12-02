@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { connect } from 'react-redux';
 
 import { I18n } from '~/app/i18n';
-import theme from '~/app/theme';
+import theme, { navBarActionColor } from '~/app/theme';
 import AlertCard from '~/framework/components/alert';
 import { SingleAvatar } from '~/framework/components/avatar';
 import SecondaryButton from '~/framework/components/buttons/secondary';
@@ -510,7 +510,7 @@ const MailsDetailsScreen = (props: MailsDetailsScreenPrivateProps) => {
       headerLeft: () => (
         <HeaderBackButton
           labelVisible={false}
-          tintColor={theme.ui.navigation.navBar.tint.toString()}
+          tintColor={navBarActionColor}
           pressColor="transparent"
           onPress={() =>
             fromTimeline
