@@ -181,8 +181,6 @@ function createHTML(options = {}) {
         ${H5P_BLOCK_SELECTOR} a {display: flex; flex-direction: column; font-size: 0; line-height: 0; text-decoration: none;}
         ${H5P_BLOCK_SELECTOR} a::before {content: ${JSON.stringify(I18n.get('h5p-activity-title'))}; color: ${theme.palette.grey.black}; font-weight: 700; font-size: ${TextSizeStyle.Medium.fontSize}px; line-height: ${TextSizeStyle.Medium.lineHeight}px;}
         ${H5P_BLOCK_SELECTOR} a::after {content: ${JSON.stringify(I18n.get('h5p-activity-start'))}; color: ${theme.palette.primary.regular}; font-size: ${TextSizeStyle.Normal.fontSize}px; line-height: ${TextSizeStyle.Normal.lineHeight}px;}
-        #content>p:first-child { margin-block-start: 0;}
-        #content>p:last-child { margin-block-end: 0;}
         mark[data-color="transparent"] { background-color: transparent; }
     </style>
 
