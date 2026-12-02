@@ -2,7 +2,7 @@ import { getScaleWidth, UI_SIZES } from '~/framework/components/constants';
 import { TextFontStyle, TextSizeStyle } from '~/framework/components/text';
 
 /** Icon of the chip naming the app. */
-export const CHIP_ICON_SIZE = getScaleWidth(16);
+export const CHIP_ICON_SIZE = getScaleWidth(20);
 
 /** The message comes as html, with the name of the sender in bold. */
 export const MESSAGE_HTML_OPTIONS = {

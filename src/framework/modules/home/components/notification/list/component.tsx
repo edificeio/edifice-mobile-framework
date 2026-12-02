@@ -51,10 +51,8 @@ const NotificationList = ({
     [onPressItem],
   );
 
-  const loadingOrRefreshing = loading || refreshing;
-
   function renderListEmpty() {
-    if (loadingOrRefreshing) return <NotificationsPlaceholder preview={preview} />;
+    if (loading) return <NotificationsPlaceholder preview={preview} />;
     return <EmptyScreen svgImage="empty-timeline" title={I18n.get(emptyTextsI18n.title)} text={I18n.get(emptyTextsI18n.text)} />;
   }
 
@@ -67,14 +65,14 @@ const NotificationList = ({
     <SwipeableFlashList
       style={UI_STYLES.flex1}
       showsVerticalScrollIndicator={false}
-      scrollEnabled={!loadingOrRefreshing}
-      data={loadingOrRefreshing ? undefined : shownNotifications}
+      scrollEnabled={!loading}
+      data={loading ? undefined : shownNotifications}
       keyExtractor={keyExtractor}
       renderItem={renderItem}
       getSwipeActions={getSwipeActions}
       onSwipeActiveChange={onSwipeActiveChange}
-      ItemSeparatorComponent={loadingOrRefreshing ? undefined : renderSeparator}
-      contentContainerStyle={loadingOrRefreshing || shownNotifications.length ? UI_STYLES.flexGrow1 : UI_STYLES.flex1}
+      ItemSeparatorComponent={loading ? undefined : renderSeparator}
+      contentContainerStyle={loading || shownNotifications.length ? UI_STYLES.flexGrow1 : UI_STYLES.flex1}
       ListEmptyComponent={renderListEmpty()}
       ListFooterComponent={renderListFooter()}
       refreshControl={refreshControl}
