@@ -182,7 +182,6 @@ export interface ITheme {
     radio: ISelectionColors;
     toggle: ISelectionColors;
     navigation: {
-      line?: SvgIconName;
       navBar: {
         tint: ColorValue;
         background: ColorValue;

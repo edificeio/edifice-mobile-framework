@@ -37,9 +37,8 @@ const modalPresentations: (StackPresentationTypes | 'card')[] = [
   'transparentModal',
 ];
 
-export const hasNavigationLine = !!theme.ui.navigation.line;
-
-export const hasActiveTabHighlight = !!theme.ui.navigation.tabBar.highlight;
+export const hasNavigationLine = !theme.is1D;
+export const hasActiveTabHighlight = !theme.is1D && !!theme.ui.navigation.tabBar.highlight;
 
 // Height the system keeps for itself at the bottom of the screen, for its own bar. Read from the
 // same place as react-navigation, and not from `UI_SIZES.screen.bottomInset`, which reports 0 below
@@ -92,11 +91,7 @@ export const defaultScreenOptions = ({ theme: navTheme }) =>
     // painting the header itself so current behavior is preserved.
     ...(hasNavigationLine && {
       headerBackground: () => (
-        <BarBackground
-          backgroundColor={theme.ui.navigation.navBar.background}
-          barType="navBar"
-          lineImage={theme.ui.navigation.line}
-        />
+        <BarBackground backgroundColor={theme.ui.navigation.navBar.background} barType="navBar" lineImage="ui-navigation-line" />
       ),
       headerShadowVisible: false,
     }),
@@ -144,11 +139,7 @@ export const defaultTabOptions: BottomTabNavigatorProps['screenOptions'] = ({ na
     tabBarInactiveTintColor: theme.ui.navigation.tabBar.tintBlur.toString(),
     ...(hasNavigationLine && {
       tabBarBackground: () => (
-        <BarBackground
-          backgroundColor={theme.ui.navigation.tabBar.background}
-          barType="tabBar"
-          lineImage={theme.ui.navigation.line}
-        />
+        <BarBackground backgroundColor={theme.ui.navigation.tabBar.background} barType="tabBar" lineImage="ui-navigation-line" />
       ),
     }),
     tabBarStyle: [styles.tabBar, hasNavigationLine && styles.tabBarWithLine, getTabBarStyleForNavState(navigation.getState())],
