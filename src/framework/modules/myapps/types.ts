@@ -71,7 +71,7 @@ export interface AppsInfoState {
 
 export interface AppsInfoAggregated extends AppsInfo {
   category?: string;
-  color?: keyof typeof theme.palette.complementary;
+  color?: keyof typeof theme.palette.apps;
   help?: Record<string, string | null>;
   libraries?: string;
   testID: string;
