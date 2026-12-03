@@ -5,8 +5,8 @@
  * LogBox shows "Uncaught (in promise, id: N): TypeError: ..." without any stack trace.
  * This one prints the real stack, symbolicated by Metro when possible.
  *
- * Errors are only printed (`console.warn`) and never given to `ErrorUtils`: the global handler is replaced by Crashlytics,
- * which would turn a non-fatal rejection into a native crash.
+ * Errors are only printed (`console.warn`) and never given to `ErrorUtils`, so that a non-fatal rejection is not reported as a fatal error.
+ * (Crashlytics collection is disabled in debug via `crashlytics_debug_enabled` in `firebase.json`.)
  */
 
 interface StackFrame {

@@ -42,6 +42,5 @@ export function useAppStartup(dispatch: ThunkDispatch<any, any, any>) {
 export function AppStartupHandler() {
   useAppStartup(useDispatch());
   const isAppReady = useSelector(getAppStartupState).isReady;
-
   return isAppReady ? <AppNavigation /> : null;
 }

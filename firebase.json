@@ -8,7 +8,7 @@
     "app_check_token_auto_refresh": false,
 
     "crashlytics_ndk_enabled": true,
-    "crashlytics_debug_enabled": true,
+    "crashlytics_debug_enabled": false,
     "crashlytics_disable_auto_disabler": true,
     "crashlytics_auto_collection_enabled": true,
     "crashlytics_is_error_generation_on_js_crash_enabled": true,

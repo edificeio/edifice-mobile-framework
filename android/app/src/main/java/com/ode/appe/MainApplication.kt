@@ -25,19 +25,13 @@ class MainApplication : Application(), ReactApplication {
 
     override fun onCreate() {
         super.onCreate()
-        registerRichTextFonts()
-        loadReactNative(this)
-    }
-
-    // Fonts available in the web rich text editor (Tiptap), registered under their web names
-    // so that `font-family` styles in rich content resolve natively.
-    private fun registerRichTextFonts() {
         val fontManager = ReactFontManager.getInstance()
         fontManager.addCustomFont(this, "Ecriture A", R.font.ecriturea)
         fontManager.addCustomFont(this, "IBM Plex Mono", R.font.ibmplexmono)
         fontManager.addCustomFont(this, "Lora", R.font.lora)
         fontManager.addCustomFont(this, "Marelle", R.font.marelle)
         fontManager.addCustomFont(this, "OpenDyslexic", R.font.opendyslexic)
+        loadReactNative(this)
     }
 
     override fun onTrimMemory(level: Int) {
