@@ -30,7 +30,7 @@ export const baseStyles = StyleSheet.create({
     color: theme.palette.grey.graphite,
   },
   tileCaptionTextAvailable: {
-    color: theme.palette.primary.regular,
+    color: theme.palette.accent.regular,
   },
   tileCaptionTextUnavailable: {
     color: theme.palette.grey.graphite,
