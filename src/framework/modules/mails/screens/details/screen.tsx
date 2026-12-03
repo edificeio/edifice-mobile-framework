@@ -82,8 +82,13 @@ export const computeNavBar = ({
   }),
 });
 
+const getNotificationMailFolder = (mail: IMailsMailContent | undefined, currentUserId: string | undefined) => {
+  if (mail?.trashed) return MailsDefaultFolders.TRASH;
+  return mail?.from.id === currentUserId ? MailsDefaultFolders.OUTBOX : MailsDefaultFolders.INBOX;
+};
+
 const MailsDetailsScreen = (props: MailsDetailsScreenPrivateProps) => {
-  const { folders, fromFolder, fromTimeline, id } = props.route.params;
+  const { folders, fromFolder: fromFolderParam, fromTimeline, id } = props.route.params;
   const bottomSheetModalRef = React.useRef<BottomSheetModalMethods>(null);
   const [mail, setMail] = React.useState<IMailsMailContent>();
   const [mailContent, setMailContent] = React.useState<string>('');
@@ -95,6 +100,9 @@ const MailsDetailsScreen = (props: MailsDetailsScreenPrivateProps) => {
 
   const currentUserId =
     props.session && getMailCarbonioRight(props.session) ? defaultUserIdCarbonio(props.session) : props.session?.user.id;
+
+  // opened from a notification, the message lives in trash once deleted, in sent when i wrote it, in inbox otherwise
+  const fromFolder = fromFolderParam ?? getNotificationMailFolder(mail, currentUserId);
 
   const canRecall =
     currentUserId === mail?.from.id && !isDateOlderThan60Minutes(moment(mail?.date)) && getRecallMessageRight(props.session!);
@@ -509,7 +517,7 @@ const MailsDetailsScreen = (props: MailsDetailsScreenPrivateProps) => {
     props.navigation.setOptions({
       headerLeft: () => (
         <HeaderBackButton
-          labelVisible={false}
+          displayMode="minimal"
           tintColor={navBarActionColor}
           pressColor="transparent"
           onPress={() =>
