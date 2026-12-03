@@ -12,17 +12,10 @@
  * - the back button of Android, required (`onClose('back')`): `onRequestClose` of `Modal`, which Android needs.
  */
 import React from 'react';
-import { Modal, type ModalProps } from 'react-native';
+import { Modal } from 'react-native';
 
-import { useIsFocused } from './hooks/navigation';
-
-/** Why the modal asks to close: the back button of Android, or its screen lost the focus (then the modal is already hiding). */
-export type NativeModalCloseReason = 'back' | 'blur';
-
-export interface NativeModalProps extends Omit<ModalProps, 'onRequestClose'> {
-  /** The modal asks to close: the caller sets `visible` to `false`, at once for `blur`, after its own animations for `back` if any. */
-  onClose: (reason: NativeModalCloseReason) => void;
-}
+import type { NativeModalProps } from './types';
+import { useIsFocused } from '../../hooks/navigation';
 
 export function NativeModal({ onClose, visible = true, ...modalProps }: Readonly<NativeModalProps>) {
   const isFocused = useIsFocused();

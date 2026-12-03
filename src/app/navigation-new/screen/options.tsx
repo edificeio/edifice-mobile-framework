@@ -1,15 +1,25 @@
 import { Platform, StyleSheet, View } from 'react-native';
 
-import { BottomTabBarButtonProps, BottomTabNavigatorProps } from '@react-navigation/bottom-tabs';
-import { HeaderTitle, PlatformPressable } from '@react-navigation/elements';
-import { NativeStackNavigatorProps } from '@react-navigation/native-stack';
+import { BottomTabNavigationOptions } from '@react-navigation/bottom-tabs';
+import { HeaderTitle } from '@react-navigation/elements';
+import { NativeStackNavigationOptions, NativeStackNavigatorProps } from '@react-navigation/native-stack';
 
+import theme, { isLegacyTheme, navBarActionColor } from '~/app/theme';
 import { UI_SIZES } from '~/framework/components/constants';
+
+import { BarBackground } from '../components/bar-background';
+
+/*
+ * The navBar and the tabBar are drawn with a line (under the navBar, above the tabBar): `ui-navigation-line`, an image that the brand can
+ * override (`assets/images/navigation/navigation-line.svg` of its override).
+ * The legacy theme (`isLegacyTheme`) has no line: react-navigation paints its bars itself. Its options are overrides of the normal ones.
+ * The options of the tabBar are in `navigators/tabs.tsx` (`tabsOptions`).
+ */
 
 /**
  * All screens have these options
  */
-const commonScreenOptions: NativeStackNavigatorProps['screenOptions'] & BottomTabNavigatorProps['screenOptions'] = {};
+export const commonScreenOptions: NativeStackNavigationOptions & BottomTabNavigationOptions = {};
 
 /**
  * All stack navigator have these options
@@ -18,6 +28,20 @@ const commonStackOptions: NativeStackNavigatorProps['screenOptions'] = {
   ...commonScreenOptions,
   scrollEdgeEffects: { bottom: 'automatic', left: 'automatic', right: 'automatic', top: 'automatic' },
 };
+
+/** Background of the navBar, with the line under it (see `isLegacyTheme`). */
+const NavBarBackground = () => (
+  <BarBackground backgroundColor={theme.ui.navigation.navBar.background} barType="navBar" lineImage="ui-navigation-line" />
+);
+
+/**
+ * For a screen that draws its own content behind its navBar. Use them instead of `headerTransparent` alone: the background of the navBar
+ * (`headerBackground`, see `visibleStackScreenOptions`) would hide that content under an opaque bar.
+ */
+export const transparentHeaderOptions = {
+  headerBackground: undefined,
+  headerTransparent: true,
+} as const satisfies NativeStackNavigationOptions;
 
 /**
  * Every stack screen that **hides** navBar have these options
@@ -56,10 +80,15 @@ export const androidHeaderRightSpacerStyle = StyleSheet.create({
  */
 export const visibleStackScreenOptions: NativeStackNavigatorProps['screenOptions'] = {
   headerBackButtonDisplayMode: 'minimal',
+  headerBackground: !isLegacyTheme ? NavBarBackground : undefined,
+  headerShadowVisible: !isLegacyTheme ? false : true,
+  headerTintColor: navBarActionColor?.toString(), // @todo: this means overriding liquid glass buttons color. Is it ok ?
   headerTitleAlign: 'center',
+  headerTitleStyle: { color: theme.ui.navigation.navBar.tint?.toString() },
+  statusBarStyle: theme.ui.navigation.statusBarStyle,
   ...(Platform.OS === 'android' && {
     headerRight: () => <View style={androidHeaderRightSpacerStyle.default} />,
-    headerTitle: titleProps => <HeaderTitle {...titleProps} testID="header-title" />,
+    headerTitle: ({ children }) => <HeaderTitle testID="header-title">{children}</HeaderTitle>,
   }),
 };
 /**
@@ -76,23 +105,3 @@ export const tabStackOptions: NativeStackNavigatorProps['screenOptions'] = {
   ...commonStackOptions,
   ...visibleStackScreenOptions,
 };
-
-/**
- * Button of the tab bar without the ripple of Android: the default one (`PlatformPressable`) draws it with no option to remove it,
- * so its color is made transparent. It does nothing more than the default one (the tab press feedback is in the tab listeners).
- */
-const TabBarButton = (props: BottomTabBarButtonProps) => <PlatformPressable {...props} pressColor="transparent" />;
-
-export const tabsOptions: BottomTabNavigatorProps['screenOptions'] = ({ theme: navTheme }) => ({
-  ...commonScreenOptions,
-  freezeOnBlur: true,
-  headerShown: false,
-  lazy: true,
-  popToTopOnBlur: true,
-  tabBarButton: TabBarButton,
-  tabBarStyle: {
-    backgroundColor: navTheme.colors.background,
-    borderTopColor: navTheme.colors.border,
-    borderTopWidth: UI_SIZES.border.thin,
-  },
-});

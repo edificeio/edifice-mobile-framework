@@ -6,7 +6,7 @@
  * RootStack (all modules' modals) -> Tabs -> TabStack (all modules' screns)
  *
  * Entry point of the navigation: the modules import from `~/app/navigation-new`, never from a file of this folder. It re-exports
- * `types.ts`, `native-modal.tsx` and the index of each subfolder (which exports its whole folder), except `navigators/` and `theme.ts`.
+ * `types.ts` and the index of each subfolder (which exports its whole folder), except `navigators/` and `theme.ts`.
  * Inside this folder, files import each other directly (not through an index), so that the indexes don't make import cycles.
  *
  * `navigators/` must not be re-exported here: an `export *` is evaluated as soon as this file is (unlike an import used only inside a
@@ -33,9 +33,9 @@ import { TABS_SCREEN_NAME, useRootStackNavigation } from './navigators';
 import { navigationLightTheme } from './theme';
 
 export * from './types';
+export * from './components';
 export * from './header';
 export * from './hooks';
-export * from './native-modal';
 export * from './screen';
 
 export interface AppNavigationProps {

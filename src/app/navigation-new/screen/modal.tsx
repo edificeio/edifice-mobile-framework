@@ -3,7 +3,7 @@
  *
  * Tools for the screens presented as a modal (`defineModal`, `presentation` other than `card`): their default options and close
  * button (`modalOptions`, `modalCloseButtonOptions`), and whether a screen is in a modal (`useIsModal`, given by
- * `BaseStackScreenLayout`). A modal that is not a screen is a `NativeModal` (`../native-modal.tsx`); the sheets have their own tools
+ * `BaseStackScreenLayout`). A modal that is not a screen is a `NativeModal` (`../components/native-modal`); the sheets have their own tools
  * (`sheet.tsx`).
  */
 import React from 'react';

@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 
 import type { NativeStackNavigationOptions } from '@react-navigation/native-stack';
 
-import { headerAction, headerMenu, headerRightActions, menuAction } from '~/app/navigation-new';
+import { headerAction, headerMenu, headerRightActions, menuAction, transparentHeaderOptions } from '~/app/navigation-new';
 import theme from '~/app/theme';
 import { showPrivacyAlert } from '~/modules/media/privacy-alert';
 import { I18n } from '~/util/i18n';
@@ -14,10 +14,11 @@ const isAndroid = Platform.OS === 'android';
  * Declared by the screen, and given again when the header shows again after it was hidden.
  */
 export const getCarouselHeaderOptions = (): NativeStackNavigationOptions => ({
+  ...transparentHeaderOptions,
   headerBlurEffect: 'dark',
   headerShadowVisible: false,
   headerStyle: { backgroundColor: isAndroid ? theme.ui.shadowColorTransparent?.toString() : undefined },
-  headerTransparent: true,
+  headerTitleStyle: { color: theme.ui.text.inverse?.toString() },
   // The screen is dark: the header (Liquid Glass buttons) must be too, whatever the theme. Option added by our patch of `@react-navigation/native-stack`.
   headerUserInterfaceStyle: 'dark',
   scrollEdgeEffects: { bottom: 'hidden', left: 'hidden', right: 'hidden', top: 'hidden' },

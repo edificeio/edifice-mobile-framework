@@ -4,7 +4,7 @@ import deepmerge from 'deepmerge';
 import { TextFontStyle } from '~/framework/components/text';
 import { DeepPartial } from '~/util/types';
 
-import theme from '../theme';
+import theme, { navBarActionColor } from '../theme';
 
 export const navigationLightTheme: Theme = deepmerge<Theme, DeepPartial<Theme>>(DefaultTheme, {
   colors: {
@@ -15,16 +15,22 @@ export const navigationLightTheme: Theme = deepmerge<Theme, DeepPartial<Theme>>(
     border: theme.palette.grey.cloudy?.toString(),
 
     /** Header background */
-    card: theme.palette.primary.regular?.toString(),
+    card: theme.ui.navigation.navBar.background?.toString(),
 
     /** Notification badge on non-native tab bar */
     notification: theme.palette.primary.regular?.toString(),
 
-    /** Tint color for title, buttons (except liquid glass), and active tab icon & text */
-    primary: theme.ui.text.inverse?.toString(),
+    /**
+     * iOS: tint color for the buttons of the header (except liquid glass), see `navBarActionColor`.
+     * Active tab icon & text: the tabs give their own, see `tabs.tsx`.
+     */
+    primary: navBarActionColor?.toString(),
 
-    /** Tint color inactive tab icon & text */
-    text: theme.ui.text.inverse?.toString(),
+    /**
+     * Title of the header (both platforms), and the buttons of the header on Android unless `headerTintColor` is given
+     * (see `visibleStackScreenOptions`). Inactive tab icon & text: the tabs give their own, see `tabs.tsx`.
+     */
+    text: theme.ui.navigation.navBar.tint?.toString(),
   },
   dark: false,
   fonts: {

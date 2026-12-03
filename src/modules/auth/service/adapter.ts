@@ -62,6 +62,7 @@ export function formatSession(
     loginUsed,
     mobile: userPrivateData?.mobile,
     structures: formatStructuresWithClasses(userPrivateData?.structureNodes, userPublicInfo?.schools),
+    structuresLevels: userinfo.structuresLevels,
     type: parseAccountType(userinfo.type) as any, // Fixme: auth model types are broken
     uniqueId: userinfo.uniqueId,
     // ... Add here every user-related (not account-related!) information that must be kept into the session. Keep it minimal.

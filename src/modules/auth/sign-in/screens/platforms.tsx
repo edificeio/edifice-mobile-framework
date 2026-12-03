@@ -3,7 +3,7 @@ import React from 'react';
 import { StaticScreenProps } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { defineScreen, useIsModal } from '~/app/navigation-new';
+import { defineScreen, transparentHeaderOptions, useIsModal } from '~/app/navigation-new';
 import { getRouteForPlatformSelect, useSignInNavigation } from '~/modules/auth/sign-in/navigation';
 import AuthPlatformsScreenTemplate from '~/modules/auth/sign-in/templates/platforms';
 import { I18n } from '~/util/i18n';
@@ -40,8 +40,8 @@ AddAccountPlatformsScreen.displayName = 'AddAccountPlatformsScreen';
 
 export default defineScreen({
   options: () => ({
+    ...transparentHeaderOptions,
     headerTitle: () => '', // Hide header title but still have it defined (for back menu)
-    headerTransparent: true,
     title: I18n.get('auth-platformselect-welcome'),
   }),
   screen: AuthPlatformsScreen,

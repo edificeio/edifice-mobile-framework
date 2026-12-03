@@ -172,7 +172,7 @@ const SupportCreateTicketScreen = withSession<StaticScreenProps<undefined>>(func
                     style={[styles.textIconContainer, filesAdded && styles.textIconContainerSmallerMargin]}
                     testID="support-createticket-addfiles">
                     <SmallActionText style={styles.actionText}>{I18n.get('support-createticket-addfiles')}</SmallActionText>
-                    <Svg name="ui-attachment" width={18} height={18} fill={theme.palette.primary.regular} />
+                    <Svg name="ui-attachment" width={18} height={18} fill={theme.palette.accent.regular} />
                   </View>
                 </BottomMenu>
                 {attachments.map((attachment, index) => (

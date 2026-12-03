@@ -18,22 +18,33 @@ import { findMenuAction, toMenuViewActions } from './menu';
 import type { HeaderMenu } from './types';
 
 const styles = StyleSheet.create({
+  // iOS: a button drawn in React (when its icon is not a SF Symbol) has no minimum size, unlike the native items: it is given the height a finger needs
+  buttonIOS: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: UI_SIZES.navigation.headerButtonSizeIOS,
+  },
+
+  disabled: { opacity: UI_VALUES.opacity.half },
   // Android: the size of the native buttons
-  button: {
+  iconButtonAndroid: {
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: UI_SIZES.navigation.headerButtonSizeAndroid,
     minWidth: UI_SIZES.navigation.headerButtonSizeAndroid,
   },
-  disabled: { opacity: UI_VALUES.opacity.half },
   // Android: a text button has the side padding of the Material text buttons (12dp)
-  textButton: { paddingHorizontal: UI_SIZES.spacing.small },
+  textButtonAndroid: { paddingHorizontal: UI_SIZES.spacing.small },
 });
 
-/** Style of a button: the size of the native buttons on Android (iOS sizes the items itself), its padding when it shows text. */
+/**
+ * Style of a button: the size of the native buttons on Android, the height a finger needs on iOS (where it is only used for the buttons the
+ * native items can't draw), its padding when it shows text.
+ */
 const getButtonStyle = (isText: boolean, disabled: boolean | undefined) => [
-  Platform.OS === 'android' && styles.button,
-  Platform.OS === 'android' && isText && styles.textButton,
+  Platform.OS === 'ios' && styles.buttonIOS,
+  Platform.OS === 'android' && styles.iconButtonAndroid,
+  Platform.OS === 'android' && isText && styles.textButtonAndroid,
   disabled && styles.disabled,
 ];
 

@@ -15,6 +15,7 @@ export const styles = StyleSheet.create({
     paddingVertical: UI_SIZES.spacing.minor,
   },
   cancelTextStyle: {
+    color: theme.ui.button.content,
     fontWeight: 'bold',
     marginHorizontal: UI_SIZES.spacing.medium,
   },
@@ -28,14 +29,15 @@ export const styles = StyleSheet.create({
   },
   container: {
     alignItems: 'center',
-    backgroundColor: theme.palette.grey.fog,
-    borderBottomWidth: 1,
-    borderColor: theme.palette.grey.cloudy,
     justifyContent: 'center',
     paddingRight: UI_SIZES.spacing.small,
     paddingVertical: UI_SIZES.spacing.small,
   },
+  // The background is the one of the list, not of its content: it stays in place when the filters scroll
   list: {
+    backgroundColor: theme.palette.grey.fog,
+    borderBottomWidth: 1,
+    borderColor: theme.palette.grey.cloudy,
     flexGrow: 0,
     flexShrink: 0,
   },

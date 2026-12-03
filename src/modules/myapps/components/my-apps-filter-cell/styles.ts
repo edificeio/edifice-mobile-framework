@@ -23,7 +23,7 @@ export const styles = StyleSheet.create({
 
   // A thicker border, with less padding: the cell keeps its size when selected
   selected: {
-    backgroundColor: theme.palette.primary.regular,
+    backgroundColor: theme.ui.button.background,
     borderColor: theme.palette.primary.light,
     borderWidth: 2,
     paddingHorizontal: UI_SIZES.spacing.medium - 1,
@@ -35,7 +35,7 @@ export const styles = StyleSheet.create({
   },
 
   textSelected: {
-    color: theme.palette.grey.white,
+    color: theme.ui.button.contentOnFill,
   },
 
   textUnselected: {
@@ -43,6 +43,6 @@ export const styles = StyleSheet.create({
   },
 
   unselected: {
-    borderColor: theme.palette.primary.regular,
+    borderColor: theme.ui.button.background,
   },
 });

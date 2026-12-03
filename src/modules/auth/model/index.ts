@@ -137,6 +137,8 @@ interface AuthActiveUserInfoCommon extends UpdatableUserInfo {
   homePhone?: string;
   login: string; // May be same as loginUsed if real login was used to log in.
   structures?: UserStructureWithClasses[];
+  /** Levels of the structures of the user (`2` for the 2nd degree): they give the theme of the account when the user chose none. */
+  structuresLevels?: number[];
   uniqueId?: string;
   isAdml?: boolean;
 }

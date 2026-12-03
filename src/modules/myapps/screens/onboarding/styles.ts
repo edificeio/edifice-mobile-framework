@@ -5,7 +5,7 @@ import { getScaleHeight, getScaleWidth, UI_SIZES, UI_VALUES } from '~/framework/
 
 export const styles = StyleSheet.create({
   activeDot: {
-    backgroundColor: theme.palette.primary.regular,
+    backgroundColor: theme.ui.button.content,
   },
   // Behind the card: closes the onboarding when pressed, as `ModalBox` did
   backdrop: {
@@ -61,7 +61,7 @@ export const styles = StyleSheet.create({
     fontSize: getScaleWidth(14),
   },
   navButtonText: {
-    color: theme.palette.primary.regular,
+    color: theme.ui.button.content,
     flexShrink: 1,
     fontSize: getScaleWidth(14),
   },

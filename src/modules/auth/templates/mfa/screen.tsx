@@ -270,7 +270,7 @@ export const MFAScreenTemplate = React.memo(function ({
           </View>
           <View style={styles.feedbackContainer}>
             {isVerifyingActive ? (
-              <ActivityIndicator size="large" color={theme.palette.primary.regular} />
+              <ActivityIndicator size="large" color={theme.palette.accent.regular} />
             ) : isCodeStateDisplayed ? (
               <>
                 <Picture

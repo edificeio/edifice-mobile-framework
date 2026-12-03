@@ -110,7 +110,7 @@ class SignInWayfScreenTemplate extends React.Component<SignInWayfScreenTemplateP
         <View style={styles.container}>
           <PFLogo pf={appConf.assertPlatformOfName(this.props.platform)} />
           <SmallText style={styles.text}>{I18n.get('auth-wayf-loading-text')}</SmallText>
-          <ActivityIndicator size="large" color={theme.palette.primary.regular} />
+          <ActivityIndicator size="large" color={theme.palette.accent.regular} />
         </View>
       );
     },

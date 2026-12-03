@@ -145,7 +145,7 @@ function MyAppsOnboardingScreen({}: StaticScreenProps<undefined>) {
                 <BodyBoldText numberOfLines={1} ellipsizeMode="tail" style={styles.navButtonText}>
                   {I18n.get(isLast ? 'myapp-onboarding-complete' : 'myapp-onboarding-next')}
                 </BodyBoldText>
-                {!isLast && <Svg name="ui-chevron-right" width={14} height={14} fill={theme.palette.primary.regular} />}
+                {!isLast && <Svg name="ui-chevron-right" width={14} height={14} fill={theme.ui.button.content} />}
               </Pressable>
             </View>
           </View>

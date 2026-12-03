@@ -5,11 +5,10 @@ import theme from '~/app/theme';
 import { UI_SIZES, UI_STYLES } from '~/framework/components/constants';
 import { Icon, Svg } from '~/framework/components/picture';
 import { SmallText } from '~/framework/components/text';
+import { mimeCompare } from '~/framework/modules/media/mime';
 
 import styles from './styles';
 import { IAttachmentProps } from './types';
-
-import { mimeCompare } from '~/framework/modules/media/mime';
 
 const fileIconPatterns = [
   { icon: 'picture', pattern: 'image/*' },
@@ -37,9 +36,9 @@ export const Attachment = ({ name, onRemove, type, uploadSuccess = true }: IAtta
     <View style={styles.mainContainer}>
       <View style={styles.iconContainer}>
         {uploadSuccess ? (
-          <Icon name={iconName} size={24} color={theme.palette.primary.regular} />
+          <Icon name={iconName} size={24} color={theme.palette.accent.regular} />
         ) : (
-          <ActivityIndicator color={theme.palette.primary.regular} />
+          <ActivityIndicator color={theme.palette.accent.regular} />
         )}
       </View>
       <SmallText numberOfLines={1} ellipsizeMode="middle" style={UI_STYLES.flex1}>

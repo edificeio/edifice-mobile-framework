@@ -126,6 +126,11 @@ export const UI_SIZES = {
       large: 4,
       thin: 1,
     },
+
+    checkbox: {
+      default: { box: getScaleWidth(22), mark: getScaleWidth(19) },
+      small: { box: getScaleWidth(20), mark: getScaleWidth(17) },
+    },
     editor: {
       toolbarHeight: getScaleWidth(20) + 2 * getScaleWidth(8) + getScaleWidth(4) * 2,
     },
@@ -154,21 +159,39 @@ export const UI_SIZES = {
 
     navbarIconSize: 24,
     navbarMargin: 16,
+    radio: {
+      default: getScaleWidth(24),
+      small: getScaleWidth(22),
+    },
+    segmentedControl: {
+      // The width the design gives a segment, which it keeps unless the control is told to fill
+      // the width it is given.
+      segmentWidth: getScaleWidth(124),
+    },
 
     /**
      * @deprecated use useSafeAreaInsets instead
      */
 
     statusbarHeight: Platform.select({ default: 0, ios: 19 }),
+
     /**
      * @deprecated use useTabBarHeight instead
      */
     tabbarHeight: 56,
+
+    // Rounded background of the icon of the active tab (themes that declare `tabBar.highlight`)
+    tabBarHighlight: { height: getScaleWidth(28), width: getScaleWidth(36) },
     textFieldMaxHeight: 105,
     thumbnail: getScaleImageSize(150),
     thumbnailFetchSize: {
       medium: '150x150',
       small: '100x100',
+    },
+    toggle: {
+      height: getScaleWidth(22),
+      thumb: getScaleWidth(18),
+      width: getScaleWidth(39),
     },
     videoThumbnail: 200,
   },
@@ -198,6 +221,11 @@ export const UI_SIZES = {
      * on iOS, header buttons are natively sized.
      */
     headerButtonSizeAndroid: 48,
+    /**
+     * on iOS, the minimum height of a header button drawn in React (the native items have their own size): what a finger needs, not what
+     * the icon measures. Height only: widening the buttons would push them apart from each other.
+     */
+    headerButtonSizeIOS: 44,
   },
   radius: {
     big: getScaleWidth(32),
@@ -266,9 +294,28 @@ export const UI_VALUES = {
   },
 };
 
+export const UI_SHADOWS = {
+  card: [
+    {
+      blurRadius: 5,
+      color: 'rgba(0, 0, 0, 0.2)',
+      offsetX: 0,
+      offsetY: 2,
+    },
+  ],
+};
+
 export const genericHitSlop: Insets = {
   bottom: UI_SIZES.spacing.minor,
   left: UI_SIZES.spacing.minor,
   right: UI_SIZES.spacing.minor,
   top: UI_SIZES.spacing.minor,
+};
+
+// the chevrons are small icons: the generic slop leaves them below the 44pt a touch target should reach.
+export const CHEVRON_HIT_SLOP: Insets = {
+  bottom: UI_SIZES.spacing.medium,
+  left: UI_SIZES.spacing.medium,
+  right: UI_SIZES.spacing.medium,
+  top: UI_SIZES.spacing.medium,
 };

@@ -56,6 +56,8 @@ export namespace API {
     children?: { [userId: string]: { lastName: string; firstName: string } };
     birthDate?: string;
     federated?: boolean;
+    /** Levels of the structures of the user (`2` for the 2nd degree). */
+    structuresLevels?: number[];
   }
 
   /** `GET /directory/user/{id}` (private data of the user). */

@@ -4,7 +4,6 @@ import { LayoutChangeEvent, Platform, StyleSheet, TextInput, TouchableOpacity, V
 import { Moment } from 'moment';
 import { useSelector } from 'react-redux';
 
-import { I18n } from '~/util/i18n';
 import theme from '~/app/theme';
 import PrimaryButton from '~/framework/components/buttons/primary';
 import { UI_SIZES } from '~/framework/components/constants';
@@ -13,6 +12,7 @@ import { getSession } from '~/framework/modules/auth/redux/reducer';
 import { displayPastDate } from '~/framework/util/date';
 import { isEmpty } from '~/framework/util/object';
 import { SingleAvatar } from '~/ui/avatars/SingleAvatar';
+import { I18n } from '~/util/i18n';
 
 // TYPES ==========================================================================================
 
@@ -237,12 +237,10 @@ const CommentField = (props: CommentFieldProps, ref) => {
               </CaptionItalicText>
             </View>
           ) : null}
-          {
-            Platform.select({
-              android: textInputComponent,
-              ios: <View style={textInputStyle}>{textInputComponent}</View>,
-            })!
-          }
+          {Platform.select({
+            android: textInputComponent,
+            ios: <View style={textInputStyle}>{textInputComponent}</View>,
+          })!}
         </View>
         {!isIdleExistingComment ? (
           <View style={{ alignSelf: 'flex-end', marginLeft: UI_SIZES.spacing.minor }}>
@@ -261,7 +259,7 @@ const CommentField = (props: CommentFieldProps, ref) => {
         <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
           {props.onPublishComment ? (
             <TouchableOpacity onPress={() => editComment()}>
-              <SmallBoldText style={{ color: theme.palette.primary.regular }} testID="button-comment-edit">
+              <SmallBoldText style={{ color: theme.palette.accent.regular }} testID="button-comment-edit">
                 {I18n.get('commentfield-modify')}
               </SmallBoldText>
             </TouchableOpacity>
@@ -269,7 +267,7 @@ const CommentField = (props: CommentFieldProps, ref) => {
           {props.onDeleteComment ? (
             <TouchableOpacity onPress={() => deleteComment()}>
               <SmallBoldText
-                style={{ color: theme.palette.primary.regular, marginLeft: UI_SIZES.spacing.medium }}
+                style={{ color: theme.palette.accent.regular, marginLeft: UI_SIZES.spacing.medium }}
                 testID="button-comment-delete">
                 {I18n.get('common-delete')}
               </SmallBoldText>
@@ -280,7 +278,7 @@ const CommentField = (props: CommentFieldProps, ref) => {
         <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
           {props.onDeleteComment ? (
             <TouchableOpacity onPress={() => deleteComment()}>
-              <SmallBoldText style={{ color: theme.palette.primary.regular, marginLeft: UI_SIZES.spacing.medium }}>
+              <SmallBoldText style={{ color: theme.palette.accent.regular, marginLeft: UI_SIZES.spacing.medium }}>
                 {I18n.get('common-delete')}
               </SmallBoldText>
             </TouchableOpacity>

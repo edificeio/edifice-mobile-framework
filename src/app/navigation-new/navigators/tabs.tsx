@@ -5,28 +5,33 @@
  * TabNavigator is a direct child of the Root Stack, like modals.
  */
 import React from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import {
+  BottomTabBarButtonProps,
   BottomTabNavigationOptions,
   BottomTabNavigatorProps,
   createBottomTabNavigator,
   createBottomTabScreen,
 } from '@react-navigation/bottom-tabs';
+import { PlatformPressable } from '@react-navigation/elements';
 
 import { AllModulesStaticScreens, AnyTabModule, isModuleAvailableForUser, useModuleScreens, useTabModules } from '~/app/module';
-import theme from '~/app/theme';
+import theme, { isLegacyTheme } from '~/app/theme';
 import { UI_SIZES } from '~/framework/components/constants';
 import { Svg } from '~/framework/components/picture';
-import { CaptionText } from '~/framework/components/text';
+import { CaptionBoldText, CaptionText } from '~/framework/components/text';
 import Feedback from '~/framework/util/feedback/feedback';
 import { useSession } from '~/modules/auth/store/accounts';
 import { type EntAppDisplay, useModuleAppDisplay } from '~/modules/myapps/hooks';
 import { I18n } from '~/util/i18n';
 
 import { getTabScreenName, type TabScreenName } from './names';
+import styles from './styles';
 import { createTabStackNavigation } from './tab-stack';
+import { BarBackground } from '../components/bar-background';
 import { useConfirmChangeTab } from '../hooks/confirm-remove';
-import { tabsOptions } from '../screen/options';
+import { commonScreenOptions } from '../screen/options';
 
 /**
  * Label of the tab of a module: an arbitrary rule, kept here. In order:
@@ -43,13 +48,17 @@ export const getTabLabel = (tab: { labelI18n?: string } | undefined, appDisplay:
 /** Label of a tab: the translation of `entries.tab.labelI18n`, else the label of the app of the module, else its name (see `getTabLabel`). */
 function TabLabel({
   color,
+  focused,
   module,
 }: { module: AnyTabModule } & Parameters<Extract<BottomTabNavigationOptions['tabBarLabel'], Function>>[0]) {
   const label = getTabLabel(module.entries.tab, useModuleAppDisplay(module.name));
+  const style = React.useMemo(() => [styles.tabLabel, { color }], [color]);
+  // Legacy theme: the label of the active tab is not bold
+  const LabelText = focused && !isLegacyTheme ? CaptionBoldText : CaptionText;
   return (
-    <CaptionText numberOfLines={1} ellipsizeMode="middle" style={{ color, marginHorizontal: -UI_SIZES.spacing.minor }}>
+    <LabelText numberOfLines={1} ellipsizeMode="middle" style={style}>
       {label}
-    </CaptionText>
+    </LabelText>
   );
 }
 
@@ -61,7 +70,8 @@ function TabIcon({
   iconActive,
   iconInactive,
 }: Readonly<AnyTabModule['entries']['tab'] & Parameters<Extract<BottomTabNavigationOptions['tabBarIcon'], Function>>[0]>) {
-  return <Svg width={tabBarIconSize} height={tabBarIconSize} name={focused ? iconActive : iconInactive} fill={color} />;
+  const icon = <Svg width={tabBarIconSize} height={tabBarIconSize} name={focused ? iconActive : iconInactive} fill={color} />;
+  return <View style={focused ? [styles.tabIcon, styles.activeTabIcon] : styles.tabIcon}>{icon}</View>;
 }
 
 /**
@@ -79,15 +89,14 @@ const createTabRoute = (screens: AllModulesStaticScreens, module: AnyTabModule) 
   const useIsAvailable = () => useIsTabAvailable(module);
   return createBottomTabScreen({
     if: useIsAvailable,
+    // The colors of the tabs are the ones of the tab bar (`tabsOptions`)
     options: {
-      tabBarActiveTintColor: theme.palette.primary.regular!.toString(),
       tabBarButtonTestID: tabConfig.testId,
       tabBarIcon: props => <TabIcon {...props} {...tabConfig} />,
       tabBarIconStyle: {
         height: tabBarIconSize,
         width: tabBarIconSize,
       },
-      tabBarInactiveTintColor: theme.ui.text.light!.toString(),
       tabBarLabel: props => <TabLabel {...props} module={module} />,
     },
     screen: createTabStackNavigation(screens, tabConfig.route),
@@ -118,6 +127,53 @@ export const useModuleTabRoutes = (): AllModulesTabRoutes => {
     );
   }, [screens, tabModules]);
 };
+
+const tabBarStyles = StyleSheet.create({
+  // The button keeps the spacing of the design, the line (`UI_SIZES.border.small`) included in its top padding
+  button: {
+    gap: UI_SIZES.spacing.tiny,
+    paddingBottom: 0,
+    paddingHorizontal: UI_SIZES.spacing.minor,
+    paddingTop: UI_SIZES.border.small + UI_SIZES.spacing.minor,
+  },
+  // Legacy theme: no line, a thin border instead (its color comes from the navigation theme, see `tabsOptions`)
+  legacyTabBar: {
+    borderTopWidth: UI_SIZES.border.thin,
+  },
+  // The height of the design, plus the line, plus the bottom inset that a given height leaves out
+  tabBar: {
+    borderTopWidth: 0,
+  },
+});
+
+/**
+ * Button of the tab bar without the ripple of Android: the default one (`PlatformPressable`) draws it with no option to remove it,
+ * so its color is made transparent. It does nothing more than the default one (the tab press feedback is in the tab listeners).
+ */
+const TabBarButton = (props: BottomTabBarButtonProps) => (
+  <PlatformPressable {...props} pressColor="transparent" style={[props.style, !isLegacyTheme && tabBarStyles.button]} />
+);
+
+/** Background of the tabBar, with the line above it (see `isLegacyTheme`). */
+const TabBarBackground = () => (
+  <BarBackground backgroundColor={theme.ui.navigation.tabBar.background} barType="tabBar" lineImage="ui-navigation-line" />
+);
+
+export const tabsOptions: BottomTabNavigatorProps['screenOptions'] = ({ theme: navTheme }) => ({
+  ...commonScreenOptions,
+  freezeOnBlur: true,
+  headerShown: false,
+  lazy: true,
+  popToTopOnBlur: true,
+  tabBarActiveTintColor: theme.ui.navigation.tabBar.tintFocus?.toString(),
+  tabBarBackground: !isLegacyTheme ? TabBarBackground : undefined,
+  tabBarButton: TabBarButton,
+  tabBarInactiveTintColor: theme.ui.navigation.tabBar.tintBlur?.toString(),
+  tabBarStyle: [
+    { backgroundColor: theme.ui.navigation.tabBar.background },
+    isLegacyTheme ? [tabBarStyles.legacyTabBar, { borderTopColor: navTheme.colors.border }] : tabBarStyles.tabBar,
+  ],
+});
 
 export const useTabNavigation = () => {
   const tabs = useModuleTabRoutes();
