@@ -23,7 +23,7 @@ Un override est un dossier de `__overrides__/` dont le chemin est son nom (ex. `
 | `appconf.ts` | `src/app/override/appconf.ts` | Configuration de l'application + plateformes incluses |
 | `modules.ts` | `src/app/override/modules.ts` | Modules fonctionnels intégrés |
 | `platforms/` | `src/platforms` | Déclarations des plateformes (seules celles utilisées sont bundlées) |
-| `theme.ts` | `src/app/override/theme.ts` | Couleurs du thème |
+| `theme.ts` | `src/app/override/theme.ts` | Thèmes de la marque (couleurs, niveau 1D / 2D) |
 | `i18n/` | `assets/i18n/override` | `<LANG>.json` : clés i18n surchargées |
 | `phrase.json`, `.phrase.yml` | racine | Configuration et **secrets** Phrase |
 | `assets/` | `assets` | Assets spécifiques |
@@ -85,7 +85,21 @@ export default {
 
 ### theme.ts
 
-Surcharge des couleurs de l'application (voir la doc framework « Modification du thème dans un override » et `src/app/theme.ts`).
+Les thèmes de la marque. Chacun a un nom (`displayName`, clé i18n) et un niveau (`level`, `'1D'` ou `'2D'`), et ne déclare que ce qui diffère du thème par défaut (`palette`, `ui`, `color`, `legacy`). Types : `ThemesOverride` / `CustomThemeOverride` dans `src/app/theme/types.ts`.
+
+```ts
+export default {
+  themes: [
+    { displayName: 'user-theme-displayname-2d', level: '2D', palette: { primary: { regular: '#3030D1' /* … */ } } },
+    { displayName: 'user-theme-displayname-1d', level: '1D', palette: { /* … */ } },
+  ],
+};
+```
+
+- **L'ordre compte** : le thème choisi est enregistré sur l'appareil par sa position dans `themes`. Ajouter un thème au milieu ou réordonner la liste change le thème des utilisateurs.
+- Sans choix de l'utilisateur, l'app prend le premier thème du niveau de ses établissements.
+- Sans `themes`, l'app n'a qu'un thème : celui par défaut, en 2D.
+- L'ancien format (`{ palette, color, init }`, un seul thème) n'est plus lu : l'app affiche une erreur au démarrage et le thème par défaut.
 
 ### Fichiers JSON
 

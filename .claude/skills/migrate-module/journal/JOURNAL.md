@@ -12,6 +12,45 @@ Entrées les plus récentes **en tête**. Une entrée par session, même courte.
 
 ---
 
+## 2026-12-02 — Mise à jour depuis dev/comm (`feat/navigation`)
+
+- Traités (dev/comm rebasée, nouveaux SHA) :
+  - `82f0481ac` : même patch que `f7081d9be`, déjà inventorié ; reste pour l'étape 2 ;
+  - `67893049c` : framework (`buttons/default`) et `myapps` faits ; home reportée ;
+  - `e010a1cb6` (ex-`b1b71c086`, corrigé par push-force pour déplacer l'image par défaut) : ligne de navigation sans token, image surchargée par la marque, `!theme.is1D`.
+  - `b557ea068` : couleur des boutons du navBar (`navBar.actionTint`, nouvel export `navBarActionColor`, appliqué dans `navigation-new` par plateforme) et couleurs du sélecteur de jours ; `WeekPicker` (widgets) reporté à l'étape 3.
+- `navigation-new` : `hasNavigationLine` devient `isLegacyTheme` (= `theme.is1D`, exporté par `~/app/theme`), logique inversée : le thème 2D est le cas normal, le 1D (ancienne génération) une surcharge isolée, à supprimer avec les thèmes 1D.
+- Détail et point de synchronisation (`b557ea068`) : [inventaire-dev-comm.md](inventaire-dev-comm.md), « Suivi de dev/comm ».
+- Relevé puis corrigé sur dev/comm : l'image par défaut `assets/images/navigation/navigation-line.svg` manquait au commit ; ici, le fichier est présent et identique, à ajouter au commit.
+- Vérifié : `tsc` identique à la fin du lot 8, lint propre sur les fichiers touchés, Jest 551. Après `b557ea068` : aucune erreur de lint ajoutée sur les fichiers touchés. **Correction** : les contrôles `tsc` de cette mise à jour étaient faux (`yarn -s ts-all` échoue sous Yarn Berry, compté « 0 ») ; recompté avec `npx tsc --noEmit` : 706 erreurs sur la branche, dont `tabsOptions` (type de `commonScreenOptions`, antérieur ; **corrigé** : `NativeStackNavigationOptions & BottomTabNavigationOptions`, 705 erreurs restantes) et 2 dans `mails` (`navBarActionColor` redevenu un `ColorValue` ; **corrigé** par `?.toString()` ; 704 erreurs restantes, dont `labelVisible` sur le `HeaderBackButton` de `mails/details`, antérieur et masqué jusque-là).
+
+## 2026-12-01 — Étape 1 du portage de dev/comm : thème 1D / 2D et design system (`feat/navigation`)
+
+- Fait (non commité, rien de joué dans l'app sauf le démarrage avec neo/test) : lots 1 à 8 de [theme.md](theme.md).
+  - `src/app/theme/` (multi-thèmes de l'override, niveau, moods, tokens, stockage par index sous les clés de dev/comm, `setTheme`, `applyAccountTheme`).
+  - Thème du compte appliqué dans `setActiveAccount`.
+  - Écran `user/theme`.
+  - Navigation selon le thème (`BarBackground`, status bar, tab bar).
+  - Composants du framework, modules basculés et anciens modules.
+  - `appConf.level` supprimé.
+  - 28 tests (thème, `canSwitchTheme`) ; faux Jest globaux (`react-native-restart`, stockage du thème).
+- Décidé : D1–D17 de [theme.md](theme.md) §7. Les plus structurants :
+  - index gardé pour compatibilité avec la config de dev/comm (identifiant stable = prochain chantier) ;
+  - choix automatique jamais enregistré ;
+  - commits des setups, puis thème, puis arrêt du flow si redémarrage ;
+  - status bar du thème seulement sous un navBar.
+- Vérifié :
+  - `tsc` : aucune nouvelle erreur par fichier (5 de moins) ;
+  - lint : aucune nouvelle erreur par fichier et par règle ;
+  - Jest 520 → 551 (`media/source.test.ts` échouait déjà) ;
+  - code review à chaque lot, puis d'ensemble.
+- En suspens :
+  - parcours à jouer ([theme.md](theme.md) §9, « Clôture ») ;
+  - loader de l'en-tête de `blog` sur un navBar foncé ;
+  - en-tête des sheets ;
+  - clés i18n hors `fr` (Phrase).
+- Prochaine étape : jouer les parcours dans l'app, puis commits (un par lot), puis étape 2 (module notifications).
+
 ## 2026-11-27 — Crash au démarrage : cycle d'imports dans `navigation-new` (`feat/navigation`)
 
 - Constat (développeur, simulateur) : « undefined is not a function » à `defineScreen(` dans `requirements/screens/reset-password.tsx` (×11), puis « Cannot read property 'name' of undefined » dans `src/app/module/loader.tsx` (conséquence).

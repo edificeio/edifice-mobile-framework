@@ -18,6 +18,7 @@ Chantiers entiers, pas encore commencés.
 
 | `auth` : classes vers fonctions | 2026-11-19 | `SignInWayfScreenTemplate` (`src/modules/auth/sign-in/templates/wayf/screen.tsx`, avec le petit écran fonction de `sign-in/screens/wayf.tsx`) et `ActivationScreen` (`sign-in/templates/activation/screen.tsx`) restent des classes (décidé le 2026-11-19, fiche [auth.md](auth.md) §9). |
 | `auth` : `moment` vers `Temporal` | 2026-11-19 | `birthDate: Moment` dans `src/modules/auth/model/index.ts` (type public, lu par d'autres modules) et `moment(...)` dans `service/adapter.ts` restent (décidé le 2026-11-19). |
+| Onglet selon le niveau du thème (`entries.tab.levels`) | 2026-12-01 | Sur dev/comm, `homework` est un onglet en 1D seulement (`displayOrder: 2`) et `communities` en 2D seulement, par un `displayAs` fonction qui lit `theme.level`. Décidé (fiche [theme.md](theme.md), D9) : `entries.tab.levels?: ThemeLevel[]`, résolu **une fois au chargement des modules** (le thème est figé au démarrage), en retirant `entries.tab` si le niveau ne correspond pas. Ainsi la tab bar (`useTabModules`, `src/app/module/loader.tsx`) et `useOpenModule` (`src/app/navigation-new/hooks/open-module.ts`, qui lit `entries.tab` directement) restent cohérents. **À faire à la bascule du premier des deux modules.** |
 
 ## Nettoyage final (après toutes les migrations)
 
