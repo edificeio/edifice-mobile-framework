@@ -1,8 +1,5 @@
 import React, { forwardRef, useCallback, useMemo } from 'react';
-import { TextInput as RNTextInput, TouchableOpacity, View } from 'react-native';
-
-import styles from './styles';
-import { SearchInputProps } from './types';
+import { TextInputInstance, TouchableOpacity, View } from 'react-native';
 
 import { I18n } from '~/app/i18n';
 import theme from '~/app/theme';
@@ -11,7 +8,10 @@ import TextInput from '~/framework/components/inputs/text';
 import { ICON_INPUT_SIZE } from '~/framework/components/inputs/text/component';
 import { Svg } from '~/framework/components/picture';
 
-const SearchInput = forwardRef<RNTextInput, SearchInputProps>((props: SearchInputProps, ref) => {
+import styles from './styles';
+import { SearchInputProps } from './types';
+
+const SearchInput = forwardRef<TextInputInstance, SearchInputProps>((props: SearchInputProps, ref) => {
   const [value, setValue] = React.useState<string>(props.value ?? '');
 
   const paddingLeft = useMemo(() => 2 * UI_SIZES.spacing.small + ICON_INPUT_SIZE, []);

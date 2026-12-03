@@ -5,6 +5,7 @@ import {
   Platform,
   TextInput as RNTextInput,
   TextInputProps as RNTextInputProps,
+  TextInputInstance,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -117,7 +118,7 @@ const TextInputAnnotation = ({ annotation, annotationStyle, showError, showSucce
   </CaptionItalicText>
 );
 
-const TextInput = forwardRef<RNTextInput, TextInputProps>((props: TextInputProps, ref) => {
+const TextInput = forwardRef<TextInputInstance, TextInputProps>((props: TextInputProps, ref) => {
   const {
     annotation,
     annotationStyle,

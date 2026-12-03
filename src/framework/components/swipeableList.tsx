@@ -41,6 +41,7 @@ import {
   FlatListProps,
   GestureResponderEvent,
   ListRenderItemInfo,
+  ScrollViewInstance,
   StyleProp,
   StyleSheet,
   TouchableOpacity,
@@ -50,11 +51,12 @@ import {
 } from 'react-native';
 
 import { useScrollToTop } from '@react-navigation/native';
-import { IPropsSwipeListView, IPropsSwipeRow, RowMap, SwipeListView, SwipeRow } from 'react-native-swipe-list-view';
+import { RowMap, SwipeListView, SwipeListViewProps, SwipeListViewRef, SwipeRow } from 'react-native-swipe-list-view';
 
 import theme from '~/app/theme';
 
 import { UI_SIZES, UI_STYLES } from './constants';
+import { SwipeRowProps } from './list/swipeable/row';
 import { Svg, SvgIconName } from './picture';
 import { SmallText } from './text';
 
@@ -178,7 +180,7 @@ const SwipeAction = <ItemT extends { key: string }>(
 };
 
 export interface SwipeableListProps<ItemT extends { key: string }> extends Partial<
-  Omit<IPropsSwipeListView<ItemT>, 'renderHiddenItem'>
+  Omit<SwipeListViewProps<ItemT>, 'renderHiddenItem'>
 > {
   bottomInset?: boolean;
   hiddenRowStyle?: ViewStyle;
@@ -188,11 +190,11 @@ export interface SwipeableListProps<ItemT extends { key: string }> extends Parti
   onOpenRowsChange?: (hasOpenRows: boolean) => void;
 }
 
-export const ScrollToTopHandler = ({ listRef }: { listRef: React.RefObject<SwipeListView<unknown>> }) => {
+export const ScrollToTopHandler = ({ scrollRef }: { scrollRef: React.RefObject<ScrollViewInstance> }) => {
   useScrollToTop(
     React.useRef({
       scrollToTop: () => {
-        listRef?.current?.scrollToTop();
+        scrollRef?.current?.scrollTo({ y: 0 });
       },
     }),
   );
@@ -200,17 +202,17 @@ export const ScrollToTopHandler = ({ listRef }: { listRef: React.RefObject<Swipe
 };
 
 type SwipeableListType = <ItemT extends { key: string }>(
-  props: SwipeableListProps<ItemT> & FlatListProps<ItemT> & { ref?: React.Ref<SwipeListView<ItemT> | null> },
+  props: SwipeableListProps<ItemT> & FlatListProps<ItemT> & { ref?: React.Ref<ScrollViewInstance | null> },
 ) => React.ReactElement | null;
 
-type SwipeRowWithChildrenProps<ItemT extends { key: string }> = Partial<IPropsSwipeRow<ItemT>> & {
+type SwipeRowWithChildrenProps<ItemT extends { key: string }> = Partial<SwipeRowProps<ItemT>> & {
   children?: React.ReactNode;
 };
 
 const SwipeableList = React.forwardRef(
   <ItemT extends { key: string }>( // need to write "extends" because we're in a tsx file
-    props: SwipeableListProps<ItemT> & FlatListProps<ItemT>,
-    ref: React.Ref<SwipeListView<ItemT> | null>,
+    props: SwipeableListProps<ItemT> & Pick<FlatListProps<ItemT>, 'data'>,
+    ref: React.Ref<SwipeListViewRef | null>,
   ) => {
     const {
       bottomInset,
@@ -231,16 +233,17 @@ const SwipeableList = React.forwardRef(
     const openRowKey = React.useRef<string | null>(null);
     const rowMapRef = React.useRef<RowMap<ItemT> | undefined>(undefined);
     const rowTouchableViewRefs = React.useRef<{ [key: string]: View | null }>({});
-    const innerSwipeListRef = React.useRef<SwipeListView<ItemT> | null>(null);
+    const innerSwipeListRef = React.useRef<SwipeListViewRef | null>(null);
     const previousItemSwipeActionProps = React.useRef(itemSwipeActionProps);
+    const scrollRef = React.useRef<ScrollViewInstance>(null);
 
     const setInnerSwipeListRef = React.useCallback(
-      (node: SwipeListView<ItemT> | null) => {
+      (node: SwipeListViewRef | null) => {
         innerSwipeListRef.current = node;
         if (typeof ref === 'function') {
           ref(node);
         } else if (ref && typeof ref !== 'function') {
-          (ref as React.RefObject<SwipeListView<ItemT> | null>).current = node;
+          (ref as React.RefObject<SwipeListViewRef | null>).current = node;
         }
       },
       [ref],
@@ -446,6 +449,7 @@ const SwipeableList = React.forwardRef(
         <SwipeListView
           {...otherListProps}
           data={data}
+          scrollViewRef={scrollRef}
           ref={setInnerSwipeListRef}
           closeOnRowOpen
           closeOnRowBeginSwipe
@@ -458,7 +462,7 @@ const SwipeableList = React.forwardRef(
           scrollIndicatorInsets={scrollIndicatorInsets ?? { right: 0.001 }} // 🍎 Hack to guarantee the scrollbar sticks to the right edge of the screen.
           onScrollBeginDrag={setIsScrollingWhileTouchSwipeAction}
         />
-        <ScrollToTopHandler listRef={innerSwipeListRef as React.RefObject<SwipeListView<unknown>>} />
+        <ScrollToTopHandler scrollRef={scrollRef} />
       </>
     );
   },

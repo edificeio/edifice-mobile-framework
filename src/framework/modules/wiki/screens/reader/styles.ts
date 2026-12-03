@@ -78,9 +78,4 @@ export default StyleSheet.create({
     alignItems: 'stretch',
     paddingHorizontal: UI_SIZES.spacing.big,
   },
-  webViewPlaceholder: {
-    height: '100%',
-    position: 'absolute',
-    width: '100%',
-  },
 });

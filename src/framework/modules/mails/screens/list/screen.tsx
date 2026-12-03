@@ -5,8 +5,9 @@ import {
   FlatListProps,
   ListRenderItemInfo,
   Platform,
+  ScrollViewInstance,
   ScrollViewProps,
-  TextInput,
+  TextInputInstance,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -16,7 +17,7 @@ import { useHeaderHeight } from '@react-navigation/elements';
 import { useFocusEffect } from '@react-navigation/native';
 import { FlatList as GHFlatList } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { SwipeListView } from 'react-native-swipe-list-view';
+import { SwipeListViewRef } from 'react-native-swipe-list-view';
 import { connect } from 'react-redux';
 
 import { I18n } from '~/app/i18n';
@@ -73,8 +74,9 @@ type MailWithKey = IMailsMailPreview & { key: string };
 
 const MailsListScreen = (props: MailsListScreenPrivateProps) => {
   const bottomSheetModalRef = React.useRef<BottomSheetModalMethods>(null);
-  const listRef = React.useRef<SwipeListView<{ key: string }> | null>(null);
-  const searchInputRef = React.useRef<TextInput>(null);
+  const listRef = React.useRef<SwipeListViewRef | null>(null);
+  const scrollRef = React.useRef<ScrollViewInstance | null>(null);
+  const searchInputRef = React.useRef<TextInputInstance>(null);
 
   // allows us to track the tab when we leave it
   const mailsTabKeyRef = React.useRef<string | undefined>(undefined);
@@ -226,7 +228,7 @@ const MailsListScreen = (props: MailsListScreenPrivateProps) => {
         setSelectedFolder(folder);
         needCloseBottomSheet && closeBottomSheet();
         await loadMails(folder);
-        listRef.current?.scrollToTop();
+        scrollRef.current?.scrollTo({ y: 0 });
       } catch (e) {
         console.error(e);
       }
@@ -721,7 +723,7 @@ const MailsListScreen = (props: MailsListScreenPrivateProps) => {
     if (!parentNavigation) return;
 
     const unsubscribeTabPress = parentNavigation.addListener('tabPress', () => {
-      if (props.navigation.isFocused()) listRef.current?.scrollToTop();
+      if (props.navigation.isFocused()) scrollRef.current?.scrollTo({ y: 0 });
     });
 
     const checkTabFocus = () => {
@@ -754,7 +756,7 @@ const MailsListScreen = (props: MailsListScreenPrivateProps) => {
         setSearch('');
         loadMails(MailsDefaultFolders.INBOX, '');
         loadFolders();
-        listRef.current?.scrollToTop();
+        scrollRef.current?.scrollTo({ y: 0 });
         if (params.from) props.navigation.setParams({ from: undefined });
         return;
       }
@@ -978,7 +980,7 @@ const MailsListScreen = (props: MailsListScreenPrivateProps) => {
                 text={I18n.get('mails-list-newfolder')}
                 action={() => setTypeModal(MailsListTypeModal.CREATE)}
               />
-            ) : null
+            ) : undefined
           }
           renderItem={({ item }) => (
             <MailsFolderItem
@@ -1246,6 +1248,7 @@ const MailsListScreen = (props: MailsListScreenPrivateProps) => {
         ) : (
           <SwipeableList
             ref={listRef}
+            scrollViewRef={scrollRef}
             data={mailsWithKey}
             extraData={swipeListExtraData}
             renderItem={renderMailItem}

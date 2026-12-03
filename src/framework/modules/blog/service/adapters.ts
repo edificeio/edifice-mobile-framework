@@ -7,7 +7,15 @@ import * as CommentsThread from '~/framework/modules/comments/types';
 import { IResourceUriCaptureFunction } from '~/framework/util/notifications';
 import { sessionFetch } from '~/framework/util/transport';
 
-import { IEntcoreBlog, IEntcoreBlogFolder, IEntcoreBlogPost, IEntcoreBlogPostBaseAuthor, IEntcoreBlogPostComments } from './types';
+import {
+  BlogPostComment,
+  BlogPostComments,
+  IEntcoreBlog,
+  IEntcoreBlogFolder,
+  IEntcoreBlogPost,
+  IEntcoreBlogPostBaseAuthor,
+  IEntcoreBlogPostComments,
+} from './types';
 
 import { CommentsThreadProps } from '~/framework/modules/comments/components/comments-thread';
 
@@ -53,10 +61,23 @@ export const blogAdapter = (blog: IEntcoreBlog): Blog => {
   return ret;
 };
 
+const blogPostCommentsAdapter = (blogPostComments: IEntcoreBlogPostComments) => {
+  const ret = blogPostComments.map(blogPostComment => {
+    const adaptedBlogPostComment: BlogPostComment = {
+      ...blogPostComment,
+      created: moment(blogPostComment.created.$date),
+      modified: blogPostComment.modified ? moment(blogPostComment.modified.$date) : undefined,
+    };
+    return adaptedBlogPostComment;
+  });
+  return ret as BlogPostComments;
+};
+
 export const blogPostAdapter = (blogPost: IEntcoreBlogPost) => {
   const ret = {
     _id: blogPost._id,
     author: mapBlogPostAuthor(blogPost.author),
+    comments: blogPost.comments && blogPostCommentsAdapter(blogPost.comments),
     content: blogPost.content,
     created: moment(blogPost.created.$date),
     firstPublishDate: blogPost.firstPublishDate && moment(blogPost.firstPublishDate.$date),
