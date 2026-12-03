@@ -185,11 +185,12 @@ class HomeworkTaskListScreen extends React.PureComponent<IHomeworkTaskListScreen
   canCreateEntry() {
     const { diaryInformation, session } = this.props;
     const isTeacher = session?.user.type === AccountType.Teacher;
+    const isStaff = session?.user.type === AccountType.Personnel;
     const hasCreationRight =
       session &&
       (hasPermissionManager(diaryInformation!, modifyHomeworkEntryResourceRight, session) ||
         diaryInformation?.owner.userId === session.user.id) &&
-      isTeacher;
+      (isTeacher || isStaff);
     return hasCreationRight;
   }
 
