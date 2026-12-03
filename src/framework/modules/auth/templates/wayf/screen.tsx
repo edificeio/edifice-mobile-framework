@@ -24,6 +24,7 @@ import moduleConfig from '~/framework/modules/auth/module-config';
 import { consumeAuthErrorAction } from '~/framework/modules/auth/thunks';
 import { trackingWayfEvents } from '~/framework/modules/auth/tracking';
 import { toURISource } from '~/framework/modules/media';
+import appConf from '~/framework/util/appConf';
 import { Error } from '~/framework/util/error';
 import { openUrl } from '~/framework/util/linking';
 import { API, OAuth2ErrorCode, OAuth2SamlMultipleVectorError } from '~/framework/util/oauth2';
@@ -36,6 +37,9 @@ import styles from './styles';
 import { IWayfScreenProps, IWayfScreenState, WAYFPageMode } from './types';
 
 class WayfScreen extends React.Component<IWayfScreenProps, IWayfScreenState> {
+  // Is App debuggable or not
+  private isDebugEnabled: boolean = appConf.isDebugEnabled;
+
   // User selection dropdown items
   private dropdownItems: any = [];
 
@@ -227,9 +231,10 @@ class WayfScreen extends React.Component<IWayfScreenProps, IWayfScreenState> {
 
   // Display empty screen
   displayEmpty() {
-    this.clearDatas(() => {
-      this.setState({ mode: WAYFPageMode.EMPTY });
-    });
+    if (!this.isDebugEnabled)
+      this.clearDatas(() => {
+        this.setState({ mode: WAYFPageMode.EMPTY });
+      });
   }
 
   // Display error message
