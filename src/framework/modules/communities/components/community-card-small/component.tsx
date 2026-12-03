@@ -43,9 +43,7 @@ export const CommunityCardSmall = ({
       <Image
         fallback={{
           accentColors:
-            appTheme.color && appTheme.color !== 'nabook-color'
-              ? theme.palette.complementary[appTheme.color]
-              : theme.palette.primary,
+            appTheme.color && appTheme.color !== 'nabook-color' ? theme.palette.apps[appTheme.color] : theme.palette.primary,
           icon: { name: appTheme.icon as SvgIconName, type: 'Svg' },
         }}
         source={imageSource}

@@ -102,6 +102,8 @@ export interface ITheme {
     secondary: IShades;
     // titles, chevrons, links and actions; primary unless the override declares it
     accent: IShades;
+    // colours that stand for an app; complementary unless the override declares it
+    apps: ITheme['palette']['complementary'];
     // same in every app
     cantine: {
       allergens: ColorValue;
@@ -264,7 +266,7 @@ export interface ITheme {
 }
 
 type ThemeInitializer = Omit<ITheme, 'ui' | 'color' | 'media' | 'moods' | 'is1D' | 'palette'> & {
-  palette: Omit<ITheme['palette'], 'accent'> & { accent?: IShades };
+  palette: Omit<ITheme['palette'], 'accent' | 'apps'> & { accent?: IShades; apps?: ITheme['palette']['apps'] };
   init(): ITheme;
 };
 
@@ -296,6 +298,8 @@ export const defaultTheme: ThemeInitializer = {
     (this as Partial<ITheme>).moods = MOODS[this.level];
     // primary when the override declares no accent
     this.palette.accent ??= this.palette.primary;
+    // complementary when the override declares no app colours
+    this.palette.apps ??= this.palette.complementary;
     (this as Partial<ITheme>).media = {
       attachment: { name: 'ui-attachment', type: 'Svg' },
       audio: { name: 'ui-audio', type: 'Svg' },
@@ -418,36 +422,37 @@ export const defaultTheme: ThemeInitializer = {
 
     (this as Partial<ITheme>).color = {
       homework: {
+        // the days share the app colours, not the complementary palette
         days: {
           friday: {
-            accent: this.palette.complementary.orange.regular,
-            background: this.palette.complementary.orange.pale,
-            light: this.palette.complementary.orange.light,
+            accent: this.palette.apps.orange.regular,
+            background: this.palette.apps.orange.pale,
+            light: this.palette.apps.orange.light,
           },
           monday: {
-            accent: this.palette.complementary.green.regular,
-            background: this.palette.complementary.green.pale,
-            light: this.palette.complementary.green.light,
+            accent: this.palette.apps.green.regular,
+            background: this.palette.apps.green.pale,
+            light: this.palette.apps.green.light,
           },
           saturday: {
-            accent: this.palette.complementary.yellow.regular,
-            background: this.palette.complementary.yellow.pale,
-            light: this.palette.complementary.yellow.light,
+            accent: this.palette.apps.yellow.regular,
+            background: this.palette.apps.yellow.pale,
+            light: this.palette.apps.yellow.light,
           },
           thursday: {
-            accent: this.palette.complementary.red.regular,
-            background: this.palette.complementary.red.pale,
-            light: this.palette.complementary.red.light,
+            accent: this.palette.apps.red.regular,
+            background: this.palette.apps.red.pale,
+            light: this.palette.apps.red.light,
           },
           tuesday: {
-            accent: this.palette.complementary.purple.regular,
-            background: this.palette.complementary.purple.pale,
-            light: this.palette.complementary.purple.light,
+            accent: this.palette.apps.purple.regular,
+            background: this.palette.apps.purple.pale,
+            light: this.palette.apps.purple.light,
           },
           wednesday: {
-            accent: this.palette.complementary.blue.regular,
-            background: this.palette.complementary.blue.pale,
-            light: this.palette.complementary.blue.light,
+            accent: this.palette.apps.blue.regular,
+            background: this.palette.apps.blue.pale,
+            light: this.palette.apps.blue.light,
           },
         },
       },
