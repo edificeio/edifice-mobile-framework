@@ -11,6 +11,7 @@ import { I18n } from '~/app/i18n';
 import { useConfirmRemove } from '~/app/navigation/use-confirm-remove';
 import { headerAction, modalScreenOptions } from '~/app/navigation/util';
 import theme from '~/app/theme';
+import AlertCard from '~/framework/components/alert';
 import { UI_SIZES } from '~/framework/components/constants';
 import InputContainer from '~/framework/components/inputs/container';
 import Label from '~/framework/components/inputs/container/label';
@@ -62,6 +63,9 @@ export const HomeworkCreateScreen = withSession(function ({
 
   const isEditing = !saving && (!date.equals(defaultSelectedDate) || !!title || !!content);
 
+  const tomorrow = today.add({ days: 1 });
+  const isQuietHoursAlertVisible = date.equals(today) || date.equals(tomorrow);
+
   useConfirmRemove(isEditing, {
     text: I18n.get('homework-create-leavealert-text'),
     title: I18n.get('homework-create-leavealert-title'),
@@ -82,6 +86,9 @@ export const HomeworkCreateScreen = withSession(function ({
           />
         }
       />
+      {isQuietHoursAlertVisible ? (
+        <AlertCard type="info" text={I18n.get('homework-quiet-hours-alert')} testID="homework-quiet-hours-alert" />
+      ) : null}
       <InputContainer
         label={{ icon: 'ui-book', text: I18n.get('homework-create-subject-title') }}
         input={
@@ -150,7 +157,7 @@ export const HomeworkCreateScreen = withSession(function ({
       initialContentHtml=""
       onChangeText={setContent}
       saving={true} // only because we want to handle confirm remove here ourselves
-      placeholder={I18n.get('homework-create-description-placeholder')}
+      placeholder={I18n.get('homework-create-quiethoursalert')}
       uploadParams={uploadParams}
     />
   );
