@@ -60,10 +60,10 @@ export interface ICheckboxColors extends ISelectionColors {
 }
 
 /**
- * Name of a color of the palette, as the data name it (the color of an app…): a complementary color, the primary or the secondary.
+ * Name of a color of the palette, as the data name it (the color of an app…): a color of `palette.apps`, the primary or the secondary.
  * Typed this way for the autocompletion, and checked with `isThemeColorName` when it comes from outside (server).
  */
-export type ThemeColorName = keyof ITheme['palette']['complementary'] | Extract<keyof ITheme['palette'], 'primary' | 'secondary'>;
+export type ThemeColorName = keyof ITheme['palette']['apps'] | Extract<keyof ITheme['palette'], 'primary' | 'secondary'>;
 
 export type IntentIcon =
   | ({ type: 'Svg' } & Pick<SvgProps, 'name'>)
@@ -101,6 +101,8 @@ export interface ITheme {
         plat: ColorValue;
       };
     };
+    // colours that stand for an app (the colour of an app, the days of homework); `complementary` unless the override declares it
+    apps: ITheme['palette']['complementary'];
     complementary: {
       'red': IShades;
       'orange': IShades;
@@ -254,7 +256,7 @@ export interface ITheme {
 
 /** The default theme, before `init` computes the values that depend on its palette and its level. */
 export type ThemeInitializer = Omit<ITheme, 'ui' | 'color' | 'media' | 'moods' | 'is1D' | 'palette'> & {
-  palette: Omit<ITheme['palette'], 'accent'> & { accent?: IShades };
+  palette: Omit<ITheme['palette'], 'accent' | 'apps'> & { accent?: IShades; apps?: ITheme['palette']['apps'] };
   init(): ITheme;
 };
 

@@ -12,6 +12,15 @@ Entrées les plus récentes **en tête**. Une entrée par session, même courte.
 
 ---
 
+## 2026-12-03 — Mise à jour depuis dev/comm (`feat/navigation`)
+
+- Traités : `19ad93683` (+ merge `6f857d53a`) noms d'app insensibles à la casse (timeline, push) ; `a904736ce` sources d'image comparées par valeur (`src/modules/media`) ; `faf0974d8` nouvelle palette `apps` (couleurs des applis, jours des devoirs), complétée depuis `complementary` ; releases `be82f69ee` / `170642722` non reprises.
+- Reportés : messages flash de la home (étape 3) ; `useEntApp` sensible à la casse pour les notifications (étape 2).
+- Écart validé par le dev : `palette.apps` complétée couleur par couleur et nuance par nuance depuis `complementary` (au lieu du `??=` de dev/comm).
+- Commits du midi : `5178477db` tuiles de la home des communautés en `accent` (fait) ; bouton « voir plus » du widget cantine reporté à l'étape 3 (widget absent ici) ; release `98236fb1f` non reprise.
+- Détail et point de synchronisation (`98236fb1f`) : [inventaire-dev-comm.md](inventaire-dev-comm.md), « Suivi de dev/comm ».
+- Vérifié : `npx tsc --noEmit` 704 erreurs (aucune nouvelle, aucune dans `src/app/theme`) ; lint sans nouvelle erreur sur les fichiers touchés ; Jest `theme`, `myapps`, `media`, `notifications` passent, sauf `media/source.test.ts` (échec antérieur). Après `5178477db` : 705 erreurs, la nouvelle dans `framework/util/appConf.ts` (TS2352 sur `matomo: undefined`), due à l'absence d'override (fichiers de `src/app/override` restaurés), pas au lot ; lint propre sur `home-screen-tiles`.
+
 ## 2026-12-02 — Mise à jour depuis dev/comm (`feat/navigation`)
 
 - Traités (dev/comm rebasée, nouveaux SHA) :

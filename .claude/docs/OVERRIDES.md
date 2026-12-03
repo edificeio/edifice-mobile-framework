@@ -99,6 +99,7 @@ export default {
 - **L'ordre compte** : le thème choisi est enregistré sur l'appareil par sa position dans `themes`. Ajouter un thème au milieu ou réordonner la liste change le thème des utilisateurs.
 - Sans choix de l'utilisateur, l'app prend le premier thème du niveau de ses établissements.
 - Sans `themes`, l'app n'a qu'un thème : celui par défaut, en 2D.
+- `palette.accent` (titres, liens, actions) et `palette.apps` (couleurs des applis, jours des devoirs) sont facultatifs : ce qu'un thème n'y déclare pas reprend, nuance par nuance, `primary` pour l'un et `complementary` pour l'autre.
 - L'ancien format (`{ palette, color, init }`, un seul thème) n'est plus lu : l'app affiche une erreur au démarrage et le thème par défaut.
 
 ### Fichiers JSON

@@ -34,6 +34,15 @@ export const defaultTheme: ThemeInitializer = {
     (this as Partial<ITheme>).moods = MOODS[this.level];
     // The shades of the accent that the override doesn't declare are the ones of the primary color (all of them when it declares no accent)
     this.palette.accent = { ...this.palette.primary, ...this.palette.accent };
+    // The same for the colours of the apps: what the override doesn't declare (a colour, or a shade of a colour) is the complementary one
+    const { apps: appsOverride, complementary } = this.palette;
+    const apps = Object.fromEntries(
+      Object.entries(complementary).map(([name, shades]) => [
+        name,
+        { ...shades, ...appsOverride?.[name as keyof typeof complementary] },
+      ]),
+    ) as ITheme['palette']['apps'];
+    this.palette.apps = apps;
     (this as Partial<ITheme>).media = {
       attachment: { name: 'ui-attachment', type: 'Svg' },
       audio: { name: 'ui-audio', type: 'Svg' },
@@ -156,36 +165,37 @@ export const defaultTheme: ThemeInitializer = {
 
     (this as Partial<ITheme>).color = {
       homework: {
+        // the days share the app colours, not the complementary palette
         days: {
           friday: {
-            accent: this.palette.complementary.orange.regular,
-            background: this.palette.complementary.orange.pale,
-            light: this.palette.complementary.orange.light,
+            accent: apps.orange.regular,
+            background: apps.orange.pale,
+            light: apps.orange.light,
           },
           monday: {
-            accent: this.palette.complementary.green.regular,
-            background: this.palette.complementary.green.pale,
-            light: this.palette.complementary.green.light,
+            accent: apps.green.regular,
+            background: apps.green.pale,
+            light: apps.green.light,
           },
           saturday: {
-            accent: this.palette.complementary.yellow.regular,
-            background: this.palette.complementary.yellow.pale,
-            light: this.palette.complementary.yellow.light,
+            accent: apps.yellow.regular,
+            background: apps.yellow.pale,
+            light: apps.yellow.light,
           },
           thursday: {
-            accent: this.palette.complementary.red.regular,
-            background: this.palette.complementary.red.pale,
-            light: this.palette.complementary.red.light,
+            accent: apps.red.regular,
+            background: apps.red.pale,
+            light: apps.red.light,
           },
           tuesday: {
-            accent: this.palette.complementary.purple.regular,
-            background: this.palette.complementary.purple.pale,
-            light: this.palette.complementary.purple.light,
+            accent: apps.purple.regular,
+            background: apps.purple.pale,
+            light: apps.purple.light,
           },
           wednesday: {
-            accent: this.palette.complementary.blue.regular,
-            background: this.palette.complementary.blue.pale,
-            light: this.palette.complementary.blue.light,
+            accent: apps.blue.regular,
+            background: apps.blue.pale,
+            light: apps.blue.light,
           },
         },
       },

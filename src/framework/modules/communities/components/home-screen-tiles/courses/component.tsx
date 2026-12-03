@@ -33,7 +33,7 @@ const CoursesTile = ({ communityId, navigation, platformUrl, spotlightedCourseId
   const tileStyle = isUnavailable && isMember ? styles.tileCoursesUnavailable : styles.tileCoursesAvailable;
   const captionTextStyle = isUnavailable && isMember ? styles.tileCaptionTextUnavailable : styles.tileCaptionTextAvailable;
   const pillColor = isUnavailable && isMember ? theme.palette.grey.stone : theme.palette.grey.white;
-  const pillTextColor = isUnavailable && isMember ? theme.palette.grey.white : theme.palette.primary.regular;
+  const pillTextColor = isUnavailable && isMember ? theme.palette.grey.white : theme.palette.accent.regular;
 
   return (
     <Wrapper style={tileStyle} onPress={navigateToSpotlightedCourse}>

@@ -25,7 +25,7 @@ export namespace API {
     isExternal?: boolean;
     /** « communication » | « pedagogy » | « organisation » | … */
     category?: string;
-    /** Key of `theme.palette.complementary` (« orange »). */
+    /** Key of `theme.palette.apps` (« orange »). */
     color?: string;
     /** Ignored, as the web client does: the libraries are detected by their address (see `model/classification.ts`). */
     libraries?: boolean;

@@ -29,7 +29,7 @@ export const ImageFallback: React.FC<ImageFallbackProps> = ({
   style,
   testID,
 }) => {
-  // accentColors can be undefined at runtime when the app color has no matching complementary palette.
+  // accentColors can be undefined at runtime when the app color has no matching color in `palette.apps`.
   const backgroundColor = isFallbackAPicture(fallback)
     ? DEFAULT_FALLBACK.accentColors.pale
     : (fallback.accentColors?.pale ?? DEFAULT_FALLBACK.accentColors.pale);

@@ -38,5 +38,5 @@ export const resolveAppIcon = (icon?: string | null): AppIcon => {
 /** The main shade of a color of the palette (`EntApp.color`): the background of the icon of an app. */
 export const getRegularColor = (color: ThemeColorName | undefined) => {
   if (color === undefined) return undefined;
-  return color === 'primary' || color === 'secondary' ? theme.palette[color].regular : theme.palette.complementary[color].regular;
+  return color === 'primary' || color === 'secondary' ? theme.palette[color].regular : theme.palette.apps[color].regular;
 };

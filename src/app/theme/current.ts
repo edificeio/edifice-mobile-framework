@@ -60,12 +60,12 @@ export const navBarActionColor = currentTheme.ui.navigation.navBar.actionTint ??
 
 /** Whether a name (sent by a server: the color of an app…) is the one of a color of the palette (see `ThemeColorName`). */
 export const isThemeColorName = (name: string | null | undefined): name is ThemeColorName =>
-  !!name && (name === 'primary' || name === 'secondary' || Object.hasOwn(currentTheme.palette.complementary, name));
+  !!name && (name === 'primary' || name === 'secondary' || Object.hasOwn(currentTheme.palette.apps, name));
 
 /** The shades of a color of the palette, if it has all of them (`nabook-color` only has `regular`). */
 export const getThemeColorShades = (name: ThemeColorName | undefined): IShades | undefined => {
   if (name === undefined) return undefined;
-  const shades = name === 'primary' || name === 'secondary' ? currentTheme.palette[name] : currentTheme.palette.complementary[name];
+  const shades = name === 'primary' || name === 'secondary' ? currentTheme.palette[name] : currentTheme.palette.apps[name];
   return 'pale' in shades ? (shades as IShades) : undefined;
 };
 
