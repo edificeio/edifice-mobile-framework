@@ -6240,7 +6240,7 @@ __metadata:
     react-native-nitro-modules: "npm:0.35.9"
     react-native-orientation-locker: "npm:1.7.0"
     react-native-pager-view: "npm:8.0.2"
-    react-native-pdf: "npm:7.0.4"
+    react-native-pdf: "npm:7.0.5"
     react-native-permissions: "npm:5.5.3"
     react-native-phone-number-input: "npm:2.1.0"
     react-native-phrase-sdk: "npm:1.1.5"
@@ -14505,9 +14505,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-pdf@npm:7.0.4":
-  version: 7.0.4
-  resolution: "react-native-pdf@npm:7.0.4"
+"react-native-pdf@npm:7.0.5":
+  version: 7.0.5
+  resolution: "react-native-pdf@npm:7.0.5"
   dependencies:
     crypto-js: "npm:4.2.0"
     deprecated-react-native-prop-types: "npm:^2.3.0"
@@ -14515,7 +14515,7 @@ __metadata:
     react: "*"
     react-native: "*"
     react-native-blob-util: ">=0.13.7"
-  checksum: 10/2dd0dd6ee953f973d5f4cd8ad0f807cc0987ad817e92829e211c916b15673dc7076b152eaf35032835314ee084a45b02678f6de40068dc8f935b270740933e3e
+  checksum: 10/df9dfee0bda9d0de9edce0be5a7f8fea0aa4537de4edfec7277825388a4d322972361fd6d2747a3203fb8c0c1229eb063f74e1e610bc12b234645cd756a1d6ca
   languageName: node
   linkType: hard
 

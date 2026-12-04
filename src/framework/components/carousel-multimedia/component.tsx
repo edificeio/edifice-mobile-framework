@@ -27,7 +27,6 @@ const CarouselItem = ({
   const [isImageError, setIsImageError] = React.useState(false);
   const [isPdfError, setIsPdfError] = React.useState(false);
   const [isPlayerError, setIsPlayerError] = React.useState(false);
-  const [isPdfLoadTimeout, setIsPdfLoadTimeout] = React.useState(false);
   const [isPlayerLoadTimeout, setIsPlayerLoadTimeout] = React.useState(false);
   const media = info!.item;
   const isCurrentItem = info!.index === currentIndex;
@@ -37,8 +36,7 @@ const CarouselItem = ({
     return <UnknownItem />;
   }
 
-  if (isImageError || isPdfError || isPlayerError || isPlayerLoadTimeout || isPdfLoadTimeout || !media.mime)
-    return <UnviewableItem media={media} />;
+  if (isImageError || isPdfError || isPlayerError || isPlayerLoadTimeout || !media.mime) return <UnviewableItem media={media} />;
 
   if (!media.mime && media.src) return <UnviewableItem media={media} />;
 
@@ -80,11 +78,10 @@ const CarouselItem = ({
       <PdfItem
         hideNavBar={hideNavBar}
         isNavBarVisible={isNavBarVisible}
-        isPdfLoadTimeout={isPdfLoadTimeout}
         isShown={isCurrentItem}
+        media={media}
         setIsCarouselSwipeEnabled={setIsCarouselSwipeEnabled}
         setIsPdfError={setIsPdfError}
-        setIsPdfLoadTimeout={setIsPdfLoadTimeout}
         source={itemSource}
         toggleNavBar={toggleNavBarVisibility}
       />

@@ -6,6 +6,11 @@ import { UI_SIZES } from '~/framework/components/constants';
 export const LOADER_ICON_SIZE = UI_SIZES.elements.icon.xlarge;
 
 export default StyleSheet.create({
+  childrenContainer: {
+    alignItems: 'center',
+    marginHorizontal: UI_SIZES.spacing.major,
+    marginTop: UI_SIZES.spacing.medium,
+  },
   loaderContainer: {
     alignItems: 'center',
     backgroundColor: theme.palette.grey.darkness,
