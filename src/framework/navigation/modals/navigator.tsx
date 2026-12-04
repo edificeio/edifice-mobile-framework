@@ -5,7 +5,6 @@ import { computeNavBar as PDFNavBar, PDFReader } from '~/framework/components/pd
 import AttachmentsImportScreen, {
   computeNavBar as AttachmentsImportAddNavBar,
 } from '~/framework/modules/mails/components/attachments/modal-import';
-import SplashadsScreen, { computeNavBar as SplashadsNavBar } from '~/framework/modules/splashads/screen';
 import { setCrossIconBlackForRoutes, setModalModeForRoutes } from '~/framework/navigation/hideTabBarAndroid';
 import { getTypedRootStack } from '~/framework/navigation/navigators';
 
@@ -36,12 +35,6 @@ export default (
         component={FileImportScreen}
         initialParams={{}}
       />
-      <RootStack.Screen
-        name={ModalsRouteNames.SplashAds}
-        options={SplashadsNavBar}
-        component={SplashadsScreen}
-        initialParams={{}}
-      />
     </RootStack.Group>
   </>
 );
@@ -51,7 +44,6 @@ setModalModeForRoutes([
   ModalsRouteNames.FileImport,
   ModalsRouteNames.Pdf,
   ModalsRouteNames.RichTextEditor,
-  ModalsRouteNames.SplashAds,
 ]);
 
-setCrossIconBlackForRoutes([ModalsRouteNames.AttachmentsImport, ModalsRouteNames.FileImport, ModalsRouteNames.SplashAds]);
+setCrossIconBlackForRoutes([ModalsRouteNames.AttachmentsImport, ModalsRouteNames.FileImport]);

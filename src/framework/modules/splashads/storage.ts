@@ -1,19 +1,5 @@
-import { Moment } from 'moment';
-
-import { Storage } from '~/framework/util/storage';
-
-export interface SplashadsStorageData {
-  splashads: Record<string, { date: Moment; url: string }>;
-}
-
-export const storage = Storage.device<SplashadsStorageData>({ namespace: 'splashads' });
-
-const SPLASHADS_KEY = 'splashads';
-
-export const readSplashadsData = () => storage.getJSON(SPLASHADS_KEY) ?? {};
-
-export const writeSplashadsData = (name: string, date: Moment, url: string) => {
-  const splashads = readSplashadsData();
-  splashads[name] = { date, url };
-  storage.setJSON(SPLASHADS_KEY, splashads);
-};
+/**
+ * @deprecated the splashads module moved to `~/modules/splashads`: use `useOpenTodaySplashads` (`~/modules/splashads/hooks`).
+ * Kept for the legacy `user` module only.
+ */
+export { readSplashadsData } from '~/modules/splashads/storage';
