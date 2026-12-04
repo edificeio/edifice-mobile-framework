@@ -1,5 +1,5 @@
 import React from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 import Pdf from 'react-native-pdf';
@@ -18,6 +18,7 @@ import { PdfItemProps } from './types';
 const MIN_PDF_SCALE = 1;
 const MAX_PDF_SCALE = 5;
 const PDF_SLOW_LOAD_DELAY = 15000;
+const ZOOM_LOCK_SUPPRESS_DELAY = 600;
 
 const PdfItem = ({
   hideNavBar,
@@ -36,19 +37,24 @@ const PdfItem = ({
   const [isLoadSlow, setIsLoadSlow] = React.useState(false);
   const navigation = useNavigation<NavigationProp<IModalsNavigationParams>>();
   const isPdfLoadedRef = React.useRef(false);
-  // Suppress carousel locking for 600ms after any dimension change (initial mount or
+  // Suppress carousel locking for ZOOM_LOCK_SUPPRESS_DELAY after any layout change (initial mount or
   // orientation change) so the PDF re-fit zoomTo() animation can settle without
   // accidentally locking the carousel via onScaleChanged values above MIN_PDF_SCALE.
   const suppressZoomLockRef = React.useRef(true);
-  const { height: windowHeight, width: windowWidth } = useWindowDimensions();
 
-  React.useEffect(() => {
+  const suppressZoomLockTimerRef = React.useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  // onLayout is dispatched in the same native batch as the scaleChanged events caused by the
+  // re-fit, so the suppression is active before they reach onZoom.
+  const onPdfLayout = React.useCallback(() => {
     suppressZoomLockRef.current = true;
-    const timer = setTimeout(() => {
+    clearTimeout(suppressZoomLockTimerRef.current);
+    suppressZoomLockTimerRef.current = setTimeout(() => {
       suppressZoomLockRef.current = false;
-    }, 600);
-    return () => clearTimeout(timer);
-  }, [windowWidth, windowHeight]);
+    }, ZOOM_LOCK_SUPPRESS_DELAY);
+  }, []);
+
+  React.useEffect(() => () => clearTimeout(suppressZoomLockTimerRef.current), []);
 
   const onPdfError = React.useCallback(() => {
     setIsPdfError(true);
@@ -96,7 +102,7 @@ const PdfItem = ({
   );
 
   return (
-    <View style={styles.flex1}>
+    <View style={styles.flex1} onLayout={onPdfLayout}>
       <Pdf
         key={resetComponent}
         minScale={MIN_PDF_SCALE}

@@ -11,10 +11,19 @@ index 34da324..1635531 100644
      implementation 'com.google.code.gson:gson:2.13.2'
  }
 diff --git a/node_modules/react-native-pdf/android/src/main/java/org/wonday/pdf/PdfView.java b/node_modules/react-native-pdf/android/src/main/java/org/wonday/pdf/PdfView.java
-index c3d3245..90e8c60 100644
+index c3d3245..f12c7de 100644
 --- a/node_modules/react-native-pdf/android/src/main/java/org/wonday/pdf/PdfView.java
 +++ b/node_modules/react-native-pdf/android/src/main/java/org/wonday/pdf/PdfView.java
-@@ -106,6 +106,39 @@ public class PdfView extends PDFView implements OnPageChangeListener,OnLoadCompl
+@@ -89,6 +89,8 @@ public class PdfView extends PDFView implements OnPageChangeListener,OnLoadCompl
+     private float originalWidth = 0;
+     private float lastPageWidth = 0;
+     private float lastPageHeight = 0;
++    // set when the view size changes, consumed by the next onLayerDrawn
++    private boolean shouldResetScaleReference = false;
+ 
+     // Viewport snapshot taken in onDetachedFromWindow so the reload triggered by
+     // onAttachedToWindow can restore zoom and scroll offset (restorePath doubles
+@@ -106,6 +108,39 @@ public class PdfView extends PDFView implements OnPageChangeListener,OnLoadCompl
      public PdfView(Context context, AttributeSet set){
          super(context, set);
          ConfigKt.setPdfiumConfig(new Config(new DefaultLogger(), AlreadyClosedBehavior.IGNORE));
@@ -54,6 +63,36 @@ index c3d3245..90e8c60 100644
      }
  
      @Override
+@@ -151,6 +186,11 @@ public class PdfView extends PDFView implements OnPageChangeListener,OnLoadCompl
+     @Override
+     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+         if ((w > 0 && h > 0) || this.oldW > 0 || this.oldH > 0) {
++            // Size changed (e.g. orientation change): pages are re-fitted to the new view size,
++            // so the reference width used to compute the reported scale must be recomputed.
++            if (w != this.oldW || h != this.oldH) {
++                this.shouldResetScaleReference = true;
++            }
+             super.onSizeChanged(w, h, this.oldW, this.oldH);
+             this.oldW = w;
+             this.oldH = h;
+@@ -279,6 +319,17 @@ public class PdfView extends PDFView implements OnPageChangeListener,OnLoadCompl
+             originalWidth = pageWidth;
+         }
+ 
++        // After a size change, use the re-fitted page width (unzoomed) as the new reference,
++        // so the reported scale stays 1 at fit zoom in every orientation.
++        if (shouldResetScaleReference) {
++            shouldResetScaleReference = false;
++            float zoom = getZoom();
++            originalWidth = zoom > 0 ? pageWidth / zoom : pageWidth;
++            lastPageWidth = pageWidth;
++            lastPageHeight = pageHeight;
++            return;
++        }
++
+         if (lastPageWidth>0 && lastPageHeight>0 && (pageWidth!=lastPageWidth || pageHeight!=lastPageHeight)) {
+             // maybe change by other instance, restore zoom setting
+             Constants.Pinch.MINIMUM_ZOOM = this.minScale;
 diff --git a/node_modules/react-native-pdf/ios/RNPDFPdf/RNPDFPdfView.mm b/node_modules/react-native-pdf/ios/RNPDFPdf/RNPDFPdfView.mm
 index 1bc263b..976f143 100644
 --- a/node_modules/react-native-pdf/ios/RNPDFPdf/RNPDFPdfView.mm
