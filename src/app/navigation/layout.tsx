@@ -37,8 +37,8 @@ const modalPresentations: (StackPresentationTypes | 'card')[] = [
   'transparentModal',
 ];
 
-export const hasNavigationLine = !theme.is1D;
-export const hasActiveTabHighlight = !theme.is1D && !!theme.ui.navigation.tabBar.highlight;
+export const hasNavigationLine = !!theme.ui.navigation.hasLine;
+export const hasActiveTabHighlight = !!theme.ui.navigation.tabBar.highlight;
 
 // Height the system keeps for itself at the bottom of the screen, for its own bar. Read from the
 // same place as react-navigation, and not from `UI_SIZES.screen.bottomInset`, which reports 0 below
