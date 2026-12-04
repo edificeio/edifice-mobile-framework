@@ -1,0 +1,192 @@
+diff --git a/node_modules/react-native-pdf/android/build.gradle b/node_modules/react-native-pdf/android/build.gradle
+index 34da324..1635531 100644
+--- a/node_modules/react-native-pdf/android/build.gradle
++++ b/node_modules/react-native-pdf/android/build.gradle
+@@ -143,6 +143,6 @@ dependencies {
+     // The repo from zacharee is based on PdfiumAndroidKt, a much newer fork of PdfiumAndroid, with better maintenance and updated native libraries.
+     implementation 'com.github.zacharee:AndroidPdfViewer:4.0.1'
+     // Depend on PdfiumAndroidKt directly so this can be updated independently of AndroidPdfViewer as updates are provided.
+-    implementation 'io.legere:pdfiumandroid:1.0.32'
++    implementation 'io.legere:pdfiumandroid:1.0.34'
+     implementation 'com.google.code.gson:gson:2.13.2'
+ }
+diff --git a/node_modules/react-native-pdf/android/src/main/java/org/wonday/pdf/PdfView.java b/node_modules/react-native-pdf/android/src/main/java/org/wonday/pdf/PdfView.java
+index c3d3245..90e8c60 100644
+--- a/node_modules/react-native-pdf/android/src/main/java/org/wonday/pdf/PdfView.java
++++ b/node_modules/react-native-pdf/android/src/main/java/org/wonday/pdf/PdfView.java
+@@ -106,6 +106,39 @@ public class PdfView extends PDFView implements OnPageChangeListener,OnLoadCompl
+     public PdfView(Context context, AttributeSet set){
+         super(context, set);
+         ConfigKt.setPdfiumConfig(new Config(new DefaultLogger(), AlreadyClosedBehavior.IGNORE));
++        installPdfRendererExceptionHandler();
++    }
++
++    // pdfiumandroid 1.0.x bug: PdfDocument.openPage() uses check(!isClosed) instead of
++    // handleAlreadyClosed(), so AlreadyClosedBehavior.IGNORE is bypassed for that call.
++    // This handler silently drops the resulting IllegalStateException from the renderer thread.
++    private static volatile boolean pdfExceptionHandlerInstalled = false;
++
++    private static synchronized void installPdfRendererExceptionHandler() {
++        Thread.UncaughtExceptionHandler existing = Thread.getDefaultUncaughtExceptionHandler();
++        if (existing instanceof PdfRendererExceptionHandler) return;
++        Thread.setDefaultUncaughtExceptionHandler(new PdfRendererExceptionHandler(existing));
++        pdfExceptionHandlerInstalled = true;
++    }
++
++    private static final class PdfRendererExceptionHandler implements Thread.UncaughtExceptionHandler {
++        private final Thread.UncaughtExceptionHandler delegate;
++
++        PdfRendererExceptionHandler(Thread.UncaughtExceptionHandler delegate) {
++            this.delegate = delegate;
++        }
++
++        @Override
++        public void uncaughtException(Thread thread, Throwable throwable) {
++            if ("PDF renderer".equals(thread.getName())
++                    && throwable instanceof IllegalStateException
++                    && "Already closed".equals(throwable.getMessage())) {
++                return;
++            }
++            if (delegate != null) {
++                delegate.uncaughtException(thread, throwable);
++            }
++        }
+     }
+ 
+     @Override
+diff --git a/node_modules/react-native-pdf/ios/RNPDFPdf/RNPDFPdfView.mm b/node_modules/react-native-pdf/ios/RNPDFPdf/RNPDFPdfView.mm
+index 1bc263b..976f143 100644
+--- a/node_modules/react-native-pdf/ios/RNPDFPdf/RNPDFPdfView.mm
++++ b/node_modules/react-native-pdf/ios/RNPDFPdf/RNPDFPdfView.mm
+@@ -75,6 +75,7 @@ const float MIN_SCALE = 1.0f;
+     UIPinchGestureRecognizer *_pinchRecognizer;
+     UILongPressGestureRecognizer *_longPressRecognizer;
+     UITapGestureRecognizer *_doubleTapEmptyRecognizer;
++    bool _isUpdatingContentSize;
+ }
+ 
+ #ifdef RCT_NEW_ARCH_ENABLED
+@@ -190,6 +191,16 @@ using namespace facebook::react;
+ {
+     [super prepareForRecycle];
+ 
++    // Remove contentSize observers before cleanup
++    for (UIView *subview in _pdfView.subviews) {
++        if ([subview isKindOfClass:[UIScrollView class]]) {
++            @try {
++                [(UIScrollView *)subview removeObserver:self forKeyPath:@"contentSize"];
++            } @catch (NSException *exception) {}
++        }
++    }
++
++
+     [_pdfView removeFromSuperview];
+     _pdfDocument = Nil;
+     _pdfView = Nil;
+@@ -535,6 +546,35 @@ using namespace facebook::react;
+             }
+         }
+ 
++        // When displaying vertically without paging, disable horizontal scrolling on the internal UIScrollView
++        // so that horizontal pan gestures pass through to the parent (e.g. a carousel).
++        // Vertical scroll remains fully functional. Also triggered on spacing change to allow JS-side re-application.
++        if (_pdfDocument && ([changedProps containsObject:@"path"] || [changedProps containsObject:@"horizontal"] || [changedProps containsObject:@"enablePaging"] || [changedProps containsObject:@"spacing"])) {
++            BOOL shouldBlockHorizontalScroll = !_horizontal && !_enablePaging;
++            for (UIView *subview in _pdfView.subviews) {
++                if ([subview isKindOfClass:[UIScrollView class]]) {
++                    UIScrollView *scrollView = (UIScrollView *)subview;
++                    if (shouldBlockHorizontalScroll) {
++                        scrollView.alwaysBounceHorizontal = NO;
++                        scrollView.alwaysBounceVertical = YES;
++                        scrollView.directionalLockEnabled = YES;
++                        // Force contentSize width = scrollView width to eliminate any horizontal scroll
++                        dispatch_async(dispatch_get_main_queue(), ^{
++                            CGSize contentSize = scrollView.contentSize;
++                            contentSize.width = scrollView.bounds.size.width;
++                            scrollView.contentSize = contentSize;
++                        
++                            // Observe contentSize changes to maintain lock
++                            [scrollView addObserver:self 
++                                        forKeyPath:@"contentSize" 
++                                        options:NSKeyValueObservingOptionNew 
++                                        context:nil];
++                            });
++                        }
++                    }
++                }
++            }
++
+         if (_pdfDocument && ([changedProps containsObject:@"path"] || [changedProps containsObject:@"enablePaging"] || [changedProps containsObject:@"horizontal"] || [changedProps containsObject:@"page"])) {
+ 
+             PDFPage *pdfPage = [_pdfDocument pageAtIndex:_page-1];
+@@ -600,6 +640,15 @@ using namespace facebook::react;
+ 
+ - (void)dealloc{
+ 
++    // Remove contentSize observers
++    for (UIView *subview in _pdfView.subviews) {
++        if ([subview isKindOfClass:[UIScrollView class]]) {
++            @try {
++                [(UIScrollView *)subview removeObserver:self forKeyPath:@"contentSize"];
++            } @catch (NSException *exception) {}
++        }
++    }
++
+     _pdfDocument = Nil;
+     _pdfView = Nil;
+ 
+@@ -740,6 +789,27 @@ using namespace facebook::react;
+             _scale = _pdfView.scaleFactor/_fixScaleFactor;
+             [self notifyOnChangeWithMessage:[[NSString alloc] initWithString:[NSString stringWithFormat:@"scaleChanged|%f", _scale]]];
+         }
++
++        // Toggle horizontal scroll lock based on zoom level
++        BOOL isAtMinScale = (_pdfView.scaleFactor <= _pdfView.minScaleFactor * 1.01);
++        for (UIView *subview in _pdfView.subviews) {
++            if ([subview isKindOfClass:[UIScrollView class]]) {
++                UIScrollView *scrollView = (UIScrollView *)subview;
++                if (isAtMinScale) {
++                    // At min scale: lock horizontal scroll so carousel can swipe
++                    scrollView.alwaysBounceHorizontal = NO;
++                    scrollView.alwaysBounceVertical = YES;
++                    scrollView.directionalLockEnabled = YES;
++                    CGSize contentSize = scrollView.contentSize;
++                    contentSize.width = scrollView.bounds.size.width;
++                    scrollView.contentSize = contentSize;
++                } else {
++                    // Zoomed in: allow horizontal scroll for panning
++                    scrollView.alwaysBounceHorizontal = YES;
++                    scrollView.directionalLockEnabled = NO;
++                }
++            }
++        }
+     }
+ }
+ 
+@@ -952,6 +1022,26 @@ using namespace facebook::react;
+     }
+ }
+ 
++- (void)observeValueForKeyPath:(NSString *)keyPath
++                      ofObject:(id)object
++                        change:(NSDictionary *)change
++                       context:(void *)context {
++    if (_isUpdatingContentSize) return;
++    if ([keyPath isEqualToString:@"contentSize"] && [object isKindOfClass:[UIScrollView class]]) {
++        UIScrollView *scrollView = (UIScrollView *)object;
++        if (_pdfView.scaleFactor <= _pdfView.minScaleFactor * 1.01) {
++            // Maintain horizontal scroll lock
++            CGSize currentSize = scrollView.contentSize;
++            if (currentSize.width != scrollView.bounds.size.width) {
++                _isUpdatingContentSize = YES;
++                currentSize.width = scrollView.bounds.size.width;
++                scrollView.contentSize = currentSize;
++                _isUpdatingContentSize = NO;
++            }
++        }
++    }
++}
++
+ @end
+ 
+ #ifdef RCT_NEW_ARCH_ENABLED

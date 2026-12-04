@@ -1,26 +1,31 @@
 import React from 'react';
 import { useWindowDimensions, View } from 'react-native';
 
+import { NavigationProp, useNavigation } from '@react-navigation/native';
 import Pdf from 'react-native-pdf';
 
+import { I18n } from '~/app/i18n';
+import PrimaryButton from '~/framework/components/buttons/primary';
 import LoaderItem from '~/framework/components/carousel-multimedia/loader-item/component';
 import { PdfContext } from '~/framework/components/carousel-multimedia/screen';
+import { showPrivacyAlert } from '~/framework/components/carousel-multimedia/util';
+import { SmallText } from '~/framework/components/text';
+import { IModalsNavigationParams } from '~/framework/navigation/modals';
 
 import styles from './styles';
 import { PdfItemProps } from './types';
 
 const MIN_PDF_SCALE = 1;
 const MAX_PDF_SCALE = 5;
-const PDF_LOAD_TIMEOUT = 10000;
+const PDF_SLOW_LOAD_DELAY = 15000;
 
 const PdfItem = ({
   hideNavBar,
   isNavBarVisible,
-  isPdfLoadTimeout,
   isShown,
+  media,
   setIsCarouselSwipeEnabled,
   setIsPdfError,
-  setIsPdfLoadTimeout,
   source,
   toggleNavBar,
 }: PdfItemProps) => {
@@ -28,6 +33,8 @@ const PdfItem = ({
   const scaleRef = React.useRef<number>(MIN_PDF_SCALE);
   const pdfContextValue = React.useContext(PdfContext);
   const [isPdfLoaded, setIsPdfLoaded] = React.useState(false);
+  const [isLoadSlow, setIsLoadSlow] = React.useState(false);
+  const navigation = useNavigation<NavigationProp<IModalsNavigationParams>>();
   const isPdfLoadedRef = React.useRef(false);
   // Suppress carousel locking for 600ms after any dimension change (initial mount or
   // orientation change) so the PDF re-fit zoomTo() animation can settle without
@@ -76,25 +83,17 @@ const PdfItem = ({
     [hideNavBar, isNavBarVisible, isShown, pdfContextValue, setIsCarouselSwipeEnabled],
   );
 
-  // Since onLoadComplete prop is broken, this is a workaround to ensure we do not stay indefinitely in loading state
+  // If loading takes too long, offer the download alternative while the PDF keeps loading
   React.useEffect(() => {
-    let timeoutId: NodeJS.Timeout | null = null;
+    if (!isShown || isPdfLoaded || isLoadSlow) return undefined;
+    const timeoutId = setTimeout(() => setIsLoadSlow(true), PDF_SLOW_LOAD_DELAY);
+    return () => clearTimeout(timeoutId);
+  }, [isShown, isPdfLoaded, isLoadSlow]);
 
-    if (isShown && !isPdfLoaded && !isPdfLoadTimeout) {
-      timeoutId = setTimeout(() => {
-        // Fallback: if onLoadComplete never fired, mark as loaded so zoom events
-        // are no longer suppressed (the initial animation is long over by now).
-        isPdfLoadedRef.current = true;
-        setIsPdfLoadTimeout(true);
-      }, PDF_LOAD_TIMEOUT);
-    }
-
-    return () => {
-      if (timeoutId) {
-        clearTimeout(timeoutId);
-      }
-    };
-  }, [isShown, isPdfLoaded, isPdfLoadTimeout, setIsPdfLoadTimeout]);
+  const onDownload = React.useCallback(
+    () => showPrivacyAlert(() => navigation.navigate('media/download', { media })),
+    [media, navigation],
+  );
 
   return (
     <View style={styles.flex1}>
@@ -112,7 +111,21 @@ const PdfItem = ({
         trustAllCerts={false}
         enableDoubleTapZoom
       />
-      {!isPdfLoaded && <LoaderItem />}
+      {!isPdfLoaded && (
+        <LoaderItem>
+          {isLoadSlow ? (
+            <>
+              <SmallText style={styles.slowLoadText}>{I18n.get('carousel-pdf-slowload')}</SmallText>
+              <PrimaryButton
+                iconLeft="ui-download"
+                text={I18n.get('carousel-filepreview-download')}
+                action={onDownload}
+                style={styles.downloadButton}
+              />
+            </>
+          ) : null}
+        </LoaderItem>
+      )}
     </View>
   );
 };
