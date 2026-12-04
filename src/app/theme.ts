@@ -189,6 +189,8 @@ export interface ITheme {
     radio: ISelectionColors;
     toggle: ISelectionColors;
     navigation: {
+      // coloured line under the navbar and above the tab bar, only for themes that declare it
+      hasLine?: boolean;
       navBar: {
         actionTint?: ColorValue;
         tint: ColorValue;
