@@ -1,58 +1,9 @@
-import i18n from 'i18next';
-import moment from 'moment';
+/**
+ * @deprecated the splashads module moved to `~/modules/splashads`: use `useOpenTodaySplashads` (`~/modules/splashads/hooks`).
+ * Kept for the legacy `user` module only.
+ */
+import type { AuthActiveAccount } from '~/modules/auth/model';
+import { getTodaySplashadsUrl } from '~/modules/splashads/actions';
 
-import { I18n } from '~/util/i18n';
-import { AccountType, AuthActiveAccount } from '~/framework/modules/auth/model';
-import { showSplashads } from '~/framework/modules/splashads/screen';
-import { Platform } from '~/framework/util/appConf';
-
-import { readSplashadsData, writeSplashadsData } from './storage';
-
-const splahadsLocales = {
-  co: I18n.fallbackLng,
-  default: I18n.fallbackLng,
-  en: 'en',
-  es: 'es',
-  fr: 'fr',
-  it: I18n.fallbackLng,
-};
-
-const getSplashadsLocale = () => {
-  return splahadsLocales[i18n.language];
-};
-
-const timeoutPromise = new Promise((resolve, reject) => {
-  setTimeout(() => reject(new global.Error('Request timed out')), 2000);
-});
-
-export const checkAndShowSplashAds = async (platform: Platform, userType: AccountType) => {
-  const fetchSplashads = async () => {
-    try {
-      const source = `${platform.splashads}/${userType}/${getSplashadsLocale()}/`.toLocaleLowerCase();
-      const response = await Promise.race([timeoutPromise, fetch(source)]);
-      console.debug(`[Splashads]: Fetch done ${JSON.stringify(response)}`);
-      if (response?.status === 200) {
-        writeSplashadsData(platform.name, moment().startOf('day'), source);
-        showSplashads({ resourceUri: source });
-      } else {
-        console.error(`[Splashads]: Failed to fetch splashads: ${response.status}`);
-      }
-    } catch (error) {
-      console.error(`[Splashads]: Failed to fetch splashads: ${error.message}`);
-    }
-  };
-  if (platform?.splashads && userType) {
-    const splashads = readSplashadsData();
-    const today = moment().startOf('day');
-    const splashadsDay = splashads[platform.name];
-    if (!splashadsDay || today.isAfter(moment(splashadsDay.date).clone()) || platform.splashads.includes('test')) fetchSplashads();
-    else console.debug(`[Splashads]: Splash still shown for today`);
-  }
-};
-
-export const showSplashadsOnUserScreen = (session: AuthActiveAccount) => {
-  const splashads = readSplashadsData();
-  return session?.platform.name && splashads[session?.platform.name]
-    ? moment().startOf('day').toISOString() === splashads[session?.platform.name].date.toString()
-    : false;
-};
+/** @deprecated use `useOpenTodaySplashads` (`~/modules/splashads/hooks`). */
+export const showSplashadsOnUserScreen = (session: AuthActiveAccount) => getTodaySplashadsUrl(session.platform.name) !== undefined;

@@ -13,6 +13,7 @@ export enum ModalsRouteNames {
   FileImport = 'file-import',
   Pdf = 'pdf',
   RichTextEditor = 'rich-editor',
+  // ToDo(user-migration): the splashads modal is the route `splashads` of `~/modules/splashads`. Kept for the legacy `user` only.
   SplashAds = 'splashads',
 }
 

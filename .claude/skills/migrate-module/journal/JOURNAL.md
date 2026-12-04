@@ -12,6 +12,26 @@ Entrées les plus récentes **en tête**. Une entrée par session, même courte.
 
 ---
 
+## 2026-12-05 — Assainissement de `splashads` (`feat/navigation`)
+
+- Fait (plan d'ensemble, non commité à la demande du développeur) : `structure` (service + transport) : `service.ts`, `deviceFetch` arrêté après 2 s ou à la fin de la session ; `structure` (modèle + actions) : `model/index.ts`, `model/business.ts` + 13 tests, `storage.ts` interne ; `temporal` : `moment` → `Temporal`, format stocké identique ; `performance` (écran) ; `dette` (log, cast, langues explicites) ; `api-publique` : `useOpenTodaySplashads` (`hooks.ts`), accueil de `user` rebranché, façades réécrites. Sans objet : `connect`, `try-action`, `classes`, `styles`, `ui`, `droits`. `erreurs` était dans le commit de bascule `395daa7b7`.
+- Décidé (développeur) : `deviceFetch` ; langues à l'identique ; `temporal` maintenant ; un hook pour « Mon compte » ; rien commité pendant l'assainissement ([splashads.md](splashads.md) §6).
+- Vérifié (override `dev/default`) : `tsc` 697 → 697, identique par fichier ; ESLint du module 0 ; `lint-all` 1 910 → 1 910 ; Jest 556 → 569 (`media/source.test.ts` échouait déjà) ; `migration-status --check` passe ; `testID` et clé de stockage inchangés. **Pas testé dans l'app.**
+- Prochaine étape : relecture, découpage en commits par sujet ; recette §3 (1, 2, 3, 5, 7) avec le serveur local de test.
+
+## 2026-12-04 — Navigation donnée à `onSessionStart`, bascule de `splashads` (`feat/navigation`)
+
+- Fait : `onSessionStart(session, { signal, navigation })` n'est appelé qu'une fois la navigation prête. `SessionNavigation` et `SessionStartOptions` (`src/app/module/types.ts`) ; `createSessionLifecycle` : démarrage en attente tant que la navigation n'est pas donnée, abandonné si la session finit avant, `attachNavigation` (renvoie de quoi la reprendre) ; flows : `attachNavigation` transmis ; `AppNavigation` : `onReady(navigation)` donne le conteneur ; `AppStartupHandler` : `useNavigationReady` (cache le splash, donne la navigation aux flows, la reprend au démontage). 5 tests dans `lifecycle.test.ts` ; `myapps/session.test.ts` passe la navigation. ARCHITECTURE §6, `framework.md`.
+- Décidé (développeur) : la navigation passe par `onSessionStart` plutôt qu'une référence globale, un provider `sessionEffect` ou le déplacement du cycle de session dans un provider ([splashads.md](splashads.md) §6, 1). Branchement par `startup.tsx` et non dans `AppNavigation`, pour ne pas importer les flows d'`auth` dans la racine de `navigation-new` (risque de cycle, voir 2026-11-27).
+- Vérifié (override `dev/default`, appliqué par le skill) : `tsc` 704, identique par fichier ; ESLint des fichiers touchés sans erreur ; `lint-all` 1 910 → 1 910 ; Jest 551 → 556 (`media/source.test.ts` échouait déjà). **Pas joué dans l'app** : au lancement avec une session restaurée, puis à la connexion, rien ne doit changer (`myapps` charge toujours ses favoris, l'enregistrement push a lieu).
+- Commit dédié du framework : `71a2e8f0c` (amendé : `useNavigationReady(onReady)` reçoit la fonction à appeler, demande du développeur).
+- Fait ensuite (non commité) : bascule de `splashads` ([splashads.md](splashads.md) §4) : `CoreModule` dans `src/modules/splashads` (`git mv`), modale `splashads` (`fullScreenModal`, `withSession`), `onSessionStart` → `checkAndShowSplashAds` (`actions.ts`) avec `navigation` et `signal` ; délai de la requête recréé à chaque appel (régression : le registre charge le fichier au démarrage) ; appel retiré de `timeline` ; écran retiré de l'ancien navigateur des modales (enum gardée pour l'ancien `user`) ; façades `@deprecated` ; registre. Lève le blocage B3.
+- Décidé (développeur) : `src/modules/splashads`, `CoreModule`, route `splashads`, affichage indépendant de `timeline` et de l'accueil ([splashads.md](splashads.md) §6).
+- Vérifié (bascule) : `tsc` 704 → 700, aucune erreur nouvelle par fichier ; ESLint du module 1 → 0 ; `lint-all` 1 910 → 1 908 ; Jest 556 ; `SUIVI.md` régénéré (`splashads` `basculé, sans test`, 14 / 45) ; `--check` échoue (58 448 → 58 456 lignes anciennes) à l'identique sur `HEAD` (`suivi.json` du 2026-11-27). **Pas testé dans l'app.**
+- Relevé : `journal/debug.md`, référencé par STATUS, n'est pas dans le dépôt (non commité avec `debug`).
+- Fait ensuite (demande du développeur) : « Annonce du jour » sur l'accueil provisoire de `src/modules/user` (import direct de `~/modules/splashads/storage`, `testID` `account-splashads`) ; `tsc` 700, ESLint du fichier sans erreur.
+- Prochaine étape : relecture de la bascule ; dans l'app, jouer le lancement et la connexion (rien ne change pour `myapps` et les notifications push), puis la recette §3 de `splashads` sur une plateforme avec `splashads` ; commit unique de la bascule (fiche et suivi compris).
+
 ## 2026-12-03 — Mise à jour depuis dev/comm (`feat/navigation`)
 
 - Traités : `19ad93683` (+ merge `6f857d53a`) noms d'app insensibles à la casse (timeline, push) ; `a904736ce` sources d'image comparées par valeur (`src/modules/media`) ; `faf0974d8` nouvelle palette `apps` (couleurs des applis, jours des devoirs), complétée depuis `complementary` ; releases `be82f69ee` / `170642722` non reprises.

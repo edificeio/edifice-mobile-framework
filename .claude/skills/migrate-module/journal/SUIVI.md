@@ -1,16 +1,16 @@
 # Suivi calculé de la migration
 
-> Généré par `yarn migration-status` le 2026-11-27, branche `feat/navigation`, commit `f7096cb0b`. **Ne pas modifier à la main** : relancer la commande. Le contexte et les décisions sont dans [STATUS.md](STATUS.md) ; le sens des colonnes est en bas de page.
+> Généré par `yarn migration-status` le 2026-12-04, branche `feat/navigation`, commit `395daa7b7`. **Ne pas modifier à la main** : relancer la commande. Le contexte et les décisions sont dans [STATUS.md](STATUS.md) ; le sens des colonnes est en bas de page.
 
 ## En bref
 
 | Indicateur | Valeur |
 | --- | ---: |
-| Modules sur la nouvelle génération | 13 / 44 |
+| Modules sur la nouvelle génération | 14 / 45 |
 | Modules restant sur l'ancienne | 31 |
-| Lignes dans les modules anciens | 58448 |
+| Lignes dans les modules anciens | 58456 |
 | Écrans anciens à porter (`<Stack.Screen>`) | 89 |
-| Fichiers sur l'ancienne navigation | 197 |
+| Fichiers sur l'ancienne navigation | 195 |
 | Fichiers avec `connect(` | 50 |
 
 ## Modules sur la nouvelle génération
@@ -18,13 +18,14 @@
 | Module | Statut | Fichiers | Lignes | Écrans anciens | Écrans nouveaux | Navigation ancienne | `connect(` | Modules anciens importés | Notif. | Flows |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | :---: | ---: |
 | `audience` | basculé, sans test | 32 | 1609 | 0 | 2 | 0 | 0 | — | — | 0 |
-| `auth` | bascule incomplète | 171 | 9973 | 0 | 22 | 1 | 0 | — | — | 0 |
+| `auth` | bascule incomplète | 171 | 10016 | 0 | 22 | 1 | 0 | — | — | 0 |
 | `debug` | basculé, sans test | 20 | 466 | 0 | 3 | 0 | 0 | — | — | 0 |
 | `editor` | basculé, sans test | 1 | 18 | 0 | 0 | 0 | 0 | — | — | 0 |
-| `media` | bascule incomplète | 68 | 3643 | 0 | 2 | 1 | 0 | — | — | 0 |
-| `myapps` | basculé, testable | 80 | 3579 | 0 | 6 | 0 | 0 | — | — | 6 |
+| `media` | bascule incomplète | 68 | 3649 | 0 | 2 | 1 | 0 | — | — | 0 |
+| `myapps` | basculé, testable | 80 | 3581 | 0 | 6 | 0 | 0 | — | — | 6 |
 | `notifications` | basculé, sans test | 2 | 65 | 0 | 0 | 0 | 0 | — | — | 0 |
-| `user` | basculé, sans test | 2 | 53 | 0 | 1 | 0 | 0 | — | — | 0 |
+| `splashads` | basculé, sans test | 11 | 343 | 0 | 1 | 0 | 0 | — | — | 0 |
+| `user` | basculé, sans test | 6 | 187 | 0 | 2 | 0 | 0 | — | — | 0 |
 | `blog` | basculé, sans test | 47 | 2521 | 0 | 6 | 0 | 0 | — | oui | 0 |
 | `comments` | basculé, sans test | 23 | 1973 | 0 | 1 | 0 | 0 | — | — | 0 |
 | `explorer` | bascule incomplète | 14 | 514 | 0 | 0 | 1 | 0 | — | — | 0 |
@@ -49,7 +50,7 @@
 | `scrapbook` | à faire | 16 | 383 | 2 | 0 | 3 | 0 | — | oui | 0 |
 | `nabook` | à faire | 16 | 798 | 1 | 0 | 3 | 0 | — | oui | 0 |
 | `widgets/cantine` | à faire | 14 | 963 | 1 | 0 | 3 | 0 | — | — | 0 |
-| `viescolaire/edt` | à faire | 18 | 1100 | 1 | 0 | 3 | 1 | `viescolaire/dashboard` | — | 0 |
+| `viescolaire/edt` | à faire | 18 | 1104 | 1 | 0 | 3 | 1 | `viescolaire/dashboard` | — | 0 |
 | `widgets/screen-time` | à faire | 19 | 1195 | 1 | 0 | 3 | 0 | — | — | 0 |
 | `homework-assistance` | à faire | 31 | 1323 | 2 | 0 | 5 | 2 | — | — | 0 |
 | `viescolaire/dashboard` | à faire | 22 | 1547 | 3 | 0 | 7 | 3 | `viescolaire/competences`, `viescolaire/diary`, `viescolaire/edt`, `viescolaire/presences` | — | 0 |
@@ -63,9 +64,9 @@
 | `homework` | à faire | 36 | 2619 | 6 | 0 | 7 | 4 | `workspace` | oui | 0 |
 | `form` | à faire | 47 | 4271 | 2 | 0 | 5 | 2 | — | oui | 0 |
 | `user` | à faire | 74 | 4409 | 15 | 0 | 28 | 6 | `mails`, `workspace` | oui | 0 |
-| `viescolaire/presences` | à faire | 115 | 6376 | 6 | 0 | 15 | 6 | `viescolaire/competences`, `viescolaire/dashboard` | oui | 0 |
+| `viescolaire/presences` | à faire | 115 | 6374 | 6 | 0 | 15 | 6 | `viescolaire/competences`, `viescolaire/dashboard` | oui | 0 |
 | `communities` | à faire | 188 | 8316 | 9 | 0 | 21 | 0 | — | oui | 0 |
-| `mails` | à faire | 114 | 9363 | 5 | 0 | 15 | 3 | `user`, `workspace` | oui | 0 |
+| `mails` | à faire | 114 | 9369 | 5 | 0 | 15 | 3 | `user`, `workspace` | oui | 0 |
 
 ## Dossiers sans déclaration de module
 
@@ -76,8 +77,8 @@
 | `connectors/common` | — | 3 | 84 | 0 | 0 | 2 | 0 | — | — | 0 |
 | `debug` | — | 1 | 6 | 0 | 0 | 0 | 0 | — | — | 0 |
 | `media` | — | 7 | 32 | 0 | 0 | 0 | 0 | — | — | 0 |
-| `splashads` | — | 7 | 229 | 0 | 0 | 2 | 0 | — | — | 0 |
-| `timeline` | — | 45 | 2611 | 5 | 0 | 7 | 2 | `user` | oui | 0 |
+| `splashads` | — | 3 | 22 | 0 | 0 | 0 | 0 | — | — | 0 |
+| `timeline` | — | 45 | 2609 | 5 | 0 | 7 | 2 | `user` | oui | 0 |
 | `viescolaire/common` | — | 14 | 1077 | 0 | 0 | 0 | 2 | `viescolaire/dashboard`, `viescolaire/diary`, `viescolaire/edt` | — | 0 |
 
 ## Lire ce tableau

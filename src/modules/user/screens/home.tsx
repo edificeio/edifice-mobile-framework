@@ -11,6 +11,7 @@ import { UI_SIZES } from '~/framework/components/constants';
 import { AccountsButton } from '~/modules/auth/components';
 import { useAuthFlows } from '~/modules/auth/flows';
 import { withSession } from '~/modules/auth/hoc';
+import { useOpenTodaySplashads } from '~/modules/splashads/hooks';
 import { I18n } from '~/util/i18n';
 
 import { canSwitchTheme } from '../model/business';
@@ -22,13 +23,15 @@ const styles = StyleSheet.create({
 /**
  * Home of the user module.
  * ToDo: bring the content of the legacy user module (`framework/modules/user`) here, step by step. For now the accounts button and the
- * link to the choice of the theme (in the section « Préférences » of dev/comm).
+ * link to the choice of the theme (in the section « Préférences » of dev/comm), and the link to the ad of the day, shown again on the
+ * day it was shown (`splashads`).
  */
 const UserHomeScreen = withSession<StaticScreenProps<undefined>>(function ({ session }) {
   const { confirmLogout } = useAuthFlows();
   const navigation = useNavigation();
   const canChooseTheme = canSwitchTheme(session.rights.authorizedActions, getThemes().length);
   const openTheme = React.useCallback(() => navigation.navigate('user/theme'), [navigation]);
+  const openSplashads = useOpenTodaySplashads();
   return (
     <View style={styles.container}>
       {canChooseTheme ? (
@@ -38,6 +41,15 @@ const UserHomeScreen = withSession<StaticScreenProps<undefined>>(function ({ ses
           icon="ui-image"
           onPress={openTheme}
           testID="account-change-theme"
+        />
+      ) : null}
+      {openSplashads ? (
+        <LineButton
+          alone
+          title={I18n.get('user-page-splashads')}
+          icon="ui-megaphone"
+          onPress={openSplashads}
+          testID="account-splashads"
         />
       ) : null}
       <AccountsButton testID="account-add-account" />

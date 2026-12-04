@@ -1,15 +1,5 @@
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-
-import { IModalsNavigationParams, ModalsRouteNames } from '~/framework/navigation/modals';
-
-export interface SplashadsScreenDataProps {}
-
-export interface SplashadsScreenEventProps {}
-
-export interface SplashadsScreenNavParams {
-  resourceUri: string;
-}
-
-export type SplashadsScreenProps = SplashadsScreenDataProps &
-  SplashadsScreenEventProps &
-  NativeStackScreenProps<IModalsNavigationParams, typeof ModalsRouteNames.SplashAds>;
+/**
+ * @deprecated the splashads module moved to `~/modules/splashads`: its modal is the route `splashads`.
+ * Kept for the legacy global modals (`ModalsRouteNames.SplashAds`), read by the legacy `user` module only.
+ */
+export type { SplashadsScreenNavParams } from '~/modules/splashads/screens/splashads/types';
