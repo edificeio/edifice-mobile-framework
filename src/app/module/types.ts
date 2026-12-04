@@ -224,6 +224,18 @@ export interface SessionHookOptions {
   signal: AbortSignal;
 }
 
+/**
+ * The navigation given to `onSessionStart`: the navigation container of the app (the root of every navigator), not the one of a
+ * screen. So it only has what the container has: navigate, dispatch, reset, go back. Its routes are the ones of the root stack
+ * (screens and modals of the modules). An interface, not a `Pick` of `RootNavigation` used inline: see `IntentNavigation`.
+ */
+export interface SessionNavigation extends Pick<RootNavigation, 'canGoBack' | 'dispatch' | 'goBack' | 'navigate' | 'reset'> {}
+
+export interface SessionStartOptions extends SessionHookOptions {
+  // The navigation of the app, ready: `onSessionStart` is only called once it is (see there).
+  navigation: SessionNavigation;
+}
+
 /** What `sessionSetup` gives back: `commit` writes what it loaded, once the session is created. */
 export type SessionSetupResult = void | { commit: () => void };
 
@@ -243,12 +255,15 @@ export interface ConfigForSession {
   sessionSetup?: (session: AuthActiveAccount, options: SessionHookOptions) => SessionSetupResult | Promise<SessionSetupResult>;
 
   /**
-   * Called when a session starts. Not awaited: modules are independent and
-   * a failure is only logged. Not called at launch, nor when a restore fails.
+   * Called when a session starts, once the navigation of the app is ready. Not awaited: modules are independent and
+   * a failure is only logged. Not called when a restore fails.
+   * At launch, the session is restored before the navigation exists: its start waits for the navigation to be ready, and doesn't
+   * happen if the session ends before. Afterwards (sign-in, account switch), the navigation is already there: it is called at once.
+   * `navigation` opens what the session needs to show by itself, without a screen (a modal after the sign-in...).
    * Stop local work (timers, subscriptions) on `signal`, aborted when the session ends. It says nothing about what happens when the
    * app is killed: for what must be undone anyway (a registration on a server), use `onSessionRelease`.
    */
-  onSessionStart?: (session: AuthActiveAccount, options: SessionHookOptions) => void | Promise<void>;
+  onSessionStart?: (session: AuthActiveAccount, options: SessionStartOptions) => void | Promise<void>;
 
   /**
    * Undoes what the sessions of an account left durably (the pair of `onSessionStart`). Called by the framework when the session

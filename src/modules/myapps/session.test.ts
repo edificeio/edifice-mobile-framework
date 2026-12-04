@@ -1,3 +1,4 @@
+import type { SessionNavigation } from '~/app/module/types';
 import type { AppsPreferences, EntApp } from '~/modules/myapps/model';
 import { myAppsService } from '~/modules/myapps/service';
 import { myAppsActions } from '~/modules/myapps/store';
@@ -52,15 +53,18 @@ describe('myapps session hooks', () => {
   });
 
   describe('onSessionStart', () => {
+    // Not used by « Mes applis »
+    const navigation = {} as SessionNavigation;
+
     it('loads the preferences', async () => {
       service.preferences.get.mockResolvedValue(preferences);
-      await hooks.onSessionStart(session, { signal: new AbortController().signal });
+      await hooks.onSessionStart(session, { navigation, signal: new AbortController().signal });
       expect(dispatch).toHaveBeenCalledWith(myAppsActions.preferencesLoaded(preferences));
     });
 
     it('sets an error when they cannot be loaded', async () => {
       service.preferences.get.mockRejectedValue(new Error('down'));
-      await hooks.onSessionStart(session, { signal: new AbortController().signal });
+      await hooks.onSessionStart(session, { navigation, signal: new AbortController().signal });
       expect(dispatch).toHaveBeenCalledWith(myAppsActions.preferencesFailed());
     });
 
@@ -70,11 +74,11 @@ describe('myapps session hooks', () => {
         controller.abort();
         return preferences;
       });
-      await hooks.onSessionStart(session, { signal: controller.signal });
+      await hooks.onSessionStart(session, { navigation, signal: controller.signal });
       service.preferences.get.mockImplementation(async () => {
         throw new Error('aborted');
       });
-      await hooks.onSessionStart(session, { signal: controller.signal });
+      await hooks.onSessionStart(session, { navigation, signal: controller.signal });
       expect(dispatch).not.toHaveBeenCalled();
     });
   });

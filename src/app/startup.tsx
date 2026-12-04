@@ -5,6 +5,7 @@ import BootSplash from 'react-native-bootsplash';
 import { useDispatch, useSelector } from 'react-redux';
 import { ThunkDispatch } from 'redux-thunk';
 
+import type { SessionNavigation } from '~/app/module/types';
 // import { initEditor } from '~/framework/components/inputs/rich-text/editor/editor';
 import { useConstructor } from '~/framework/hooks/constructor';
 import { useAuthFlows } from '~/modules/auth/flows';
@@ -45,8 +46,28 @@ const hideSplashScreen = () => {
   });
 };
 
+/**
+ * Gives the navigation, once ready, to the sessions (`onSessionStart` waits for it, see `SessionLifecycle.attachNavigation`), and takes
+ * it back when the component is unmounted. Gives the callback for the `onReady` of the navigation, which calls `onReady` first.
+ * `onReady` must be stable: the navigation is not meant to re-render.
+ */
+const useNavigationReady = (onReady: () => void) => {
+  const { attachNavigation } = useAuthFlows();
+  const detachNavigation = React.useRef<() => void>(undefined);
+  React.useEffect(() => () => detachNavigation.current?.(), []);
+  return React.useCallback(
+    (navigation: SessionNavigation) => {
+      onReady();
+      detachNavigation.current?.();
+      detachNavigation.current = attachNavigation(navigation);
+    },
+    [attachNavigation, onReady],
+  );
+};
+
 export function AppStartupHandler() {
   useAppStartup(useDispatch());
   const isAppReady = useSelector(getAppStartupState).isReady;
-  return isAppReady && <AppNavigation onReady={hideSplashScreen} />;
+  const onNavigationReady = useNavigationReady(hideSplashScreen);
+  return isAppReady && <AppNavigation onReady={onNavigationReady} />;
 }

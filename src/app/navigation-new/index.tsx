@@ -24,6 +24,7 @@ import {
 } from '@react-navigation/native';
 
 import { useTelemetryDelegatedRoutes } from '~/app/module/hooks';
+import type { SessionNavigation } from '~/app/module/types';
 import { ToastContainer } from '~/framework/components/toast';
 import { CloudMessagingProvider } from '~/framework/util/notifications/cloudMessaging';
 import { selectActiveAccount, useAccountsStore } from '~/modules/auth/store/accounts';
@@ -39,8 +40,11 @@ export * from './hooks';
 export * from './screen';
 
 export interface AppNavigationProps {
-  /** Called once the navigation is ready, after the telemetry. Must be stable (the navigation is not meant to re-render). */
-  onReady?: () => void;
+  /**
+   * Called once the navigation is ready, after the telemetry, with the navigation container (to navigate from outside the screens,
+   * see `SessionNavigation`). Must be stable (the navigation is not meant to re-render).
+   */
+  onReady?: (navigation: SessionNavigation) => void;
 }
 
 /**
@@ -97,8 +101,10 @@ export const AppNavigation = React.memo(function ({ onReady: _onReady }: AppNavi
   const { onReady: onReadyTelemetry, onScreenChange, onUnhandledAction } = useScreenTelemetry({ ignoredRoutes });
   const onReady = React.useCallback(() => {
     onReadyTelemetry();
-    _onReady?.();
-  }, [_onReady, onReadyTelemetry]);
+    // The container has the methods of `SessionNavigation`. Its type doesn't know the routes (`ReactNavigation.RootParamList` is not
+    // declared), the root stack does: `SessionNavigation` takes them from `RootNavigation`.
+    _onReady?.(navigationRef as unknown as SessionNavigation);
+  }, [_onReady, navigationRef, onReadyTelemetry]);
   return (
     <Navigation
       ref={navigationRef}

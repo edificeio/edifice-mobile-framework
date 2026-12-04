@@ -1,4 +1,4 @@
-import type { ModuleWithSessionLifecycle } from '~/app/module/types';
+import type { ModuleWithSessionLifecycle, SessionNavigation } from '~/app/module/types';
 import type { AuthSavedLoggedInAccount } from '~/modules/auth/model';
 import { SessionSetupError } from '~/modules/auth/model/error';
 import { createActiveAccount, createSavedAccount } from '~/test-utils/auth-accounts';
@@ -10,8 +10,14 @@ const loaded: ModuleWithSessionLifecycle[] = [];
 const registerModule = (name: string, callbacks: Omit<ModuleWithSessionLifecycle, 'name'>) => {
   loaded.push({ name, ...callbacks });
 };
-/** The lifecycle of the modules registered until now. */
-const sessionLifecycle = (): SessionLifecycle => createSessionLifecycle(loaded);
+/** A navigation of the app, as given by the navigation container once ready. */
+const fakeNavigation = (): SessionNavigation => ({}) as SessionNavigation;
+/** The lifecycle of the modules registered until now, with the navigation of the app already ready (unless `withoutNavigation`). */
+const sessionLifecycle = ({ withoutNavigation = false } = {}): SessionLifecycle => {
+  const lifecycle = createSessionLifecycle(loaded);
+  if (!withoutNavigation) lifecycle.attachNavigation(fakeNavigation());
+  return lifecycle;
+};
 
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
@@ -72,6 +78,76 @@ describe('session lifecycle', () => {
       await flush();
       await flush();
       expect(console.warn).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onSessionStart and the navigation', () => {
+    it('is given the navigation of the app', () => {
+      const navigation = fakeNavigation();
+      const start = jest.fn();
+      registerModule('m', { onSessionStart: start });
+      const lifecycle = sessionLifecycle({ withoutNavigation: true });
+      lifecycle.attachNavigation(navigation);
+      lifecycle.start(session());
+      expect(start).toHaveBeenCalledWith(session(), expect.objectContaining({ navigation }));
+    });
+
+    it('waits for the navigation when the session starts before it is ready, then is called once', () => {
+      const navigation = fakeNavigation();
+      const start = jest.fn();
+      registerModule('m', { onSessionStart: start });
+      const lifecycle = sessionLifecycle({ withoutNavigation: true });
+      lifecycle.start(session());
+      expect(start).not.toHaveBeenCalled();
+      lifecycle.attachNavigation(navigation);
+      expect(start).toHaveBeenCalledTimes(1);
+      expect(start).toHaveBeenCalledWith(session(), expect.objectContaining({ navigation }));
+      lifecycle.attachNavigation(fakeNavigation());
+      expect(start).toHaveBeenCalledTimes(1);
+    });
+
+    it('is never called for a session that ended before the navigation was ready, which is still released', () => {
+      const start = jest.fn();
+      const release = jest.fn();
+      registerModule('m', { onSessionRelease: release, onSessionStart: start });
+      const lifecycle = sessionLifecycle({ withoutNavigation: true });
+      const x = session();
+      lifecycle.start(x);
+      lifecycle.end(x);
+      lifecycle.attachNavigation(fakeNavigation());
+      expect(start).not.toHaveBeenCalled();
+      expect(release).toHaveBeenCalledTimes(1);
+    });
+
+    it('only tells the last session, when another one started while waiting', () => {
+      const started: string[] = [];
+      registerModule('m', {
+        onSessionStart: s => {
+          started.push(s.user.id);
+        },
+      });
+      const lifecycle = sessionLifecycle({ withoutNavigation: true });
+      lifecycle.start(session('a'));
+      lifecycle.start(session('b'));
+      lifecycle.attachNavigation(fakeNavigation());
+      expect(started).toEqual(['b']);
+    });
+
+    it('waits again once the navigation is taken back, but not after another one is given', () => {
+      const start = jest.fn();
+      registerModule('m', { onSessionStart: start });
+      const lifecycle = sessionLifecycle({ withoutNavigation: true });
+      const detachFirst = lifecycle.attachNavigation(fakeNavigation());
+      const second = fakeNavigation();
+      lifecycle.attachNavigation(second);
+      // The first navigation is taken back after the second one was given: the second one stays
+      detachFirst();
+      lifecycle.start(session('a'));
+      expect(start).toHaveBeenLastCalledWith(session('a'), expect.objectContaining({ navigation: second }));
+      lifecycle.end(session('a'));
+      lifecycle.attachNavigation(second)();
+      lifecycle.start(session('b'));
+      expect(start).toHaveBeenCalledTimes(1);
     });
   });
 

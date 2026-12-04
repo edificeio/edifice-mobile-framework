@@ -7,7 +7,7 @@
  * The flows call it (see `createAuthFlows`), with the modules given by the `AuthSessionProvider`.
  */
 
-import type { ModuleWithSessionLifecycle } from '~/app/module/types';
+import type { ModuleWithSessionLifecycle, SessionNavigation } from '~/app/module/types';
 import type { AuthActiveAccount, AuthSavedLoggedInAccount } from '~/modules/auth/model';
 import { SessionSetupError } from '~/modules/auth/model/error';
 
@@ -78,9 +78,21 @@ export const runSetupCommits = (commits: (() => void)[]) => {
 /**
  * Calls what the modules attach to the life of a session, for the flows that start and end it (see `createAuthFlows`).
  * Without waiting for them, their failure is only logged.
+ * `onSessionStart` is given the navigation of the app: it is only called once the navigation is ready (`attachNavigation`).
  */
 export const createSessionLifecycle = (modules: readonly ModuleWithSessionLifecycle[]) => {
-  let current: { controller: AbortController; sessionId: string } | undefined;
+  /** The session running. `pending`: the `onSessionStart` of the modules wait for the navigation (the session started before it was ready). */
+  let current: { controller: AbortController; pending: boolean; session: AuthActiveAccount; sessionId: string } | undefined;
+  /** The navigation of the app, once ready (see `attachNavigation`). */
+  let navigation: SessionNavigation | undefined;
+
+  /** Calls `onSessionStart` of every module, with the `signal` of the session. */
+  const runStarts = (session: AuthActiveAccount, signal: AbortSignal, nav: SessionNavigation) => {
+    for (const { name, onSessionStart } of modules) {
+      if (onSessionStart)
+        runLifecycleMethod(`${name}.onSessionStart`, signal, () => onSessionStart(session, { navigation: nav, signal }));
+    }
+  };
 
   /**
    * Calls `onSessionRelease` of every module for the account: they undo what the sessions of the account left, durably.
@@ -94,6 +106,22 @@ export const createSessionLifecycle = (modules: readonly ModuleWithSessionLifecy
   };
 
   return {
+    /**
+     * Gives the navigation of the app, once it is ready (the navigation container calls it from its `onReady`). A session that
+     * started before (restored at launch) gets its `onSessionStart` now; the next ones at once.
+     * @returns what takes it back (when the navigation is unmounted): a session that starts afterwards waits for the next one.
+     */
+    attachNavigation(nav: SessionNavigation) {
+      navigation = nav;
+      if (current?.pending) {
+        current.pending = false;
+        runStarts(current.session, current.controller.signal, nav);
+      }
+      return () => {
+        if (navigation === nav) navigation = undefined;
+      };
+    },
+
     /**
      * The session of the account ends, if it is the one running (otherwise nothing started, nothing to end): what the modules do
      * locally stops (`signal`), then they release what the session left (`onSessionRelease`).
@@ -115,18 +143,16 @@ export const createSessionLifecycle = (modules: readonly ModuleWithSessionLifecy
      */
     runSetups: createSessionSetupRunner(modules),
 
-    /** The session of the account starts: modules are told (`onSessionStart`, with a `signal` that aborts when it ends). */
+    /**
+     * The session of the account starts: modules are told (`onSessionStart`, with a `signal` that aborts when it ends), at once if
+     * the navigation is ready, else as soon as it is (`attachNavigation`). A session that ends before is never told.
+     */
     start(session: AuthActiveAccount) {
       // Defensive: a session is always ended before the next one starts
       if (current) abortSession(current.controller);
       const controller = new AbortController();
-      current = { controller, sessionId: session.user.id };
-      for (const { name, onSessionStart } of modules) {
-        if (onSessionStart)
-          runLifecycleMethod(`${name}.onSessionStart`, controller.signal, () =>
-            onSessionStart(session, { signal: controller.signal }),
-          );
-      }
+      current = { controller, pending: navigation === undefined, session, sessionId: session.user.id };
+      if (navigation) runStarts(session, controller.signal, navigation);
     },
   };
 };
