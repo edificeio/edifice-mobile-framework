@@ -73,8 +73,10 @@ export const CarouselScreenOptions = modalScreenOptions<'media/carousel'>('fullS
   return {
     headerBlurEffect: 'dark',
     headerShadowVisible: false,
-    headerStyle: { backgroundColor: isAndroid ? theme.ui.shadowColorTransparent?.toString() : undefined },
-    headerTransparent: true,
+    headerStyle: { backgroundColor: isAndroid ? theme.ui.shadowColorTransparent.toString() : undefined },
+    //title  & actions should be white whatever the theme is
+    headerTintColor: theme.palette.grey.white.toString(),
+    ...transparentHeaderOptions,
     statusBarStyle: 'light',
     // Note: ENABLING-769 for some reason title declared here cannot be overriden in the screen itself with setOptions.
     // title:

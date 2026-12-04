@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 
-import theme from '~/app/theme';
+import { hasNavigationLine } from '~/app/navigation/layout';
 import { Svg } from '~/framework/components/picture';
 import { SmallBoldText } from '~/framework/components/text';
 
@@ -9,8 +9,6 @@ import styles from './styles';
 import { TopTabBarProps } from './types';
 
 export function TopTabBar({ descriptors, navigation, state }: TopTabBarProps) {
-  const line = theme.ui.navigation.line;
-
   return (
     <View style={styles.container}>
       <View style={styles.tabs}>
@@ -35,9 +33,9 @@ export function TopTabBar({ descriptors, navigation, state }: TopTabBarProps) {
           );
         })}
       </View>
-      {line ? (
+      {hasNavigationLine ? (
         <View style={styles.line}>
-          <Svg name={line} width="100%" height="100%" preserveAspectRatio="none" />
+          <Svg name="ui-navigation-line" width="100%" height="100%" preserveAspectRatio="none" />
           <View style={[StyleSheet.absoluteFill, styles.blurs]}>
             {state.routes.map((route, index) => (
               <View key={route.key} style={[styles.blur, index === state.index && styles.blurFocused]} />

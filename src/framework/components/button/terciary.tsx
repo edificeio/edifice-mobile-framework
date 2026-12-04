@@ -10,7 +10,7 @@ export const TerciaryButton = React.memo(function TerciaryButton({ disabled, sty
   return (
     <BasePillButton
       disabled={disabled}
-      style={style}
+      style={React.useMemo(() => [styles.terciary, style], [style])}
       contentColor={disabled ? theme.ui.button.disabledContent : theme.ui.button.content}
       contentColorActive={theme.ui.button.pressedContent}
       TextComponent={SmallBoldText}

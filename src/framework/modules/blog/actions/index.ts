@@ -61,7 +61,7 @@ export const fetchBlogPostsAction =
     }
   };
 
-export const getBlogsAction = () => async (dispatch: ThunkDispatch<any, any, any>, getState: () => any) => {
+export const getBlogsAction = () => async () => {
   const session = assertSession();
   const ret = await Promise.all([blogService.list(session), blogService.folders.list(session)]);
   return { blogs: ret[0], folders: ret[1] };

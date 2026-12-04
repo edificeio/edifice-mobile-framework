@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import theme from '~/app/theme';
+import { navBarActionColor } from '~/app/theme';
 import { UI_SIZES, UI_VALUES } from '~/framework/components/constants';
 
 export default StyleSheet.create({
@@ -18,7 +18,7 @@ export default StyleSheet.create({
     padding: UI_SIZES.spacing.tiny,
   },
   navBarActionTitle: {
-    color: theme.ui.navigation.navBar.tint.toString(),
+    color: navBarActionColor,
   },
   navBarActionWrapper: {
     alignItems: 'center',

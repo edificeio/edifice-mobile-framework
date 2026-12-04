@@ -1,5 +1,4 @@
-import { ColorValue } from 'react-native';
-import type { StyleProp, ViewStyle } from 'react-native';
+import type { ColorValue, StyleProp, ViewStyle } from 'react-native';
 
 export interface SegmentedItemProps {
   badgeColor?: ColorValue;

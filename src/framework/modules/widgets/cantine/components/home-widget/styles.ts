@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import theme from '~/app/theme';
+import { UI_SIZES } from '~/framework/components/constants';
 import { CANTINE_WIDGET_FADE_HEIGHT, CANTINE_WIDGET_MENU_MAX_HEIGHT } from '~/framework/modules/widgets/components/constants';
 
 const CARD_BACKGROUND = String(theme.palette.grey.white);
@@ -29,6 +30,9 @@ export default StyleSheet.create({
   },
   seeMore: {
     alignSelf: 'center',
+    // more horizontal padding on the text side
+    paddingLeft: UI_SIZES.spacing.big - UI_SIZES.border.thin,
+    paddingRight: UI_SIZES.spacing.small - UI_SIZES.border.thin,
   },
   structureName: {
     color: theme.palette.grey.graphite,

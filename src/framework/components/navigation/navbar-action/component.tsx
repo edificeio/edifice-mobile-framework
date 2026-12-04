@@ -3,7 +3,7 @@ import { ColorValue, StyleProp, TextStyle, View, ViewStyle } from 'react-native'
 
 import { Pressable, PressableStateCallbackType } from 'react-native-gesture-handler';
 
-import theme from '~/app/theme';
+import { navBarActionColor } from '~/app/theme';
 import { genericHitSlop, UI_SIZES } from '~/framework/components/constants';
 import { Svg } from '~/framework/components/picture';
 import { SmallText } from '~/framework/components/text';
@@ -49,7 +49,7 @@ export default function NavBarAction(
       {props.icon ? (
         <Svg
           name={props.icon}
-          fill={props.color ?? theme.ui.navigation.navBar.tint}
+          fill={props.color ?? navBarActionColor}
           width={UI_SIZES.elements.navbarIconSize}
           height={UI_SIZES.elements.navbarIconSize}
           style={[opacityIconStyle, styles.navBarActionIcon]}

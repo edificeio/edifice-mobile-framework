@@ -3,7 +3,6 @@ import { Alert, View } from 'react-native';
 
 import { MaterialTopTabNavigationOptions } from '@react-navigation/material-top-tabs';
 import { NavigationProp, ParamListBase, useFocusEffect } from '@react-navigation/native';
-import DeviceInfo from 'react-native-device-info';
 import { useDispatch, useSelector } from 'react-redux';
 import { ThunkDispatch } from 'redux-thunk';
 
@@ -28,6 +27,7 @@ import { getTimelineWorkflowInformation } from '~/framework/modules/home/rights'
 import { notificationsService } from '~/framework/modules/home/service';
 import { userRouteNames } from '~/framework/modules/user/navigation';
 import { ModalsRouteNames } from '~/framework/navigation/modals';
+import AppInfo from '~/framework/util/app-info';
 import type { ITimelineNotification } from '~/framework/util/notifications';
 import { defaultNotificationActionStack, handleNotificationAction } from '~/framework/util/notifications/routing';
 
@@ -137,7 +137,7 @@ export const HomeNotificationsScreen = withSession<HomeNotificationsScreenProps>
       new Promise<boolean>((resolve, reject) => {
         Alert.alert(
           I18n.get('timeline-reportaction-title'),
-          I18n.get('timeline-reportaction-description', { appName: DeviceInfo.getApplicationName() }),
+          I18n.get('timeline-reportaction-description', { appName: AppInfo.app.name }),
           [
             {
               onPress: async () => {

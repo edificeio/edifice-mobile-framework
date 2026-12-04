@@ -13,14 +13,9 @@ import styles from './styles';
 import { WeekPickerProps } from './types';
 
 const DISABLED_ICON_COLOR = theme.palette.grey.stone;
+const ICON_COLOR = theme.ui.dayPicker?.arrowTint ?? theme.palette.grey.black;
 
-const WeekPicker = ({
-  disabled = false,
-  iconColor = theme.palette.accent.regular,
-  onWeekChange,
-  selectedWeekStart,
-  style,
-}: WeekPickerProps) => {
+const WeekPicker = ({ disabled = false, iconColor = ICON_COLOR, onWeekChange, selectedWeekStart, style }: WeekPickerProps) => {
   const [currentWeekStart, setCurrentWeekStart] = React.useState<Moment>(selectedWeekStart.clone().startOf('week'));
 
   const displayLabel = displayWeekRange(currentWeekStart);

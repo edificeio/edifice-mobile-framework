@@ -10,15 +10,14 @@ import type { FlashMessageTint } from './types';
 export const TINTS = {
   alert: {
     accent: theme.palette.status.failure.regular,
-    // confirm befor adding to theme,cause dosn't exist yet in theme
-    arc: '#FFBDBD',
+    arc: theme.palette.status.failure.light,
     background: theme.palette.status.failure.pale,
     icon: 'ui-alert-triangle',
   },
   info: {
-    accent: theme.palette.complementary.blue.regular,
-    arc: theme.palette.complementary.blue.light,
-    background: theme.palette.complementary.blue.pale,
+    accent: theme.palette.status.info.regular,
+    arc: theme.palette.status.info.light,
+    background: theme.palette.status.info.pale,
     icon: 'ui-infoCircle',
   },
   neutral: {
@@ -28,15 +27,15 @@ export const TINTS = {
     icon: 'ui-infoCircle',
   },
   success: {
-    accent: theme.palette.complementary.green.dark,
-    arc: theme.palette.complementary.green.light,
-    background: theme.palette.complementary.green.pale,
+    accent: theme.palette.status.success.regular,
+    arc: theme.palette.status.success.light,
+    background: theme.palette.status.success.pale,
     icon: 'ui-infoCircle',
   },
   warning: {
-    accent: theme.palette.complementary.yellow.regular,
-    arc: theme.palette.complementary.yellow.light,
-    background: theme.palette.complementary.yellow.pale,
+    accent: theme.palette.status.warning.regular,
+    arc: theme.palette.status.warning.light,
+    background: theme.palette.status.warning.pale,
     icon: 'ui-infoCircle',
   },
 } satisfies Record<string, FlashMessageTint>;
