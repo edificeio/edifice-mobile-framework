@@ -1,0 +1,283 @@
+diff --git a/node_modules/react-native-pdf/android/build.gradle b/node_modules/react-native-pdf/android/build.gradle
+index 34da324..1635531 100644
+--- a/node_modules/react-native-pdf/android/build.gradle
++++ b/node_modules/react-native-pdf/android/build.gradle
+@@ -143,6 +143,6 @@ dependencies {
+     // The repo from zacharee is based on PdfiumAndroidKt, a much newer fork of PdfiumAndroid, with better maintenance and updated native libraries.
+     implementation 'com.github.zacharee:AndroidPdfViewer:4.0.1'
+     // Depend on PdfiumAndroidKt directly so this can be updated independently of AndroidPdfViewer as updates are provided.
+-    implementation 'io.legere:pdfiumandroid:1.0.32'
++    implementation 'io.legere:pdfiumandroid:1.0.34'
+     implementation 'com.google.code.gson:gson:2.13.2'
+ }
+diff --git a/node_modules/react-native-pdf/android/src/main/java/org/wonday/pdf/PdfView.java b/node_modules/react-native-pdf/android/src/main/java/org/wonday/pdf/PdfView.java
+index c3d3245..f12c7de 100644
+--- a/node_modules/react-native-pdf/android/src/main/java/org/wonday/pdf/PdfView.java
++++ b/node_modules/react-native-pdf/android/src/main/java/org/wonday/pdf/PdfView.java
+@@ -89,6 +89,8 @@ public class PdfView extends PDFView implements OnPageChangeListener,OnLoadCompl
+     private float originalWidth = 0;
+     private float lastPageWidth = 0;
+     private float lastPageHeight = 0;
++    // set when the view size changes, consumed by the next onLayerDrawn
++    private boolean shouldResetScaleReference = false;
+ 
+     // Viewport snapshot taken in onDetachedFromWindow so the reload triggered by
+     // onAttachedToWindow can restore zoom and scroll offset (restorePath doubles
+@@ -106,6 +108,39 @@ public class PdfView extends PDFView implements OnPageChangeListener,OnLoadCompl
+     public PdfView(Context context, AttributeSet set){
+         super(context, set);
+         ConfigKt.setPdfiumConfig(new Config(new DefaultLogger(), AlreadyClosedBehavior.IGNORE));
++        installPdfRendererExceptionHandler();
++    }
++
++    // pdfiumandroid 1.0.x bug: PdfDocument.openPage() uses check(!isClosed) instead of
++    // handleAlreadyClosed(), so AlreadyClosedBehavior.IGNORE is bypassed for that call.
++    // This handler silently drops the resulting IllegalStateException from the renderer thread.
++    private static volatile boolean pdfExceptionHandlerInstalled = false;
++
++    private static synchronized void installPdfRendererExceptionHandler() {
++        Thread.UncaughtExceptionHandler existing = Thread.getDefaultUncaughtExceptionHandler();
++        if (existing instanceof PdfRendererExceptionHandler) return;
++        Thread.setDefaultUncaughtExceptionHandler(new PdfRendererExceptionHandler(existing));
++        pdfExceptionHandlerInstalled = true;
++    }
++
++    private static final class PdfRendererExceptionHandler implements Thread.UncaughtExceptionHandler {
++        private final Thread.UncaughtExceptionHandler delegate;
++
++        PdfRendererExceptionHandler(Thread.UncaughtExceptionHandler delegate) {
++            this.delegate = delegate;
++        }
++
++        @Override
++        public void uncaughtException(Thread thread, Throwable throwable) {
++            if ("PDF renderer".equals(thread.getName())
++                    && throwable instanceof IllegalStateException
++                    && "Already closed".equals(throwable.getMessage())) {
++                return;
++            }
++            if (delegate != null) {
++                delegate.uncaughtException(thread, throwable);
++            }
++        }
+     }
+ 
+     @Override
+@@ -151,6 +186,11 @@ public class PdfView extends PDFView implements OnPageChangeListener,OnLoadCompl
+     @Override
+     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+         if ((w > 0 && h > 0) || this.oldW > 0 || this.oldH > 0) {
++            // Size changed (e.g. orientation change): pages are re-fitted to the new view size,
++            // so the reference width used to compute the reported scale must be recomputed.
++            if (w != this.oldW || h != this.oldH) {
++                this.shouldResetScaleReference = true;
++            }
+             super.onSizeChanged(w, h, this.oldW, this.oldH);
+             this.oldW = w;
+             this.oldH = h;
+@@ -279,6 +319,17 @@ public class PdfView extends PDFView implements OnPageChangeListener,OnLoadCompl
+             originalWidth = pageWidth;
+         }
+ 
++        // After a size change, use the re-fitted page width (unzoomed) as the new reference,
++        // so the reported scale stays 1 at fit zoom in every orientation.
++        if (shouldResetScaleReference) {
++            shouldResetScaleReference = false;
++            float zoom = getZoom();
++            originalWidth = zoom > 0 ? pageWidth / zoom : pageWidth;
++            lastPageWidth = pageWidth;
++            lastPageHeight = pageHeight;
++            return;
++        }
++
+         if (lastPageWidth>0 && lastPageHeight>0 && (pageWidth!=lastPageWidth || pageHeight!=lastPageHeight)) {
+             // maybe change by other instance, restore zoom setting
+             Constants.Pinch.MINIMUM_ZOOM = this.minScale;
+diff --git a/node_modules/react-native-pdf/ios/RNPDFPdf/RNPDFPdfView.mm b/node_modules/react-native-pdf/ios/RNPDFPdf/RNPDFPdfView.mm
+index 1bc263b..f2d87a5 100644
+--- a/node_modules/react-native-pdf/ios/RNPDFPdf/RNPDFPdfView.mm
++++ b/node_modules/react-native-pdf/ios/RNPDFPdf/RNPDFPdfView.mm
+@@ -75,6 +75,7 @@ const float MIN_SCALE = 1.0f;
+     UIPinchGestureRecognizer *_pinchRecognizer;
+     UILongPressGestureRecognizer *_longPressRecognizer;
+     UITapGestureRecognizer *_doubleTapEmptyRecognizer;
++    bool _isUpdatingContentSize;
+ }
+ 
+ #ifdef RCT_NEW_ARCH_ENABLED
+@@ -190,6 +191,16 @@ using namespace facebook::react;
+ {
+     [super prepareForRecycle];
+ 
++    // Remove contentSize observers before cleanup
++    for (UIView *subview in _pdfView.subviews) {
++        if ([subview isKindOfClass:[UIScrollView class]]) {
++            @try {
++                [(UIScrollView *)subview removeObserver:self forKeyPath:@"contentSize"];
++            } @catch (NSException *exception) {}
++        }
++    }
++
++
+     [_pdfView removeFromSuperview];
+     _pdfDocument = Nil;
+     _pdfView = Nil;
+@@ -453,30 +464,31 @@ using namespace facebook::react;
+ 
+             if (_fitPolicy == 0) {
+                 _fixScaleFactor = self.frame.size.width/pdfPageRect.size.width;
+-                _pdfView.scaleFactor = _scale * _fixScaleFactor;
+-                _pdfView.minScaleFactor = _fixScaleFactor*_minScale;
+-                _pdfView.maxScaleFactor = _fixScaleFactor*_maxScale;
+             } else if (_fitPolicy == 1) {
+                 _fixScaleFactor = self.frame.size.height/pdfPageRect.size.height;
+-                _pdfView.scaleFactor = _scale * _fixScaleFactor;
+-                _pdfView.minScaleFactor = _fixScaleFactor*_minScale;
+-                _pdfView.maxScaleFactor = _fixScaleFactor*_maxScale;
+             } else {
+                 float pageAspect = pdfPageRect.size.width/pdfPageRect.size.height;
+                 float reactViewAspect = self.frame.size.width/self.frame.size.height;
+                 if (reactViewAspect>pageAspect) {
+                     _fixScaleFactor = self.frame.size.height/pdfPageRect.size.height;
+-                    _pdfView.scaleFactor = _scale * _fixScaleFactor;
+-                    _pdfView.minScaleFactor = _fixScaleFactor*_minScale;
+-                    _pdfView.maxScaleFactor = _fixScaleFactor*_maxScale;
+                 } else {
+                     _fixScaleFactor = self.frame.size.width/pdfPageRect.size.width;
+-                    _pdfView.scaleFactor = _scale * _fixScaleFactor;
+-                    _pdfView.minScaleFactor = _fixScaleFactor*_minScale;
+-                    _pdfView.maxScaleFactor = _fixScaleFactor*_maxScale;
+                 }
+             }
+ 
++            // PDFView clamps scaleFactor to the current [minScaleFactor, maxScaleFactor] range, so the bounds
++            // must be updated before the scale factor. Otherwise, when the fit scale decreases on resize
++            // (e.g. portrait page rotated to landscape), scaleFactor stays clamped to the previous min scale:
++            // the page looks zoomed while no scale change is notified.
++            _pdfView.minScaleFactor = _fixScaleFactor*_minScale;
++            _pdfView.maxScaleFactor = _fixScaleFactor*_maxScale;
++            _pdfView.scaleFactor = _scale * _fixScaleFactor;
++
++            // Setting minScaleFactor above the current scale makes PDFView clamp the scale and notify
++            // while minScaleFactor still returns the previous value: onScaleChanged then wrongly sees
++            // a zoomed state and unlocks horizontal scroll. Re-apply the lock with the final values.
++            [self updateHorizontalScrollLock];
++
+         }
+ 
+         if (_pdfDocument && ([changedProps containsObject:@"path"] || [changedProps containsObject:@"scale"])) {
+@@ -535,6 +547,35 @@ using namespace facebook::react;
+             }
+         }
+ 
++        // When displaying vertically without paging, disable horizontal scrolling on the internal UIScrollView
++        // so that horizontal pan gestures pass through to the parent (e.g. a carousel).
++        // Vertical scroll remains fully functional. Also triggered on spacing change to allow JS-side re-application.
++        if (_pdfDocument && ([changedProps containsObject:@"path"] || [changedProps containsObject:@"horizontal"] || [changedProps containsObject:@"enablePaging"] || [changedProps containsObject:@"spacing"])) {
++            BOOL shouldBlockHorizontalScroll = !_horizontal && !_enablePaging;
++            for (UIView *subview in _pdfView.subviews) {
++                if ([subview isKindOfClass:[UIScrollView class]]) {
++                    UIScrollView *scrollView = (UIScrollView *)subview;
++                    if (shouldBlockHorizontalScroll) {
++                        scrollView.alwaysBounceHorizontal = NO;
++                        scrollView.alwaysBounceVertical = YES;
++                        scrollView.directionalLockEnabled = YES;
++                        // Force contentSize width = scrollView width to eliminate any horizontal scroll
++                        dispatch_async(dispatch_get_main_queue(), ^{
++                            CGSize contentSize = scrollView.contentSize;
++                            contentSize.width = scrollView.bounds.size.width;
++                            scrollView.contentSize = contentSize;
++                        
++                            // Observe contentSize changes to maintain lock
++                            [scrollView addObserver:self 
++                                        forKeyPath:@"contentSize" 
++                                        options:NSKeyValueObservingOptionNew 
++                                        context:nil];
++                            });
++                        }
++                    }
++                }
++            }
++
+         if (_pdfDocument && ([changedProps containsObject:@"path"] || [changedProps containsObject:@"enablePaging"] || [changedProps containsObject:@"horizontal"] || [changedProps containsObject:@"page"])) {
+ 
+             PDFPage *pdfPage = [_pdfDocument pageAtIndex:_page-1];
+@@ -600,6 +641,15 @@ using namespace facebook::react;
+ 
+ - (void)dealloc{
+ 
++    // Remove contentSize observers
++    for (UIView *subview in _pdfView.subviews) {
++        if ([subview isKindOfClass:[UIScrollView class]]) {
++            @try {
++                [(UIScrollView *)subview removeObserver:self forKeyPath:@"contentSize"];
++            } @catch (NSException *exception) {}
++        }
++    }
++
+     _pdfDocument = Nil;
+     _pdfView = Nil;
+ 
+@@ -740,6 +790,35 @@ using namespace facebook::react;
+             _scale = _pdfView.scaleFactor/_fixScaleFactor;
+             [self notifyOnChangeWithMessage:[[NSString alloc] initWithString:[NSString stringWithFormat:@"scaleChanged|%f", _scale]]];
+         }
++
++        [self updateHorizontalScrollLock];
++    }
++}
++
++/**
++ *  Toggle the horizontal scroll lock of the internal UIScrollView based on the zoom level:
++ *  at min scale, horizontal pans are left to the parent (e.g. a carousel); when zoomed in, they pan the page.
++ */
++- (void)updateHorizontalScrollLock
++{
++    BOOL isAtMinScale = (_pdfView.scaleFactor <= _pdfView.minScaleFactor * 1.01);
++    for (UIView *subview in _pdfView.subviews) {
++        if ([subview isKindOfClass:[UIScrollView class]]) {
++            UIScrollView *scrollView = (UIScrollView *)subview;
++            if (isAtMinScale) {
++                // At min scale: lock horizontal scroll so carousel can swipe
++                scrollView.alwaysBounceHorizontal = NO;
++                scrollView.alwaysBounceVertical = YES;
++                scrollView.directionalLockEnabled = YES;
++                CGSize contentSize = scrollView.contentSize;
++                contentSize.width = scrollView.bounds.size.width;
++                scrollView.contentSize = contentSize;
++            } else {
++                // Zoomed in: allow horizontal scroll for panning
++                scrollView.alwaysBounceHorizontal = YES;
++                scrollView.directionalLockEnabled = NO;
++            }
++        }
+     }
+ }
+ 
+@@ -952,6 +1031,26 @@ using namespace facebook::react;
+     }
+ }
+ 
++- (void)observeValueForKeyPath:(NSString *)keyPath
++                      ofObject:(id)object
++                        change:(NSDictionary *)change
++                       context:(void *)context {
++    if (_isUpdatingContentSize) return;
++    if ([keyPath isEqualToString:@"contentSize"] && [object isKindOfClass:[UIScrollView class]]) {
++        UIScrollView *scrollView = (UIScrollView *)object;
++        if (_pdfView.scaleFactor <= _pdfView.minScaleFactor * 1.01) {
++            // Maintain horizontal scroll lock
++            CGSize currentSize = scrollView.contentSize;
++            if (currentSize.width != scrollView.bounds.size.width) {
++                _isUpdatingContentSize = YES;
++                currentSize.width = scrollView.bounds.size.width;
++                scrollView.contentSize = currentSize;
++                _isUpdatingContentSize = NO;
++            }
++        }
++    }
++}
++
+ @end
+ 
+ #ifdef RCT_NEW_ARCH_ENABLED
