@@ -14,6 +14,12 @@ const config = {
     assetExts: assetExts.filter(ext => ext !== 'svg'),
     sourceExts: [...sourceExts, 'svg', 'cjs'],
   },
+  server: {
+    // Dev only: disable Metro's lazy bundling. With it, every `import()` (see `src/app/config/modules.ts`) is served as a
+    // separate bundle that embeds the whole transitive graph again, each with its own ~13 MB source map. React Native
+    // DevTools loads all of them and runs out of memory. Without it, async imports are included in the main bundle.
+    rewriteRequestUrl: url => url.replace(/([?&])lazy=true\b/, '$1lazy=false'),
+  },
   transformer: {
     babelTransformerPath: require.resolve('react-native-svg-transformer'),
   },
