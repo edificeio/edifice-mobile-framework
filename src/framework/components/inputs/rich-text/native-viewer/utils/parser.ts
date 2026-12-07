@@ -19,8 +19,8 @@ import {
   RichContentSegment,
   RichContentSegmentType,
 } from '~/framework/components/inputs/rich-text/native-viewer/types';
-import { computeVideoThumbnail } from '~/framework/modules/workspace/util';
 import { extractVideoResolution } from '~/framework/util/htmlParser/content';
+import { computeVideoThumbnail } from '~/modules/media/util';
 
 import { getAttributes, getBackgroundColor, ParsedTag, TAG_REGEX, toParsedTag } from './html-tokenizer';
 import { buildTableSegment } from './table-builder';

@@ -19,7 +19,9 @@ Entrées les plus récentes **en tête**. Une entrée par session, même courte.
 - Vérifié : `tsc` 683 → 678, aucune erreur nouvelle par fichier ; ESLint des dossiers touchés 18 → 14 (antérieurs) ; `lint-all` 1 897 → 1 893 ; Jest 601 / 601 (`media/source.test.ts` échouait déjà) ; `--check` passe. **Pas testé dans l'app.**
 - Relevé : effet mort `importResult` dans `RichEditorForm` ([later.md](later.md)).
 - Corrigé ensuite (validé par le développeur) : « Réessayer » ne relançait pas l'envoi (bug antérieur, [media.md](media.md) §5, décision 4) ; `tsc` identique par fichier.
-- Prochaine étape : relecture ; recette de [media.md](media.md) §5 sur iOS et Android ; commits (framework, puis écran).
+- Commits : `840a4ebe2` (handlers), `e4a90dad8` (écran).
+- Fait ensuite (demande du développeur) : dépendances à `workspace` relevées (migrés : `media`, `support` ; non migrés : `homework`, `mails`, ancien `user` ; framework : `rich-text`, `htmlParser`) ; `computeVideoThumbnail` remonté de `workspace/util.ts` (supprimé) dans `src/modules/media/util.ts`, 3 importeurs du framework rebranchés, sans façade. `tsc` identique par fichier (678), ESLint des fichiers touchés identique à `HEAD` (23, antérieurs), Jest 601 / 601.
+- Prochaine étape : relecture ; recette de [media.md](media.md) §5 sur iOS et Android.
 
 ## 2026-12-07 — Assainissement de `workspace` (`feat/navigation`)
 

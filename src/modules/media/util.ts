@@ -3,6 +3,8 @@ import { ImageRequireSource, ImageSourcePropType, ImageURISource } from 'react-n
 import { ReactVideoSourceProperties } from 'react-native-video';
 import { WebViewSourceUri } from 'react-native-webview/lib/WebViewTypes';
 
+import { assertSession } from '~/modules/auth/store/accounts';
+
 import { Media } from './types';
 
 export function isRequireSource(input: ImageSourcePropType): input is ImageRequireSource {
@@ -26,4 +28,13 @@ export const injectImageSource = (input: ImageSourcePropType, init: ImageURISour
   if (isRequireSource(input)) return input;
   if (Array.isArray(input)) return input.map(i => ({ ...i, ...init }) as ImageURISource);
   else return { ...input, ...init } as ImageURISource;
+};
+
+/**
+ * The url of the thumbnail of a video of the workspace, on the platform of the session (`size`: width and height; without it, the
+ * one the server gives).
+ */
+export const computeVideoThumbnail = (id: string, size?: number[]) => {
+  const session = assertSession();
+  return `${session.platform.url}/workspace/document/${id}${size && size[0] && size[1] ? `?thumbnail=${size[0]}x${size[1]}` : ''}`;
 };

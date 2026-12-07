@@ -4,7 +4,7 @@
 
 ## 1. Périmètre
 
-Affichage et ouverture des médias : carrousel, lecteur PDF, téléchargement, images / vidéos / audio signés. `src/framework/modules/media` + `carousel` + `download` → `src/modules/media` (`CoreModule`, modales `media/carousel` en `fullScreenModal` et `media/download` en `transparentModal`). Depuis le 2026-12-07, l'import d'images de l'appareil : `src/framework/components/inputs/rich-text/file-import/` → modale `media/file-import` (§5).
+Affichage et ouverture des médias : carrousel, lecteur PDF, téléchargement, images / vidéos / audio signés. `src/framework/modules/media` + `carousel` + `download` → `src/modules/media` (`CoreModule`, modales `media/carousel` en `fullScreenModal` et `media/download` en `transparentModal`). Depuis le 2026-12-07, l'import d'images de l'appareil : `src/framework/components/inputs/rich-text/file-import/` → modale `media/file-import` (§5), et `computeVideoThumbnail` (url de la miniature d'une vidéo de l'Espace documentaire), remonté de `workspace/util.ts` dans `media/util.ts` (importé par `htmlParser` et `rich-text/native-viewer`).
 
 ## 2. Ce qui est en place
 
