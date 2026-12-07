@@ -7201,7 +7201,7 @@ __metadata:
     react-native-rate: "npm:1.2.12"
     react-native-reanimated: "npm:4.8.1"
     react-native-reanimated-carousel: "npm:5.2.2"
-    react-native-restart: "npm:0.0.29"
+    react-native-restart: "npm:0.0.30"
     react-native-safe-area-context: "npm:5.11.1"
     react-native-screens: "npm:4.31.0"
     react-native-share: "npm:12.3.1"
@@ -15081,9 +15081,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-restart@npm:0.0.29":
-  version: 0.0.29
-  resolution: "react-native-restart@npm:0.0.29"
+"react-native-restart@npm:0.0.30":
+  version: 0.0.30
+  resolution: "react-native-restart@npm:0.0.30"
   peerDependencies:
     react: "*"
     react-native: "*"
@@ -15091,7 +15091,7 @@ __metadata:
   peerDependenciesMeta:
     react-native-windows:
       optional: true
-  checksum: 10/d18233c26166c0afa95533bf1c6cfe191d8cabfd02e25180f37daed246841dd324e95fc29641f651b3c7b09bd32d252b2efb44827373a0c74c02aa2a35ef69f9
+  checksum: 10/c83adea9c23cf4e911c614cdcf215ba8f41b70677069cf349b306ed1e4529dcd302fc883354f7fa777df5d8a91e66a6aec451eef41d886100e316f466f55b6ba
   languageName: node
   linkType: hard
 
