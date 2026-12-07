@@ -1,6 +1,6 @@
 # Suivi calculé de la migration
 
-> Généré par `yarn migration-status` le 2026-12-07, branche `feat/navigation`, commit `ea3348f31`. **Ne pas modifier à la main** : relancer la commande. Le contexte et les décisions sont dans [STATUS.md](STATUS.md) ; le sens des colonnes est en bas de page.
+> Généré par `yarn migration-status` le 2026-12-07, branche `feat/navigation`, commit `c29c4fbc1`. **Ne pas modifier à la main** : relancer la commande. Le contexte et les décisions sont dans [STATUS.md](STATUS.md) ; le sens des colonnes est en bas de page.
 
 ## En bref
 
@@ -10,7 +10,7 @@
 | Modules restant sur l'ancienne | 30 |
 | Lignes dans les modules anciens | 56050 |
 | Écrans anciens à porter (`<Stack.Screen>`) | 87 |
-| Fichiers sur l'ancienne navigation | 190 |
+| Fichiers sur l'ancienne navigation | 189 |
 | Fichiers avec `connect(` | 48 |
 
 ## Modules sur la nouvelle génération
@@ -21,7 +21,7 @@
 | `auth` | bascule incomplète | 171 | 10016 | 0 | 22 | 1 | 0 | — | — | 0 |
 | `debug` | basculé, sans test | 20 | 466 | 0 | 3 | 0 | 0 | — | — | 0 |
 | `editor` | basculé, sans test | 1 | 18 | 0 | 0 | 0 | 0 | — | — | 0 |
-| `media` | bascule incomplète | 71 | 4126 | 0 | 3 | 1 | 0 | — | — | 0 |
+| `media` | basculé, sans test | 71 | 4131 | 0 | 3 | 0 | 0 | — | — | 0 |
 | `myapps` | basculé, testable | 80 | 3581 | 0 | 6 | 0 | 0 | — | — | 6 |
 | `notifications` | basculé, sans test | 2 | 65 | 0 | 0 | 0 | 0 | — | — | 0 |
 | `splashads` | basculé, sans test | 11 | 353 | 0 | 1 | 0 | 0 | — | — | 0 |

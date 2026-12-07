@@ -67,9 +67,8 @@ Il reste **30 modules anciens** à basculer et **5 chantiers** commencés à ter
 | Module                       | Ce qui reste                                                                                                            | Difficulté  |
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ----------- |
 | `auth`                       | un import de l'ancienne navigation, laissé au nettoyage final ([later.md](later.md))                                    | —           |
-| `media`                      | un `setOptions` du carrousel à trancher                                                                                 | très facile |
 | `support`                    | jouer la recette dans l'app                                                                                             | —           |
-| `explorer`                   | relecture du diff, puis commit ; joué dans l'app avec la bascule de `wiki` ou `scrapbook` | moyen       |
+| `explorer`                   | `bascule incomplète` voulue : la façade `createResourceExplorerNavBar` reste pour `scrapbook` et `homework` (décision 10), elle part avec leur bascule ; joué dans l'app avec `wiki` | —           |
 | `audience`                   | basculé et assaini le 2026-11-23 : relecture, commit unique ; essai Android du sélecteur ; joué en entier avec le premier consommateur (`news` ou `blog`)| —           |
 | `debug`, `splashads`         | petits utilitaires qui portent les modales globales                                                                     | moyen       |
 | `user`                       | le reste du module : 15 écrans, déjà spécifié                                                                           | difficile   |
@@ -87,7 +86,7 @@ Il reste **30 modules anciens** à basculer et **5 chantiers** commencés à ter
 
 ### Vagues
 
-0. **Terminer.** Finir `media`. Jouer `support` dans l'app. (`auth` : son dernier import de l'ancienne navigation attend le nettoyage final.)
+0. **Terminer.** `media` fini le 2026-12-07 (carrousel : en-tête masqué par des items vides). Jouer `support` dans l'app. (`auth` : son dernier import de l'ancienne navigation attend le nettoyage final.)
 1. **Roder le skill sur des cas simples.** Les connecteurs, avec leur dossier commun, puis `lvs`, `pronote` et `homework-assistance`. On y mesure le débit réel de la bascule.
 2. **Les préalables partagés.** `explorer`, le reste d'`audience`, `debug` et `splashads`, puis `workspace`.
 3. **Les petits et moyens modules à notifications**, gestionnaires convertis en `intents.notification` : `collaborativewall`, `nabook`, `scrapbook`, `news`, `schoolbook`, `mediacentre`, `form`.

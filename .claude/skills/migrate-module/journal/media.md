@@ -1,6 +1,6 @@
 # Migration : `media`
 
-> Statut : **fait** (2026-10-29), façades encore présentes ; écran `file-import` ajouté le 2026-12-07 (§5, pas testé dans l'app) — mis à jour le 2026-12-07
+> Statut : **fait** (2026-10-29), `basculé, sans test` dans le suivi depuis le 2026-12-07 (carrousel : en-tête masqué par `headerLeftActions()` / `headerRightActions()` vides au lieu de `headerLeft` écrit à la main), façades encore présentes ; écran `file-import` ajouté le 2026-12-07 (§5, pas testé dans l'app) — mis à jour le 2026-12-07
 
 ## 1. Périmètre
 
