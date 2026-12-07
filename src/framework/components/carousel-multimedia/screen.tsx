@@ -1,13 +1,13 @@
 import * as React from 'react';
 import { createContext } from 'react';
-import { Platform, StatusBar as RNStatusBar, useWindowDimensions, View } from 'react-native';
+import { Platform, useWindowDimensions, View } from 'react-native';
 
 import { PanGesture } from 'react-native-gesture-handler';
 import { OrientationLocker } from 'react-native-orientation-locker';
 import { useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { CarouselRenderItemInfo } from 'react-native-reanimated-carousel/lib/typescript/types';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { I18n } from '~/app/i18n';
 import { ModuleScreenProps } from '~/app/navigation/types';
@@ -88,10 +88,11 @@ const CarouselScreen = ({ navigation, route }: ModuleScreenProps<'media/carousel
   const playerContextValue = React.useContext(PlayerContext);
   const pdfContextValue = React.useContext(PdfContext);
   const insets = useSafeAreaInsets();
-  const { height: windowHeight, width: windowWidth } = useWindowDimensions();
-
-  const statusbarHeight = RNStatusBar.currentHeight ?? 0;
-  const androidStatusBarHeight = isAndroid ? statusbarHeight : 0;
+  const windowDimensions = useWindowDimensions();
+  const rootFrame = useSafeAreaFrame();
+  // Android: in landscape, the window reports the full physical width while the root view excludes the side navigation bar.
+  // iOS: the root frame is not updated when the carousel rotates, so the window dimensions are used.
+  const { height: frameHeight, width: frameWidth } = isAndroid ? rootFrame : windowDimensions;
 
   const configurePanGesture = React.useCallback((panGesture: PanGesture) => {
     if (isAndroid) {
@@ -142,10 +143,10 @@ const CarouselScreen = ({ navigation, route }: ModuleScreenProps<'media/carousel
 
   const carouselDimensions = React.useMemo(
     () => ({
-      height: windowHeight - (isAndroid ? insets.top : 0) - insets.bottom,
-      width: Math.ceil(windowWidth),
+      height: frameHeight - (isAndroid ? insets.top : 0) - insets.bottom,
+      width: Math.ceil(frameWidth),
     }),
-    [insets.bottom, insets.top, windowHeight, windowWidth],
+    [frameHeight, frameWidth, insets.bottom, insets.top],
   );
 
   React.useEffect(() => {
@@ -159,10 +160,10 @@ const CarouselScreen = ({ navigation, route }: ModuleScreenProps<'media/carousel
         height: carouselDimensions.height,
         paddingBottom: isAndroid ? (insets.bottom ?? 0) : 0,
         paddingTop: isAndroid ? (insets.top ?? 0) : 0,
-        width: carouselDimensions.width + androidStatusBarHeight,
+        width: carouselDimensions.width,
       },
     ],
-    [androidStatusBarHeight, carouselDimensions.height, carouselDimensions.width, insets.bottom, insets.top],
+    [carouselDimensions.height, carouselDimensions.width, insets.bottom, insets.top],
   );
 
   React.useEffect(() => {
