@@ -17,6 +17,11 @@ export namespace ResourceExplorerTemplate {
 
   export interface Props {
     onOpenResource?: (r: DocumentItem<ExplorerResourceIdType, ResourceMedia>) => void;
+    /**
+     * Opens a folder, instead of pushing again the route of the screen that shows the template (default). Called only when this
+     * screen is focused. For a screen that shows the template but must open the folders in another one.
+     */
+    onOpenFolder?: (f: FolderItem<FolderId>) => void;
     emptyComponent?: FlashListProps<any>['ListEmptyComponent'];
     context: API.Explorer.ContextQuery;
   }

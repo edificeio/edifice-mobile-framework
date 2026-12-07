@@ -20,8 +20,14 @@ export { explorerScreenHeader } from './options';
 
 const PAGE_SIZE = 24;
 
-export function ResourceExplorerTemplate({ context, emptyComponent, onOpenResource }: ResourceExplorerTemplate.Props) {
+export function ResourceExplorerTemplate({
+  context,
+  emptyComponent,
+  onOpenFolder,
+  onOpenResource,
+}: ResourceExplorerTemplate.Props) {
   // The route of the screen that shows the template: its params give the folder shown, its name is pushed again to open a folder
+  // (unless `onOpenFolder` is given)
   const route = useRoute<RouteProp<Record<string, ResourceExplorerTemplate.NavParams | undefined>>>();
   const { folderId = RootFolderId.ROOT } = route.params ?? {};
   const folder = useSelector(selectExplorerFolder(context, folderId));
@@ -52,7 +58,14 @@ export function ResourceExplorerTemplate({ context, emptyComponent, onOpenResour
   );
   const onPressFolder = React.useCallback<
     NonNullable<PaginatedDocumentFlashListProps<ExplorerResourceIdType, ResourceMedia>['onPressFolder']>
-  >(f => isFocused && navigation.push(route.name, { folderId: f.id }), [isFocused, navigation, route.name]);
+  >(
+    f => {
+      if (!isFocused) return;
+      if (onOpenFolder) onOpenFolder(f);
+      else navigation.push(route.name, { folderId: f.id });
+    },
+    [isFocused, navigation, onOpenFolder, route.name],
+  );
 
   const onPressDocument = React.useCallback<
     NonNullable<PaginatedDocumentFlashListProps<ExplorerResourceIdType, ResourceMedia>['onPressDocument']>

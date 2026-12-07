@@ -12,6 +12,14 @@ Entrées les plus récentes **en tête**. Une entrée par session, même courte.
 
 ---
 
+## 2026-12-07 — Préparation de la bascule de `homework` (`feat/navigation`)
+
+- Fait (non commité, override `dev/default` appliqué par le skill) : fiche [homework.md](homework.md) (relevé, comportements, gestes, backlog de 18 points) ; `dayselector` mort et dépendant de `homework` noté dans [later.md](later.md). `explorer` : prop facultative `onOpenFolder` du template (`templates/resource-explorer/types.ts`, `screen.tsx`), garde `isFocused` gardée dans le template ([explorer.md](explorer.md) décision 15).
+- Décidé (développeur) : route d'accueil `homework` sans suffixe ; faire évoluer `explorer` avant la bascule, par `onOpenFolder` plutôt qu'une prop de route ([homework.md](homework.md) décisions 1 et 2).
+- Vérifié : `tsc` 677 identique par fichier ; ESLint d'`explorer` sans erreur ; pas de test Jest sur `explorer`. **Pas testé dans l'app** (sans effet tant que personne ne passe `onOpenFolder`).
+- En suspens : questions 3 (onglet en 1D) et 4 (sélection du cahier depuis une notification) de la fiche ; flows Maestro proposés, pas écrits.
+- Prochaine étape : réponses aux questions 3 et 4, accord sur la fiche, puis la bascule.
+
 ## 2026-12-07 — Écran `file-import` vers `media` (`feat/navigation`)
 
 - Fait (non commité, override `neo/test` du développeur gardé) : framework : `handlers` de `navigateAsync` (fonctions de l'appelant gardées hors des params, typées des deux côtés, `ScreenPromiseParams<Params, Result, Handlers>`) ; écran `rich-text/file-import` déplacé et assaini en modale `media/file-import` (`withSession`, `useConfirmRemove`, `headerRightActions`, pont `Image`, styles, performance), ouvert par `RichEditorForm` avec `navigateAsync` ; ancienne route `ModalsRouteNames.FileImport` supprimée ([media.md](media.md) §5). Corrige l'ajout de photos dans l'éditeur riche de `blog` (la route n'existait plus).
