@@ -17,8 +17,6 @@ buck-out/
 !debug.keystore
 
 # Claude Code
-.claude/
-!.claude/docs/accessibility
 CLAUDE.md
 claude.md
 
