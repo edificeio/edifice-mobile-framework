@@ -83,7 +83,7 @@ Extrapolation (coût par écran, coût d'une passe sur toute l'app, environ 140 
 
 ## Prochaines étapes
 
-1. Vague 1 : commits 1 à 5, chacun reporté sur `feat/navigation` dès sa relecture.
+1. Vague 1 : commits 1 à 5, chacun reporté sur `feat/navigation` dès sa relecture ; menée par un agent lancé par Guillaume ([prompts/vague-1.md](../prompts/vague-1.md)).
 2. Appel avec l'utilisatrice (PM, Guillaume) : notes selon [TEST.md](../TEST.md), « L'appel ».
 3. Outiller une fois ([TEST.md](../TEST.md), étape 0), puis parcours 1 à 5 dans l'ordre : avant, correctifs d'écran, après ; en tirer le chiffrage du lot messagerie (demande du PM).
 4. L'utilisatrice rejoue ; extrapoler et décider de la suite avec l'équipe ; fusion de `poc/accessibility`.

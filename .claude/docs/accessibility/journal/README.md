@@ -33,6 +33,8 @@ Suivi, dans ce dossier (`journal/`) :
 | [JOURNAL.md](JOURNAL.md) | journal daté des sessions (ajout en tête, jamais réécrit) |
 | [later.md](later.md) | plus tard : sujets reportés et pourquoi |
 
+Prompts d'agent, dans [prompts/](../prompts/) : [vague-1.md](../prompts/vague-1.md), vague 1 sur les composants partagés, lancé par Guillaume.
+
 ## Protocole d'une session
 
 - Tester un parcours : [TEST.md](../TEST.md), fiche `user-journey/<parcours>.md`.
