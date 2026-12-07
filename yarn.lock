@@ -2214,51 +2214,51 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@commitlint/cli@npm:21.2.4":
-  version: 21.2.4
-  resolution: "@commitlint/cli@npm:21.2.4"
+"@commitlint/cli@npm:21.3.0":
+  version: 21.3.0
+  resolution: "@commitlint/cli@npm:21.3.0"
   dependencies:
-    "@commitlint/config-conventional": "npm:^21.2.4"
-    "@commitlint/format": "npm:^21.2.3"
-    "@commitlint/lint": "npm:^21.2.4"
-    "@commitlint/load": "npm:^21.2.4"
-    "@commitlint/read": "npm:^21.2.3"
-    "@commitlint/types": "npm:^21.2.3"
+    "@commitlint/config-conventional": "npm:^21.3.0"
+    "@commitlint/format": "npm:^21.3.0"
+    "@commitlint/lint": "npm:^21.3.0"
+    "@commitlint/load": "npm:^21.3.0"
+    "@commitlint/read": "npm:^21.3.0"
+    "@commitlint/types": "npm:^21.3.0"
     tinyexec: "npm:^1.0.0"
     yargs: "npm:^18.0.0"
   bin:
     commitlint: cli.js
-  checksum: 10/765db731fec29796ecb0f86b3148280f4af7c588cad0d06a29a1b58d96c59928a5cd57ca4816f35e1493771a2a5939255eacced7a4d29978be9b1aac0b3562f2
+  checksum: 10/438a7886a5b99984d30a08c53eac7fd89815d79b3bd7b49b0dd38670b16cb3824174495cab46d7f66023d1a310b104d03ec5f0c4b6cb7086bc8a77f2bfedb05c
   languageName: node
   linkType: hard
 
-"@commitlint/config-conventional@npm:21.2.4, @commitlint/config-conventional@npm:^21.2.4":
-  version: 21.2.4
-  resolution: "@commitlint/config-conventional@npm:21.2.4"
+"@commitlint/config-conventional@npm:21.3.0, @commitlint/config-conventional@npm:^21.3.0":
+  version: 21.3.0
+  resolution: "@commitlint/config-conventional@npm:21.3.0"
   dependencies:
-    "@commitlint/types": "npm:^21.2.3"
+    "@commitlint/types": "npm:^21.3.0"
     conventional-changelog-conventionalcommits: "npm:^10.0.0"
-  checksum: 10/74cee6d2f7b327f3e88c60de7bf5992809305f23a5d725edfd286c15e8e02bfa8f684b61784e71697706b374751c10fa5d1e1d7036555a950802ca134af4441c
+  checksum: 10/131f4fdd1624e9ab4d7a50188da5074c134fe09f4662011cee27bf075d1ffa4740141fe4027c13ef5d73f53d3ad9e89bb640f92d877d49ba1d0bae438daeeca7
   languageName: node
   linkType: hard
 
-"@commitlint/config-validator@npm:^21.2.3":
-  version: 21.2.3
-  resolution: "@commitlint/config-validator@npm:21.2.3"
+"@commitlint/config-validator@npm:^21.3.0":
+  version: 21.3.0
+  resolution: "@commitlint/config-validator@npm:21.3.0"
   dependencies:
-    "@commitlint/types": "npm:^21.2.3"
+    "@commitlint/types": "npm:^21.3.0"
     ajv: "npm:^8.11.0"
-  checksum: 10/e0f647b60368106bae0d4687d3669ecd568552de6947892f070925f4d7034e2367ba05c3db427e0499a89c5d039491aafdea729974fba328f6c501d9c7d36966
+  checksum: 10/28a5c29093dc649e0adf8a2710b9a8808173c039dee16fb693c50169093ae94e9b32d37aa40482ef83dadfcf62a2578c2e12ec2711e296b74151bd3064473812
   languageName: node
   linkType: hard
 
-"@commitlint/ensure@npm:^21.2.4":
-  version: 21.2.4
-  resolution: "@commitlint/ensure@npm:21.2.4"
+"@commitlint/ensure@npm:^21.3.0":
+  version: 21.3.0
+  resolution: "@commitlint/ensure@npm:21.3.0"
   dependencies:
-    "@commitlint/types": "npm:^21.2.3"
+    "@commitlint/types": "npm:^21.3.0"
     es-toolkit: "npm:^1.46.0"
-  checksum: 10/41a8b534cad74b45e6a3d3b4c6d124771e738202555f2094ca77bcbd712c1cfd2d4c030a5ea7d6d1f8c4a2837eac4b2f29331bc04c30c00080d95ad1ad69cb9f
+  checksum: 10/0b6d0e85e576c426a9733446100b3ee497dc29a299eba7ee557ebd0898c8c69f1773aa2b3aa86323089319616062defc3a4594fafd6d8099850b3f0de5aeb1ff
   languageName: node
   linkType: hard
 
@@ -2269,52 +2269,52 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@commitlint/format@npm:^21.2.3":
-  version: 21.2.3
-  resolution: "@commitlint/format@npm:21.2.3"
+"@commitlint/format@npm:^21.3.0":
+  version: 21.3.0
+  resolution: "@commitlint/format@npm:21.3.0"
   dependencies:
-    "@commitlint/types": "npm:^21.2.3"
+    "@commitlint/types": "npm:^21.3.0"
     picocolors: "npm:^1.1.1"
-  checksum: 10/12dfa7849431e1cec4ade6148b306a4f99390dc1bdcf7a630e6049be19db891537414c3f4b7474a63ae4cf425f14ebca0e5ee1a6353abff3772f30ec43920c02
+  checksum: 10/17b90f0aa5ff6212d8295b470c11578d3dc340693d850de73132d0affcfca5f357ad35a429a6b3c321665d21379121dd5dd7e9abc8e0c8078e11d7209839d511
   languageName: node
   linkType: hard
 
-"@commitlint/is-ignored@npm:^21.2.3":
-  version: 21.2.3
-  resolution: "@commitlint/is-ignored@npm:21.2.3"
+"@commitlint/is-ignored@npm:^21.3.0":
+  version: 21.3.0
+  resolution: "@commitlint/is-ignored@npm:21.3.0"
   dependencies:
-    "@commitlint/types": "npm:^21.2.3"
+    "@commitlint/types": "npm:^21.3.0"
     semver: "npm:^7.6.0"
-  checksum: 10/a5502a5e09c9a8a7cd1f0d6f1105a0c0b09ebd2ca4834681682fd8d36536b7cc657f9e65d436aff5e576d13f43c17b48497d67a5671386b481f78f6ad4cc0bde
+  checksum: 10/fe2dfe109d8c4d8609cf213b288b16c477b8d1345f4602310465f8918282c0c6c6c995f52a4fd68d7ece2b57e6a1f57874f5bbaf3053917e264863a5375ab20e
   languageName: node
   linkType: hard
 
-"@commitlint/lint@npm:^21.2.4":
-  version: 21.2.4
-  resolution: "@commitlint/lint@npm:21.2.4"
+"@commitlint/lint@npm:^21.3.0":
+  version: 21.3.0
+  resolution: "@commitlint/lint@npm:21.3.0"
   dependencies:
-    "@commitlint/is-ignored": "npm:^21.2.3"
-    "@commitlint/parse": "npm:^21.2.3"
-    "@commitlint/rules": "npm:^21.2.4"
-    "@commitlint/types": "npm:^21.2.3"
-  checksum: 10/5589b25344d5a29fda5beb2c6060b498a3bb6e75499d19018e04ab18c6c82d39c84b370ca26284f402cbabc25ffbec10fabfc73a0653b936636be82cf9fc9725
+    "@commitlint/is-ignored": "npm:^21.3.0"
+    "@commitlint/parse": "npm:^21.3.0"
+    "@commitlint/rules": "npm:^21.3.0"
+    "@commitlint/types": "npm:^21.3.0"
+  checksum: 10/53207590258b424f314ca29de6386ba16113b07958789271dd0a346a093a1e6232856925d11c702a9038384642cce917061d6ac2a8ff05163fee12560c4975ec
   languageName: node
   linkType: hard
 
-"@commitlint/load@npm:^21.2.4":
-  version: 21.2.4
-  resolution: "@commitlint/load@npm:21.2.4"
+"@commitlint/load@npm:^21.3.0":
+  version: 21.3.0
+  resolution: "@commitlint/load@npm:21.3.0"
   dependencies:
-    "@commitlint/config-validator": "npm:^21.2.3"
+    "@commitlint/config-validator": "npm:^21.3.0"
     "@commitlint/execute-rule": "npm:^21.0.1"
-    "@commitlint/resolve-extends": "npm:^21.2.3"
-    "@commitlint/types": "npm:^21.2.3"
+    "@commitlint/resolve-extends": "npm:^21.3.0"
+    "@commitlint/types": "npm:^21.3.0"
     cosmiconfig: "npm:^9.0.1"
     es-toolkit: "npm:^1.46.0"
     is-plain-obj: "npm:^4.1.0"
     jiti: "npm:^2.6.1"
     picocolors: "npm:^1.1.1"
-  checksum: 10/4b23745ce8f83c2338f3aae074ff825fafd472eeda65ea539d003a135067273064400e231b91d86b12a86e84c6c4511200227afcc775782b9adc46571f41ae7e
+  checksum: 10/b0b17c7c6d49964f07908cd90a9be3f667dd9db6f87e7edbd9df4828c967c73312ae2e3c7d14f88fdff2914e1660a03b58b4579d71842bd3ddbcb9d51c08b4c5
   languageName: node
   linkType: hard
 
@@ -2325,51 +2325,51 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@commitlint/parse@npm:^21.2.3":
-  version: 21.2.3
-  resolution: "@commitlint/parse@npm:21.2.3"
+"@commitlint/parse@npm:^21.3.0":
+  version: 21.3.0
+  resolution: "@commitlint/parse@npm:21.3.0"
   dependencies:
-    "@commitlint/types": "npm:^21.2.3"
+    "@commitlint/types": "npm:^21.3.0"
     conventional-changelog-angular: "npm:^9.0.0"
     conventional-commits-parser: "npm:^7.0.0"
-  checksum: 10/6c63ec93c3699cba0b0ebc7beaf8bb6a4da0fe39fe7757de45dea261cf4d63ac280203d2cafa39c7d3b88caeb71a9f7b123fc3a3532c770a7a12f7903fb0c594
+  checksum: 10/a6761ef460fc619f8acc0765ff9a8bdaf6f0af7debd67729e777b6115d31e7bd145cf48268ab9df6a537bc7f38f681f3e918286478af7d5563c7459204507cfd
   languageName: node
   linkType: hard
 
-"@commitlint/read@npm:^21.2.3":
-  version: 21.2.3
-  resolution: "@commitlint/read@npm:21.2.3"
+"@commitlint/read@npm:^21.3.0":
+  version: 21.3.0
+  resolution: "@commitlint/read@npm:21.3.0"
   dependencies:
     "@commitlint/top-level": "npm:^21.2.0"
-    "@commitlint/types": "npm:^21.2.3"
+    "@commitlint/types": "npm:^21.3.0"
     "@conventional-changelog/git-client": "npm:^3.0.0"
     tinyexec: "npm:^1.0.0"
-  checksum: 10/7a85076b88dc0f2be79a4637850708ac6849917322609844f2196f625ee4fe6e16cee903e3f1ee5fa963403360689707c3ee9803063724153e7f39ffe33124c8
+  checksum: 10/9011456c5036b6f786542f8040d34922ffcd19cfe6c8242f820b8d5bc704f79e14d49ed35d459786e29aa9948e89e642198b3d64808c31229e37259b4021ca3a
   languageName: node
   linkType: hard
 
-"@commitlint/resolve-extends@npm:^21.2.3":
-  version: 21.2.3
-  resolution: "@commitlint/resolve-extends@npm:21.2.3"
+"@commitlint/resolve-extends@npm:^21.3.0":
+  version: 21.3.0
+  resolution: "@commitlint/resolve-extends@npm:21.3.0"
   dependencies:
-    "@commitlint/config-validator": "npm:^21.2.3"
-    "@commitlint/types": "npm:^21.2.3"
+    "@commitlint/config-validator": "npm:^21.3.0"
+    "@commitlint/types": "npm:^21.3.0"
     es-toolkit: "npm:^1.46.0"
     global-directory: "npm:^5.0.0"
     resolve-from: "npm:^5.0.0"
-  checksum: 10/5e3c726d5ee13995c665a1b235a86c1b08ddaaa98b1cf8ac81e429a83e5f282d82a8abef758ce2c2e09013abcbe7680c38e8a56768a5d340982d939fa3faf317
+  checksum: 10/0f118240607957568ca78246fc5024d6b634a95747caacd5724ea531a974d3ab0fe0ffdbb242bdc591d959833299b6357c08e3fa849c81af4d0eb3f214f500ff
   languageName: node
   linkType: hard
 
-"@commitlint/rules@npm:^21.2.4":
-  version: 21.2.4
-  resolution: "@commitlint/rules@npm:21.2.4"
+"@commitlint/rules@npm:^21.3.0":
+  version: 21.3.0
+  resolution: "@commitlint/rules@npm:21.3.0"
   dependencies:
-    "@commitlint/ensure": "npm:^21.2.4"
+    "@commitlint/ensure": "npm:^21.3.0"
     "@commitlint/message": "npm:^21.2.0"
     "@commitlint/to-lines": "npm:^21.0.1"
-    "@commitlint/types": "npm:^21.2.3"
-  checksum: 10/88cdb4552ad2bdc9f2a7a6d392a5b37020a61fc8a68478cb7fd70a7e4eacf099890bd3aa2d250d7b2896f926a1f73aeee53fa86f8e2c38d4817704ece08d632d
+    "@commitlint/types": "npm:^21.3.0"
+  checksum: 10/0dec0de658ca603d70c4ec7a1ba59facf45d81536a11c78722bbd2d84fba519cbbbb3c51225052f4753d081ad309c08542ec7d6564a1fb016dafe2c8143b3d1b
   languageName: node
   linkType: hard
 
@@ -2389,13 +2389,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@commitlint/types@npm:^21.2.3":
-  version: 21.2.3
-  resolution: "@commitlint/types@npm:21.2.3"
+"@commitlint/types@npm:^21.3.0":
+  version: 21.3.0
+  resolution: "@commitlint/types@npm:21.3.0"
   dependencies:
     conventional-commits-parser: "npm:^7.0.0"
     picocolors: "npm:^1.1.1"
-  checksum: 10/0485e8e3d3507f2feb5376d0c9e965c035d5a5da6c6701de41ddddb80c88c3a0b17b40e77b91927d5e09b368dd4b403f8b98311c09f36ff1ab86c7a61b17c2f0
+  checksum: 10/7849168cd29c11c42b4980d92d4acea2341f213d14e2f3dd2d36c35e932050e0343c735b2e057403cd4bb7fd4d8f51da6fbc1e7fc253cc843015ec4d1ba607a4
   languageName: node
   linkType: hard
 
@@ -2693,14 +2693,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@eslint/config-array@npm:^0.23.6":
-  version: 0.23.6
-  resolution: "@eslint/config-array@npm:0.23.6"
+"@eslint/config-array@npm:^0.23.7":
+  version: 0.23.7
+  resolution: "@eslint/config-array@npm:0.23.7"
   dependencies:
     "@eslint/object-schema": "npm:^3.0.5"
     debug: "npm:^4.3.1"
     minimatch: "npm:^11.0.5"
-  checksum: 10/090cbcfcd0de25c6ae8c1542a0a5a042806c52166e8e687b54dd317967c9fd9dabcaaa090ab62f68db8449e7916681a1d9d3a82ffd4e4b5b229ce0335edbcaf6
+  checksum: 10/6284bfc76df11dcc492a231f591c2d9d95d9e9790475846c0f20bba4954b4c7717752ebe47aa8208d73b9b792a05bcb5dc3e228e66f2c8066e5e659f777504f5
   languageName: node
   linkType: hard
 
@@ -4578,9 +4578,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@react-native-clipboard/clipboard@npm:1.16.3":
-  version: 1.16.3
-  resolution: "@react-native-clipboard/clipboard@npm:1.16.3"
+"@react-native-clipboard/clipboard@npm:1.17.2":
+  version: 1.17.2
+  resolution: "@react-native-clipboard/clipboard@npm:1.17.2"
   peerDependencies:
     react: ">= 16.9.0"
     react-native: ">= 0.61.5"
@@ -4591,7 +4591,7 @@ __metadata:
       optional: true
     react-native-windows:
       optional: true
-  checksum: 10/87608bee52757af514b4717c42cde330dd61f46d1348dd59b4f478a27d351060c8b433375166d486d3e80d3db41dfcd17be401679cced3951c69857727ecbc96
+  checksum: 10/ae46a8c4a19f7c793ab0a19f02d440dc7c5424496be92178c506280e1af56559f1d8b17721ac8e0af17a22e9980ff50fe91ad48d6076f48b0f4b1dec0e84012e
   languageName: node
   linkType: hard
 
@@ -4913,23 +4913,23 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@react-native-menu/menu@npm:2.1.2":
-  version: 2.1.2
-  resolution: "@react-native-menu/menu@npm:2.1.2"
+"@react-native-menu/menu@npm:2.4.0":
+  version: 2.4.0
+  resolution: "@react-native-menu/menu@npm:2.4.0"
   peerDependencies:
     react: "*"
     react-native: "*"
-  checksum: 10/8fc27acc04224f102c2c10cfa8f85f31bd77b761addcc642406954099c6b5cf8c6ae6c9b82e845a151f008020b0208fc818931828f331115b735d32b172f0353
+  checksum: 10/adbccea2a134e453207e731aef3c6c8188866c1fee867ee6af2cf889422782d31a3f5ef3f2e5a16594faaadfdadd0c2e7277940406bf86aefea6ed90f74c6636
   languageName: node
   linkType: hard
 
-"@react-native-picker/picker@npm:2.11.5":
-  version: 2.11.5
-  resolution: "@react-native-picker/picker@npm:2.11.5"
+"@react-native-picker/picker@npm:2.13.2":
+  version: 2.13.2
+  resolution: "@react-native-picker/picker@npm:2.13.2"
   peerDependencies:
     react: "*"
     react-native: "*"
-  checksum: 10/e39a88bda79a829dec41a8c8487f4c804735c5639793f2a150ea9c4b9a48375bbf5fc7cdb6eb6dbd17f7d3d87f26e607113d6724392659568018d472baef2c90
+  checksum: 10/45fd3fb2f7a5a22e331402e8d4ab60e1c2979acb2fbc5448baa3cef9497fbd59de523a6268305555101083d78464cdcbdd079b917dac043149cc7bfedcb64583
   languageName: node
   linkType: hard
 
@@ -5248,7 +5248,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@react-navigation/elements@npm:2.9.47, @react-navigation/elements@npm:^2.9.40, @react-navigation/elements@npm:^2.9.47":
+"@react-navigation/elements@npm:2.9.47, @react-navigation/elements@npm:^2.9.47":
   version: 2.9.47
   resolution: "@react-navigation/elements@npm:2.9.47"
   dependencies:
@@ -5268,20 +5268,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@react-navigation/material-top-tabs@npm:7.6.17":
-  version: 7.6.17
-  resolution: "@react-navigation/material-top-tabs@npm:7.6.17"
+"@react-navigation/material-top-tabs@npm:7.8.3":
+  version: 7.8.3
+  resolution: "@react-navigation/material-top-tabs@npm:7.8.3"
   dependencies:
-    "@react-navigation/elements": "npm:^2.9.40"
+    "@react-navigation/elements": "npm:^2.9.47"
     color: "npm:^4.2.3"
-    react-native-tab-view: "npm:^4.3.2"
+    react-native-tab-view: "npm:^4.3.5"
+    use-latest-callback: "npm:^0.2.4"
   peerDependencies:
-    "@react-navigation/native": ^7.3.18
+    "@react-navigation/native": ^7.5.3
     react: ">= 18.2.0"
     react-native: "*"
     react-native-pager-view: ">= 6.0.0"
     react-native-safe-area-context: ">= 4.0.0"
-  checksum: 10/d6d4ba8d3206e5ebfd59f477c5d9c78694773f6a62158796293bbab7de3abadb96b3635ee91321ad0efe50b305e65328c929c9dfbd279db9c65af27c5abb917f
+  checksum: 10/60e4d2b833dcf8bfb2d616296c4c8852c26c23b499f859e4e6061b057d5ccd8ae0539e26202228a9dbf3244f3cd13957214374d996d006f4d2426306105d95e3
   languageName: node
   linkType: hard
 
@@ -6130,23 +6131,23 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@typescript-eslint/eslint-plugin@npm:8.73.0":
-  version: 8.73.0
-  resolution: "@typescript-eslint/eslint-plugin@npm:8.73.0"
+"@typescript-eslint/eslint-plugin@npm:8.74.0":
+  version: 8.74.0
+  resolution: "@typescript-eslint/eslint-plugin@npm:8.74.0"
   dependencies:
     "@eslint-community/regexpp": "npm:^4.12.2"
-    "@typescript-eslint/scope-manager": "npm:8.73.0"
-    "@typescript-eslint/type-utils": "npm:8.73.0"
-    "@typescript-eslint/utils": "npm:8.73.0"
-    "@typescript-eslint/visitor-keys": "npm:8.73.0"
+    "@typescript-eslint/scope-manager": "npm:8.74.0"
+    "@typescript-eslint/type-utils": "npm:8.74.0"
+    "@typescript-eslint/utils": "npm:8.74.0"
+    "@typescript-eslint/visitor-keys": "npm:8.74.0"
     ignore: "npm:^7.0.5"
     natural-compare: "npm:^1.4.0"
     ts-api-utils: "npm:^2.5.0"
   peerDependencies:
-    "@typescript-eslint/parser": ^8.73.0
+    "@typescript-eslint/parser": ^8.74.0
     eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
     typescript: ">=4.8.4 <6.1.0"
-  checksum: 10/ea560580f8ac2e25c1db5e9b52dad1b4a8718af1e54953f881890fdc9d4221ed2777068435c020a96d57bbf751890cfaedaf1ebf4ac2f5039cc2dc0d98ff306b
+  checksum: 10/589161458c4dbad97d165da2ae778fa188a481fe82f39f07e60dc9ddff6942feb50e7b19ba34dbbaccc85ea995a7bd6e8da659ab85759535541f17d78631457f
   languageName: node
   linkType: hard
 
@@ -6170,19 +6171,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@typescript-eslint/parser@npm:8.73.0":
-  version: 8.73.0
-  resolution: "@typescript-eslint/parser@npm:8.73.0"
+"@typescript-eslint/parser@npm:8.74.0":
+  version: 8.74.0
+  resolution: "@typescript-eslint/parser@npm:8.74.0"
   dependencies:
-    "@typescript-eslint/scope-manager": "npm:8.73.0"
-    "@typescript-eslint/types": "npm:8.73.0"
-    "@typescript-eslint/typescript-estree": "npm:8.73.0"
-    "@typescript-eslint/visitor-keys": "npm:8.73.0"
+    "@typescript-eslint/scope-manager": "npm:8.74.0"
+    "@typescript-eslint/types": "npm:8.74.0"
+    "@typescript-eslint/typescript-estree": "npm:8.74.0"
+    "@typescript-eslint/visitor-keys": "npm:8.74.0"
     debug: "npm:^4.4.3"
   peerDependencies:
     eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
     typescript: ">=4.8.4 <6.1.0"
-  checksum: 10/40ec261fe51507d26a5d1f2bac5662ceebb4b28a9a464681c4047329ccafb0124c9c5b7db4cb1facd486fcc80ca36db8e9abac7ed48763f44ef59411197296ff
+  checksum: 10/1a1b5272aeb3c1b695c5c2b12aa3cb411b0b162db3f7cde718fd2a847af3b2057887b59c7f438537011f49c780be297dd97abd282f583e130ac3f87158f69ed5
   languageName: node
   linkType: hard
 
@@ -6215,16 +6216,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@typescript-eslint/project-service@npm:8.73.0":
-  version: 8.73.0
-  resolution: "@typescript-eslint/project-service@npm:8.73.0"
+"@typescript-eslint/project-service@npm:8.74.0":
+  version: 8.74.0
+  resolution: "@typescript-eslint/project-service@npm:8.74.0"
   dependencies:
-    "@typescript-eslint/tsconfig-utils": "npm:^8.73.0"
-    "@typescript-eslint/types": "npm:^8.73.0"
+    "@typescript-eslint/tsconfig-utils": "npm:^8.74.0"
+    "@typescript-eslint/types": "npm:^8.74.0"
     debug: "npm:^4.4.3"
   peerDependencies:
     typescript: ">=4.8.4 <6.1.0"
-  checksum: 10/cf598295fbda388775152a32e63f33d53a154ed5e96146a20316996079f9176077e833b350695dc615803e99a9d92b39f68c480743f1cec940805ebe2ad152b4
+  checksum: 10/8d5b68b894f61eb15584a0f5e2549b2b7ef072ba53850744593c22f7b8cb43a20e79375c9ec6220801ed2d894d84b688b00e77eed463a88fb1a727a756e43439
   languageName: node
   linkType: hard
 
@@ -6238,13 +6239,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@typescript-eslint/scope-manager@npm:8.73.0":
-  version: 8.73.0
-  resolution: "@typescript-eslint/scope-manager@npm:8.73.0"
+"@typescript-eslint/scope-manager@npm:8.74.0":
+  version: 8.74.0
+  resolution: "@typescript-eslint/scope-manager@npm:8.74.0"
   dependencies:
-    "@typescript-eslint/types": "npm:8.73.0"
-    "@typescript-eslint/visitor-keys": "npm:8.73.0"
-  checksum: 10/8bf0abe9da367b068ae6d2d57fe683e0f4a1600f51ee18fb1070e09a9cd63ffd405bca6ce19db0c34b8751c856401b95de80860ace326ed369d9b4da8d0dee1f
+    "@typescript-eslint/types": "npm:8.74.0"
+    "@typescript-eslint/visitor-keys": "npm:8.74.0"
+  checksum: 10/6421d3db1dfc88a74cf27adc185b7a37abba5278f50b42c69bf376bcebfc61aa990d668b67ca955409d362d72d719d68b0a49fa19bf81668cd0f415ad4c263b6
   languageName: node
   linkType: hard
 
@@ -6257,12 +6258,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@typescript-eslint/tsconfig-utils@npm:8.73.0, @typescript-eslint/tsconfig-utils@npm:^8.73.0":
-  version: 8.73.0
-  resolution: "@typescript-eslint/tsconfig-utils@npm:8.73.0"
+"@typescript-eslint/tsconfig-utils@npm:8.74.0, @typescript-eslint/tsconfig-utils@npm:^8.74.0":
+  version: 8.74.0
+  resolution: "@typescript-eslint/tsconfig-utils@npm:8.74.0"
   peerDependencies:
     typescript: ">=4.8.4 <6.1.0"
-  checksum: 10/a8b2f8766fd8e1bfbed378e6d801d024adeeff598e6588e686ee0a4741794d0e4f808f06fa76e9bd6f40344ea39a41481b4c3b9a45291b02ec143223cad84cd6
+  checksum: 10/9b0db369cf1adeafa481c4d2a508b21f1641f1b1621579ed6d18fbf8d888950cba5dce8d358090c0cd4713c414dae172424b8f93b47026da1da62cd2dbe02f20
   languageName: node
   linkType: hard
 
@@ -6282,19 +6283,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@typescript-eslint/type-utils@npm:8.73.0":
-  version: 8.73.0
-  resolution: "@typescript-eslint/type-utils@npm:8.73.0"
+"@typescript-eslint/type-utils@npm:8.74.0":
+  version: 8.74.0
+  resolution: "@typescript-eslint/type-utils@npm:8.74.0"
   dependencies:
-    "@typescript-eslint/types": "npm:8.73.0"
-    "@typescript-eslint/typescript-estree": "npm:8.73.0"
-    "@typescript-eslint/utils": "npm:8.73.0"
+    "@typescript-eslint/types": "npm:8.74.0"
+    "@typescript-eslint/typescript-estree": "npm:8.74.0"
+    "@typescript-eslint/utils": "npm:8.74.0"
     debug: "npm:^4.4.3"
     ts-api-utils: "npm:^2.5.0"
   peerDependencies:
     eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
     typescript: ">=4.8.4 <6.1.0"
-  checksum: 10/a75a1575a8da933da36f7dbbdab003b1b451fec799b0a9b130ce2558d0135445477c48e6d58c6f4bb8459643fcb4301be531cde2702f4d516c29d829b52678fc
+  checksum: 10/a14668d1e418c428d52c55f342b05e84ac9e95af914d90af4ca4d5106d08cf5f6557ea279346a886c0ac14903aeb9acceda6ac0fce9641eb99de4e0a8688d477
   languageName: node
   linkType: hard
 
@@ -6305,10 +6306,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@typescript-eslint/types@npm:8.73.0, @typescript-eslint/types@npm:^8.73.0":
-  version: 8.73.0
-  resolution: "@typescript-eslint/types@npm:8.73.0"
-  checksum: 10/b8b08117bcdad363d6ed2819b8f7bc5f7723f508274958db86cfce089e31e8a7e3eff604ecce04ccb142afd99e9e982be757920b6bc1e16c589413cfc801ce53
+"@typescript-eslint/types@npm:8.74.0, @typescript-eslint/types@npm:^8.74.0":
+  version: 8.74.0
+  resolution: "@typescript-eslint/types@npm:8.74.0"
+  checksum: 10/40354e378ab6df941c552ca03c6cc666b6bf51628a6f2040fe6f007330eb811e12aeef36ec4d9954be708577436096ef474c88f0102d918ebe1047253fbf6017
   languageName: node
   linkType: hard
 
@@ -6331,14 +6332,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@typescript-eslint/typescript-estree@npm:8.73.0":
-  version: 8.73.0
-  resolution: "@typescript-eslint/typescript-estree@npm:8.73.0"
+"@typescript-eslint/typescript-estree@npm:8.74.0":
+  version: 8.74.0
+  resolution: "@typescript-eslint/typescript-estree@npm:8.74.0"
   dependencies:
-    "@typescript-eslint/project-service": "npm:8.73.0"
-    "@typescript-eslint/tsconfig-utils": "npm:8.73.0"
-    "@typescript-eslint/types": "npm:8.73.0"
-    "@typescript-eslint/visitor-keys": "npm:8.73.0"
+    "@typescript-eslint/project-service": "npm:8.74.0"
+    "@typescript-eslint/tsconfig-utils": "npm:8.74.0"
+    "@typescript-eslint/types": "npm:8.74.0"
+    "@typescript-eslint/visitor-keys": "npm:8.74.0"
     debug: "npm:^4.4.3"
     minimatch: "npm:^11.0.1"
     semver: "npm:^7.7.3"
@@ -6350,7 +6351,7 @@ __metadata:
   peerDependenciesMeta:
     "@typescript/native":
       optional: true
-  checksum: 10/02a48f14e8a16f4b8b4ae3ff83f369d8212b0c44b3e9245a881d0ddc5d0525cac7b0c1bfbec7170ef0804b7f553e21a849bdf1d4348f0fa4686cf7a4d29b55a8
+  checksum: 10/1f82f7b8e52ad07a171e919c9bf3b45b27f0865015095a575b47a11f87d6997c99ff5a875729789d79df72d73bd74e2874b6c48e3139ab62956c59da57e4af2c
   languageName: node
   linkType: hard
 
@@ -6369,18 +6370,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@typescript-eslint/utils@npm:8.73.0":
-  version: 8.73.0
-  resolution: "@typescript-eslint/utils@npm:8.73.0"
+"@typescript-eslint/utils@npm:8.74.0":
+  version: 8.74.0
+  resolution: "@typescript-eslint/utils@npm:8.74.0"
   dependencies:
     "@eslint-community/eslint-utils": "npm:^4.9.1"
-    "@typescript-eslint/scope-manager": "npm:8.73.0"
-    "@typescript-eslint/types": "npm:8.73.0"
-    "@typescript-eslint/typescript-estree": "npm:8.73.0"
+    "@typescript-eslint/scope-manager": "npm:8.74.0"
+    "@typescript-eslint/types": "npm:8.74.0"
+    "@typescript-eslint/typescript-estree": "npm:8.74.0"
   peerDependencies:
     eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
     typescript: ">=4.8.4 <6.1.0"
-  checksum: 10/c236449e8bb44b837e25fee02e500e2501152d38377b1ec4cb5ab5473b60f76c45ab3ed8a1410a0c09768e7e4d3e9264b0815ca370dc57ac5197dbb2d9272792
+  checksum: 10/793e7a99dae5488e63258ccc55d115990869d419bdf463f0e3a0c2a6ed1b2b765486a8db45bb10ce59f1e818b0bdd1037e800137a96265b945cdf8548336641b
   languageName: node
   linkType: hard
 
@@ -6394,13 +6395,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@typescript-eslint/visitor-keys@npm:8.73.0":
-  version: 8.73.0
-  resolution: "@typescript-eslint/visitor-keys@npm:8.73.0"
+"@typescript-eslint/visitor-keys@npm:8.74.0":
+  version: 8.74.0
+  resolution: "@typescript-eslint/visitor-keys@npm:8.74.0"
   dependencies:
-    "@typescript-eslint/types": "npm:8.73.0"
+    "@typescript-eslint/types": "npm:8.74.0"
     eslint-visitor-keys: "npm:^5.0.0"
-  checksum: 10/87ddeee98c22dcd57973bedea7e63fb092d193de879ba64ea2c188bdf1c4089bf0bde6b714e27b9f175cb5a5245d615de0a0e04eba2f19086794bc9d7a51589a
+  checksum: 10/d5af2d85f2e55d71f8f155a158dc43f2d4a5883826361da3b6b67653c33674d5cd6ba4180e267dc9b97269d97516d78feb6a1df1122b0d05496b5cbc0affb650
   languageName: node
   linkType: hard
 
@@ -7047,8 +7048,8 @@ __metadata:
     "@babel/preset-typescript": "npm:7.29.17"
     "@babel/runtime": "npm:7.29.17"
     "@bam.tech/react-native-image-resizer": "npm:3.0.11"
-    "@commitlint/cli": "npm:21.2.4"
-    "@commitlint/config-conventional": "npm:21.2.4"
+    "@commitlint/cli": "npm:21.3.0"
+    "@commitlint/config-conventional": "npm:21.3.0"
     "@d11/react-native-fast-image": "npm:8.13.0"
     "@edifice.io/collect-client-rest-rn": "npm:1.0.10"
     "@edifice.io/community-client-rest-rn": "npm:1.5.9"
@@ -7064,7 +7065,7 @@ __metadata:
     "@nicolo-ribaudo/semver-v6": "npm:6.3.3"
     "@preeternal/react-native-cookie-manager": "npm:7.0.0"
     "@react-native-camera-roll/camera-roll": "npm:7.10.2"
-    "@react-native-clipboard/clipboard": "npm:1.16.3"
+    "@react-native-clipboard/clipboard": "npm:1.17.2"
     "@react-native-community/cli": "npm:20.2.0"
     "@react-native-community/datetimepicker": "npm:9.3.0"
     "@react-native-community/netinfo": "npm:12.0.1"
@@ -7077,8 +7078,8 @@ __metadata:
     "@react-native-firebase/crashlytics": "npm:26.4.2"
     "@react-native-firebase/in-app-messaging": "npm:26.4.2"
     "@react-native-firebase/messaging": "npm:26.4.2"
-    "@react-native-menu/menu": "npm:2.1.2"
-    "@react-native-picker/picker": "npm:2.11.5"
+    "@react-native-menu/menu": "npm:2.4.0"
+    "@react-native-picker/picker": "npm:2.13.2"
     "@react-native/babel-preset": "npm:0.88.1"
     "@react-native/eslint-config": "npm:0.88.1"
     "@react-native/metro-config": "npm:0.88.1"
@@ -7087,7 +7088,7 @@ __metadata:
     "@react-navigation/devtools": "npm:7.1.19"
     "@react-navigation/drawer": "npm:7.14.6"
     "@react-navigation/elements": "npm:2.9.47"
-    "@react-navigation/material-top-tabs": "npm:7.6.17"
+    "@react-navigation/material-top-tabs": "npm:7.8.3"
     "@react-navigation/native": "npm:7.5.3"
     "@react-navigation/native-stack": "npm:7.21.2"
     "@shopify/flash-list": "npm:2.3.3"
@@ -7103,8 +7104,8 @@ __metadata:
     "@types/react-native-video": "npm:5.0.21"
     "@types/react-test-renderer": "npm:19.3.1"
     "@types/webpack-env": "npm:1.18.8"
-    "@typescript-eslint/eslint-plugin": "npm:8.73.0"
-    "@typescript-eslint/parser": "npm:8.73.0"
+    "@typescript-eslint/eslint-plugin": "npm:8.74.0"
+    "@typescript-eslint/parser": "npm:8.74.0"
     "@welldone-software/why-did-you-render": "npm:10.0.1"
     babel-plugin-inline-import: "npm:3.0.0"
     babel-plugin-module-resolver: "npm:5.0.3"
@@ -7116,7 +7117,7 @@ __metadata:
     deepmerge: "npm:4.3.1"
     depcheck: "npm:1.4.7"
     deprecated-react-native-prop-types: "npm:5.0.0"
-    eslint: "npm:10.15.0"
+    eslint: "npm:10.16.0"
     eslint-config-prettier: "npm:10.1.9"
     eslint-import-resolver-typescript: "npm:4.4.6"
     eslint-plugin-import: "npm:2.32.0"
@@ -7134,17 +7135,17 @@ __metadata:
     filesize: "npm:11.0.35"
     flat: "npm:6.0.1"
     global: "npm:4.4.0"
-    globals: "npm:17.14.0"
+    globals: "npm:17.15.0"
     hoist-non-react-statics: "npm:3.3.2"
     html-entities: "npm:2.6.0"
     html-to-text: "npm:10.0.1"
     husky: "npm:9.1.7"
-    i18next: "npm:27.1.5"
-    i18next-chained-backend: "npm:5.0.8"
-    i18next-resources-to-backend: "npm:1.2.4"
+    i18next: "npm:27.2.11"
+    i18next-chained-backend: "npm:5.1.1"
+    i18next-resources-to-backend: "npm:1.3.0"
     jail-monkey: "npm:3.0.0"
     jest: "npm:30.5.2"
-    lint-staged: "npm:17.6.3"
+    lint-staged: "npm:17.7.0"
     lodash.debounce: "npm:4.0.8"
     lottie-ios: "npm:4.6.0"
     lottie-react-native: "npm:7.5.1"
@@ -7164,14 +7165,14 @@ __metadata:
     react-is: "npm:19.3.1"
     react-native: "npm:0.88.1"
     react-native-app-link: "npm:1.0.1"
-    react-native-blob-util: "npm:1.1.1"
-    react-native-bootsplash: "npm:7.3.5"
+    react-native-blob-util: "npm:1.2.0"
+    react-native-bootsplash: "npm:7.4.0"
     react-native-color-matrix-image-filters: "npm:8.0.2"
     react-native-confirmation-code-field: "npm:9.0.1"
     react-native-device-info: "npm:15.0.2"
     react-native-draggable-flatlist: "npm:4.0.3"
     react-native-dropdown-picker: "npm:5.4.7-beta.1"
-    react-native-enriched-html: "npm:1.2.0"
+    react-native-enriched-html: "npm:1.3.0"
     react-native-enriched-markdown: "npm:1.2.0"
     react-native-error-boundary: "npm:3.1.0"
     react-native-file-viewer: "npm:2.1.5"
@@ -7182,9 +7183,9 @@ __metadata:
     react-native-image-pan-zoom: "npm:2.1.12"
     react-native-image-picker: "npm:8.3.1"
     react-native-keyboard-avoiding-scroll-view: "npm:1.0.1"
-    react-native-keyboard-controller: "npm:1.23.1"
+    react-native-keyboard-controller: "npm:1.25.0"
     react-native-layout-debug: "npm:1.1.1"
-    react-native-localize: "npm:3.7.2"
+    react-native-localize: "npm:3.8.0"
     react-native-logs: "npm:5.6.0"
     react-native-media-console: "npm:2.2.4"
     react-native-mmkv: "npm:4.3.2"
@@ -7194,15 +7195,15 @@ __metadata:
     react-native-orientation-locker: "npm:1.7.0"
     react-native-pager-view: "npm:10.0.3"
     react-native-pdf: "npm:7.0.5"
-    react-native-permissions: "npm:5.6.3"
+    react-native-permissions: "npm:5.7.0"
     react-native-phone-number-input: "npm:2.1.0"
     react-native-phrase-sdk: "npm:1.1.5"
     react-native-rate: "npm:1.2.12"
-    react-native-reanimated: "npm:4.7.2"
+    react-native-reanimated: "npm:4.8.1"
     react-native-reanimated-carousel: "npm:5.2.2"
     react-native-restart: "npm:0.0.29"
     react-native-safe-area-context: "npm:5.11.1"
-    react-native-screens: "npm:4.30.1"
+    react-native-screens: "npm:4.31.0"
     react-native-share: "npm:12.3.1"
     react-native-snap-carousel: "npm:3.9.1"
     react-native-svg: "npm:15.16.2"
@@ -7214,9 +7215,9 @@ __metadata:
     react-native-typescript-transformer: "npm:1.2.13"
     react-native-url-polyfill: "npm:4.0.0"
     react-native-vector-icons: "npm:10.3.0"
-    react-native-video: "npm:6.19.3"
+    react-native-video: "npm:6.20.0"
     react-native-webview: "npm:14.0.1"
-    react-native-worklets: "npm:0.13.1"
+    react-native-worklets: "npm:0.14.1"
     react-redux: "npm:9.3.1"
     react-test-renderer: "npm:19.3.1"
     redux: "npm:5.0.1"
@@ -7233,7 +7234,7 @@ __metadata:
     unorm: "npm:1.6.0"
     whatwg-fetch: "npm:3.6.20"
     yargs: "npm:18.2.0"
-    zustand: "npm:5.0.16"
+    zustand: "npm:5.1.0"
   languageName: unknown
   linkType: soft
 
@@ -8992,15 +8993,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"dompurify@npm:3.4.16":
-  version: 3.4.16
-  resolution: "dompurify@npm:3.4.16"
+"dompurify@npm:3.4.17":
+  version: 3.4.17
+  resolution: "dompurify@npm:3.4.17"
   dependencies:
     "@types/trusted-types": "npm:^2.0.7"
   dependenciesMeta:
     "@types/trusted-types":
       optional: true
-  checksum: 10/a571d0e2bede4f739666afd640398a86854abd27c71ce0724910249e2fd2ca7ddb8098a9ab579d3a5b39058419af694421f8fe859a81fd6d8acda16019a8ab9d
+  checksum: 10/ae03c068bd351d1201a24a9667cb302c65939f45a0c357edec8b84133108e19ac74f355c2d8b0f30baadadd7f0be2db300d269aa80d3ee15872712ca9ff4e1a8
   languageName: node
   linkType: hard
 
@@ -9816,13 +9817,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"eslint@npm:10.15.0":
-  version: 10.15.0
-  resolution: "eslint@npm:10.15.0"
+"eslint@npm:10.16.0":
+  version: 10.16.0
+  resolution: "eslint@npm:10.16.0"
   dependencies:
     "@eslint-community/eslint-utils": "npm:^4.8.0"
     "@eslint-community/regexpp": "npm:^4.12.2"
-    "@eslint/config-array": "npm:^0.23.6"
+    "@eslint/config-array": "npm:^0.23.7"
     "@eslint/config-helpers": "npm:^0.7.0"
     "@eslint/core": "npm:^1.2.1"
     "@eslint/plugin-kit": "npm:^0.7.3"
@@ -9857,7 +9858,7 @@ __metadata:
       optional: true
   bin:
     eslint: bin/eslint.js
-  checksum: 10/210e852590cd25dd45192bd69861801f2ad692ff1ab60fcee88c9a5a7482b1626b052b0e12801301be55a811fb1aa5361b4632957848fb3bce5453833053df9e
+  checksum: 10/b7ff67a08189f30b650aca1aa8b39c8a466b502c293fe0e701706963868ab2f393126ab4b948baab7a44c92490a723b3d6227e3f2adb5ba142ce865eb6ee8348
   languageName: node
   linkType: hard
 
@@ -10754,10 +10755,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"globals@npm:17.14.0":
-  version: 17.14.0
-  resolution: "globals@npm:17.14.0"
-  checksum: 10/3d889e226ee8f4401abc568cd853d017b6407b24744c28b3d8260c65200174082bb77eeefecf4d2b40ab48e9484a2b163b1372c8addf782f49ecd546faf27ceb
+"globals@npm:17.15.0":
+  version: 17.15.0
+  resolution: "globals@npm:17.15.0"
+  checksum: 10/0051f5dfa091565380670fe3654eb062cc98b2db78855587d92489c9693d4b71fab107d26bee3951fffa65551d6afccfe16f8e66cd2859f05d813840c1dfbc07
   languageName: node
   linkType: hard
 
@@ -11054,33 +11055,33 @@ __metadata:
   languageName: node
   linkType: hard
 
-"i18next-chained-backend@npm:5.0.8":
-  version: 5.0.8
-  resolution: "i18next-chained-backend@npm:5.0.8"
+"i18next-chained-backend@npm:5.1.1":
+  version: 5.1.1
+  resolution: "i18next-chained-backend@npm:5.1.1"
   dependencies:
     "@babel/runtime": "npm:^7.28.4"
-  checksum: 10/9a05dd3435c1bf93f3ad3a35428ec85522394e23960726a9befdc6581813a49d2819126ef905e5f4071c7066da7bea42eacb54b579b4b293524dc3fd833da48b
+  checksum: 10/72886a5572ce23fb931c99eb95c22707c27d115a453ca1ae7a90960dde2bfe67284b7e87b0564d25cfe64e8838a962c75b330c17e5a2c6927a2ef7e328645e74
   languageName: node
   linkType: hard
 
-"i18next-resources-to-backend@npm:1.2.4":
-  version: 1.2.4
-  resolution: "i18next-resources-to-backend@npm:1.2.4"
+"i18next-resources-to-backend@npm:1.3.0":
+  version: 1.3.0
+  resolution: "i18next-resources-to-backend@npm:1.3.0"
   dependencies:
     "@babel/runtime": "npm:^7.23.2"
-  checksum: 10/9ba285552ef68cafbc5f71664829ef8e6a4e0094af800ab0b7da69c1a5ec13444bf5920be1a2e7f73112ebdffb062c2395287b9ce21a73324857fba2c7d0756b
+  checksum: 10/ee57b8fdf52d7b29a52328a952436c18abcd4e3a6e8c3b3fcdb900f2d7d72e5ebbfc43a4918364e8fb02823e1906bf54c42310754e95d1e9c484b46b851a61be
   languageName: node
   linkType: hard
 
-"i18next@npm:27.1.5":
-  version: 27.1.5
-  resolution: "i18next@npm:27.1.5"
+"i18next@npm:27.2.11":
+  version: 27.2.11
+  resolution: "i18next@npm:27.2.11"
   peerDependencies:
     typescript: ^5 || ^6 || ^7
   peerDependenciesMeta:
     typescript:
       optional: true
-  checksum: 10/0ce8ccff3586af5ecf1d5e4afa00d886d822d7b971d5174e7bf1e02f7857aca51d2dc3f27594220626c7e2f21061802bf2eb39ae57e1ea77ef93c08ee54d88d2
+  checksum: 10/1986d1d94d01946cf205b51524ecdaeeda5362dd6d707c1685c92d858e985a365adf8b1b948b0a0b8494e1310ac9df019fa710126e5fcfc7ccef853448fc7b3a
   languageName: node
   linkType: hard
 
@@ -12565,9 +12566,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lint-staged@npm:17.6.3":
-  version: 17.6.3
-  resolution: "lint-staged@npm:17.6.3"
+"lint-staged@npm:17.7.0":
+  version: 17.7.0
+  resolution: "lint-staged@npm:17.7.0"
   dependencies:
     picomatch: "npm:^4.0.7"
     string-argv: "npm:^0.4.0"
@@ -12578,7 +12579,7 @@ __metadata:
       optional: true
   bin:
     lint-staged: bin/lint-staged.js
-  checksum: 10/43b36caeabd82ac466fa205e94abb6f499a625f63230425ced496deb8f3a766a96dcfb4407585f69e5d11b7440bb14c4626ade696eac196c3dde473632a77412
+  checksum: 10/cfc3866097566e8a1812859cdc63cee1d13d4e51715bb9153ee2767a5967045db812d8c838faf415a5c81cbc9907f6c8fca5fbfe79cd38d57c3403c49214f4b9
   languageName: node
   linkType: hard
 
@@ -14584,21 +14585,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-blob-util@npm:1.1.1":
-  version: 1.1.1
-  resolution: "react-native-blob-util@npm:1.1.1"
+"react-native-blob-util@npm:1.2.0":
+  version: 1.2.0
+  resolution: "react-native-blob-util@npm:1.2.0"
   dependencies:
     base-64: "npm:1.0.0"
   peerDependencies:
     react: "*"
     react-native: ">=0.84.0"
-  checksum: 10/7759927b19d9862ca01ad446e13a4b22da9345deb41fc80611f0ed57f3a0525acc70c1d92eb96159a370fe37d0ba68a7a30547b5b6b80e6f99d99b10910ac1a8
+  checksum: 10/a07f0993a203a6be6198d7f0cad7d5b2287869c0d828340bc5d0ba166740961641cac3dfb1a6ff71ad91d186b5a1432d6e7c1e2af93f44faa6a96299cca06797
   languageName: node
   linkType: hard
 
-"react-native-bootsplash@npm:7.3.5":
-  version: 7.3.5
-  resolution: "react-native-bootsplash@npm:7.3.5"
+"react-native-bootsplash@npm:7.4.0":
+  version: 7.4.0
+  resolution: "react-native-bootsplash@npm:7.4.0"
   dependencies:
     "@expo/config-plugins": "npm:*"
     commander: "npm:^14.0.3"
@@ -14617,7 +14618,7 @@ __metadata:
     react-native: "*"
   bin:
     react-native-bootsplash: cli.js
-  checksum: 10/6a6e3ffe7496a864f894353a024cda33b6cf494282af2bf9e3365cc0f130bcbf1d7b85313abe25f6a59204e4c1d620856c24ffcc78602273da50db2dc6f5cd4c
+  checksum: 10/00abd643199274c5aed1f27a4d853e790ba1b9369ed7e883e83a35dfc2e681e564d84bcb32defcc586399fafe575c58295fcfd6409990e9bc4d8755b2135fc28
   languageName: node
   linkType: hard
 
@@ -14717,9 +14718,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-enriched-html@npm:1.2.0":
-  version: 1.2.0
-  resolution: "react-native-enriched-html@npm:1.2.0"
+"react-native-enriched-html@npm:1.3.0":
+  version: 1.3.0
+  resolution: "react-native-enriched-html@npm:1.3.0"
   dependencies:
     "@tiptap/core": "npm:3.31.3"
     "@tiptap/extension-blockquote": "npm:3.31.3"
@@ -14740,11 +14741,11 @@ __metadata:
     "@tiptap/extensions": "npm:3.31.3"
     "@tiptap/pm": "npm:3.31.3"
     "@tiptap/react": "npm:3.31.3"
-    dompurify: "npm:3.4.16"
+    dompurify: "npm:3.4.17"
   peerDependencies:
     react: "*"
     react-native: ">=0.82.0"
-  checksum: 10/129e8bb72f80f694ba5ac02980d9c7fcd94be9ccde097252d9a2fadb07842c214db7ae9d734a61512c3de38a0e2ac38d3e6270608ced2488228f78ca6aedc69f
+  checksum: 10/5c6acd1154d3ca2e5ab8f0cf04dbf93af2f48e202f7d58126c63172ee642fbd6faee6c9af0d0ad329127f58bebf4da049954a69675d1b104da101f778a65f5e9
   languageName: node
   linkType: hard
 
@@ -14874,16 +14875,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-keyboard-controller@npm:1.23.1":
-  version: 1.23.1
-  resolution: "react-native-keyboard-controller@npm:1.23.1"
+"react-native-keyboard-controller@npm:1.25.0":
+  version: 1.25.0
+  resolution: "react-native-keyboard-controller@npm:1.25.0"
   dependencies:
     react-native-is-edge-to-edge: "npm:^1.2.1"
   peerDependencies:
     react: "*"
     react-native: "*"
     react-native-reanimated: ">=3.0.0"
-  checksum: 10/85d3e1f8c2b6dce2d6d8f7f2595b39b9443ff884afcf4c6fffded133cba16c3c856f96652d86f8327b022cfbd605f6d21285378f88d79e95c9909d6ca1cc256a
+  checksum: 10/52c18a2b149b9ddfb43e4914421040ce0bf2f9a0039b82a4caa23bcb87c94a5edab6d8b50ffd5fd4d0a8fa994f9f9c1f1218260b43471808fe6613ce612cae52
   languageName: node
   linkType: hard
 
@@ -14894,9 +14895,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-localize@npm:3.7.2":
-  version: 3.7.2
-  resolution: "react-native-localize@npm:3.7.2"
+"react-native-localize@npm:3.8.0":
+  version: 3.8.0
+  resolution: "react-native-localize@npm:3.8.0"
   peerDependencies:
     react: "*"
     react-native: "*"
@@ -14904,7 +14905,7 @@ __metadata:
   peerDependenciesMeta:
     react-native-macos:
       optional: true
-  checksum: 10/27034a346af68b64571696126f87d21e4b2a118d5ed9f302ddc5745ae40ef7cb9c7e07496ff30764d810e659a6e2c3dc9079a4770c6b57f798df5ea63b6b6883
+  checksum: 10/1dd94ff9785283c6c89d7f2a25f78d3728d368f70c9b4523a173ef885a0b2c32bcaebfb3387375e5b8823cb12df0eeb80804add721b41691ac900b3571aec0d3
   languageName: node
   linkType: hard
 
@@ -15007,9 +15008,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-permissions@npm:5.6.3":
-  version: 5.6.3
-  resolution: "react-native-permissions@npm:5.6.3"
+"react-native-permissions@npm:5.7.0":
+  version: 5.7.0
+  resolution: "react-native-permissions@npm:5.7.0"
   peerDependencies:
     react: "*"
     react-native: "*"
@@ -15017,7 +15018,7 @@ __metadata:
   peerDependenciesMeta:
     react-native-windows:
       optional: true
-  checksum: 10/f0a0ae421609c26b746508189db5fd8149fccc4ac2c5ef9999a6dec23407f8dce47e76b3b8d22681b0041527e488395f3616e41b01b4fe3a3b77b1a13f740f12
+  checksum: 10/91d2a942e1778e211ea22efc7d2bd81312de467cf480864e282e6d78c8637f3cb6ec670d2594fa3bf3ce94ad8b57963f02f2c0ea7f654e8cdae90ca8ff01a679
   languageName: node
   linkType: hard
 
@@ -15066,17 +15067,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-reanimated@npm:4.7.2":
-  version: 4.7.2
-  resolution: "react-native-reanimated@npm:4.7.2"
+"react-native-reanimated@npm:4.8.1":
+  version: 4.8.1
+  resolution: "react-native-reanimated@npm:4.8.1"
   dependencies:
     react-native-is-edge-to-edge: "npm:^1.3.1"
     semver: "npm:^7.7.3"
   peerDependencies:
     react: "*"
-    react-native: 0.86 - 0.88
-    react-native-worklets: 0.13.x
-  checksum: 10/23adff6f1f7a060f3f82aa41d39d03c79ab2610bb2b0d41fd263aacf9132d5a56d9e70918f1ee33d2e2e2de3d298054b89eeab9e7258cf76549b50df4801d644
+    react-native: 0.87 - 0.89
+    react-native-worklets: 0.14.x
+  checksum: 10/8b3a20787771f56d2c1268559b7cf42fe0530b4176dee1c9c73f67cbee8cf3b52b7d0e3b36fb26e29da50d6de7062164a654f1589004534fee9fc506e4e4d882
   languageName: node
   linkType: hard
 
@@ -15104,16 +15105,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-screens@npm:4.30.1":
-  version: 4.30.1
-  resolution: "react-native-screens@npm:4.30.1"
+"react-native-screens@npm:4.31.0":
+  version: 4.31.0
+  resolution: "react-native-screens@npm:4.31.0"
   dependencies:
     react-freeze: "npm:^1.0.0"
     warn-once: "npm:^0.1.0"
   peerDependencies:
     react: "*"
     react-native: "*"
-  checksum: 10/a832e7830251fdd2a99cfe685a5b07203110e380462a2b9bfb79700d4e54a527190fefea75ad550660ed38d1666ed435e978057089148cbfdf4e368eadff8cc3
+  checksum: 10/c5a05d835124b73745f1f106e7a72f0a5ab829cde6ef93b2e7e0e4a8d4a92e4aed63a0fb5bc5eeafd969638dec219473aabb60ee43a0f1ccf1df59eac0b34d3a
   languageName: node
   linkType: hard
 
@@ -15186,7 +15187,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-tab-view@npm:4.3.5":
+"react-native-tab-view@npm:4.3.5, react-native-tab-view@npm:^4.3.5":
   version: 4.3.5
   resolution: "react-native-tab-view@npm:4.3.5"
   dependencies:
@@ -15196,19 +15197,6 @@ __metadata:
     react-native: "*"
     react-native-pager-view: ">= 6.0.0"
   checksum: 10/2d68b0cd75370e0f54add03ee92c2f1593d4bc4fffd795b57dcd37666ac1818ca57334b28b253856b5ffe78b1d7a4ecb07c0cd78000132323002e81531c5f64a
-  languageName: node
-  linkType: hard
-
-"react-native-tab-view@npm:^4.3.2":
-  version: 4.3.2
-  resolution: "react-native-tab-view@npm:4.3.2"
-  dependencies:
-    use-latest-callback: "npm:^0.2.4"
-  peerDependencies:
-    react: ">= 18.2.0"
-    react-native: "*"
-    react-native-pager-view: ">= 6.0.0"
-  checksum: 10/715aaef13b6e07c84bc802337f35017ec5c5709865ec80c75c5a35d2a1ee53bf1950a2e0c87c58db2f8ffd7487e7497ce1d37241805dd355e3ead56467711a4c
   languageName: node
   linkType: hard
 
@@ -15275,13 +15263,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-video@npm:6.19.3":
-  version: 6.19.3
-  resolution: "react-native-video@npm:6.19.3"
+"react-native-video@npm:6.20.0":
+  version: 6.20.0
+  resolution: "react-native-video@npm:6.20.0"
   peerDependencies:
     react: "*"
     react-native: "*"
-  checksum: 10/37ba49399f2666e351c648b53e24ba16c94f3db9c1398546ebabb5ffd9a16e5f99ed96f5965f5fd697bc7afd8a0b3bc668e27c1c96d0b0e1cf79319a0e436f69
+  checksum: 10/42a85dea5e537e5f33e425a59b99bf8a8c6dbac075cbfeaac50b895a70c160bf29e0570ddccad392a00be8538e9166a4dbc6c2dd8af3b4ff7530185b629045f9
   languageName: node
   linkType: hard
 
@@ -15298,9 +15286,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-worklets@npm:0.13.1":
-  version: 0.13.1
-  resolution: "react-native-worklets@npm:0.13.1"
+"react-native-worklets@npm:0.14.1":
+  version: 0.14.1
+  resolution: "react-native-worklets@npm:0.14.1"
   dependencies:
     "@babel/generator": "npm:^7.27.1"
     "@babel/plugin-transform-arrow-functions": "npm:^7.27.1"
@@ -15315,6 +15303,8 @@ __metadata:
     "@babel/traverse": "npm:^7.27.1"
     "@babel/types": "npm:^7.27.1"
     "@jridgewell/remapping": "npm:^2.3.5"
+    "@jridgewell/sourcemap-codec": "npm:^1.5.5"
+    "@jridgewell/trace-mapping": "npm:^0.3.31"
     convert-source-map: "npm:^2.0.0"
     semver: "npm:^7.7.4"
     whatwg-fetch: "npm:^3.6.20"
@@ -15322,8 +15312,8 @@ __metadata:
     "@babel/core": "*"
     "@react-native/metro-config": "*"
     react: "*"
-    react-native: 0.86 - 0.88
-  checksum: 10/08c9b0d5fd2bf3e70dd56dddfbb3bb709e1332e3ec10cf6b9765f15aaff88057bdc4aabc94567c4276769af9519b086314b5fb59ee6115f78eedbe04836174b5
+    react-native: 0.87 - 0.89
+  checksum: 10/8ed44d1ff783a467a1e0c691ddda37385db3e150700ca26f3a3fde3950c874a049bce732db07c97cdedc217899f2f06968bf80fcde0b414c37668caaae360b5b
   languageName: node
   linkType: hard
 
@@ -17965,9 +17955,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"zustand@npm:5.0.16":
-  version: 5.0.16
-  resolution: "zustand@npm:5.0.16"
+"zustand@npm:5.1.0":
+  version: 5.1.0
+  resolution: "zustand@npm:5.1.0"
   peerDependencies:
     "@types/react": ">=18.0.0"
     immer: ">=9.0.6"
@@ -17982,6 +17972,6 @@ __metadata:
       optional: true
     use-sync-external-store:
       optional: true
-  checksum: 10/45368207c592cb958007090b85736c78a618f137a996cdd2f3c1975cff784d59897adbe79a7a59f8742eef0b20b35b10dcbdf9e6300e14ec2ea7fe11cc4540ce
+  checksum: 10/e61f77a22c5db4695f30cb23fcb98ea9f81a6c4ed6c1188d163a5c69a385d013e3d382d819fa2797f7161862460553346b7941e7e9ac2d2b6ac27d7c3487b57b
   languageName: node
   linkType: hard
