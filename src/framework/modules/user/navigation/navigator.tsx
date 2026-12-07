@@ -53,7 +53,7 @@ export default () =>
         name={userRouteNames.sentNotifications}
         component={HomeSentNotificationsScreen}
         options={HomeSentNotificationsScreenOptions}
-        initialParams={{}}
+        initialParams={{ tabBarVisible: false }}
       />
       <Stack.Screen
         name={userRouteNames.legalNotice}
