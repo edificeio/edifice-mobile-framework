@@ -60,22 +60,44 @@ export type TabNavigation = NativeStackNavigationProp<TabsParamList, keyof TabsP
  */
 declare const screenPromiseBrand: unique symbol;
 
-type ScreenPromiseKeys<Result> = {
+type ScreenPromiseKeys<Result, Handlers> = {
   // Boxed: the key is optional, and reading the type of an optional key loses (or adds) `undefined`. Boxed, `Result` stays as
   // declared, `undefined` included (a screen that can be cancelled declares `File | undefined`).
-  [screenPromiseBrand]?: { result: Result };
-  /** Set by `navigateAsync`: the promise that `useScreenPromise` settles. */
-  screenPromiseId?: string;
-};
+  [screenPromiseBrand]?: { handlers: Handlers; result: Result };
+} & ([Handlers] extends [never]
+  ? {
+      /** Set by `navigateAsync`: the promise that `useScreenPromise` settles. */
+      screenPromiseId?: string;
+    }
+  : {
+      /**
+       * Set by `navigateAsync`: the promise that `useScreenPromise` settles, and the handlers it gives.
+       * Required: a screen with handlers can't be opened by a plain `navigate`, which could not give them.
+       */
+      screenPromiseId: string;
+    });
 
 /**
  * Params of a screen (a modal or not) that gives back a result to the screen that opened it with `navigation.navigateAsync`.
  * Declared in the props of the screen: `StaticScreenProps<ScreenPromiseParams<{ source: FileSource }, LocalFile[]>>`.
  * A screen without params is declared with `ScreenPromiseParams<undefined, Result>`.
+ *
+ * `Handlers`: functions the screen needs from the screen that opens it (an uploader...). Functions can't go in params (they must stay
+ * serializable): they are given to `navigateAsync` apart (`navigateAsync(name, params, handlers)`, required as soon as one of them is),
+ * and read with `useScreenPromise(route).handlers`. A screen with handlers can only be opened by `navigateAsync`.
+ * ```ts
+ * StaticScreenProps<ScreenPromiseParams<{ source: FileSource }, LocalFile[], { upload: (file: LocalFile) => Promise<string> }>>
+ * ```
  */
-export type ScreenPromiseParams<Params extends object | undefined, Result> =
-  | ([NonNullable<Params>] extends [never] ? ScreenPromiseKeys<Result> : NonNullable<Params> & ScreenPromiseKeys<Result>)
-  | Extract<Params, undefined>;
+export type ScreenPromiseParams<Params extends object | undefined, Result, Handlers extends object = never> = [Handlers] extends [
+  never,
+]
+  ? | ([NonNullable<Params>] extends [never]
+        ? ScreenPromiseKeys<Result, Handlers>
+        : NonNullable<Params> & ScreenPromiseKeys<Result, Handlers>)
+    | Extract<Params, undefined>
+  : // Never `undefined`: the id of the promise is required.
+    ([NonNullable<Params>] extends [never] ? unknown : NonNullable<Params>) & ScreenPromiseKeys<Result, Handlers>;
 
 /**
  * Whether params are built with `ScreenPromiseParams`.
@@ -92,6 +114,14 @@ export type ScreenPromiseResult<Params> =
   HasScreenPromise<Params> extends true
     ? NonNullable<Params> extends { [screenPromiseBrand]?: { result: infer Result } }
       ? Result
+      : never
+    : never;
+
+/** Handlers declared by params built with `ScreenPromiseParams` (`never` when the screen declares none). */
+export type ScreenPromiseHandlers<Params> =
+  HasScreenPromise<Params> extends true
+    ? NonNullable<Params> extends { [screenPromiseBrand]?: { handlers: infer Handlers } }
+      ? Handlers
       : never
     : never;
 
