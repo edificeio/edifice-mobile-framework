@@ -79,7 +79,7 @@ Aucune.
 | Appels qui passent un nom | 0 / 33 | 12 / 33 (framework complet) |
 | `testID` (seulement des ajouts) | — | aucun `testID` touché |
 | Diff avec `feat/navigation` | aucun | report direct |
-| Android (arbre d'accessibilité, émulateur) | — | pas joué (émulateur non démarré dans la session : binaire `emulator` 33.1.24 trop ancien pour l'image Android 37) |
+| Android (arbre d'accessibilité, émulateur Pixel 10 Pro, Android 17) | — | pas joué : émulateur lancé le 2026-12-07, mais aucun `IconButton` du framework atteint pendant la passe (toast, recherche, sélecteur de semaine non ouverts) |
 | Parcours M6 et croix d'un toast, iOS VoiceOver | KO attendu | pas joué |
 
 À jouer sur l'iPhone (VoiceOver) : croix d'un toast (« Fermer, bouton »), effacement de la recherche, flèches d'un sélecteur de semaine (« Semaine précédente, bouton », état grisé dit « estompé »), retrait d'un fichier dans l'import de pièce jointe (« Retirer <nom>, bouton ») et pictogramme « Importé » ; vérifier que la croix de la recherche et la poubelle d'un compte sont atteignables séparément de leur parent.

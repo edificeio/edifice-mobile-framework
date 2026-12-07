@@ -57,7 +57,7 @@ Aucun appel à modifier : l'annonce se fait dans le composant, pour les 116 appe
 | `tsc` (comparé fichier par fichier) | 898 erreurs | identique |
 | ESLint (`toast/component.tsx`, JSON comparé) | 1 message (`useHeaderHeight` non utilisé) | identique |
 | Diff avec `feat/navigation` | 3 lignes (imports) | report direct |
-| Toast d'erreur provoqué, Android (TalkBack) | KO attendu | pas joué |
+| Toast d'erreur provoqué, Android (TalkBack) | KO attendu | pas joué (aucun toast provoqué pendant la passe du 2026-12-07 ; la question ouverte 1 reste ouverte) |
 | Parcours A7 ou toast d'erreur provoqué, iOS (VoiceOver) | KO attendu | pas joué |
 
 À jouer sur l'iPhone (VoiceOver) : provoquer un toast d'erreur (mode avion puis une action réseau, ex. rafraîchir la messagerie) et un toast de succès (ex. enregistrer un brouillon) : le texte est dit une fois, après la phrase en cours ; un toast permanent : sa croix dit « Fermer, bouton » ; noter le temps pour atteindre l'action d'un toast au balayage (TO-3).

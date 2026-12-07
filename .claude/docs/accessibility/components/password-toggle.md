@@ -63,7 +63,7 @@ Aucune.
 | ESLint (`inputs/text`, `inputs/password`, JSON comparé) | 2 messages | identique |
 | `testID` (`login-see-password` inchangé) | — | inchangé (ligne remise en forme seulement) |
 | Diff avec `feat/navigation` | aucun | report direct |
-| Android (arbre d'accessibilité, émulateur) | — | pas joué (pas d'émulateur dans la session) |
+| Android (émulateur Pixel 10 Pro, Android 17, 2026-12-07) | — | arbre : `login-see-password` en `android.widget.Button`, « Afficher le mot de passe », puis « Masquer le mot de passe » après un toucher (champ démasqué) ; zone 52 × 57 dp, 52 × 73 dp à 200 %. TalkBack sur l'œil : pas joué. À 200 %, le texte indicatif du champ est coupé (« Saisir le mot de ») : défaut existant de `TextInput`, hors correctif |
 | Parcours A2 (œil) et A4 (gestionnaire), iOS | KO attendu | pas joué |
 
 À jouer sur l'iPhone (VoiceOver) : sur l'écran de connexion, l'œil dit « Afficher le mot de passe, bouton », puis après double-tap « Masquer le mot de passe » ; le trousseau iCloud propose l'identifiant enregistré au champ mot de passe (A4) ; sur l'activation, vérifier ce que propose le trousseau (attendu : mot de passe actuel proposé, défaut connu, voir §5).

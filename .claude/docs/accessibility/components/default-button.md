@@ -65,7 +65,7 @@ Aucune.
 | Appels cliquables sans nom | 10 | 9 (modules) |
 | `testID` (seulement des ajouts) | — | aucun touché |
 | Diff avec `feat/navigation` | imports, ouverture d'URL (3 fichiers, 9 lignes) | correctif dans des lignes non modifiées sur `feat/navigation` ; à vérifier au `cherry-pick` |
-| Android (arbre d'accessibilité) | — | pas joué (pas d'émulateur dans la session) |
+| Android (émulateur Pixel 10 Pro, Android 17, 2026-12-07) | — | arbre : « Se connecter », « Mot de passe oublié », « Identifiant oublié », « Répondre », « Transférer » en `android.widget.Button` nommés ; police à 200 % : libellés entiers. TalkBack (journal verbeux) : « Répondre. Bouton », puis « Appuyer deux fois pour activer ». Chargement, désactivé et lien : pas joués. Les 3 boutons de l'accueil non connecté sont nommés mais restent `ViewGroup` : composant à identifier |
 | Parcours A2 (« Se connecter, bouton »), A5, iOS | KO attendu | pas joué |
 
 À jouer sur l'iPhone (VoiceOver) : bouton « Se connecter » (« Se connecter, bouton »), puis pendant le chargement (le nom reste, « occupé » est dit) ; un bouton désactivé (« estompé ») ; un bouton à URL, par ex. sur l'écran de connexion ou un bouton « lien » (« …, lien », puis l'indication) ; envoi d'un commentaire (blog ou actualités : « Envoyer, bouton »).

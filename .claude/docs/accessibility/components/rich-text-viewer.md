@@ -66,6 +66,7 @@ Report : `parser.ts` ne change que par deux `export` et le relevé de l'`alt`, l
 - **À jouer en premier** : sur iOS, que VoiceOver s'arrête bien sur la `View` qui entoure le texte (et pas sur le `UITextView` natif à l'intérieur), et que le rotor « Actions » liste les liens. Sinon : poser les props sur `EnrichedText` lui-même, ou correctif natif.
 - Toucher un lien au doigt sous VoiceOver (double-tap) : active la `View`, pas le lien ; les liens passent par les actions. À confirmer au téléphone.
 - Correctif natif des liens sur iOS (`NSLinkAttributeName`, ou éléments d'accessibilité par lien dans `EnrichedTextView.mm`) : liens natifs au rotor « Liens », « lien » dit. Dépendance et natif : décision à part.
+- Nom de pièce jointe redondant quand le nom porte l'extension (« ….pdf, PDF ») : ne pas dire le type si l'extension le dit déjà, à décider au parcours M7.
 - RTV-5 (type d'encadré), RTV-6 (en-têtes de tableau) : mineurs, non traités. RTV-7 (LaTeX) : retiré sur `feat/navigation`, non traité.
 - Une `View` sans style ajoutée autour d'un segment avec liens : rendu inchangé attendu (le conteneur a un `gap`) ; à vérifier à l'œil dans un tableau.
 - `src/ui/HtmlContentView.tsx` (carnet de liaison) : autre moteur, testé au parcours [pieces-jointes-liens.md](../user-journey/pieces-jointes-liens.md).
@@ -89,7 +90,7 @@ Aucune avant l'essai au téléphone.
 | Extraction des liens et du texte brut (script Node sur un HTML d'exemple, scratchpad) | — | texte du lien, URL si lien vide, entités décodées : OK |
 | Diff avec `feat/navigation` | dossier déplacé, `parser.ts` 97 lignes, LaTeX retiré | lignes touchées de `parser.ts` identiques sur `feat/navigation` |
 | Parcours M2 (lien dans un message), M7 (pièce jointe), B1 (blog), iOS | KO attendu | pas joué |
-| Idem, Android | KO attendu | pas joué |
+| Idem, Android (émulateur Pixel 10 Pro, Android 17, 2026-12-07, compte de recette) | KO attendu | arbre : segment avec lien = un `ViewGroup` focusable dont le nom est le texte entier, URL comprise ; images `ImageButton` « Image » (pas d'`alt` dans ce HTML) ; pièce jointe `Button` « Pièce jointe <nom>.pdf, PDF » ; « Audio », « Vidéo » en `Button`. TalkBack (journal verbeux) : focus sur le segment, texte lu, indication exposée (« Contient un lien : action disponible. »), puis « Actions disponible, utiliser le geste Appuyer avec trois doigts pour l'afficher ». Ouverture du lien par l'action : pas jouée (appui à trois doigts impossible à la souris dans l'émulateur) |
 
 À jouer sur l'iPhone (VoiceOver), sur un message de test qui contient un lien, une pièce jointe et une image : le paragraphe est lu d'un bloc avec « Contient un lien : action disponible. » ; rotor « Actions » → « Ouvrir le lien : … » ouvre le lien ; la pièce jointe dit « Pièce jointe <nom>, PDF, bouton » et s'ouvre ; l'image dit son `alt` ou « Image », et s'ouvre.
 

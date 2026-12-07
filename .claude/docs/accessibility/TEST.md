@@ -42,6 +42,14 @@ Le PM l'organise, Guillaume (ou Valentin) y assiste. Il sert à la voir utiliser
 - activer TalkBack par `adb` et lire ce qu'il prononce dans `logcat` (journalisation verbeuse dans les paramètres développeur de TalkBack) : l'agent aurait « ce qui est dit » sans humain ;
 - [callstack/agent-device](https://github.com/callstack/agent-device) (MIT) : le même arbre d'accessibilité sur iOS et Android, pour un agent.
 
+**Essai du 2026-12-07** (vague 1, ~35 min ; émulateur Pixel 10 Pro, image `google_apis` Android 17, TalkBack déjà installé) :
+
+- arbre `uiautomator dump` : marche ; `content-desc` = nom, `class` = rôle (`android.widget.Button`, `ImageButton`), `bounds` en px (densité 3 : diviser par 3 pour des dp). Les actions personnalisées n'y figurent pas ;
+- taille de police : `settings put system font_scale 2.0` **relance l'app** (retour à l'accueil) ; remettre `1.0` ;
+- TalkBack par `adb` : s'active par `settings put secure enabled_accessibility_services …TalkBackService` ; journal verbeux sans passer par l'interface : `adb root`, puis fichier `shared_prefs/com.google.android.marvin.talkback_preferences.xml` avec `<string name="pref_log_level">2</string>` (posé dans `/data/user_de/0/…` et `/data/data/…`, propriétaire = uid de TalkBack), redémarrer TalkBack ; ce qui est dit se lit dans `logcat` (`ttsOutput=`, `treeDescription=`, `EVENT_SPEAK_HINT`) ;
+- **l'agent ne pilote pas TalkBack** : `input tap`, `input swipe` et `input keycombination` injectés n'arrivent pas à TalkBack. Il faut un humain qui fait les gestes à la souris dans l'émulateur pendant que l'agent lit le journal ; l'appui à trois doigts (menu des actions) est impossible à la souris ;
+- l'émulateur Android 17 demande un binaire `emulator` récent (le 33.1.24 du SDK échoue) : le lancer depuis Android Studio.
+
 Ce qui marche va dans la section « Navigation dans l'app » du skill `simulator`, pour que le test suivant parte de là. L'agent cherche un élément par son label dans l'arbre, jamais par des coordonnées : un élément sans label est aussi un élément que ni l'agent ni Maestro ne trouvent.
 
 **Commencer par iOS** : c'est la plateforme de l'utilisatrice. L'agent n'entend pas VoiceOver ; sa pré-passe se fait sur l'émulateur Android (`adb`, marche sous Linux) ou sur le simulateur iOS si un Mac est disponible. Les props d'accessibilité de React Native sont les mêmes sur les deux plateformes : l'arbre Android prédit une bonne part de ce que VoiceOver lira, pas le regroupement ni l'ordre de lecture, que seul le téléphone dit.
