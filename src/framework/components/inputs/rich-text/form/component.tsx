@@ -2,12 +2,12 @@ import * as React from 'react';
 import { Alert, Animated, ScrollView } from 'react-native';
 
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useRoute } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { connect, useDispatch } from 'react-redux';
 import { ThunkDispatch } from 'redux-thunk';
 
-import { I18n } from '~/util/i18n';
+import { useNavigation } from '~/app/navigation-new';
 import { UI_ANIMATIONS, UI_SIZES, UI_STYLES } from '~/framework/components/constants';
 import { ui } from '~/framework/components/inputs/rich-text/editor/const';
 import RichEditor from '~/framework/components/inputs/rich-text/editor/RichEditor';
@@ -23,10 +23,12 @@ import { useSyncRef } from '~/framework/hooks/ref';
 import { getSession } from '~/framework/modules/auth/redux/reducer';
 import * as authSelectors from '~/framework/modules/auth/redux/selectors';
 import { refreshSessionIdForAccountAction } from '~/framework/modules/auth/thunks';
-import { ModalsRouteNames } from '~/framework/navigation/modals';
+import type { FileSource } from '~/framework/util/fileHandler/types';
+import { type UploadedFile, UploadStatus } from '~/modules/media/screens/file-import/types';
+import { I18n } from '~/util/i18n';
 
 import styles from './styles';
-import { RichEditorFormAllProps, UploadFile, UploadStatus } from './types';
+import { RichEditorFormAllProps } from './types';
 
 const OPEN_FILE_IMPORT_TIMEOUT = 500;
 
@@ -76,7 +78,7 @@ const RichEditorForm = React.forwardRef<ScrollView, RichEditorFormAllProps>((pro
   }, []);
 
   const addFile = React.useCallback(
-    (toAdd: UploadFile[], idx: number) => {
+    (toAdd: UploadedFile[], idx: number) => {
       if (idx < toAdd.length) {
         const file = toAdd[idx];
         const fileUrl =
@@ -96,7 +98,7 @@ const RichEditorForm = React.forwardRef<ScrollView, RichEditorFormAllProps>((pro
   );
 
   const addFiles = React.useCallback(
-    (filesToAdd: UploadFile[]) => {
+    (filesToAdd: UploadedFile[]) => {
       addFile(
         filesToAdd.filter(file => file.status === UploadStatus.OK),
         0,
@@ -110,7 +112,7 @@ const RichEditorForm = React.forwardRef<ScrollView, RichEditorFormAllProps>((pro
   );
 
   const handleAddFiles = React.useCallback(
-    (filesToAdd: UploadFile[]) => {
+    (filesToAdd: UploadedFile[]) => {
       const nbErrorFiles = filesToAdd.filter(file => file.status === UploadStatus.KO).length;
       if (nbErrorFiles === filesToAdd.length) {
         Alert.alert(I18n.get('richeditor-showfilesresult-canceltitle'), I18n.get('richeditor-showfilesresult-canceltext'), [
@@ -185,35 +187,21 @@ const RichEditorForm = React.forwardRef<ScrollView, RichEditorFormAllProps>((pro
     choosePicsMenuRef.current?.present();
   };
 
-  const handleChoosePics = async () => {
+  const openFileImport = (source: FileSource) => {
     hideChoosePicsMenu();
-    setTimeout(() => {
-      navigation.navigate({
-        name: ModalsRouteNames.FileImport,
-        params: {
-          onImportResult: handleAddFiles,
-          onUploadFile: props.onInlineImageUpload,
-          source: 'gallery',
-          uploadParams: props.uploadParams,
-        },
-      });
+    setTimeout(async () => {
+      const importResult = await navigation.navigateAsync(
+        'media/file-import',
+        { source, uploadParams: props.uploadParams },
+        { uploadFile: props.onInlineImageUpload },
+      );
+      if (importResult) handleAddFiles(importResult);
     }, OPEN_FILE_IMPORT_TIMEOUT);
   };
 
-  const handleTakePic = async () => {
-    hideChoosePicsMenu();
-    setTimeout(() => {
-      navigation.navigate({
-        name: ModalsRouteNames.FileImport,
-        params: {
-          onImportResult: handleAddFiles,
-          onUploadFile: props.onInlineImageUpload,
-          source: 'camera',
-          uploadParams: props.uploadParams,
-        },
-      });
-    }, OPEN_FILE_IMPORT_TIMEOUT);
-  };
+  const handleChoosePics = () => openFileImport('gallery');
+
+  const handleTakePic = () => openFileImport('camera');
   const choosePicsMenu = () => {
     return (
       <BottomSheetModal ref={choosePicsMenuRef} onDismiss={handleChoosePicsMenuDismissed}>

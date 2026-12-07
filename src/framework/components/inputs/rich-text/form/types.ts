@@ -8,6 +8,7 @@ import { AuthActiveAccount } from '~/framework/modules/auth/model';
 import { IWorkspaceUploadParams } from '~/framework/modules/workspace/model';
 import { IModalsNavigationParams, ModalsRouteNames } from '~/framework/navigation/modals';
 import { LocalFile } from '~/framework/util/fileHandler/models';
+import type { UploadedFile } from '~/modules/media/screens/file-import/types';
 
 export interface RichEditorFormProps extends ScrollViewProps {
   initialContentHtml: string;
@@ -44,26 +45,3 @@ export interface RichEditorFormAllProps
     RichEditorFormProps,
     RichEditorFormReduxProps,
     Partial<NativeStackScreenProps<IModalsNavigationParams, ModalsRouteNames.RichTextEditor>> {}
-
-export enum UploadStatus {
-  IDLE,
-  OK,
-  KO,
-  PENDING,
-}
-
-export interface UploadFile {
-  localFile: LocalFile;
-  status: UploadStatus;
-  workspaceID?: string;
-  /** Set when using a custom uploader (e.g. Carbonio) instead of workspace. */
-  fileUrl?: string;
-  error?: string;
-}
-
-export interface UploadedFile {
-  status: UploadStatus;
-  workspaceID?: string;
-  /** Set when using a custom uploader (e.g. Carbonio) instead of workspace. */
-  fileUrl?: string;
-}

@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native';
 
+import theme from '~/app/theme';
 import { getScaleWidth, UI_SIZES } from '~/framework/components/constants';
 
 export default StyleSheet.create({
@@ -16,10 +17,6 @@ export default StyleSheet.create({
     flexDirection: 'row',
     paddingVertical: UI_SIZES.spacing.minor,
   },
-  addFilesResultsTitle: {
-    marginBottom: UI_SIZES.spacing.minor,
-    textAlign: 'center',
-  },
   addFilesResultsType: {
     alignItems: 'center',
     aspectRatio: 1,
@@ -28,15 +25,19 @@ export default StyleSheet.create({
     marginRight: UI_SIZES.spacing.minor,
     width: getScaleWidth(36),
   },
+  addFilesResultsTypeFailed: {
+    backgroundColor: theme.palette.status.failure.pale,
+  },
+  addFilesResultsTypePending: {
+    backgroundColor: theme.palette.complementary.green.pale,
+  },
   h22: {
     height: 22,
     marginBottom: 0,
   },
-
   infoBubble: {
     marginBottom: UI_SIZES.spacing.minor,
   },
-  //PLACEHOLDER
   placeholder: { padding: UI_SIZES.spacing.minor },
   placeholderMedia: {
     borderRadius: UI_SIZES.radius.card,
@@ -46,5 +47,8 @@ export default StyleSheet.create({
     columnGap: UI_SIZES.spacing.minor,
     flexDirection: 'row',
     padding: UI_SIZES.spacing.minor,
+  },
+  removeButton: {
+    marginLeft: UI_SIZES.spacing.small,
   },
 });

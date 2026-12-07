@@ -12,6 +12,15 @@ Entrées les plus récentes **en tête**. Une entrée par session, même courte.
 
 ---
 
+## 2026-12-07 — Écran `file-import` vers `media` (`feat/navigation`)
+
+- Fait (non commité, override `neo/test` du développeur gardé) : framework : `handlers` de `navigateAsync` (fonctions de l'appelant gardées hors des params, typées des deux côtés, `ScreenPromiseParams<Params, Result, Handlers>`) ; écran `rich-text/file-import` déplacé et assaini en modale `media/file-import` (`withSession`, `useConfirmRemove`, `headerRightActions`, pont `Image`, styles, performance), ouvert par `RichEditorForm` avec `navigateAsync` ; ancienne route `ModalsRouteNames.FileImport` supprimée ([media.md](media.md) §5). Corrige l'ajout de photos dans l'éditeur riche de `blog` (la route n'existait plus).
+- Décidé (développeur) : une seule PR ; `handlers` type-safe plutôt qu'une fonction dans les params ; en-tête identique ([media.md](media.md) §5).
+- Vérifié : `tsc` 683 → 678, aucune erreur nouvelle par fichier ; ESLint des dossiers touchés 18 → 14 (antérieurs) ; `lint-all` 1 897 → 1 893 ; Jest 601 / 601 (`media/source.test.ts` échouait déjà) ; `--check` passe. **Pas testé dans l'app.**
+- Relevé : effet mort `importResult` dans `RichEditorForm` ([later.md](later.md)).
+- Corrigé ensuite (validé par le développeur) : « Réessayer » ne relançait pas l'envoi (bug antérieur, [media.md](media.md) §5, décision 4) ; `tsc` identique par fichier.
+- Prochaine étape : relecture ; recette de [media.md](media.md) §5 sur iOS et Android ; commits (framework, puis écran).
+
 ## 2026-12-07 — Assainissement de `workspace` (`feat/navigation`)
 
 - Fait : tous les sujets enchaînés (`/sanitize-module`, plan d'ensemble), une PR par sujet, rien de commité ([workspace.md](workspace.md) §9) : `connect` (absorbe `try-action`), `classes`, `structure` service + `transport` (`namespace API`, un `adapter.ts` testé, `getModuleTransport('workspace')`), `structure` modèle (`model/` + `business.ts` testé, `store/` réduit aux deux types d'actions lus, `actions.ts` avec la session en paramètre), `performance`, `styles` (composants en dossiers), `dette`, `erreurs`, `api-publique` (`uploadWorkspaceFile(s)`, `discardUploadedFiles`, `util.ts` ; 11 importeurs rebranchés dans `support`, `user`, `homework`, `rich-text`, `htmlParser`), `ui` (`WorkspaceModal` → `workspace/folder-picker` (d'abord `workspace/destination`, renommé sur demande), `workspace/name-prompt` (d'abord `workspace/name`, renommé sur demande), `workspace/download` en `transparentModal`).
