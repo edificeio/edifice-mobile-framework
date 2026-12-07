@@ -1,0 +1,13 @@
+diff --git a/node_modules/react-native-orientation-locker/iOS/RCTOrientation/Orientation.m b/node_modules/react-native-orientation-locker/iOS/RCTOrientation/Orientation.m
+index d93debf..90cc958 100644
+--- a/node_modules/react-native-orientation-locker/iOS/RCTOrientation/Orientation.m
++++ b/node_modules/react-native-orientation-locker/iOS/RCTOrientation/Orientation.m
+@@ -53,7 +53,7 @@ static UIInterfaceOrientationMask _orientationMask = UIInterfaceOrientationMaskA
+ - (void)dealloc
+ {
+     [[NSNotificationCenter defaultCenter] removeObserver:self];
+-    [self removeListeners:1];
++    // RCTEventEmitter's invalidate already resets the listener count on bridge reload
+ }
+ 
+ - (UIInterfaceOrientation)getInterfaceOrientation
