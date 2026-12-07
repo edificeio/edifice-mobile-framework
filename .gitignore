@@ -18,6 +18,7 @@ buck-out/
 
 # Claude Code
 .claude/
+!.claude/docs/accessibility
 CLAUDE.md
 claude.md
 
