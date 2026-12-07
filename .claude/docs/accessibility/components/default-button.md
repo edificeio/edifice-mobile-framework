@@ -1,6 +1,6 @@
 # Correctif : `DefaultButton`
 
-> Statut : **à faire** (n° 2) — mis à jour le 2026-12-07
+> Statut : **commité** (n° 2), pas joué sur téléphone — mis à jour le 2026-12-07
 
 ## 1. Le composant
 
@@ -22,46 +22,54 @@
 
 ## 3. Appels
 
-Famille : 101 occurrences dans 69 fichiers (relevé sur `feat/navigation`, 2026-12-07). Appels cliquables sans `text` ni label :
+Comptage (script Python, `poc/accessibility`, 2026-12-07) : fichiers qui importent `buttons/default|primary|secondary|tertiary|ghost` ou `components/buttons`, occurrences JSX de la famille, puis appels sans `text=` ni `accessibilityLabel` entre la balise et sa fermeture.
 
-- barre d'actions de la messagerie en mode sélection : 8 `TertiaryButton`, `src/framework/modules/mails/screens/list/screen.tsx`, lignes 826, 841, 848, 861, 876, 885, 898, 918 (`dev/1.17.10`) ;
-- envoi d'un commentaire : `src/framework/components/commentField.tsx` (`testID="button-comment-send"`).
+| Appels | Passent un nom | Dans un module | Non vérifiables (`{...props}`) |
+| ---: | ---: | ---: | ---: |
+| 102 occurrences dans 75 fichiers | avant 85 / 95 vérifiables ; après 86 / 95 | 9 sans nom, tous dans des modules | 7 |
 
-Les 8 appels de la messagerie ne sont pas touchés par ce commit : ils sont complétés dans le commit de l'écran de liste de la messagerie (décision du 2026-12-07, [STATUS.md](../journal/STATUS.md), Q7).
+Appels cliquables sans nom restants (avertissement en développement) :
+
+- barre d'actions de la messagerie en mode sélection : 8 `TertiaryButton`, `src/framework/modules/mails/screens/list/screen.tsx`, lignes 826, 841, 848, 861, 876, 885, 898, 918 : commit de l'écran de liste, parcours [messagerie-trier.md](../user-journey/messagerie-trier.md) (Q7) ;
+- `src/framework/modules/media/components/grid/item.tsx:116` (module `media`, hors PoC), relevé à ce commit.
 
 ## 4. Le correctif
 
-- `accessibilityRole={url ? 'link' : 'button'}` quand le bouton est cliquable.
-- `accessibilityLabel={props.accessibilityLabel ?? text}` sur le bouton : le nom reste pendant le chargement.
-- `accessibilityState={{ disabled, busy: loading || loadingButton }}`.
-- Sans `text` et sans `accessibilityLabel` : avertissement en `__DEV__`.
-- `commentField.tsx` complété dans le commit (`common-send`).
+- `accessibilityRole={url ? 'link' : 'button'}` et, avec `url`, `accessibilityHint` « Ouvre dans le navigateur. » (clé nouvelle `common-openinbrowser-a11yhint`), seulement quand le bouton est cliquable, posés avant `{...props}` : un appel peut les remplacer.
+- `accessibilityLabel = props.accessibilityLabel ?? text` après `{...props}` : le nom reste pendant le chargement (le texte est remplacé par l'indicateur).
+- `accessibilityState = { busy: loading || loadingButton, disabled: loading || disabled, ...props.accessibilityState }` : mêmes conditions que la désactivation existante du `TouchableOpacity`.
+- Cliquable sans `text` ni `accessibilityLabel` : `console.warn` en `__DEV__`, une fois par icône (ou URL).
+- `src/framework/components/commentField.tsx` : bouton rond d'envoi nommé `common-send` (« Envoyer »), ou `common-save` (« Enregistrer ») en modification d'un commentaire, comme l'icône (`pictos-send` / `pictos-save`). Clés existantes.
 
 ## 5. Hors du correctif
 
 - DB-4 (une ligne), DB-5 (couleur), DB-7 (taille) : changent ce qu'on voit, décision de maquette et de thème ; thème réécrit sur `feat/navigation` ([later.md](../journal/later.md)).
-- DB-6 : un `accessibilityHint` « Ouvre dans le navigateur » ; texte lu nouveau, à valider (question 1).
+- `media/components/grid/item.tsx:116` : appel sans nom, module hors PoC.
+- Un `DefaultButton` non cliquable (`View`) n'a ni rôle ni nom ajoutés : son texte est lu comme du texte, ce qui est correct.
 
 ## 6. Décisions
 
-- 2026-12-07 : les 8 boutons de la barre d'actions de la messagerie se complètent dans le commit de l'écran de liste de la messagerie, reporté sur `feat/navigation` avant la bascule de `mails` (on n'attend plus la migration). Clés existantes candidates : `mails-details-move`, `mails-details-markunread`, `mails-details-restore`, `mails-details-removefromfolder`, `common-delete` (Q5 bis de [STATUS.md](../journal/STATUS.md) : clé visible existante réutilisée).
+- 2026-12-07 : les 8 boutons de la barre d'actions de la messagerie se complètent dans le commit de l'écran de liste de la messagerie, reporté sur `feat/navigation` avant la bascule de `mails`. Clés existantes candidates : `mails-details-move`, `mails-details-markunread`, `mails-details-restore`, `mails-details-removefromfolder`, `common-delete` (Q5 bis).
+- 2026-12-07 (prompt de la vague 1) : lien externe, rôle `link` et indication « Ouvre dans le navigateur. » (question ouverte 1 de la version précédente, tranchée).
 
 ### Questions ouvertes
 
-1. Lien externe : (1, recommandé) rôle `link` et indice « Ouvre dans le navigateur » ; (2) rôle `link` seul.
+Aucune.
 
 ## 7. Vérification
 
 | Contrôle | Avant | Après |
 | --- | --- | --- |
-| `tsc` (comparé fichier par fichier) | | |
-| ESLint | | |
-| Appels cliquables sans nom | 9 | |
-| `testID` (seulement des ajouts) | — | |
-| Diff avec `feat/navigation` | imports, ouverture d'URL | |
-| Parcours A2 (« Se connecter, bouton »), A5, iOS | KO attendu | |
-| Idem, Android | KO attendu | |
+| `tsc` (comparé fichier par fichier) | 898 erreurs | identique |
+| ESLint (`buttons/default/component.tsx`, `commentField.tsx`, JSON comparé) | 9 messages | identique |
+| Appels cliquables sans nom | 10 | 9 (modules) |
+| `testID` (seulement des ajouts) | — | aucun touché |
+| Diff avec `feat/navigation` | imports, ouverture d'URL (3 fichiers, 9 lignes) | correctif dans des lignes non modifiées sur `feat/navigation` ; à vérifier au `cherry-pick` |
+| Android (arbre d'accessibilité) | — | pas joué (pas d'émulateur dans la session) |
+| Parcours A2 (« Se connecter, bouton »), A5, iOS | KO attendu | pas joué |
+
+À jouer sur l'iPhone (VoiceOver) : bouton « Se connecter » (« Se connecter, bouton »), puis pendant le chargement (le nom reste, « occupé » est dit) ; un bouton désactivé (« estompé ») ; un bouton à URL, par ex. sur l'écran de connexion ou un bouton « lien » (« …, lien », puis l'indication) ; envoi d'un commentaire (blog ou actualités : « Envoyer, bouton »).
 
 ## 8. Mesure
 
-À remplir.
+Temps passé (agent) : ~25 min (lecture 5, code 10, comptage et mesure 5, fiche 5). Questions posées : aucune. À apprendre : le comptage par `grep` ne voit pas les appels sans texte sur plusieurs lignes ; un petit script qui lit chaque balise jusqu'à sa fermeture le fait (heuristique : une flèche `=>` dans les props trompe un regex `.*?>`).
