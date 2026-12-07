@@ -1,7 +1,7 @@
 import type { FileMedia } from '~/modules/media/types';
 import { toURISource } from '~/modules/media/util';
 
-import type { IFile } from './reducer';
+import type { IFile } from './model';
 
 /** The url without its parameters. */
 const normalizeUrl = (url: string) => url.split('?')[0];

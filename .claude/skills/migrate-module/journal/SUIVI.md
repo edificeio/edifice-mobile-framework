@@ -1,17 +1,17 @@
 # Suivi calculé de la migration
 
-> Généré par `yarn migration-status` le 2026-12-04, branche `feat/navigation`, commit `395daa7b7`. **Ne pas modifier à la main** : relancer la commande. Le contexte et les décisions sont dans [STATUS.md](STATUS.md) ; le sens des colonnes est en bas de page.
+> Généré par `yarn migration-status` le 2026-12-07, branche `feat/navigation`, commit `a197a80b6`. **Ne pas modifier à la main** : relancer la commande. Le contexte et les décisions sont dans [STATUS.md](STATUS.md) ; le sens des colonnes est en bas de page.
 
 ## En bref
 
 | Indicateur | Valeur |
 | --- | ---: |
-| Modules sur la nouvelle génération | 14 / 45 |
-| Modules restant sur l'ancienne | 31 |
-| Lignes dans les modules anciens | 58456 |
-| Écrans anciens à porter (`<Stack.Screen>`) | 89 |
-| Fichiers sur l'ancienne navigation | 195 |
-| Fichiers avec `connect(` | 50 |
+| Modules sur la nouvelle génération | 15 / 45 |
+| Modules restant sur l'ancienne | 30 |
+| Lignes dans les modules anciens | 56049 |
+| Écrans anciens à porter (`<Stack.Screen>`) | 87 |
+| Fichiers sur l'ancienne navigation | 190 |
+| Fichiers avec `connect(` | 48 |
 
 ## Modules sur la nouvelle génération
 
@@ -24,13 +24,14 @@
 | `media` | bascule incomplète | 68 | 3649 | 0 | 2 | 1 | 0 | — | — | 0 |
 | `myapps` | basculé, testable | 80 | 3581 | 0 | 6 | 0 | 0 | — | — | 6 |
 | `notifications` | basculé, sans test | 2 | 65 | 0 | 0 | 0 | 0 | — | — | 0 |
-| `splashads` | basculé, sans test | 11 | 343 | 0 | 1 | 0 | 0 | — | — | 0 |
+| `splashads` | basculé, sans test | 11 | 353 | 0 | 1 | 0 | 0 | — | — | 0 |
 | `user` | basculé, sans test | 6 | 187 | 0 | 2 | 0 | 0 | — | — | 0 |
 | `blog` | basculé, sans test | 47 | 2521 | 0 | 6 | 0 | 0 | — | oui | 0 |
 | `comments` | basculé, sans test | 23 | 1973 | 0 | 1 | 0 | 0 | — | — | 0 |
 | `explorer` | bascule incomplète | 14 | 514 | 0 | 0 | 1 | 0 | — | — | 0 |
-| `support` | basculé, testable | 10 | 535 | 0 | 1 | 0 | 0 | `workspace` | — | 1 |
+| `support` | basculé, testable | 10 | 533 | 0 | 1 | 0 | 0 | — | — | 1 |
 | `wiki` | basculé, sans test | 55 | 2536 | 0 | 4 | 0 | 0 | — | oui | 0 |
+| `workspace` | basculé, sans test | 38 | 2149 | 0 | 4 | 0 | 0 | — | oui | 0 |
 
 ## Modules sur l'ancienne génération
 
@@ -60,13 +61,12 @@
 | `news` | à faire | 44 | 2074 | 2 | 0 | 5 | 2 | — | oui | 0 |
 | `viescolaire/diary` | à faire | 35 | 2238 | 4 | 0 | 10 | 2 | `viescolaire/dashboard`, `viescolaire/edt` | — | 0 |
 | `schoolbook` | à faire | 20 | 2394 | 3 | 0 | 5 | 3 | — | oui | 0 |
-| `workspace` | à faire | 25 | 2402 | 2 | 0 | 5 | 2 | — | oui | 0 |
-| `homework` | à faire | 36 | 2619 | 6 | 0 | 7 | 4 | `workspace` | oui | 0 |
+| `homework` | à faire | 36 | 2614 | 6 | 0 | 7 | 4 | — | oui | 0 |
 | `form` | à faire | 47 | 4271 | 2 | 0 | 5 | 2 | — | oui | 0 |
-| `user` | à faire | 74 | 4409 | 15 | 0 | 28 | 6 | `mails`, `workspace` | oui | 0 |
+| `user` | à faire | 74 | 4409 | 15 | 0 | 28 | 6 | `mails` | oui | 0 |
 | `viescolaire/presences` | à faire | 115 | 6374 | 6 | 0 | 15 | 6 | `viescolaire/competences`, `viescolaire/dashboard` | oui | 0 |
 | `communities` | à faire | 188 | 8316 | 9 | 0 | 21 | 0 | — | oui | 0 |
-| `mails` | à faire | 114 | 9369 | 5 | 0 | 15 | 3 | `user`, `workspace` | oui | 0 |
+| `mails` | à faire | 114 | 9369 | 5 | 0 | 15 | 3 | `user` | oui | 0 |
 
 ## Dossiers sans déclaration de module
 
@@ -86,7 +86,7 @@
 - **Statut** : `à faire` (déclaré en `NavigableModule`) · `non chargé` (nouvelle déclaration, absent de `src/app/config/modules.ts`) · `bascule incomplète` (il reste de la navigation ancienne, ou un import des routes `navigation/` d’un module ancien) · `basculé, sans test` · `basculé, testable` (au moins un flow Maestro). Le statut ne dit pas que le module a été joué dans l’app : cela se note dans sa fiche.
 - **Fichiers**, **Lignes** : fichiers source du module, tests (`*.test.*`) non compris.
 - **Écrans anciens** : nombre de `<Stack.Screen>`. **Écrans nouveaux** : fichiers avec `defineScreen(` ou `defineModal(`.
-- **Navigation ancienne** : fichiers avec `createModuleNavigator`, un import de `~/app/navigation` ou de `~/framework/navigation`, `NativeStackScreenProps`, ou un `navigation.setOptions` au contenu ancien (`headerRight:`, `headerLeft:`, `navBarOptions`). Les `notif-handler`, débranchés pendant la bascule, ne sont pas comptés (colonne **Notif.**).
+- **Navigation ancienne** : fichiers avec `createModuleNavigator`, un import de `~/app/navigation` ou de `~/framework/navigation`, `NativeStackScreenProps`, ou un `navigation.setOptions` au contenu ancien (`headerRight:`, `headerLeft:`, `navBarOptions` ; remettre un côté à `undefined` ne compte pas). Les `notif-handler`, débranchés pendant la bascule, ne sont pas comptés (colonne **Notif.**).
 - **Modules anciens importés** : modules encore en `NavigableModule` que ce module importe. L’app ne les charge pas : leur code s’exécute sans leur reducer ni leur initialisation. Un import de code seul est permis s’il est justifié dans la fiche du module ; naviguer vers ses routes ne l’est pas.
 - **Notif.** : le module a un `notif-handler`, ou déclare des `intents.notification` (`notificationIntent(`). Ni l’un ni l’autre n’est lu par le nouveau système pour l’instant.
 - **Flows** : fichiers `.maestro/flows/<module>-*.yaml`.

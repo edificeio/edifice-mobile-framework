@@ -19,7 +19,7 @@ import { Svg } from '~/framework/components/picture';
 import { CaptionBoldText, SmallText } from '~/framework/components/text';
 import usePreventBack from '~/framework/hooks/prevent-back';
 import { getSession } from '~/framework/modules/auth/redux/reducer';
-import workspaceService from '~/framework/modules/workspace/service';
+import { discardUploadedFiles, uploadWorkspaceFile } from '~/framework/modules/workspace/actions';
 import { LocalFile } from '~/framework/util/fileHandler/models';
 import { FileManager } from '~/framework/util/fileHandler/services/fileManagerService';
 import { FileManagerUsecase } from '~/framework/util/fileHandler/types';
@@ -151,8 +151,7 @@ export default function FileImportScreen(props: FileImportScreenProps.AllProps) 
             uploadingTasksRef.current.delete(file);
           });
       } else {
-        workspaceService.file
-          .uploadFile(session, file.localFile, route.params.uploadParams)
+        uploadWorkspaceFile(session, file.localFile, route.params.uploadParams)
           .then(resp => {
             updateFileStatusAndID({ file, id: resp.df.id, status: UploadStatus.OK });
           })
@@ -193,7 +192,7 @@ export default function FileImportScreen(props: FileImportScreenProps.AllProps) 
   const removeAllFiles = React.useCallback(() => {
     const wsIds = filesRef.current.map(f => f.workspaceID).filter(Boolean) as string[];
     if (wsIds.length) {
-      workspaceService.files.trash(session!, wsIds);
+      discardUploadedFiles(session!, wsIds);
     }
   }, [session]);
 
@@ -291,8 +290,7 @@ export default function FileImportScreen(props: FileImportScreenProps.AllProps) 
             if (!file.workspaceID) {
               setFiles(filesRef.current.filter((_, i) => i !== index));
             } else {
-              workspaceService.files
-                .trash(session, [file.workspaceID!])
+              discardUploadedFiles(session, [file.workspaceID!])
                 .then(() => {
                   setFiles(filesRef.current.filter((_, i) => i !== index));
                 })

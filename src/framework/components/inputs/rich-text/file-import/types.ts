@@ -2,7 +2,7 @@ import { ParamListBase, Route } from '@react-navigation/native';
 import type { NativeStackNavigationOptions, NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { UploadStatus } from '~/framework/components/inputs/rich-text/form/types';
-import { IWorkspaceUploadParams } from '~/framework/modules/workspace/service/types';
+import { IWorkspaceUploadParams } from '~/framework/modules/workspace/model';
 import type { IModalsNavigationParams, ModalsRouteNames } from '~/framework/navigation/modals';
 import { LocalFile } from '~/framework/util/fileHandler/models';
 import { FileSource } from '~/framework/util/fileHandler/types';

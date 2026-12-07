@@ -101,7 +101,7 @@ Pour chaque module :
 | Statut | `à faire` (`NavigableModule`), `non chargé` (absent de `src/app/config/modules.ts`), `bascule incomplète`, `basculé, sans test`, `basculé, testable` (au moins un flow Maestro) | savoir où en est le module sans ouvrir son code |
 | Fichiers, Lignes | les fichiers source, tests (`*.test.*`) non compris | estimer la taille |
 | Écrans anciens / nouveaux | les `<Stack.Screen>` / les fichiers avec `defineScreen(` ou `defineModal(` | estimer la taille de la bascule |
-| Navigation ancienne | les fichiers avec `createModuleNavigator`, un import de `~/app/navigation` ou de `~/framework/navigation`, `NativeStackScreenProps`, ou un `navigation.setOptions` au contenu ancien (`headerRight:`, `headerLeft:`, `navBarOptions`) | vérifier qu'une bascule est complète |
+| Navigation ancienne | les fichiers avec `createModuleNavigator`, un import de `~/app/navigation` ou de `~/framework/navigation`, `NativeStackScreenProps`, ou un `navigation.setOptions` au contenu ancien (`headerRight:`, `headerLeft:`, `navBarOptions` ; un côté remis à `undefined` ne compte pas) | vérifier qu'une bascule est complète |
 | `connect(` | les fichiers qui l'utilisent | préparer l'assainissement |
 | Modules anciens importés | les modules encore en `NavigableModule` importés par ce module | choisir l'ordre de migration ; chaque import se justifie dans la fiche |
 | Notif. | la présence d'un `notif-handler` | repérer les modules bloqués par la question des notifications |

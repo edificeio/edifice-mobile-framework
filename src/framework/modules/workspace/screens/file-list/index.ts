@@ -1,17 +1,3 @@
-import WorkspaceFileListScreen, { computeNavBar } from './screen';
-import {
-  IWorkspaceFileListScreenDataProps,
-  IWorkspaceFileListScreenEventProps,
-  IWorkspaceFileListScreenNavigationParams,
-  IWorkspaceFileListScreenProps,
-} from './types';
+import workspaceFileListScreen from './screen';
 
-export {
-  WorkspaceFileListScreen,
-  IWorkspaceFileListScreenDataProps,
-  IWorkspaceFileListScreenEventProps,
-  IWorkspaceFileListScreenNavigationParams,
-  IWorkspaceFileListScreenProps,
-  computeNavBar,
-};
-export default WorkspaceFileListScreen;
+export default workspaceFileListScreen;

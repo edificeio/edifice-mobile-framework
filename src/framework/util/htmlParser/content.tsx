@@ -6,7 +6,7 @@ import theme from '~/app/theme';
 import { UI_SIZES } from '~/framework/components/constants';
 import MediaButton from '~/framework/components/media/button';
 import { SmallItalicText } from '~/framework/components/text';
-import { computeVideoThumbnail } from '~/framework/modules/workspace/service';
+import { computeVideoThumbnail } from '~/framework/modules/workspace/util';
 import { formatSource } from '~/framework/util/media-deprecated';
 import { INotificationMedia } from '~/framework/util/notifications';
 import type { AudienceParameter } from '~/modules/audience/model';

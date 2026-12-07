@@ -1,12 +1,35 @@
-import config from './module-config';
-import getRoot from './navigation/navigator';
-import setUpNotifHandlers from './notif-handler';
-import reducer from './reducer';
+import { EntModule } from '~/app/module';
 
-import { NavigableModule } from '~/framework/util/moduleTool';
+import { intents } from './intents';
+import workspaceDownloadModal from './screens/download';
+import workspaceFileListScreen from './screens/file-list';
+import workspaceFolderPickerModal from './screens/folder-picker';
+import workspaceNamePromptModal from './screens/name-prompt';
+import reducer from './store';
 
-module.exports = new NavigableModule({ config, getRoot, reducer });
-
-setUpNotifHandlers();
-// @scaffolder Add here every side-effects form having this module in the app.
-// This includes registrations into other utility, like notifications, timeline workflows, etc.
+export default new EntModule({
+  entries: {
+    myApps: { route: 'workspace' },
+  },
+  entTrackingName: 'Workspace',
+  fileManager: {
+    upload: {
+      allow: ['image', 'video', 'document'],
+      multiple: true,
+      sources: ['camera', 'gallery', 'documents'],
+    },
+  } as const,
+  intents,
+  matchEntcoreApp: 'Espace documentaire',
+  modals: {
+    'workspace/download': workspaceDownloadModal,
+    'workspace/folder-picker': workspaceFolderPickerModal,
+    'workspace/name-prompt': workspaceNamePromptModal,
+  },
+  name: 'workspace',
+  redux: { reducer },
+  scope: ['workspace'],
+  screens: {
+    workspace: workspaceFileListScreen,
+  },
+});

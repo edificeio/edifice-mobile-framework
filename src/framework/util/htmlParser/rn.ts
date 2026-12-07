@@ -25,7 +25,7 @@
 import { TextStyle } from 'react-native';
 
 import { getSession } from '~/framework/modules/auth/redux/reducer';
-import { computeVideoThumbnail } from '~/framework/modules/workspace/service';
+import { computeVideoThumbnail } from '~/framework/modules/workspace/util';
 import { Platform } from '~/framework/util/appConf';
 import { formatSource } from '~/framework/util/media-deprecated';
 

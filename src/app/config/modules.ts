@@ -19,4 +19,5 @@ export default [
   import('~/framework/modules/support'),
   import('~/modules/user'),
   import('~/framework/modules/wiki'),
+  import('~/framework/modules/workspace'),
 ] as const;

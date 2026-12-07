@@ -1,6 +1,6 @@
 import type { TicketDraft } from '~/framework/modules/support/model';
 import { supportService } from '~/framework/modules/support/service';
-import workspaceService from '~/framework/modules/workspace/service';
+import { uploadWorkspaceFiles } from '~/framework/modules/workspace/actions';
 import type { LocalFile } from '~/framework/util/fileHandler/models';
 import { createActiveAccount } from '~/test-utils/auth-accounts';
 
@@ -8,9 +8,9 @@ import { sendSupportTicket } from './actions';
 
 // Both sign their requests with the session: replaced here (they need the native side)
 jest.mock('~/framework/modules/support/service', () => ({ supportService: { ticket: { post: jest.fn() } } }));
-jest.mock('~/framework/modules/workspace/service', () => ({ __esModule: true, default: { files: { uploadFiles: jest.fn() } } }));
+jest.mock('~/framework/modules/workspace/actions', () => ({ uploadWorkspaceFiles: jest.fn() }));
 const post = jest.mocked(supportService.ticket.post);
-const uploadFiles = jest.mocked(workspaceService.files.uploadFiles);
+const uploadFiles = jest.mocked(uploadWorkspaceFiles);
 
 const session = createActiveAccount({ id: 'session' });
 const draft: TicketDraft = { category: '/blog', description: 'It fails', structure: 'structure-1', subject: 'Blog' };

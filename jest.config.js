@@ -30,6 +30,7 @@ module.exports = {
   transform: {
     '^.+\\.[jt]sx?$': 'babel-jest',
   },
-  // The mock of MMKV that `react-native-mmkv` provides for tests is in ES modules, like the packages in this list: they are transformed
-  transformIgnorePatterns: ['/node_modules/(?!react-native-mmkv/)'],
+  // The mock of MMKV that `react-native-mmkv` provides for tests is in ES modules, like the packages in this list: they are transformed.
+  // `query-string` and its dependencies are ES modules only.
+  transformIgnorePatterns: ['/node_modules/(?!(react-native-mmkv|query-string|decode-uri-component|filter-obj|split-on-first)/)'],
 };

@@ -36,7 +36,7 @@ import { UserNavigationParams, userRouteNames } from '~/framework/modules/user/n
 import { getShowMottoMoodRight } from '~/framework/modules/user/rights';
 import { renderMoodPicture } from '~/framework/modules/user/screens/profile/edit-moodmotto';
 import { userService } from '~/framework/modules/user/service';
-import workspaceService from '~/framework/modules/workspace/service';
+import { uploadWorkspaceFile } from '~/framework/modules/workspace/actions';
 import { navBarOptions } from '~/framework/navigation/navBar';
 import { LocalFile } from '~/framework/util/fileHandler/models';
 import { formatSource, Image } from '~/framework/util/media-deprecated';
@@ -584,7 +584,7 @@ const uploadAvatarError = () => {
 
 const uploadAvatarAction = (avatar: LocalFile) => async (_dispatch: ThunkDispatch<any, any, any>) => {
   try {
-    return await workspaceService.file.uploadFile(assertSession(), avatar, {});
+    return await uploadWorkspaceFile(assertSession(), avatar, {});
   } catch {
     _dispatch(uploadAvatarError());
   }

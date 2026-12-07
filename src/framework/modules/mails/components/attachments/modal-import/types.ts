@@ -3,7 +3,7 @@ import type { NativeStackNavigationOptions, NativeStackScreenProps } from '@reac
 
 import type { ImagePicked } from '~/framework/components/menus/actions';
 import { IMailsMailAttachment } from '~/framework/modules/mails/model';
-import { IWorkspaceUploadParams } from '~/framework/modules/workspace/service/types';
+import { IWorkspaceUploadParams } from '~/framework/modules/workspace/model';
 import type { IModalsNavigationParams, ModalsRouteNames } from '~/framework/navigation/modals';
 import { LocalFile } from '~/framework/util/fileHandler/models';
 import { FileSource } from '~/framework/util/fileHandler/types';

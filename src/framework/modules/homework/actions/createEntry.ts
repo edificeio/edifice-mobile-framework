@@ -6,11 +6,12 @@ import { Temporal } from '@js-temporal/polyfill';
 import { ThunkDispatch } from 'redux-thunk';
 
 import homeworkConfig from '~/framework/modules/homework/module-config';
-import workspaceFileTransferActions from '~/framework/modules/workspace/actions/fileTransfer';
+import { uploadWorkspaceFiles } from '~/framework/modules/workspace/actions';
 import { IDistantFile, IMAGE_MAX_DIMENSION, LocalFile } from '~/framework/util/fileHandler';
 import { createUUID } from '~/framework/util/string';
 import { sessionFetch } from '~/framework/util/transport';
 import { asyncActionTypes } from '~/infra/redux/async';
+import { assertSession } from '~/modules/auth/store/accounts';
 
 // ACTION LIST ------------------------------------------------------------------------------------
 
@@ -39,13 +40,7 @@ export function homeworkCreateEntryFetchError(errmsg: string) {
  * Info: no reducer is used in this action.
  */
 export function uploadHomeworkDiaryEntryImages(images: LocalFile[]) {
-  return async (dispatch: ThunkDispatch<any, any, any>, getState: () => any) => {
-    return dispatch(
-      workspaceFileTransferActions.uploadFilesAction(images, {
-        parent: 'protected',
-      }),
-    );
-  };
+  return async () => uploadWorkspaceFiles(assertSession(), images, { parent: 'protected' });
 }
 
 /**
