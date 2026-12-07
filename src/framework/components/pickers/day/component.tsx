@@ -6,6 +6,7 @@ import { Moment } from 'moment';
 import styles from './styles';
 import { DayPickerProps } from './types';
 
+import { I18n } from '~/app/i18n';
 import theme from '~/app/theme';
 import IconButton from '~/framework/components/buttons/icon';
 import { deviceFontScale, genericHitSlop } from '~/framework/components/constants';
@@ -82,6 +83,7 @@ const DayPicker = ({ initialSelectedDate = defaultSelectedDate, maximumWeeks = 8
           color={isPastDisabled ? theme.palette.grey.grey : theme.palette.grey.black}
           disabled={isPastDisabled}
           action={onSetPreviousWeek}
+          accessibilityLabel={I18n.get('date-week-previous-a11y')}
           hitSlop={genericHitSlop}
         />
         <SmallText style={styles.week}>{displayWeekRange(startDate)}</SmallText>
@@ -90,6 +92,7 @@ const DayPicker = ({ initialSelectedDate = defaultSelectedDate, maximumWeeks = 8
           color={isFutureDisabled ? theme.palette.grey.grey : theme.palette.grey.black}
           disabled={isFutureDisabled}
           action={onSetNextWeek}
+          accessibilityLabel={I18n.get('date-week-next-a11y')}
           hitSlop={genericHitSlop}
         />
       </View>

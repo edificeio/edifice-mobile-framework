@@ -318,9 +318,22 @@ export default function FileImportScreen(props: FileImportScreenProps.AllProps) 
   const fileStatusIcon = (index: number, status: UploadStatus) => {
     switch (status) {
       case UploadStatus.OK:
-        return <IconButton icon="ui-success" color={theme.palette.status.success.regular} />;
+        return (
+          <IconButton
+            icon="ui-success"
+            color={theme.palette.status.success.regular}
+            accessibilityLabel={I18n.get('import-uploaded-a11y')}
+          />
+        );
       case UploadStatus.KO:
-        return <IconButton icon="ui-restore" color={theme.palette.status.failure.regular} action={() => retryFile(index)} />;
+        return (
+          <IconButton
+            icon="ui-restore"
+            color={theme.palette.status.failure.regular}
+            action={() => retryFile(index)}
+            accessibilityLabel={I18n.get('attachment-tryagain')}
+          />
+        );
       case UploadStatus.PENDING:
         return <ActivityIndicator size={UI_SIZES.elements.icon.small} color={theme.palette.primary.regular} />;
       default:
@@ -388,6 +401,7 @@ export default function FileImportScreen(props: FileImportScreenProps.AllProps) 
                 style={{ marginLeft: UI_SIZES.spacing.small }}
                 color={theme.palette.grey.black}
                 action={() => removeFile(index)}
+                accessibilityLabel={I18n.get('import-removefile-a11y', { name: item.localFile.filename })}
               />
             </View>
           )}

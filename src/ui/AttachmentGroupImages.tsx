@@ -137,6 +137,7 @@ export class AttachmentGroupImages extends React.PureComponent<{
           size={UI_SIZES.dimensions.height.smallPlus}
           color={theme.palette.grey.white}
           action={() => onRemove(index)}
+          accessibilityLabel={I18n.get('photospicker-remove-a11y')}
         />
       </View>
     );

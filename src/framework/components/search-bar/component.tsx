@@ -4,6 +4,7 @@ import { Platform, TextInput, TouchableOpacity } from 'react-native';
 import styles from './styles';
 import { SearchBarHandle, SearchBarPropsWithFocus } from './types';
 
+import { I18n } from '~/app/i18n';
 import theme from '~/app/theme';
 import IconButton from '~/framework/components/buttons/icon';
 import { Svg } from '~/framework/components/picture';
@@ -65,7 +66,13 @@ export const SearchBar = React.forwardRef<SearchBarHandle, SearchBarPropsWithFoc
         style={[styles.textInput, Platform.OS === 'ios' && styles.textInputIOS]}
       />
       {props.query.length ? (
-        <IconButton color={props.clearButtonCustomColor} icon="ui-close" action={handleClear} style={styles.clearButton} />
+        <IconButton
+          color={props.clearButtonCustomColor}
+          icon="ui-close"
+          action={handleClear}
+          style={styles.clearButton}
+          accessibilityLabel={I18n.get('searchbar-clear-a11y')}
+        />
       ) : null}
     </TouchableOpacity>
   );

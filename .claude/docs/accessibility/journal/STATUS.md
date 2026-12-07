@@ -14,7 +14,7 @@
 
 | # | Composant (un commit) | Écart avec `feat/navigation` (07/12) | Statut | Parcours qui le rejouent | Report `feat/navigation` | Fiche |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `IconButton` (`buttons/icon`) | aucun | à faire | messagerie-lire (M6), messagerie-ecrire (M4), croix des toasts | — | [icon-button.md](../components/icon-button.md) |
+| 1 | `IconButton` (`buttons/icon`) | aucun | commité, pas joué | messagerie-lire (M6), messagerie-ecrire (M4), croix des toasts | — | [icon-button.md](../components/icon-button.md) |
 | 2 | `DefaultButton` et famille (`buttons/default`) | imports et ouverture d'URL | à faire | connexion (A2, A5), messagerie-trier (M5, rôle) | — | [default-button.md](../components/default-button.md) |
 | 3 | Bouton bascule du mot de passe (`inputs/text`, `inputs/password`) | aucun | à faire | connexion (A2, A4) | — | [password-toggle.md](../components/password-toggle.md) |
 | 4 | `toast` | 3 lignes | à faire | connexion (A7) | — | [toast.md](../components/toast.md) |

@@ -63,6 +63,7 @@ const AccountListItem = <ItemT extends AuthSavedAccount | AuthLoggedAccount>({
         color={theme.palette.complementary.red.regular}
         icon="ui-delete"
         action={onRemoveAccount}
+        accessibilityLabel={I18n.get('accountlistitem-remove-a11y')}
       />
     </TouchableOpacity>
   );

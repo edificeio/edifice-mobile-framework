@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ToastMessage, { ToastConfig } from 'react-native-toast-message';
 import { Toast } from 'react-native-toast-message/lib/src/Toast';
 
+import { I18n } from '~/app/i18n';
 import theme, { IShades } from '~/app/theme';
 import AlertCard, { AlertCardProps } from '~/framework/components/alert';
 import { toastConfigColor } from '~/framework/components/alert/model';
@@ -131,7 +132,7 @@ function ToastCard(params: ToastParams) {
       params.props.duration ? (
         <Animated.View onLayout={measureProgressLayout} style={progressStyle} />
       ) : (
-        <IconButton icon="ui-close" action={closeCallback!} />
+        <IconButton icon="ui-close" action={closeCallback!} accessibilityLabel={I18n.get('common-close')} />
       ),
     [measureProgressLayout, params.props.duration, progressStyle],
   );
