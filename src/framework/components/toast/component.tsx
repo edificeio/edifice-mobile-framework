@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Animated, Easing, LayoutChangeEvent, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, LayoutChangeEvent, Platform, useWindowDimensions } from 'react-native';
 
 import { getDefaultHeaderHeight, useHeaderHeight } from '@react-navigation/elements';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -126,6 +126,14 @@ function ToastCard(params: ToastParams) {
   const { measureProgressLayout, onPause, onResume, onStart, progressStyle } = useToastProgress(params.props.duration, colorShades);
   // Refresh start effect when toastId is renewed (= when new toast is triggered)
   React.useLayoutEffect(onStart, [onStart, params.props.toastId]);
+
+  // Screen readers do not notice a toast appearing: announce its text each time a new toast is shown.
+  // iOS: queued, so that it is not cut by the speech of the focused element.
+  React.useEffect(() => {
+    if (!params.text1) return;
+    if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibilityWithOptions(params.text1, { queue: true });
+    else AccessibilityInfo.announceForAccessibility(params.text1);
+  }, [params.props.toastId, params.text1]);
 
   const innerToastComponent: AlertCardProps['renderCloseButton'] = React.useCallback(
     (shades, closeCallback?: () => void) =>
