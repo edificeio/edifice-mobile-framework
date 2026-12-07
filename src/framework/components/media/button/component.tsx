@@ -22,6 +22,12 @@ import { IPlayerProps } from './types';
 const iconSizeAudio = getScaleImageSize(20);
 const iconSizeVideo = getScaleImageSize(24);
 
+const mediaAccessibilityLabel = {
+  [MediaType.AUDIO]: 'mediabutton-audio-a11y',
+  [MediaType.EMBEDDED]: 'mediabutton-embedded-a11y',
+  [MediaType.VIDEO]: 'mediabutton-video-a11y',
+};
+
 const notAvailableMediaText = {
   audio: 'mediabutton-audio-notavailable',
   image: 'mediabutton-image-notavailable',
@@ -52,6 +58,8 @@ const MediaButton = (props: IPlayerProps) => {
       <SmallItalicText>{I18n.get(notAvailableMediaText[type || 'media'])}</SmallItalicText>
     ) : (
       <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel={I18n.get(mediaAccessibilityLabel[type])}
         onPress={() => (onPreviewPress ? onPreviewPress() : showMediaPlayer())}
         style={[styles.previewVideo, style]}>
         {posterSource ? <Image source={posterSource || {}} style={[playerStyle, styles.player]} resizeMode="contain" /> : null}
@@ -64,7 +72,10 @@ const MediaButton = (props: IPlayerProps) => {
 
   const getPreviewAudio = () => {
     return (
-      <TouchableOpacity onPress={() => (onPreviewPress ? onPreviewPress() : showMediaPlayer())}>
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel={I18n.get(mediaAccessibilityLabel[MediaType.AUDIO])}
+        onPress={() => (onPreviewPress ? onPreviewPress() : showMediaPlayer())}>
         <View style={styles.previewAudio}>
           <MediaIcon icon="ui-play-filled" iconSize={iconSizeAudio} style={styles.iconAudio} />
           <View style={styles.waves}>
