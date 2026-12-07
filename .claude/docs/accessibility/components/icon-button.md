@@ -1,6 +1,6 @@
 # Correctif : `IconButton`
 
-> Statut : **à faire** (PR 1) — mis à jour le 2026-12-07
+> Statut : **à faire** (n° 1) — mis à jour le 2026-12-07
 
 ## 1. Le composant
 
@@ -27,7 +27,7 @@ grep -n "accessibilityLabel" $F                     # appels qui passent un nom
 
 | Appels | Passent un nom | Dans un module en bascule ou non basculé | Non vérifiables |
 | ---: | ---: | ---: | ---: |
-| 33 occurrences dans 19 fichiers (`dev/1.17.10`, 2026-12-07) | 0 | à compter à la PR : `mails` (`components/modal-content-container`, `components/attachments/modal-import`), `mediacentre`, `viescolaire`, `user`, `timeline`… | — |
+| 33 occurrences dans 19 fichiers (`dev/1.17.10`, 2026-12-07) | 0 | à compter au commit : `mails` (`components/modal-content-container`, `components/attachments/modal-import`), `mediacentre`, `viescolaire`, `user`, `timeline`… | — |
 
 Dans le périmètre du test : `src/framework/components/toast/component.tsx:134` (croix du toast), `src/framework/components/search-bar/component.tsx` (effacement), `src/framework/modules/mails/components/attachments/modal-import/screen.tsx` (2 appels). Liste complète des 30 appels cliquables (relevée sur `feat/navigation`) : audit des boutons du 2026-12-07, annexe « IB-1 ».
 
@@ -36,16 +36,16 @@ Dans le périmètre du test : `src/framework/components/toast/component.tsx:134`
 - `accessibilityRole="button"` quand `action` est fourni.
 - `hitSlop` par défaut pour atteindre 44 pt autour d'une icône de 20 (modèle : `CHEVRON_HIT_SLOP`, `src/framework/components/constants.ts`) ; un `hitSlop` passé par l'appel garde la main.
 - `accessibilityLabel` optionnel pendant la migration, avertissement en `__DEV__` une fois par icône (esquisse dans `.claude/docs/ACCESSIBILITY.md`).
-- Appels complétés dans la PR : ceux du framework (`toast`, `alert`, `search-bar`, `pickers/day`, `pages/web-resource-viewer`, `inputs/rich-text/file-import`), avec `common-close` quand c'est une fermeture. Les appels des modules : la fiche du module, à sa bascule ou son assainissement.
+- Appels complétés dans le commit : ceux du framework (`toast`, `alert`, `search-bar`, `pickers/day`, `pages/web-resource-viewer`, `inputs/rich-text/file-import`), avec `common-close` quand c'est une fermeture. Les appels de la messagerie (`modal-import`, `modal-content-container`) : commit de l'écran de la messagerie concerné. Les appels des autres modules : la fiche du module, à sa bascule ou son assainissement.
 
 ## 5. Hors du correctif
 
 - `IconButton` sans `action` utilisé comme pictogramme d'état (`ui-success` dans `mails/components/attachments/modal-import/screen.tsx`) : image porteuse d'information non lue, défaut d'appel.
-- Le label obligatoire dans le type : à la fin des bascules ([later.md](later.md)).
+- Le label obligatoire dans le type : à la fin des bascules ([later.md](../journal/later.md)).
 
 ## 6. Décisions
 
-- 2026-12-07 (proposé, à valider dans la revue de la PR) : prop optionnelle et avertissement en développement pendant la migration ; un label obligatoire casserait la compilation d'appels dans `auth` et `media` sur `feat/navigation`.
+- 2026-12-07 (proposé, à valider à la relecture du commit) : prop optionnelle et avertissement en développement pendant la migration ; un label obligatoire casserait la compilation d'appels dans `auth` et `media` sur `feat/navigation`.
 
 ### Questions ouvertes
 
@@ -60,8 +60,8 @@ Dans le périmètre du test : `src/framework/components/toast/component.tsx:134`
 | Appels qui passent un nom | 0 / 33 | |
 | `testID` (seulement des ajouts) | — | |
 | Diff avec `feat/navigation` | aucun | |
-| Parcours M4, M6 et croix d'un toast, Android | KO attendu | |
-| Idem, iOS | KO attendu | |
+| Parcours M6 et croix d'un toast, iOS | KO attendu | |
+| Idem, Android | KO attendu | |
 
 ## 8. Mesure
 

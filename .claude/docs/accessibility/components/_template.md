@@ -1,6 +1,6 @@
 # Correctif : `<Composant>`
 
-> Statut : à faire · en cours · PR ouverte · mergé · joué sur téléphone — mis à jour le AAAA-MM-JJ
+> Statut : à faire · en cours · commité · reporté sur `feat/navigation` · joué sur téléphone — mis à jour le AAAA-MM-JJ
 >
 > Fiche d'un composant partagé. Le pourquoi et les règles sont dans [INTENT.md](../INTENT.md), le patron dans [CORRECTIF.md](../CORRECTIF.md) : ne pas les répéter. Une page : ce qui est propre à ce composant.
 
@@ -32,12 +32,12 @@ Appels concernés par un bloquant : liste ou renvoi.
 ## 4. Le correctif
 
 - Gestes de [CORRECTIF.md](../CORRECTIF.md) qui s'appliquent.
-- Appels complétés dans la PR ; appels laissés (avertissement en développement) et pourquoi.
+- Appels complétés dans le commit ; appels laissés (avertissement en développement) et pourquoi.
 - Textes lus : clé, texte, existante ou nouvelle.
 
 ## 5. Hors du correctif
 
-Vu, pas touché : défaut d'un appel, autre composant, décision de design. Ce qui dépasse le composant va dans [later.md](later.md).
+Vu, pas touché : défaut d'un appel, autre composant, décision de design. Ce qui dépasse le composant va dans [later.md](../journal/later.md).
 
 ## 6. Décisions
 

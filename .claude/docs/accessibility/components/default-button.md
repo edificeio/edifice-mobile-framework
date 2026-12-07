@@ -1,6 +1,6 @@
 # Correctif : `DefaultButton`
 
-> Statut : **à faire** (PR 2) — mis à jour le 2026-12-07
+> Statut : **à faire** (n° 2) — mis à jour le 2026-12-07
 
 ## 1. Le composant
 
@@ -27,7 +27,7 @@ Famille : 101 occurrences dans 69 fichiers (relevé sur `feat/navigation`, 2026-
 - barre d'actions de la messagerie en mode sélection : 8 `TertiaryButton`, `src/framework/modules/mails/screens/list/screen.tsx`, lignes 826, 841, 848, 861, 876, 885, 898, 918 (`dev/1.17.10`) ;
 - envoi d'un commentaire : `src/framework/components/commentField.tsx` (`testID="button-comment-send"`).
 
-`mails` n'est pas basculé : ses 8 appels ne sont pas touchés par la PR (avertissement en développement), ils se complètent à la bascule ou à l'assainissement de `mails`. ❓ Question 1.
+Les 8 appels de la messagerie ne sont pas touchés par ce commit : ils sont complétés dans le commit de l'écran de liste de la messagerie (décision du 2026-12-07, [STATUS.md](../journal/STATUS.md), Q7).
 
 ## 4. Le correctif
 
@@ -35,19 +35,20 @@ Famille : 101 occurrences dans 69 fichiers (relevé sur `feat/navigation`, 2026-
 - `accessibilityLabel={props.accessibilityLabel ?? text}` sur le bouton : le nom reste pendant le chargement.
 - `accessibilityState={{ disabled, busy: loading || loadingButton }}`.
 - Sans `text` et sans `accessibilityLabel` : avertissement en `__DEV__`.
-- `commentField.tsx` complété dans la PR (`common-send`).
+- `commentField.tsx` complété dans le commit (`common-send`).
 
 ## 5. Hors du correctif
 
-- DB-4 (une ligne), DB-5 (couleur), DB-7 (taille) : changent ce qu'on voit, décision de maquette et de thème ; thème réécrit sur `feat/navigation` ([later.md](later.md)).
-- DB-6 : un `accessibilityHint` « Ouvre dans le navigateur » ; texte lu nouveau, à valider (question 2).
+- DB-4 (une ligne), DB-5 (couleur), DB-7 (taille) : changent ce qu'on voit, décision de maquette et de thème ; thème réécrit sur `feat/navigation` ([later.md](../journal/later.md)).
+- DB-6 : un `accessibilityHint` « Ouvre dans le navigateur » ; texte lu nouveau, à valider (question 1).
 
 ## 6. Décisions
 
+- 2026-12-07 : les 8 boutons de la barre d'actions de la messagerie se complètent dans le commit de l'écran de liste de la messagerie, reporté sur `feat/navigation` avant la bascule de `mails` (on n'attend plus la migration). Clés existantes candidates : `mails-details-move`, `mails-details-markunread`, `mails-details-restore`, `mails-details-removefromfolder`, `common-delete` (Q5 bis de [STATUS.md](../journal/STATUS.md) : clé visible existante réutilisée).
+
 ### Questions ouvertes
 
-1. Les 8 boutons de la messagerie : (1, recommandé) attendre la bascule de `mails`, comme le veut la règle de la migration, et le noter dans sa fiche de migration ; (2) les compléter dans la PR sur `dev/1.17.10` (8 lignes, clés existantes `mails-details-move`, `mails-details-markunread`, `mails-details-restore`, `mails-details-removefromfolder`, `common-delete`), au prix d'un conflit probable à la bascule. Le parcours M5 reste KO avec (1).
-2. Lien externe : (1, recommandé) rôle `link` et indice « Ouvre dans le navigateur » ; (2) rôle `link` seul.
+1. Lien externe : (1, recommandé) rôle `link` et indice « Ouvre dans le navigateur » ; (2) rôle `link` seul.
 
 ## 7. Vérification
 
@@ -58,8 +59,8 @@ Famille : 101 occurrences dans 69 fichiers (relevé sur `feat/navigation`, 2026-
 | Appels cliquables sans nom | 9 | |
 | `testID` (seulement des ajouts) | — | |
 | Diff avec `feat/navigation` | imports, ouverture d'URL | |
-| Parcours A2 (« Se connecter, bouton »), A5, M5, Android | KO attendu | |
-| Idem, iOS | KO attendu | |
+| Parcours A2 (« Se connecter, bouton »), A5, iOS | KO attendu | |
+| Idem, Android | KO attendu | |
 
 ## 8. Mesure
 

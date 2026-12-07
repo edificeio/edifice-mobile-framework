@@ -1,12 +1,12 @@
 # Correctif : bouton afficher / masquer du mot de passe
 
-> Statut : **à faire** (PR 3) — mis à jour le 2026-12-07
+> Statut : **à faire** (n° 3) — mis à jour le 2026-12-07
 
 ## 1. Le composant
 
 L'œil de l'écran de connexion est `TextInputCustomToggleIcon` (`src/framework/components/inputs/text/component.tsx`, ligne 50) : un `TouchableOpacity` qui contient un `Svg`, rendu par `TextInput` (`inputs/text`) quand `toggleIconOn` et `toggleIconOff` sont fournis. `PasswordInput` (`src/framework/components/inputs/password/`) le déclenche avec `ui-hide` / `ui-see`.
 
-**Ce n'est pas `src/framework/components/passwordInput.tsx`**, cité par les premiers documents du PoC : celui-là n'est importé que par `src/ui/forms/TextInputLine.tsx` (ancien formulaire d'activation). Constat du 2026-12-07 ([later.md](later.md)).
+**Ce n'est pas `src/framework/components/passwordInput.tsx`**, cité par les premiers documents du PoC : celui-là n'est importé que par `src/ui/forms/TextInputLine.tsx` (ancien formulaire d'activation). Constat du 2026-12-07 ([later.md](../journal/later.md)).
 
 Écart `dev/1.17.10` → `feat/navigation` : aucun sur `inputs/text` ni `inputs/password` (2026-12-07).
 
@@ -36,14 +36,14 @@ Le correctif passe par les composants, pas par les écrans : les 3 écrans d'Aut
 
 ## 5. Hors du correctif
 
-- `src/framework/components/passwordInput.tsx` et `src/ui/forms/TextInputLine.tsx` : ancien chemin, usage à vérifier avant d'y toucher ([later.md](later.md)).
-- Erreur d'identifiants non annoncée (parcours A3) : écran d'Auth, après sa bascule.
+- `src/framework/components/passwordInput.tsx` et `src/ui/forms/TextInputLine.tsx` : ancien chemin, usage à vérifier avant d'y toucher ([later.md](../journal/later.md)).
+- Erreur d'identifiants non annoncée (parcours A3) : écran d'Auth, [connexion.md](../user-journey/connexion.md) §3.
 
 ## 6. Décisions
 
 ### Questions ouvertes
 
-1. `new-password` pour le changement de mot de passe et l'activation : (1, recommandé) `PasswordInput` reste à `current-password` par défaut dans cette PR, et les deux écrans d'Auth passent `new-password` après la bascule d'Auth (une ligne chacun, notée dans la fiche de migration `auth`) ; (2) les modifier dans la PR (conflit avec la réécriture d'Auth sur `feat/navigation`).
+1. `new-password` pour le changement de mot de passe et l'activation : (1, recommandé) `PasswordInput` reste à `current-password` par défaut dans ce commit ; les deux écrans d'Auth passent `new-password` dans le parcours connexion ([connexion.md](../user-journey/connexion.md) §3), report à la main sur `feat/navigation` ; (2) les modifier dans ce commit, qui mêlerait composant et écrans.
 2. État : (1, recommandé) label qui change (« Afficher… » / « Masquer… »), comme les apps de référence des plateformes ; (2) label fixe « Mot de passe visible » et `accessibilityState={{ checked }}`.
 
 ## 7. Vérification

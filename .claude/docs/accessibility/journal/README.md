@@ -1,4 +1,4 @@
-# Accessibilité : journal
+# Accessibilité : suivi du chantier
 
 Suivi du chantier accessibilité, en commençant par le PoC (`poc/accessibility`). **À lire en premier : [INTENT.md](../INTENT.md).**
 
@@ -6,7 +6,7 @@ Ce dossier est la **mémoire partagée entre les sessions** (humaines ou agent) 
 
 Il est propre à ce dépôt : il ne va **pas** dans le toolkit (`edifice-claude-tooling`). `/copy-claude-toolkit` copie le toolkit dans `.claude/` sans rien supprimer, mais écraserait un fichier du même nom ; ce qui vaut pour toute l'équipe (règles, conventions, skill) remonte dans le toolkit, l'état du chantier reste ici.
 
-**Versionner** : `.gitignore` ignore `.claude/` (le toolkit y est copié en local). Ce dossier s'ajoute donc de force, comme `.claude/skills/migrate-module/` sur `feat/navigation` : `git add -f .claude/docs/accessibility`. Un fichier déjà suivi l'est ensuite normalement ; **un fichier nouveau** (fiche, test) demande à nouveau `-f`, sinon il n'apparaît pas dans `git status`.
+**Versionner** : `.gitignore` ignore `.claude/` (le toolkit y est copié en local). Ce dossier s'ajoute donc de force, comme `.claude/skills/migrate-module/` sur `feat/navigation` : `git add -f .claude/docs/accessibility`. Un fichier déjà suivi l'est ensuite normalement ; **un fichier nouveau** (fiche de composant ou de parcours) demande à nouveau `-f`, sinon il n'apparaît pas dans `git status`.
 
 ## Fichiers
 
@@ -14,29 +14,30 @@ Règles, à la racine du dossier :
 
 | Fichier | Contenu |
 | --- | --- |
-| [INTENT.md](../INTENT.md) | pourquoi, périmètre du PoC, deux activités (tester, corriger), règles de conduite, définition de « terminé » |
-| [TEST.md](../TEST.md) | patron d'un test au lecteur d'écran : préparation, outillage, étapes, conditions d'arrêt, mesure |
-| [CORRECTIF.md](../CORRECTIF.md) | patron d'un correctif de composant partagé : base, gestes, conditions d'arrêt, vérification |
+| [INTENT.md](../INTENT.md) | pourquoi, périmètre du PoC, deux activités (tester, corriger), deux temps (vague 1, parcours), règles de conduite, définition de « terminé » |
+| [TEST.md](../TEST.md) | patron d'un test au lecteur d'écran : préparation, appel avec l'utilisatrice, outillage, étapes, conditions d'arrêt, mesure |
+| [CORRECTIF.md](../CORRECTIF.md) | patron d'un correctif (composant ou écran) : base, gestes, conditions d'arrêt, vérification, commit, report sur `feat/navigation` |
 
-Suivi, dans ce dossier :
+Fiches :
+
+| Dossier | Contenu | Gabarit |
+| --- | --- | --- |
+| [components/](../components/) | une fiche par composant partagé : constats, appels, correctif, vérification | [components/\_template.md](../components/_template.md) |
+| [user-journey/](../user-journey/) | une fiche par parcours utilisateur : grille du test avant et après, correctifs d'écran | [user-journey/\_template.md](../user-journey/_template.md) |
+
+Suivi, dans ce dossier (`journal/`) :
 
 | Fichier | Contenu |
 | --- | --- |
-| [STATUS.md](STATUS.md) | tableau de bord : composants, tests, modules, questions ouvertes, prochaines étapes |
+| [STATUS.md](STATUS.md) | tableau de bord : vague 1, parcours, conditions des tests, modules, décisions, questions ouvertes, prochaines étapes |
 | [JOURNAL.md](JOURNAL.md) | journal daté des sessions (ajout en tête, jamais réécrit) |
 | [later.md](later.md) | plus tard : sujets reportés et pourquoi |
-| [\_template-composant.md](_template-composant.md) | gabarit de la fiche d'un composant corrigé |
-| [\_template-test.md](_template-test.md) | gabarit de la fiche d'un test au lecteur d'écran |
-| [test-auth-messagerie.md](test-auth-messagerie.md) | test de l'authentification et de la messagerie (premier test) |
-| [icon-button.md](icon-button.md) | `IconButton` (PR 1) |
-| [default-button.md](default-button.md) | `DefaultButton` et la famille qui en hérite (PR 2) |
-| [password-toggle.md](password-toggle.md) | bouton afficher / masquer du mot de passe, `inputs/text` et `inputs/password` (PR 3) |
-| [toast.md](toast.md) | `toast` (PR 4) |
 
 ## Protocole d'une session
 
-- Tester : [TEST.md](../TEST.md), fiche `test-<périmètre>.md`.
-- Corriger : [CORRECTIF.md](../CORRECTIF.md), fiche `<composant>.md` ; `/accessibilite-mobile corriger <chemin du composant>`.
+- Tester un parcours : [TEST.md](../TEST.md), fiche `user-journey/<parcours>.md`.
+- Corriger un composant : [CORRECTIF.md](../CORRECTIF.md), fiche `components/<composant>.md` ; `/accessibilite-mobile corriger <chemin du composant>`.
+- Corriger un écran : [CORRECTIF.md](../CORRECTIF.md), §3 de la fiche du parcours.
 - Relire une PR : `/accessibilite-mobile revue`.
 
 **En début de session**
@@ -57,4 +58,4 @@ Suivi, dans ce dossier :
 - Chemins depuis la racine du dépôt ; préciser la branche quand le chemin diffère (`src/framework/modules/auth/` sur `dev/1.17.10`, `src/modules/auth/` sur `feat/navigation`).
 - Une fiche décrit l'état et les décisions, pas le code ligne à ligne.
 - Jamais « accessible » ni « conforme » : « joué OK sur <téléphone> », « pas joué ».
-- Statuts d'un composant : `à faire` · `en cours` · `PR ouverte` · `mergé` · `joué sur téléphone`. Statuts d'un test : `à préparer` · `prêt` · `joué (Android)` · `joué (iOS)` · `dépouillé`.
+- Statuts d'un composant : `à faire` · `en cours` · `commité` · `reporté sur feat/navigation` · `joué sur téléphone`. Statuts d'un parcours : `à préparer` · `prêt` · `joué avant` · `corrigé` · `joué après (iOS)` · `joué après (Android)`.
