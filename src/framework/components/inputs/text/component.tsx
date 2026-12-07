@@ -26,6 +26,16 @@ import {
 export const ICON_INPUT_SIZE = UI_SIZES.elements.icon.small;
 export type TextInputType = RNTextInput;
 
+// The toggle is as high as the input; widen its touch area to the minimum target when the scaled layout is narrower.
+const TOGGLE_HIT_SLOP_HORIZONTAL = Math.max(
+  0,
+  Math.ceil((UI_SIZES.elements.minTouchTarget - (ICON_INPUT_SIZE + 2 * UI_SIZES.spacing.small)) / 2),
+);
+const TOGGLE_HIT_SLOP = { bottom: 0, left: TOGGLE_HIT_SLOP_HORIZONTAL, right: TOGGLE_HIT_SLOP_HORIZONTAL, top: 0 };
+
+// Toggles already reported without accessibility labels (dev warning shown once per icon pair).
+const TOGGLES_WARNED_WITHOUT_LABEL = new Set<string>();
+
 const TextInputStatusIcon: React.FC<TextInputStatusIconProps> = ({ showError, toggleIconOff, toggleIconOn }) => {
   // position icon success || error management if have toggle icon or not
   const positionIconCallbackInput = useMemo(
@@ -52,10 +62,20 @@ const TextInputCustomToggleIcon: React.FC<TextInputCustomToggleIconProps> = ({
   disabled,
   onToggle,
   testIDToggle,
+  toggleAccessibilityLabelOff,
+  toggleAccessibilityLabelOn,
   toggleIconOff,
   toggleIconOn,
 }) => {
   const [isToggle, setIsToggle] = useState<boolean>(false);
+
+  if (__DEV__ && (!toggleAccessibilityLabelOn || !toggleAccessibilityLabelOff)) {
+    const warningKey = `${toggleIconOn}/${toggleIconOff}`;
+    if (!TOGGLES_WARNED_WITHOUT_LABEL.has(warningKey)) {
+      TOGGLES_WARNED_WITHOUT_LABEL.add(warningKey);
+      console.warn(`[TextInput] Toggle "${warningKey}" has no accessibility labels: screen readers cannot name it.`);
+    }
+  }
 
   const handleToggle = useCallback(() => {
     setIsToggle(!isToggle);
@@ -63,7 +83,13 @@ const TextInputCustomToggleIcon: React.FC<TextInputCustomToggleIconProps> = ({
   }, [isToggle, onToggle]);
 
   return (
-    <TouchableOpacity style={[styles.toggle, { borderColor: colorStatus }]} onPress={handleToggle} testID={testIDToggle ?? ''}>
+    <TouchableOpacity
+      accessibilityRole="button"
+      accessibilityLabel={isToggle ? toggleAccessibilityLabelOn : toggleAccessibilityLabelOff}
+      hitSlop={TOGGLE_HIT_SLOP}
+      style={[styles.toggle, { borderColor: colorStatus }]}
+      onPress={handleToggle}
+      testID={testIDToggle ?? ''}>
       <Svg
         name={isToggle ? toggleIconOn : toggleIconOff}
         fill={disabled ? theme.palette.grey.graphite : theme.palette.grey.black}
@@ -134,6 +160,8 @@ const TextInput = forwardRef<RNTextInput, TextInputProps>((props: TextInputProps
     testIDCaption,
     testIDToggle,
     TextInputComponent = RNTextInput,
+    toggleAccessibilityLabelOff,
+    toggleAccessibilityLabelOn,
     toggleIconOff,
     toggleIconOn,
     value,
@@ -216,6 +244,8 @@ const TextInput = forwardRef<RNTextInput, TextInputProps>((props: TextInputProps
             disabled={disabled}
             onToggle={onToggle}
             testIDToggle={testIDToggle}
+            toggleAccessibilityLabelOff={toggleAccessibilityLabelOff}
+            toggleAccessibilityLabelOn={toggleAccessibilityLabelOn}
             toggleIconOff={toggleIconOff}
             toggleIconOn={toggleIconOn}
           />

@@ -4,7 +4,7 @@ export type TextInputStatusIconProps = Pick<TextInputProps, 'showError' | 'toggl
 
 export interface TextInputCustomToggleIconProps
   extends
-    Pick<TextInputProps, 'onToggle' | 'disabled' | 'testIDToggle'>,
+    Pick<TextInputProps, 'onToggle' | 'disabled' | 'testIDToggle' | 'toggleAccessibilityLabelOff' | 'toggleAccessibilityLabelOn'>,
     Required<Pick<TextInputProps, 'toggleIconOn' | 'toggleIconOff'>> {
   colorStatus?: ColorValue;
 }
@@ -25,6 +25,10 @@ export interface TextInputProps extends RNTextInputProps {
   showStatusIcon?: boolean;
   toggleIconOn?: string;
   toggleIconOff?: string;
+  /** Name read by screen readers for the toggle when it is off (toggleIconOff shown). */
+  toggleAccessibilityLabelOff?: string;
+  /** Name read by screen readers for the toggle when it is on (toggleIconOn shown). */
+  toggleAccessibilityLabelOn?: string;
   disabled?: boolean;
   testIDToggle?: string;
   testIDCaption?: string;
