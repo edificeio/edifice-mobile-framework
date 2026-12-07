@@ -17,8 +17,8 @@ import { getAttributes, getBackgroundColor, ParsedTag, TAG_REGEX, toParsedTag, V
 import { getBlockLatex, getInlineLatex, LATEX_CONTENT_REGEX, splitInlineLatex } from './latex-splitter';
 import { buildTableSegment } from './table-builder';
 
-const LINK_TAG_REGEX = /<a\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/a>/gi;
-const STRIP_TAGS_REGEX = /<[^<>]*>/g;
+export const LINK_TAG_REGEX = /<a\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/a>/gi;
+export const STRIP_TAGS_REGEX = /<[^<>]*>/g;
 const MARK_OPENING_TAG_REGEX = /<mark\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
 const MARK_CLOSING_TAG_REGEX = /<\/mark\s*>/gi;
 // Left in place of an extracted `<img>`, to tell paragraphs emptied by the extraction from real empty lines
@@ -185,7 +185,11 @@ const pushHtmlSegment = (segments: RichContentSegment[], rawHtml: string) => {
 const getAuthenticatedImage = (rawAttributes: string, platformUrl?: string): RichContentImage | undefined => {
   const attributes = getAttributes(rawAttributes);
   if (!attributes.src || attributes.src.startsWith('data:')) return undefined;
-  return { declaredSize: parseSize(attributes.width, attributes.height), src: getAbsoluteUrl(decode(attributes.src), platformUrl) };
+  return {
+    alt: attributes.alt ? decode(attributes.alt).trim() || undefined : undefined,
+    declaredSize: parseSize(attributes.width, attributes.height),
+    src: getAbsoluteUrl(decode(attributes.src), platformUrl),
+  };
 };
 
 // Elements to identify the currently open block to skip its content until its closing tag
