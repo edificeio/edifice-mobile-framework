@@ -82,7 +82,7 @@ export const visibleStackScreenOptions: NativeStackNavigatorProps['screenOptions
   headerBackButtonDisplayMode: 'minimal',
   headerBackground: !isLegacyTheme ? NavBarBackground : undefined,
   headerShadowVisible: !isLegacyTheme ? false : true,
-  headerTintColor: navBarActionColor?.toString(), // @todo: this means overriding liquid glass buttons color. Is it ok ?
+  headerTintColor: navBarActionColor?.toString(), // @fixme: does not tint liquid glass buttons @see https://github.com/react-navigation/react-navigation/issues/12932
   headerTitleAlign: 'center',
   headerTitleStyle: { color: theme.ui.navigation.navBar.tint?.toString() },
   statusBarStyle: theme.ui.navigation.statusBarStyle,
