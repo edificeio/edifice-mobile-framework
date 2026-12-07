@@ -9,14 +9,12 @@ import { SplashadsScreenNavParams } from '~/framework/modules/splashads/screen/t
 
 export enum ModalsRouteNames {
   AttachmentsImport = 'attachments-import',
-  Pdf = 'pdf',
   RichTextEditor = 'rich-editor',
   // ToDo(user-migration): the splashads modal is the route `splashads` of `~/modules/splashads`. Kept for the legacy `user` only.
   SplashAds = 'splashads',
 }
 
 export interface IModalsNavigationParams extends ParamListBase {
-  [ModalsRouteNames.Pdf]: { title: string; src?: string };
   [ModalsRouteNames.AttachmentsImport]: AttachmentsImportScreenProps.NavParams;
   [ModalsRouteNames.RichTextEditor]: RichEditorFormReduxNavParams;
   [ModalsRouteNames.SplashAds]: SplashadsScreenNavParams;

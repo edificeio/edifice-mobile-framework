@@ -21,7 +21,8 @@ Entrées les plus récentes **en tête**. Une entrée par session, même courte.
 - Corrigé ensuite (validé par le développeur) : « Réessayer » ne relançait pas l'envoi (bug antérieur, [media.md](media.md) §5, décision 4) ; `tsc` identique par fichier.
 - Commits : `840a4ebe2` (handlers), `e4a90dad8` (écran).
 - Fait ensuite (demande du développeur) : dépendances à `workspace` relevées (migrés : `media`, `support` ; non migrés : `homework`, `mails`, ancien `user` ; framework : `rich-text`, `htmlParser`) ; `computeVideoThumbnail` remonté de `workspace/util.ts` (supprimé) dans `src/modules/media/util.ts`, 3 importeurs du framework rebranchés, sans façade. `tsc` identique par fichier (678), ESLint des fichiers touchés identique à `HEAD` (23, antérieurs), Jest 601 / 601.
-- Prochaine étape : relecture ; recette de [media.md](media.md) §5 sur iOS et Android.
+- Fait ensuite (demande du développeur) : écrans anciens hors modules relevés : seul `PDFReader` (`framework/components/pdf`) ; supprimé avec `ModalsRouteNames.Pdf`, appelants (`user/legal-notice`, `SingleMediaCard`) passés à `useOpenMedia().openPdf`, sans URL rien ne s'ouvre (comme `openPDFReader`). `tsc` 678 → 677 (TS2554 de `SingleMediaCard` partie), aucune nouvelle ; ESLint : 2 erreurs antérieures (`legal-notice`, `connect`) ; Jest 601 / 601 ; `--check` : `legacyLines` 56 049 → 56 050 (la ligne `useOpenMedia()` dans l'écran ancien `legal-notice`), SUIVI régénéré. **Pas testé dans l'app.**
+- Prochaine étape : relecture ; recette de [media.md](media.md) §5 sur iOS et Android ; « Mentions légales » (ancien `user`, pas joignable tant que `user` n'est pas basculé).
 
 ## 2026-12-07 — Assainissement de `workspace` (`feat/navigation`)
 

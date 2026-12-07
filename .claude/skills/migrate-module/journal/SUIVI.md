@@ -1,6 +1,6 @@
 # Suivi calculé de la migration
 
-> Généré par `yarn migration-status` le 2026-12-07, branche `feat/navigation`, commit `634696d5a`. **Ne pas modifier à la main** : relancer la commande. Le contexte et les décisions sont dans [STATUS.md](STATUS.md) ; le sens des colonnes est en bas de page.
+> Généré par `yarn migration-status` le 2026-12-07, branche `feat/navigation`, commit `ea3348f31`. **Ne pas modifier à la main** : relancer la commande. Le contexte et les décisions sont dans [STATUS.md](STATUS.md) ; le sens des colonnes est en bas de page.
 
 ## En bref
 
@@ -8,7 +8,7 @@
 | --- | ---: |
 | Modules sur la nouvelle génération | 15 / 45 |
 | Modules restant sur l'ancienne | 30 |
-| Lignes dans les modules anciens | 56049 |
+| Lignes dans les modules anciens | 56050 |
 | Écrans anciens à porter (`<Stack.Screen>`) | 87 |
 | Fichiers sur l'ancienne navigation | 190 |
 | Fichiers avec `connect(` | 48 |
@@ -21,7 +21,7 @@
 | `auth` | bascule incomplète | 171 | 10016 | 0 | 22 | 1 | 0 | — | — | 0 |
 | `debug` | basculé, sans test | 20 | 466 | 0 | 3 | 0 | 0 | — | — | 0 |
 | `editor` | basculé, sans test | 1 | 18 | 0 | 0 | 0 | 0 | — | — | 0 |
-| `media` | bascule incomplète | 71 | 4116 | 0 | 3 | 1 | 0 | — | — | 0 |
+| `media` | bascule incomplète | 71 | 4126 | 0 | 3 | 1 | 0 | — | — | 0 |
 | `myapps` | basculé, testable | 80 | 3581 | 0 | 6 | 0 | 0 | — | — | 6 |
 | `notifications` | basculé, sans test | 2 | 65 | 0 | 0 | 0 | 0 | — | — | 0 |
 | `splashads` | basculé, sans test | 11 | 353 | 0 | 1 | 0 | 0 | — | — | 0 |
@@ -31,7 +31,7 @@
 | `explorer` | bascule incomplète | 14 | 514 | 0 | 0 | 1 | 0 | — | — | 0 |
 | `support` | basculé, testable | 10 | 533 | 0 | 1 | 0 | 0 | — | — | 1 |
 | `wiki` | basculé, sans test | 55 | 2536 | 0 | 4 | 0 | 0 | — | oui | 0 |
-| `workspace` | basculé, sans test | 38 | 2141 | 0 | 4 | 0 | 0 | — | oui | 0 |
+| `workspace` | basculé, sans test | 37 | 2127 | 0 | 4 | 0 | 0 | — | oui | 0 |
 
 ## Modules sur l'ancienne génération
 
@@ -63,7 +63,7 @@
 | `schoolbook` | à faire | 20 | 2394 | 3 | 0 | 5 | 3 | — | oui | 0 |
 | `homework` | à faire | 36 | 2614 | 6 | 0 | 7 | 4 | — | oui | 0 |
 | `form` | à faire | 47 | 4271 | 2 | 0 | 5 | 2 | — | oui | 0 |
-| `user` | à faire | 74 | 4409 | 15 | 0 | 28 | 6 | `mails` | oui | 0 |
+| `user` | à faire | 74 | 4410 | 15 | 0 | 28 | 6 | `mails` | oui | 0 |
 | `viescolaire/presences` | à faire | 115 | 6374 | 6 | 0 | 15 | 6 | `viescolaire/competences`, `viescolaire/dashboard` | oui | 0 |
 | `communities` | à faire | 188 | 8316 | 9 | 0 | 21 | 0 | — | oui | 0 |
 | `mails` | à faire | 114 | 9369 | 5 | 0 | 15 | 3 | `user` | oui | 0 |

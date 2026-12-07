@@ -10,7 +10,6 @@ import theme from '~/app/theme';
 import { EmptyConnectionScreen } from '~/framework/components/empty-screens';
 import { ListItem } from '~/framework/components/listItem';
 import { PageView } from '~/framework/components/page';
-import { openPDFReader } from '~/framework/components/pdf/pdf-reader';
 import { Icon } from '~/framework/components/picture';
 import { SmallText } from '~/framework/components/text';
 import { useConstructor } from '~/framework/hooks/constructor';
@@ -18,6 +17,7 @@ import { getPlatform, getPlatformLegalUrls } from '~/framework/modules/auth/redu
 import { loadPlatformLegalUrlsAction } from '~/framework/modules/auth/thunks';
 import { UserNavigationParams, userRouteNames } from '~/framework/modules/user/navigation';
 import { navBarOptions } from '~/framework/navigation/navBar';
+import { useOpenMedia } from '~/modules/media/hooks';
 import { Loading } from '~/ui/Loading';
 import { I18n } from '~/util/i18n';
 
@@ -47,13 +47,14 @@ const LEGAL_ITEMS: LegalItem[] = [
 function UserLegalNoticeScreen(
   props: UserLegalNoticeScreenPrivateProps & Pick<Required<UserLegalNoticeScreenPrivateProps>, 'legalUrls'>,
 ) {
+  const { openPdf } = useOpenMedia();
   const openLegalItem = React.useCallback(
     (legalItem: string) => {
       const selectedLegalTitle = I18n.get(`user-legalnotice-${legalItem.toLowerCase()}`);
       const selectedLegalUrl = props.legalUrls[legalItem];
-      openPDFReader(props.navigation, { src: selectedLegalUrl, title: selectedLegalTitle });
+      if (selectedLegalUrl) openPdf({ src: selectedLegalUrl, title: selectedLegalTitle });
     },
-    [props.legalUrls, props.navigation],
+    [openPdf, props.legalUrls],
   );
 
   const renderLegalItem = React.useCallback(

@@ -1,22 +1,24 @@
 import * as React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 
+import theme from '~/app/theme';
+import { UI_SIZES } from '~/framework/components/constants';
+import { Svg } from '~/framework/components/picture/svg';
+import { SmallText } from '~/framework/components/text';
+import { useOpenMedia } from '~/modules/media/hooks';
+
 import { styles } from './styles';
 import { SingleMediaCardProps } from './types';
 
-import theme from '~/app/theme';
-import { UI_SIZES } from '~/framework/components/constants';
-import { openPDFReader } from '~/framework/components/pdf/pdf-reader';
-import { Svg } from '~/framework/components/picture/svg';
-import { SmallText } from '~/framework/components/text';
-
 const SingleMediaCard = ({ media }: Readonly<SingleMediaCardProps>) => {
+  const { openPdf } = useOpenMedia();
   const openFile = React.useCallback(() => {
-    openPDFReader({
+    if (!media.src) return;
+    openPdf({
       src: media.src as string,
       title: media.name ? media.name : '',
     });
-  }, [media]);
+  }, [media, openPdf]);
 
   return (
     <>
