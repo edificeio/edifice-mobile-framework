@@ -12,6 +12,9 @@ import { SmallBoldText } from '~/framework/components/text';
 import Toast from '~/framework/components/toast';
 import { openUrl } from '~/framework/util/linking';
 
+// Buttons already reported as clickable without name (dev warning shown once per icon or url).
+const BUTTONS_WARNED_WITHOUT_NAME = new Set<string>();
+
 export const DefaultButton = (props: DefaultButtonProps) => {
   const {
     action,
@@ -94,12 +97,39 @@ export const DefaultButton = (props: DefaultButtonProps) => {
     );
   };
 
-  const WrapperComponent = url || action ? TouchableOpacity : View;
+  const isClickable = !!(url || action);
+  const WrapperComponent = isClickable ? TouchableOpacity : View;
+
+  if (__DEV__ && isClickable && !text && !props.accessibilityLabel) {
+    const warningKey = iconLeft ?? iconRight ?? url ?? 'unknown';
+    if (!BUTTONS_WARNED_WITHOUT_NAME.has(warningKey)) {
+      BUTTONS_WARNED_WITHOUT_NAME.add(warningKey);
+      console.warn(
+        `[DefaultButton] Clickable button "${warningKey}" has no text nor accessibilityLabel: screen readers cannot name it.`,
+      );
+    }
+  }
+
+  // Role and hint before the props spread so a call can override them; the name stays while loading.
+  const accessibilityProps = isClickable
+    ? {
+        accessibilityHint: url ? I18n.get('common-openlink-a11yhint') : undefined,
+        accessibilityRole: url ? ('link' as const) : ('button' as const),
+      }
+    : undefined;
+  const accessibilityOverrides = isClickable
+    ? {
+        accessibilityLabel: props.accessibilityLabel ?? text,
+        accessibilityState: { busy: !!(loading || loadingButton), disabled: !!(loading || disabled), ...props.accessibilityState },
+      }
+    : undefined;
 
   return (
     <WrapperComponent
       onLayout={memorizeWidthButton.bind(this)}
+      {...accessibilityProps}
       {...props}
+      {...accessibilityOverrides}
       style={[
         styles.commonView,
         style,
