@@ -8,6 +8,7 @@ import { HeaderBackButton } from '@react-navigation/elements';
 import { ParamListBase, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationOptions, NativeStackNavigationProp } from '@react-navigation/native-stack';
 
+import { I18n } from '~/app/i18n';
 import theme from '~/app/theme';
 import { NavBarAction } from '~/framework/components/navigation';
 import { TextFontStyle } from '~/framework/components/text';
@@ -55,6 +56,7 @@ export const navBarOptions: (props: {
               {...(addCrossIconBlackOnThisRoute(route.name) ? { color: theme.palette.grey.darkness } : {})}
               onPress={navigation.goBack}
               icon="ui-close"
+              accessibilityLabel={I18n.get('common-close')}
               testID="header-back"
             />
           );
@@ -62,6 +64,7 @@ export const navBarOptions: (props: {
           return (
             <HeaderBackButton
               {...props}
+              accessibilityLabel={I18n.get('common-back')}
               displayMode="minimal"
               style={styles.backbutton}
               testID="header-back"
