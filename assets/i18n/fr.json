@@ -1319,6 +1319,8 @@
   "news-home-nocontent-text": "Il n'y a pas d'actualités pour le moment. Revenez plus tard.",
   "news-home-nocontent-title": "C'est désert ici ...",
   "news-moduleconfig-tabname": "Actualités",
+  "passwordinput-hide-a11y": "Masquer le mot de passe",
+  "passwordinput-show-a11y": "Afficher le mot de passe",
   "peertube-moduleconfig-appname": "Peertube",
   "photospicker-addphotos": "Ajouter des photos",
   "photospicker-remove-a11y": "Retirer la photo {{index}} sur {{count}}",
