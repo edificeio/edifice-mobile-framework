@@ -83,7 +83,7 @@ const MailsEditScreen = (props: MailsEditScreenPrivateProps) => {
       subject,
       to,
     },
-  } = useMailsEditController({ navigation, route });
+  } = useMailsEditController({ navigation, route, session });
   const hasRecipients = to.length > 0 || cc.length > 0 || cci.length > 0;
   const hasContentToSend = subject.trim().length > 0 || bodyContent?.trim().length > 0;
   // The blocking "sending" overlay only applies to Carbonio: slow sends there are typically

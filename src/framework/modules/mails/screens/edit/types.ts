@@ -38,6 +38,7 @@ export interface MailsEditScreenNavParams {
 export interface UseMailsEditControllerParams {
   navigation: NativeStackNavigationProp<MailsNavigationParams, 'edit', undefined>;
   route: NativeStackScreenProps<MailsNavigationParams, typeof mailsRouteNames.edit>['route'];
+  session?: AuthActiveAccount;
 }
 
 export interface MailsEditScreenPrivateProps extends NativeStackScreenProps<MailsNavigationParams, 'edit'>, MailsEditScreenProps {

@@ -1,8 +1,8 @@
-import { CommonActions, NavigationProp, ParamListBase } from '@react-navigation/native';
+import { NavigationProp, ParamListBase } from '@react-navigation/native';
 
-import { computeTabRouteName } from '~/framework/navigation/tabModules';
 import { getAsResourceIdNotification, getAsResourceUriNotification, IAbstractNotification } from '~/framework/util/notifications';
 import {
+  getNotificationScreenAction,
   handleNotificationNavigationAction,
   NotifHandlerThunkAction,
   registerNotifHandlers,
@@ -32,32 +32,18 @@ const extractCommunityInfoFromId = (notification: IAbstractNotification) => {
 const communityTabNavigate = (
   navigation: NavigationProp<ParamListBase>,
   dispatch: NavigationProp<ParamListBase>['dispatch'],
-  allowSwitchTab: string | false,
+  allowSwitchTab: boolean | undefined,
   { name, params }: { name: string; params?: object },
 ) => {
   handleNotificationNavigationAction(
-    CommonActions.navigate(
-      allowSwitchTab
-        ? {
-            name: computeTabRouteName(moduleConfig.routeName),
-            params: {
-              initial: false,
-              params,
-              screen: name,
-            },
-          }
-        : {
-            name,
-            params,
-          },
-    ),
+    getNotificationScreenAction({ allowSwitchTab, moduleName: moduleConfig.name, params, screen: name }),
     navigation,
     dispatch,
   );
 };
 
 const handleCommunityUrlNotificationAction: NotifHandlerThunkAction =
-  (notification, allowSwitchTab, navigation, dispatch) => async () => {
+  (notification, _, navigation, dispatch, allowSwitchTab) => async () => {
     try {
       const { communityId } = extractCommunityInfoFromUrl(notification);
 
@@ -79,7 +65,7 @@ const handleCommunityUrlNotificationAction: NotifHandlerThunkAction =
   };
 
 const handleCommunityInvitationNotificationAction: NotifHandlerThunkAction =
-  (notification, allowSwitchTab, navigation, dispatch) => async () => {
+  (notification, _, navigation, dispatch, allowSwitchTab) => async () => {
     try {
       communityTabNavigate(navigation, dispatch, allowSwitchTab, {
         name: communitiesRouteNames.list,
@@ -96,7 +82,7 @@ const handleCommunityInvitationNotificationAction: NotifHandlerThunkAction =
   };
 
 const handleCommunityIdNotificationAction: NotifHandlerThunkAction =
-  (notification, allowSwitchTab, navigation, dispatch) => async () => {
+  (notification, _, navigation, dispatch, allowSwitchTab) => async () => {
     try {
       const { communityId } = extractCommunityInfoFromId(notification);
       if (communityId === undefined) throw new Error('No communityId in notification data');
