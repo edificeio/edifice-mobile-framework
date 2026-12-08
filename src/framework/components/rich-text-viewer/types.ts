@@ -10,6 +10,8 @@ export interface RichContentAttachment {
 }
 
 export interface RichContentImage {
+  // Text alternative declared in the html (`alt` attribute), read by screen readers
+  alt?: string;
   // Size declared in the html (width/height attributes), when available
   declaredSize?: ImageSize;
   src: string;
