@@ -17,6 +17,7 @@ export default [
   import('~/modules/myapps'),
   import('~/modules/notifications'),
   import('~/modules/splashads'),
+  import('~/framework/modules/scrapbook'),
   import('~/framework/modules/support'),
   import('~/modules/user'),
   import('~/framework/modules/wiki'),

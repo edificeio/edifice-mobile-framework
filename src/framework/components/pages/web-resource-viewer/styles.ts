@@ -21,6 +21,6 @@ export default StyleSheet.create({
     flex: 1,
     marginTop: UI_SIZES.screen.topInset + UI_SIZES.elements.navbarHeight,
   },
-  page: { backgroundColor: theme.ui.background.page },
+  page: { backgroundColor: theme.ui.background.page, flex: 1 },
   webview: { flex: 1 },
 });

@@ -2,8 +2,7 @@ import * as React from 'react';
 import { View } from 'react-native';
 
 import CookieManager from '@preeternal/react-native-cookie-manager';
-import { ParamListBase, useFocusEffect } from '@react-navigation/native';
-import { NativeStackNavigationOptions, NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { NativeStackNavigationOptions } from '@react-navigation/native-stack';
 import Orientation, {
   LANDSCAPE_LEFT,
   LANDSCAPE_RIGHT,
@@ -13,34 +12,29 @@ import Orientation, {
   PORTRAIT,
 } from 'react-native-orientation-locker';
 import { OnShouldStartLoadWithRequest } from 'react-native-webview/lib/WebViewTypes';
-import { useDispatch, useSelector } from 'react-redux';
-import { Action } from 'redux';
-import { ThunkDispatch } from 'redux-thunk';
 
-import { IGlobalState } from '~/app/store';
+import { transparentHeaderOptions, useFocusEffect } from '~/app/navigation-new';
 import theme from '~/app/theme';
 import IconButton from '~/framework/components/buttons/icon';
 import { UI_SIZES } from '~/framework/components/constants';
 import { EmptyConnectionScreen, EmptyContentScreen } from '~/framework/components/empty-screens';
 import { LoadingIndicator } from '~/framework/components/loading';
-import { PageView } from '~/framework/components/page';
 import WebView from '~/framework/components/webview';
 import { useConstructor } from '~/framework/hooks/constructor';
 import { ContentLoader } from '~/framework/hooks/loader';
-import { selectors } from '~/framework/modules/auth/redux/reducer';
-import { refreshQueryParamTokenAction } from '~/framework/modules/auth/thunks';
-import { navBarOptions } from '~/framework/navigation/navBar';
 import { openUrl } from '~/framework/util/linking';
+import { refreshQueryParamToken } from '~/modules/auth/flows/refresh-query-param-token';
+import { useSession } from '~/modules/auth/store/accounts';
 
 import styles from './styles';
-import { WebResourceViewerPrivateProps } from './types';
+import { WebResourceViewerProps } from './types';
 
-export const computeNavBar = ({ navigation, route }: NativeStackScreenProps<ParamListBase>): NativeStackNavigationOptions => ({
-  ...navBarOptions({
-    navigation,
-    route,
-  }),
-  headerShown: false,
+/**
+ * Options of the modal that shows the viewer (`defineModal`): full screen, without header (the viewer has its own close button).
+ */
+export const webResourceViewerOptions = (): NativeStackNavigationOptions => ({
+  headerTitle: () => '',
+  ...transparentHeaderOptions,
   presentation: 'fullScreenModal',
 });
 
@@ -81,10 +75,9 @@ const useScreenUnlockOrientation = () => {
   return [orientationElement, orientation, toggleOrientation] as const;
 };
 
-export default function WebviewResourceViewer({ fetchResource, navigation, source: _source }: WebResourceViewerPrivateProps) {
-  const session = useSelector(selectors.session);
+export default function WebviewResourceViewer({ fetchResource, source: _source }: WebResourceViewerProps) {
+  const session = useSession();
   const sourceOrigin = new URL(_source.uri).origin;
-  const dispatch = useDispatch<ThunkDispatch<IGlobalState, never, Action>>();
   const isUrlInternal = session && sourceOrigin === session.platform.url;
   const source = React.useMemo(() => {
     const url = new URL(_source.uri);
@@ -94,10 +87,10 @@ export default function WebviewResourceViewer({ fetchResource, navigation, sourc
 
   const checkResourceAvailability = React.useCallback(async () => {
     if (isUrlInternal) {
-      await dispatch(refreshQueryParamTokenAction(session));
+      await refreshQueryParamToken(session);
     }
     return fetchResource?.();
-  }, [dispatch, fetchResource, isUrlInternal, session]);
+  }, [fetchResource, isUrlInternal, session]);
 
   const [orientationElement, orientation, toggleOrientation] = useScreenUnlockOrientation();
 
@@ -155,22 +148,9 @@ export default function WebviewResourceViewer({ fetchResource, navigation, sourc
     [onError, onLoad, onShouldStartLoadWithRequest, source],
   );
 
-  const closeButton = React.useMemo(
-    () => (
-      <IconButton
-        action={navigation.goBack}
-        icon="ui-close"
-        color={theme.palette.grey.black}
-        size={UI_SIZES.elements.icon.default}
-        style={styles.closeButton}
-      />
-    ),
-    [navigation.goBack],
-  );
-
   const renderContent = React.useCallback(
     () => (
-      <PageView style={styles.page}>
+      <View style={styles.page}>
         {orientationElement}
         {webviewElement}
         <IconButton
@@ -180,21 +160,19 @@ export default function WebviewResourceViewer({ fetchResource, navigation, sourc
           color={theme.palette.grey.black}
           size={UI_SIZES.elements.icon.small}
         />
-        {orientation === OrientationType.PORTRAIT ? closeButton : null}
-      </PageView>
+      </View>
     ),
-    [closeButton, orientation, orientationElement, toggleOrientation, webviewElement],
+    [orientation, orientationElement, toggleOrientation, webviewElement],
   );
 
   const renderEmpty = React.useCallback(
     () => (
-      <PageView style={styles.page}>
+      <View style={styles.page}>
         <OrientationLocker orientation={OrientationType.PORTRAIT} />
         <View style={styles.error}>{webviewError ? <EmptyConnectionScreen /> : <EmptyContentScreen />}</View>
-        {closeButton}
-      </PageView>
+      </View>
     ),
-    [webviewError, closeButton],
+    [webviewError],
   );
 
   return (

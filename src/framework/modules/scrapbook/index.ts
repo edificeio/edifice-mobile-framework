@@ -1,14 +1,22 @@
-import { NavigableModule } from '~/framework/util/moduleTool';
+import { EntModule } from '~/app/module';
 
-import config from './module-config';
-import getRoot from './navigation/navigator';
-import setUpNotifHandlers from './notif-handler';
-import reducer from './store';
+import { intents } from './intents';
+import scrapbookDetailsModal from './screens/details';
+import scrapbookExplorerScreen from './screens/explorer';
 
-module.exports = new NavigableModule({ config, getRoot, reducer });
-
-setUpNotifHandlers();
-
-// ToDo(scrapbook-migration): the intents are replaced by `intents.resource` (`~/app/module/types`). Declare one at the switch, with
-// `resourceType: 'scrapbook'`: it opens the scrapbook (`scrapbookRouteNames.details`, params
-// `{ resourceUri: `/scrapbook#/view-scrapbook/${resource.resourceId}` }`) and gives `true`.
+export default new EntModule({
+  entries: {
+    myApps: { route: 'scrapbook' },
+  },
+  entTrackingName: 'Scrapbook',
+  intents,
+  matchEntcoreApp: 'Cahier Multimédia',
+  modals: {
+    'scrapbook/details': scrapbookDetailsModal,
+  },
+  name: 'scrapbook',
+  scope: ['scrapbook'],
+  screens: {
+    scrapbook: scrapbookExplorerScreen,
+  },
+});

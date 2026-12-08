@@ -1,16 +1,16 @@
 # Suivi calculé de la migration
 
-> Généré par `yarn migration-status` le 2026-12-08, branche `feat/navigation`, commit `5f4cd1b45`. **Ne pas modifier à la main** : relancer la commande. Le contexte et les décisions sont dans [STATUS.md](STATUS.md) ; le sens des colonnes est en bas de page.
+> Généré par `yarn migration-status` le 2026-12-08, branche `feat/navigation`, commit `f5677435a`. **Ne pas modifier à la main** : relancer la commande. Le contexte et les décisions sont dans [STATUS.md](STATUS.md) ; le sens des colonnes est en bas de page.
 
 ## En bref
 
 | Indicateur | Valeur |
 | --- | ---: |
-| Modules sur la nouvelle génération | 16 / 45 |
-| Modules restant sur l'ancienne | 29 |
-| Lignes dans les modules anciens | 53436 |
-| Écrans anciens à porter (`<Stack.Screen>`) | 81 |
-| Fichiers sur l'ancienne navigation | 182 |
+| Modules sur la nouvelle génération | 17 / 45 |
+| Modules restant sur l'ancienne | 28 |
+| Lignes dans les modules anciens | 53053 |
+| Écrans anciens à porter (`<Stack.Screen>`) | 79 |
+| Fichiers sur l'ancienne navigation | 178 |
 | Fichiers avec `connect(` | 48 |
 
 ## Modules sur la nouvelle génération
@@ -28,8 +28,9 @@
 | `user` | basculé, sans test | 6 | 187 | 0 | 2 | 0 | 0 | — | — | 0 |
 | `blog` | basculé, sans test | 47 | 2521 | 0 | 6 | 0 | 0 | — | oui | 0 |
 | `comments` | basculé, sans test | 23 | 1973 | 0 | 1 | 0 | 0 | — | — | 0 |
-| `explorer` | bascule incomplète | 14 | 532 | 0 | 0 | 1 | 0 | — | — | 0 |
+| `explorer` | basculé, sans test | 13 | 515 | 0 | 0 | 0 | 0 | — | — | 0 |
 | `homework` | basculé, sans test | 34 | 2519 | 0 | 6 | 0 | 4 | — | oui | 0 |
+| `scrapbook` | basculé, sans test | 6 | 174 | 0 | 2 | 0 | 0 | — | oui | 0 |
 | `support` | basculé, testable | 10 | 533 | 0 | 1 | 0 | 0 | — | — | 1 |
 | `wiki` | basculé, sans test | 55 | 2536 | 0 | 4 | 0 | 0 | — | oui | 0 |
 | `workspace` | basculé, sans test | 37 | 2127 | 0 | 4 | 0 | 0 | — | oui | 0 |
@@ -49,7 +50,6 @@
 | `connectors/lvs` | à faire | 8 | 138 | 1 | 0 | 3 | 1 | — | — | 0 |
 | `connectors/pronote` | à faire | 7 | 253 | 2 | 0 | 2 | 0 | — | — | 0 |
 | `collaborativewall` | à faire | 15 | 302 | 2 | 0 | 4 | 0 | — | oui | 0 |
-| `scrapbook` | à faire | 16 | 383 | 2 | 0 | 3 | 0 | — | oui | 0 |
 | `nabook` | à faire | 16 | 798 | 1 | 0 | 3 | 0 | — | oui | 0 |
 | `widgets/cantine` | à faire | 14 | 963 | 1 | 0 | 3 | 0 | — | — | 0 |
 | `viescolaire/edt` | à faire | 18 | 1104 | 1 | 0 | 3 | 1 | `viescolaire/dashboard` | — | 0 |

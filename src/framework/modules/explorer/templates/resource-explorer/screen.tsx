@@ -15,7 +15,6 @@ import { HTTPError } from '~/framework/util/transport/error';
 
 import type { ResourceExplorerTemplate } from './types';
 
-export { createResourceExplorerNavBar } from './deprecated';
 export { explorerScreenHeader } from './options';
 
 const PAGE_SIZE = 24;

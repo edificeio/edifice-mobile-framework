@@ -1,5 +1,4 @@
-import WebResourceViewer, { computeNavBar } from './component';
+import WebResourceViewer, { webResourceViewerOptions } from './component';
 
 export default WebResourceViewer;
-export { WebResourceViewer };
-export const computeWebResourceViewerNavbar = computeNavBar;
+export { WebResourceViewer, webResourceViewerOptions };
