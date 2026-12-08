@@ -113,7 +113,7 @@ export const DefaultButton = (props: DefaultButtonProps) => {
   // Role and hint before the props spread so a call can override them; the name stays while loading.
   const accessibilityProps = isClickable
     ? {
-        accessibilityHint: url ? I18n.get('common-openinbrowser-a11yhint') : undefined,
+        accessibilityHint: url ? I18n.get('common-openlink-a11yhint') : undefined,
         accessibilityRole: url ? ('link' as const) : ('button' as const),
       }
     : undefined;
