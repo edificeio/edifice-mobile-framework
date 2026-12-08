@@ -14,7 +14,7 @@ export type NotificationsStateData = ITimelineNotification[];
 export type NotificationsState = AsyncPagedState<NotificationsStateData>;
 
 // Reused by reloads that do not set it, so one list never mixes two contracts.
-export type NotificationsApiVersionState = string | null;
+export type NotificationsReceivedOnlyState = boolean | null;
 
 // Reducer
 
@@ -26,7 +26,7 @@ export const actionTypes = {
   deleteError: moduleConfig.namespaceActionType('NOTIFICATION_DELETE_ERROR'),
   deleteReceipt: moduleConfig.namespaceActionType('NOTIFICATION_DELETE_RECEIPT'),
   deleteRequest: moduleConfig.namespaceActionType('NOTIFICATION_DELETE_REQUEST'),
-  setApiVersion: moduleConfig.namespaceActionType('NOTIFICATIONS_API_VERSION_SET'),
+  setReceivedOnly: moduleConfig.namespaceActionType('NOTIFICATIONS_RECEIVED_ONLY_SET'),
 };
 
 export const actions = {
@@ -34,7 +34,7 @@ export const actions = {
   deleteError: (notificationId: string) => ({ notificationId, type: actionTypes.deleteError }),
   deleteReceipt: (notificationId: string) => ({ notificationId, type: actionTypes.deleteReceipt }),
   deleteRequest: (notificationId: string) => ({ notificationId, type: actionTypes.deleteRequest }),
-  setApiVersion: (apiVersion: string) => ({ apiVersion, type: actionTypes.setApiVersion }),
+  setReceivedOnly: (receivedOnly: boolean) => ({ receivedOnly, type: actionTypes.setReceivedOnly }),
 };
 
 /**
@@ -52,8 +52,8 @@ const deleteNotificationActionsHandlerMap = {
 
 export default createSessionAsyncPagedReducer(initialState, actionTypes, pageSize, deleteNotificationActionsHandlerMap);
 
-export const notificationsApiVersionReducer = createSessionReducer<NotificationsApiVersionState>(null, {
-  [actionTypes.setApiVersion]: (_state, action) => (action as ReturnType<typeof actions.setApiVersion>).apiVersion,
+export const notificationsReceivedOnlyReducer = createSessionReducer<NotificationsReceivedOnlyState>(null, {
+  [actionTypes.setReceivedOnly]: (_state, action) => (action as ReturnType<typeof actions.setReceivedOnly>).receivedOnly,
 });
 
 // Getters

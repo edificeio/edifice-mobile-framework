@@ -36,9 +36,6 @@ import { HomeNotificationsScreenProps } from './types';
 
 const EMPTY_TEXTS_I18N = { text: 'timeline-emptyscreen-text', title: 'timeline-emptyscreen-title' };
 
-// the back leaves out the user's own notifications before paginating.
-const LAST_NOTIFICATIONS_API_VERSION_2D = '4.0';
-
 // ToDo: bring back the badge of the unread count once the back exposes.
 export const HomeNotificationsScreenOptions = (): MaterialTopTabNavigationOptions => ({
   tabBarButtonTestID: 'home-tab-notifications',
@@ -57,7 +54,8 @@ export const HomeNotificationsScreen = withSession<HomeNotificationsScreenProps>
     if (!notifications.endReached) dispatch(loadNotificationsPageAction());
   }, [dispatch, notifications.endReached]);
 
-  const reload = React.useCallback(() => dispatch(startLoadNotificationsAction(LAST_NOTIFICATIONS_API_VERSION_2D)), [dispatch]);
+  // the back leaves out the user's own notifications before paginating.
+  const reload = React.useCallback(() => dispatch(startLoadNotificationsAction(true)), [dispatch]);
 
   const reloading = useHomeReload(reload);
 

@@ -46,7 +46,7 @@ const fetchLastNotificationsPage = async (
   return entcoreNotifications.results.map(n => notificationAdapter(n) as ITimelineNotification);
 };
 
-const LAST_NOTIFICATIONS_API_VERSION_1D = '3.0';
+const LAST_NOTIFICATIONS_API_VERSION = '3.0';
 
 export const notificationsService = {
   deleteForEveryone: async (id: string): Promise<void> => {
@@ -64,12 +64,11 @@ export const notificationsService = {
   getSentNotificationsPage: (page: number, filters: readonly string[]): Promise<ITimelineNotification[]> =>
     fetchLastNotificationsPage({ _: Date.now(), mine: 1, page, type: filters }),
 
-  page: (
-    page: number,
-    filters: string[],
-    apiVersion: string = LAST_NOTIFICATIONS_API_VERSION_1D,
-  ): Promise<ITimelineNotification[]> =>
-    fetchLastNotificationsPage({ page, type: filters }, { Accept: `application/json;version=${apiVersion}` }),
+  page: (page: number, filters: string[], receivedOnly = false): Promise<ITimelineNotification[]> =>
+    fetchLastNotificationsPage(
+      { page, receivedOnly: receivedOnly ? 1 : undefined, type: filters },
+      { Accept: `application/json;version=${LAST_NOTIFICATIONS_API_VERSION}` },
+    ),
 
   report: async (id: string) => {
     const api = `/timeline/${id}/report`;
