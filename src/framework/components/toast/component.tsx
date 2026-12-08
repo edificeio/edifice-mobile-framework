@@ -129,6 +129,8 @@ function ToastCard(params: ToastParams) {
 
   // Screen readers do not notice a toast appearing: announce its text each time a new toast is shown.
   // iOS: queued, so that it is not cut by the speech of the focused element.
+  // Android: announcement events are deprecated since Android 16, but a live region on the card is not announced
+  // by TalkBack when the toast appears (checked on Android 17, 2026-12-08): keep the announcement until a replacement works.
   React.useEffect(() => {
     if (!params.text1) return;
     if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibilityWithOptions(params.text1, { queue: true });
