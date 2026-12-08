@@ -178,6 +178,7 @@ const AuthLoginCredentialsScreenTemplate = (props: AuthLoginCredentialsScreenPro
               onChangeText={onLoginChanged.bind(this)}
               value={login}
               keyboardType="email-address"
+              autoComplete="username"
               autoCapitalize="none"
               autoCorrect={false}
               spellCheck={false}
@@ -194,6 +195,7 @@ const AuthLoginCredentialsScreenTemplate = (props: AuthLoginCredentialsScreenPro
           label={{ icon: 'ui-lock', text: I18n.get('auth-login-password') }}
           input={
             <PasswordInput
+              autoComplete="current-password"
               placeholder={I18n.get('auth-login-inputPassword')}
               ref={inputPassword}
               onChangeText={onPasswordChanged.bind(this)}

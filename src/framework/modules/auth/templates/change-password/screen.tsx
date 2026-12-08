@@ -131,6 +131,7 @@ const ChangePasswordScreen = (props: AuthChangePasswordScreenProps) => {
             input={
               prefillType === 'password' ? (
                 <PasswordInput
+                  autoComplete="current-password"
                   placeholder={I18n.get('auth-changepassword-placeholder')}
                   showStatusIcon
                   showError={formModel.showOldPasswordError(oldPassword)}
@@ -150,6 +151,7 @@ const ChangePasswordScreen = (props: AuthChangePasswordScreenProps) => {
                   onChangeText={formModel.oldPassword.changeCallback(onChange('oldPassword'))}
                   value={oldPassword}
                   keyboardType="email-address"
+                  autoComplete="username"
                   disabled={prefillLock}
                   autoCapitalize="none"
                   autoCorrect={false}
@@ -171,6 +173,7 @@ const ChangePasswordScreen = (props: AuthChangePasswordScreenProps) => {
             }}
             input={
               <PasswordInput
+                autoComplete="new-password"
                 placeholder={I18n.get('auth-changepassword-placeholder')}
                 showStatusIcon
                 showError={formModel.showNewPasswordError(newPassword)}
@@ -194,6 +197,7 @@ const ChangePasswordScreen = (props: AuthChangePasswordScreenProps) => {
             }}
             input={
               <PasswordInput
+                autoComplete="new-password"
                 placeholder={I18n.get('auth-changepassword-placeholder')}
                 showStatusIcon
                 showError={formModel.showPasswordConfirmError(confirm)}
