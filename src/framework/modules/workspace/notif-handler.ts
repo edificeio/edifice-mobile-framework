@@ -1,21 +1,20 @@
 /**
  * Workspace notif handler
  */
-import { CommonActions } from '@react-navigation/native';
-
 import { I18n } from '~/app/i18n';
-import { getHomeTabRouteName } from '~/framework/navigation/homeTab';
 import {
+  getNotificationScreenAction,
   handleNotificationNavigationAction,
   NotifHandlerThunkAction,
   registerNotifHandlers,
 } from '~/framework/util/notifications/routing';
 
+import moduleConfig from './module-config';
 import { workspaceRouteNames } from './navigation';
 import { Filter } from './reducer';
 
 const handleWorkspaceShareFolderNotificationAction: NotifHandlerThunkAction =
-  (notification, trackCategory, navigation, dispatch) => async () => {
+  (notification, trackCategory, navigation, dispatch, allowSwitchTab) => async () => {
     try {
       // 1. Get notification data
       const resourceUri = notification.backupData.params.resourceUri;
@@ -25,17 +24,15 @@ const handleWorkspaceShareFolderNotificationAction: NotifHandlerThunkAction =
       const parentId = resourceUri.substring(index + 7);
 
       // 2. actual navigation action
-      const navAction = CommonActions.navigate({
-        name: getHomeTabRouteName(),
+      const navAction = getNotificationScreenAction({
+        allowSwitchTab,
+        moduleName: moduleConfig.name,
         params: {
-          initial: false,
-          params: {
-            filter: Filter.SHARED,
-            parentId,
-            title: notification.backupData.params.resourceName ?? '',
-          },
-          screen: workspaceRouteNames.home,
+          filter: Filter.SHARED,
+          parentId,
+          title: notification.backupData.params.resourceName ?? '',
         },
+        screen: workspaceRouteNames.home,
       });
 
       // 3. Go !
@@ -52,7 +49,7 @@ const handleWorkspaceShareFolderNotificationAction: NotifHandlerThunkAction =
   };
 
 const handleWorkspaceShareNotificationAction: NotifHandlerThunkAction =
-  (notification, trackCategory, navigation, dispatch) => async () => {
+  (notification, trackCategory, navigation, dispatch, allowSwitchTab) => async () => {
     try {
       // 1. Get notification data
       const folderUri = notification.backupData.params.resourceFolderUri;
@@ -65,17 +62,15 @@ const handleWorkspaceShareNotificationAction: NotifHandlerThunkAction =
           : notification.backupData.params.resourceFolderName;
 
       // 2. actual navigation action
-      const navAction = CommonActions.navigate({
-        name: getHomeTabRouteName(),
+      const navAction = getNotificationScreenAction({
+        allowSwitchTab,
+        moduleName: moduleConfig.name,
         params: {
-          initial: false,
-          params: {
-            filter: Filter.SHARED,
-            parentId,
-            title,
-          },
-          screen: workspaceRouteNames.home,
+          filter: Filter.SHARED,
+          parentId,
+          title,
         },
+        screen: workspaceRouteNames.home,
       });
 
       // 3. Go !

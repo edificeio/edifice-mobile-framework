@@ -4,11 +4,9 @@
  * The notifHandler registers some behaviours for given notif types and event-types.
  * It applicates to both timelineNotififation and pushNotifications.
  */
-import { CommonActions, TabActions } from '@react-navigation/native';
-
-import { computeTabRouteName } from '~/framework/navigation/tabModules';
 import { getAsResourceIdNotification } from '~/framework/util/notifications';
 import {
+  getNotificationScreenAction,
   handleNotificationNavigationAction,
   NotifHandlerThunkAction,
   registerNotifHandlers,
@@ -25,16 +23,15 @@ const handleConversationNotificationAction: NotifHandlerThunkAction =
       // We must redirect only conversation ones
       if (!notif || notif?.resource.uri.indexOf('conversation') === -1) return { managed: 0 };
 
-      const navAction = allowSwitchTab
-        ? TabActions.jumpTo(computeTabRouteName(moduleConfig.routeName), {
-            initial: false,
-            params: { fromTimeline: true, id: notif.resource.id },
-            screen: mailsRouteNames.details,
-          })
-        : CommonActions.navigate(mailsRouteNames.details, {
-            fromTimeline: true,
-            id: notif.resource.id,
-          });
+      const navAction = getNotificationScreenAction({
+        allowSwitchTab,
+        moduleName: moduleConfig.name,
+        params: {
+          fromTimeline: true,
+          id: notif.resource.id,
+        },
+        screen: mailsRouteNames.details,
+      });
 
       handleNotificationNavigationAction(navAction, navigation, dispatch);
 

@@ -2,11 +2,12 @@
  * Notification routing
  * Router operations on opeening a notification
  */
-import { NavigationAction, NavigationProp, ParamListBase } from '@react-navigation/native';
+import { CommonActions, NavigationAction, NavigationProp, ParamListBase } from '@react-navigation/native';
 import { Action, AnyAction } from 'redux';
 import { ThunkAction, ThunkDispatch } from 'redux-thunk';
 
 import { navigateToHome } from '~/framework/navigation/homeTab';
+import { getNotificationTabRouteName } from '~/framework/navigation/tabTarget';
 import { openUrl } from '~/framework/util/linking';
 
 import { getAsResourceUriNotification, IAbstractNotification } from '.';
@@ -48,6 +49,24 @@ export const registerNotifHandlers = (def: INotifHandlerDefinition<IAnyNotificat
   return def.map(d => registerNotifHandler(d));
 };
 export const getRegisteredNotifHandlers = () => registeredNotifHandlers;
+
+// Notif screen navigation
+const getNotificationNavigateAction = (screen: string, params?: object) => CommonActions.navigate(screen, params);
+
+const getNotificationRedirectAction = (moduleName: string, screen: string, params?: object) =>
+  CommonActions.navigate(getNotificationTabRouteName(moduleName), { initial: false, params, screen });
+
+export const getNotificationScreenAction = ({
+  allowSwitchTab,
+  moduleName,
+  params,
+  screen,
+}: {
+  allowSwitchTab?: boolean;
+  moduleName: string;
+  screen: string;
+  params?: object;
+}) => (allowSwitchTab ? getNotificationRedirectAction(moduleName, screen, params) : getNotificationNavigateAction(screen, params));
 
 // Notif Handler Action
 
@@ -128,6 +147,13 @@ export interface NotificationHandlerFactory<S, E, A extends Action> {
 // let notificationThrotlingEvent = false;
 // const NOTIFICATION_THROTLE_DELAY = 250;
 
+// the tab targeted by a navigate action that opens a screen inside it, if any
+const getNestedNavigationTarget = (navAction: NavigationAction): string | undefined => {
+  if (navAction.type !== 'NAVIGATE') return undefined;
+  const payload = navAction.payload as { name?: string; params?: { screen?: string } } | undefined;
+  return payload?.name && payload.params?.screen ? payload.name : undefined;
+};
+
 /**
  * Handles every action that must be dispatched, then dispatch the given navigation action.
  * Manage dispatch schedule if necessary.
@@ -140,6 +166,14 @@ export const handleNotificationNavigationAction = (
 ) => {
   // const previousNavState = navigation.getState();
   // const previousRoute = previousNavState.routes[previousNavState.index];
+  // a screen pushed into the stack of a hidden tab gets a header height of 0 and draws under the
+  // navBar: show the tab first, then push the screen once the tab is displayed
+  const tabRouteName = getNestedNavigationTarget(navAction);
+  if (tabRouteName) {
+    dispatch(CommonActions.navigate(tabRouteName));
+    requestAnimationFrame(() => dispatch(navAction));
+    return;
+  }
   dispatch(navAction);
   // 1. popToTop to trigger any preventRemove in screens.
 
