@@ -1,15 +1,11 @@
 import * as React from 'react';
 import { TextStyle, View } from 'react-native';
 
-import { NavigationProp, useNavigation } from '@react-navigation/native';
 import { EnrichedText, OnLinkPressEvent } from 'react-native-enriched-html';
-import { useSelector } from 'react-redux';
 
-import { NavigationRootParams } from '~/app/navigation/types';
-import { IGlobalState } from '~/app/store';
-import { selectors } from '~/framework/modules/auth/redux/reducer';
-import { openMedias } from '~/framework/modules/media';
 import { openUrl } from '~/framework/util/linking';
+import { useSession } from '~/modules/auth/store/accounts';
+import { useOpenMedia } from '~/modules/media/hooks';
 
 import Pane from './components/pane';
 import AttachmentPreview from './components/preview/attachment';
@@ -21,9 +17,8 @@ import { RichContentSegment, RichContentSegmentType, RichEditorNativeViewerProps
 import { buildCarouselMedias, findMediaIndex } from './utils/carousel';
 import { splitRichContent } from './utils/parser';
 
-const onOpenLink = (url: string) => {
-  openUrl(url).catch(e => console.error('Error while opening rich content link', e));
-};
+// `openUrl` handles its errors (log and toast)
+const onOpenLink = (url: string) => openUrl(url);
 
 const onLinkPress = ({ url }: OnLinkPressEvent) => onOpenLink(url);
 
@@ -32,14 +27,14 @@ const onLinkPress = ({ url }: OnLinkPressEvent) => onOpenLink(url);
  * Text is rendered natively by `react-native-enriched-html`, images and other medias by preview components.
  */
 const RichEditorNativeViewer = ({ content }: Readonly<RichEditorNativeViewerProps>) => {
-  const navigation = useNavigation<NavigationProp<NavigationRootParams>>();
-  const platformUrl = useSelector((state: IGlobalState) => selectors.session(state)?.platform.url);
+  const { openMedias } = useOpenMedia();
+  const platformUrl = useSession()?.platform.url;
   const segments = React.useMemo(() => splitRichContent(content, platformUrl), [content, platformUrl]);
   const medias = React.useMemo(() => buildCarouselMedias(segments), [segments]);
 
   const onOpenMedia = React.useCallback(
-    (url: string) => openMedias(navigation, medias, findMediaIndex(medias, url, platformUrl)),
-    [medias, navigation, platformUrl],
+    (url: string) => openMedias(medias, findMediaIndex(medias, url, platformUrl)),
+    [medias, openMedias, platformUrl],
   );
 
   // `textStyle` is given to the text of nested segments too (e.g. bold text of table header cells)

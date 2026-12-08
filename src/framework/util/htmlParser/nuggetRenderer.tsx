@@ -7,7 +7,6 @@ import { ImageURISource, TextStyle, View, ViewStyle } from 'react-native';
 
 import theme from '~/app/theme';
 import { UI_SIZES } from '~/framework/components/constants';
-import MediaButton from '~/framework/components/media/button';
 import {
   BodyItalicText,
   NestedActionText,
@@ -22,6 +21,7 @@ import {
 import { MediaType } from '~/framework/modules/media';
 import { openUrl } from '~/framework/util/linking';
 import { formatMediaSourceArray, formatSource, Image } from '~/framework/util/media-deprecated';
+import { MediaButton } from '~/modules/media/components';
 import Images from '~/ui/Images';
 import { I18n } from '~/util/i18n';
 

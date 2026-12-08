@@ -1,20 +1,19 @@
 /**
- * Player (audio/video)
+ * Preview of an audio, a video or an embedded media (iframe), which opens it in the carousel when pressed (or calls `onPreviewPress`).
  */
 import * as React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 
 import theme from '~/app/theme';
 import { getScaleImageSize } from '~/framework/components/constants';
-import MediaIcon from '~/framework/components/media/icon';
 import { Svg } from '~/framework/components/picture';
 import { SmallItalicText } from '~/framework/components/text';
-import { MediaType } from '~/framework/modules/media';
-import { Image } from '~/framework/util/media-deprecated';
+import { Image } from '~/modules/media/components/image';
 import { useOpenMedia } from '~/modules/media/hooks';
-import type { FileMedia } from '~/modules/media/types';
+import { type FileMedia, MediaType } from '~/modules/media/types';
 import { I18n } from '~/util/i18n';
 
+import MediaIcon from './icon';
 import styles from './styles';
 import { IPlayerProps } from './types';
 
@@ -28,7 +27,7 @@ const notAvailableMediaText = {
   video: 'mediabutton-video-notavailable',
 };
 
-const MediaButton = (props: IPlayerProps) => {
+export const MediaButton = (props: IPlayerProps) => {
   const { onPreviewPress, posterSource, ratio, source, style, type } = props;
 
   const isAudio = type === MediaType.AUDIO;
@@ -75,5 +74,3 @@ const MediaButton = (props: IPlayerProps) => {
 
   return <>{isVideoOrWebview ? getPreviewVideo() : isAudio ? getPreviewAudio() : null}</>;
 };
-
-export default MediaButton;

@@ -1,18 +1,19 @@
 /**
  * Homework workflow
  */
+import { StackActions } from '@react-navigation/native';
 import { ThunkDispatch } from 'redux-thunk';
 
-import { I18n } from '~/util/i18n';
 import { getStore } from '~/app/store';
 import Toast from '~/framework/components/toast';
-import { AccountType, AuthActiveAccount } from '~/framework/modules/auth/model';
+// ToDo(homework-migration): code of `timeline`, not loaded: the workflow below is no longer registered (nothing imports this default
+// export). To take back with the switch of `timeline`, as an entry `create` of the config of `homework`
 import { registerTimelineWorkflow } from '~/framework/modules/timeline/timeline-modules';
 import { resourceHasRight } from '~/framework/util/resourceRights';
+import { AccountType, AuthActiveAccount } from '~/modules/auth/model';
+import { I18n } from '~/util/i18n';
 
 import { fetchHomeworkDiaryList } from './actions/diaryList';
-import { homeworkDiarySelected } from './actions/selectedDiary';
-import { homeworkRouteNames } from './navigation';
 import { IHomeworkDiary } from './reducers/diaryList';
 
 export const deleteHomeworkEntryResourceRight = 'fr-wseduc-homeworks-controllers-HomeworksController|deleteEntry';
@@ -63,9 +64,11 @@ export default () =>
             const hasOneDiary = diaryListWithCreationRight?.length === 1;
 
             if (hasOneDiary) {
-              (getStore().dispatch as ThunkDispatch<any, any, any>)(homeworkDiarySelected(diaryListWithCreationRight[0].id));
-              navigation.navigate(homeworkRouteNames.homeworkCreate);
-            } else navigation.navigate(homeworkRouteNames.homeworkSelect);
+              navigation.navigate('homework/create', {
+                diaryId: diaryListWithCreationRight[0].id,
+                navActionOnSuccess: StackActions.pop(),
+              });
+            } else navigation.navigate('homework/select');
           } catch {
             Toast.showError(I18n.get('homework-rights-error-text'));
           }

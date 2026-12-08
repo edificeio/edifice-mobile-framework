@@ -4,13 +4,13 @@
 
 import { ThunkDispatch } from 'redux-thunk';
 
-import homeworkConfig from '~/framework/modules/homework/module-config';
+import { homeworkActionType } from '~/framework/modules/homework/actions/namespace';
 import { sessionFetch } from '~/framework/util/transport';
 import { asyncActionTypes } from '~/infra/redux/async';
 
 // ACTION LIST ------------------------------------------------------------------------------------
 
-export const actionTypes = asyncActionTypes(homeworkConfig.namespaceActionType('TOGGLE_ENTRY_STATUS'));
+export const actionTypes = asyncActionTypes(homeworkActionType('TOGGLE_ENTRY_STATUS'));
 
 export function homeworkToggleEntryStatusInvalidated(entryId: string) {
   return { entryId, type: actionTypes.invalidated };

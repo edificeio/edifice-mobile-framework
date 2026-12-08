@@ -4,7 +4,7 @@
 import { decode } from 'html-entities';
 
 import { RichContentSegment, RichContentSegmentType } from '~/framework/components/inputs/rich-text/native-viewer/types';
-import { FileMedia, MediaType } from '~/framework/modules/media';
+import { FileMedia, MediaType } from '~/modules/media/types';
 
 import { getAbsoluteUrl } from './parser';
 

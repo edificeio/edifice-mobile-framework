@@ -1,12 +1,13 @@
 import * as React from 'react';
 
+import type { StaticScreenProps } from '@react-navigation/native';
 import { connect } from 'react-redux';
 import { ThunkDispatch } from 'redux-thunk';
 
+import { defineScreen } from '~/app/navigation-new';
 import { IGlobalState } from '~/app/store';
-import { getSession } from '~/framework/modules/auth/redux/reducer';
 import { fetchHomeworkDiaryList } from '~/framework/modules/homework/actions/diaryList';
-import homeworkDiarySelected from '~/framework/modules/homework/actions/selectedDiary';
+import { getHomeworkState } from '~/framework/modules/homework/actions/namespace';
 import {
   HomeworkSelectScreen,
   HomeworkSelectScreenDataProps,
@@ -14,10 +15,12 @@ import {
   HomeworkSelectScreenProps,
 } from '~/framework/modules/homework/components/HomeworkSelectScreen';
 import { hasPermissionManager, modifyHomeworkEntryResourceRight } from '~/framework/modules/homework/rights';
+import { withSession } from '~/modules/auth/hoc';
+import type { AuthActiveAccount } from '~/modules/auth/model';
+import { I18n } from '~/util/i18n';
 
-const mapStateToProps: (state: IGlobalState) => HomeworkSelectScreenDataProps = (state: IGlobalState) => {
-  const session = getSession();
-  const localState = state.homework;
+const mapStateToProps = (state: IGlobalState, { session }: { session: AuthActiveAccount }): HomeworkSelectScreenDataProps => {
+  const localState = getHomeworkState(state);
   const homeworkDiaryList = localState.diaryList;
   if (!homeworkDiaryList.data)
     return {
@@ -47,13 +50,8 @@ const mapDispatchToProps: (dispatch: ThunkDispatch<any, any, any>) => HomeworkSe
   return {
     dispatch,
     onRefresh: () => dispatch(fetchHomeworkDiaryList()),
-    onSelect: diaryId => {
-      dispatch(homeworkDiarySelected(diaryId));
-    },
   };
 };
-
-export interface HomeworkSelectScreenNavigationParams {}
 
 class HomeworkSelectScreenContainer extends React.PureComponent<HomeworkSelectScreenProps, object> {
   render() {
@@ -61,4 +59,15 @@ class HomeworkSelectScreenContainer extends React.PureComponent<HomeworkSelectSc
   }
 }
 
-export default connect(mapStateToProps, mapDispatchToProps)(HomeworkSelectScreenContainer);
+/**
+ * Choice of the diary where to add a task (workflow of `timeline`, when the user can add tasks in several diaries).
+ */
+const HomeworkSelectScreenWithSession = withSession<StaticScreenProps<undefined>>(
+  connect(mapStateToProps, mapDispatchToProps)(HomeworkSelectScreenContainer),
+);
+HomeworkSelectScreenWithSession.displayName = 'HomeworkSelectScreen';
+
+export default defineScreen({
+  options: () => ({ title: I18n.get('homework-select-title') }),
+  screen: HomeworkSelectScreenWithSession,
+});

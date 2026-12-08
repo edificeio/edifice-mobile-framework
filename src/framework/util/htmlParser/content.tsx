@@ -4,11 +4,11 @@ import { decode } from 'html-entities';
 
 import theme from '~/app/theme';
 import { UI_SIZES } from '~/framework/components/constants';
-import MediaButton from '~/framework/components/media/button';
 import { SmallItalicText } from '~/framework/components/text';
 import { formatSource } from '~/framework/util/media-deprecated';
 import { INotificationMedia } from '~/framework/util/notifications';
 import type { AudienceParameter } from '~/modules/audience/model';
+import { MediaButton } from '~/modules/media/components';
 import { type FileMedia, MediaType } from '~/modules/media/types';
 import { computeVideoThumbnail, toURISource } from '~/modules/media/util';
 import AttachmentCount from '~/ui/AttachmentCount';

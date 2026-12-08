@@ -1,10 +1,11 @@
-import { ImageURISource, ViewStyle } from 'react-native';
+import { ColorValue, ImageURISource, ViewStyle } from 'react-native';
 
 import type { ReactVideoSourceProperties } from 'react-native-video';
 import { WebViewSourceUri } from 'react-native-webview/lib/WebViewTypes';
 
-import { MediaType } from '~/framework/modules/media';
+import type { SvgIconName } from '~/framework/components/picture';
 import type { AudienceParameter } from '~/modules/audience/model';
+import { MediaType } from '~/modules/media/types';
 
 export type IPlayerProps = (
   | { type: MediaType.AUDIO | MediaType.VIDEO; source: ReactVideoSourceProperties }
@@ -16,3 +17,10 @@ export type IPlayerProps = (
   style?: ViewStyle;
   referer: AudienceParameter;
 };
+
+export interface MediaIconProps {
+  color?: ColorValue;
+  icon: SvgIconName;
+  iconSize?: number;
+  style?: object;
+}

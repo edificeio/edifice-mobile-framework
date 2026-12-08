@@ -5,13 +5,13 @@
 import { Moment } from 'moment';
 import { ThunkDispatch } from 'redux-thunk';
 
-import homeworkConfig from '~/framework/modules/homework/module-config';
+import { homeworkActionType } from '~/framework/modules/homework/actions/namespace';
 import { sessionFetch } from '~/framework/util/transport';
 import { asyncActionTypes } from '~/infra/redux/async';
 
 // ACTION LIST ------------------------------------------------------------------------------------
 
-export const actionTypes = asyncActionTypes(homeworkConfig.namespaceActionType('DELETE_ENTRY'));
+export const actionTypes = asyncActionTypes(homeworkActionType('DELETE_ENTRY'));
 
 export function homeworkDeleteEntryInvalidated() {
   return { type: actionTypes.invalidated };

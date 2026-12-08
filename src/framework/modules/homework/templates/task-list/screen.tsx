@@ -1,24 +1,26 @@
 import * as React from 'react';
 import { RefreshControl, StyleSheet, TouchableOpacity, View } from 'react-native';
 
-import { StackActions, useIsFocused } from '@react-navigation/native';
-import { NativeStackNavigationOptions, NativeStackScreenProps } from '@react-navigation/native-stack';
+import { RouteProp, StackActions, useRoute } from '@react-navigation/native';
 import moment, { Moment } from 'moment';
+import { connect } from 'react-redux';
 import { ThunkDispatch } from 'redux-thunk';
 
-import { I18n } from '~/util/i18n';
+import { headerAction, headerRightActions, RootNavigation, useIsFocused, useNavigation } from '~/app/navigation-new';
+import { IGlobalState } from '~/app/store';
 import theme from '~/app/theme';
 import { UI_SIZES } from '~/framework/components/constants';
 import { EmptyContentScreen, EmptyScreen } from '~/framework/components/empty-screens';
 import { Icon } from '~/framework/components/icon';
 import Label from '~/framework/components/label';
-import NavBarAction from '~/framework/components/navigation/navbar-action';
 import { pageGutterSize, PageView } from '~/framework/components/page';
 import SectionList from '~/framework/components/sectionList';
 import { SmallText, TextSizeStyle } from '~/framework/components/text';
-import { AccountType, AuthLoggedAccount } from '~/framework/modules/auth/model';
+import { getHomeworkState } from '~/framework/modules/homework/actions/namespace';
+import { fetchHomeworkTasks } from '~/framework/modules/homework/actions/tasks';
 import HomeworkCard from '~/framework/modules/homework/components/homework-card';
-import { HomeworkNavigationParams, homeworkRouteNames } from '~/framework/modules/homework/navigation';
+import HomeworkDayCheckpoint from '~/framework/modules/homework/components/HomeworkDayCheckpoint';
+import HomeworkTimeline from '~/framework/modules/homework/components/HomeworkTimeline';
 import { IHomeworkDiary, IHomeworkDiaryList } from '~/framework/modules/homework/reducers/diaryList';
 import { IHomeworkTask } from '~/framework/modules/homework/reducers/tasks';
 import {
@@ -26,18 +28,17 @@ import {
   hasPermissionManager,
   modifyHomeworkEntryResourceRight,
 } from '~/framework/modules/homework/rights';
-import { navBarOptions } from '~/framework/navigation/navBar';
 import { getDayOfTheWeek, today } from '~/framework/util/date';
+import { AccountType } from '~/modules/auth/model';
 import { Loading } from '~/ui/Loading';
+import { I18n } from '~/util/i18n';
 
-import HomeworkDayCheckpoint from './HomeworkDayCheckpoint';
-import HomeworkTimeline from './HomeworkTimeline';
+import type { HomeworkTaskListTemplate } from './types';
 
 // Props definition -------------------------------------------------------------------------------
 
 export interface IHomeworkTaskListScreenDataProps {
   isFetching?: boolean;
-  diaryId?: string;
   didInvalidate?: boolean;
   error?: boolean;
   errmsg?: any;
@@ -49,8 +50,6 @@ export interface IHomeworkTaskListScreenDataProps {
     tasks: IHomeworkTask[];
   }[];
   lastUpdated: any;
-  session?: AuthLoggedAccount;
-  isFocused: boolean;
 }
 
 export interface IHomeworkTaskListScreenEventProps {
@@ -66,9 +65,14 @@ interface IHomeworkTaskListScreenState {
   pastDateLimit: moment.Moment;
 }
 
-export type IHomeworkTaskListScreenProps = IHomeworkTaskListScreenDataProps &
-  IHomeworkTaskListScreenEventProps &
-  NativeStackScreenProps<HomeworkNavigationParams, typeof homeworkRouteNames.homeworkTaskList>;
+export type IHomeworkTaskListScreenProps = HomeworkTaskListTemplate.Props &
+  IHomeworkTaskListScreenDataProps &
+  IHomeworkTaskListScreenEventProps & {
+    createdEntryId?: string;
+    isFocused: boolean;
+    // Root navigation: the class opens a screen (`homework/task-details`) and a modal (`homework/create`)
+    navigation: RootNavigation;
+  };
 
 type DataType = {
   type: 'day';
@@ -97,16 +101,6 @@ const styles = StyleSheet.create({
   labelContainer: { marginBottom: UI_SIZES.spacing.small },
   lastCard: { marginBottom: UI_SIZES.spacing.big },
   taskList: { flex: 1 },
-});
-
-export const computeNavBar = ({
-  navigation,
-  route,
-}: NativeStackScreenProps<HomeworkNavigationParams, typeof homeworkRouteNames.homeworkTaskList>): NativeStackNavigationOptions => ({
-  ...navBarOptions({
-    navigation,
-    route,
-  }),
 });
 
 class HomeworkTaskListScreen extends React.PureComponent<IHomeworkTaskListScreenProps, IHomeworkTaskListScreenState> {
@@ -184,7 +178,7 @@ class HomeworkTaskListScreen extends React.PureComponent<IHomeworkTaskListScreen
 
   canCreateEntry() {
     const { diaryInformation, session } = this.props;
-    const isTeacher = session?.user.type === AccountType.Teacher;
+    const isTeacher = session.user.type === AccountType.Teacher;
     const hasCreationRight =
       session &&
       (hasPermissionManager(diaryInformation!, modifyHomeworkEntryResourceRight, session) ||
@@ -195,8 +189,8 @@ class HomeworkTaskListScreen extends React.PureComponent<IHomeworkTaskListScreen
 
   addEntry = () => {
     const { navigation } = this.props;
-    navigation.navigate(homeworkRouteNames.homeworkCreate, {
-      diaryId: this.props.diaryId!,
+    navigation.navigate('homework/create', {
+      diaryId: this.props.diaryId,
       navActionOnSuccess: StackActions.pop(),
     });
   };
@@ -220,23 +214,36 @@ class HomeworkTaskListScreen extends React.PureComponent<IHomeworkTaskListScreen
   updateNavBarTitle() {
     const { diaryInformation, navigation } = this.props;
     navigation.setOptions({
-      // React Navigation 6 uses this syntax to setup nav options
-
-      headerRight: () => (this.canCreateEntry() ? <NavBarAction icon="ui-plus" onPress={this.addEntry} /> : undefined),
-
+      // The title is the one of the diary, read from the store: it replaces the empty title of the options of the screen
+      headerTitle: undefined,
       title: diaryInformation?.title,
+      ...headerRightActions(
+        ...(this.canCreateEntry()
+          ? [
+              headerAction({
+                icon: 'ui-plus',
+                label: I18n.get('homework-tasklist-createactivity'),
+                onPress: this.addEntry,
+                testID: 'homework-tasklist-create',
+              }),
+            ]
+          : []),
+      ),
     });
   }
 
   componentDidMount() {
+    const { diaryId, onRefresh } = this.props;
+    // The template fetches the tasks of its diary, with its information (title, rights): they are there whatever the screen
+    // comes from (explorer, home, notification)
+    onRefresh?.(diaryId);
     this.updateNavBarTitle();
   }
 
   componentDidUpdate(prevProps: any) {
-    const { diaryId, isFetching, isFocused, route, tasksByDay } = this.props;
+    const { createdEntryId, diaryId, isFetching, isFocused, onRefresh, tasksByDay } = this.props;
     const { pastDateLimit } = this.state;
-    const createdEntryId = route.params?.createdEntryId;
-    const prevCreatedEntryId = prevProps.route.params?.createdEntryId;
+    const prevCreatedEntryId = prevProps.createdEntryId;
 
     if (prevProps.isFetching !== isFetching) {
       this.setState({ fetching: isFetching });
@@ -269,6 +276,7 @@ class HomeworkTaskListScreen extends React.PureComponent<IHomeworkTaskListScreen
 
     if (prevProps.diaryId !== diaryId) {
       this.setState({ pastDateLimit: today() });
+      onRefresh?.(diaryId);
     }
 
     this.updateNavBarTitle();
@@ -356,8 +364,8 @@ class HomeworkTaskListScreen extends React.PureComponent<IHomeworkTaskListScreen
   private renderItem({ index, item, section }) {
     const { diaryId, navigation, session } = this.props;
     const isLastItem = index === section?.data?.length - 1;
-    const displayEntry = () => navigation!.navigate(homeworkRouteNames.homeworkTaskDetails, { diaryId, task: item });
-    const homeworkWorkflowInformation = session && getHomeworkWorkflowInformation(session);
+    const displayEntry = () => navigation.navigate('homework/task-details', { diaryId, task: item });
+    const homeworkWorkflowInformation = getHomeworkWorkflowInformation(session);
     const hasCheckHomeworkResourceRight = homeworkWorkflowInformation && homeworkWorkflowInformation.check;
 
     return (item as unknown as { type: string }).type !== 'day' ? (
@@ -427,7 +435,67 @@ class HomeworkTaskListScreen extends React.PureComponent<IHomeworkTaskListScreen
   }
 }
 
-export default function (props) {
+const mapStateToProps = (state: IGlobalState, { diaryId }: HomeworkTaskListTemplate.Props): IHomeworkTaskListScreenDataProps => {
+  // Extract data from state
+  const localState = getHomeworkState(state);
+  const currentDiaryTasks = localState.tasks[diaryId];
+  const diaryListData = localState.diaryList.data;
+  const diaryInformation = diaryListData[diaryId];
+  // Not fetched yet: the template fetches it when mounted
+  if (!currentDiaryTasks)
+    return {
+      didInvalidate: true,
+      isFetching: true,
+      lastUpdated: undefined,
+      tasksByDay: undefined,
+    };
+  const { didInvalidate, errmsg, error, isFetching, lastUpdated } = currentDiaryTasks;
+
+  // Flatten two-dimensional IOrderedArrayById
+  const tasksByDay = currentDiaryTasks.data.ids.map(dayId => ({
+    date: currentDiaryTasks.data.byId[dayId].date,
+    id: dayId,
+    tasks: currentDiaryTasks.data.byId[dayId].tasks.ids.map(taskId => currentDiaryTasks.data.byId[dayId].tasks.byId[taskId]),
+  }));
+
+  // Format props
+  return {
+    diaryInformation,
+    diaryListData,
+    didInvalidate,
+    errmsg,
+    error,
+    isFetching,
+    lastUpdated,
+    tasksByDay,
+  };
+};
+
+const mapDispatchToProps = (dispatch: ThunkDispatch<any, any, any>): IHomeworkTaskListScreenEventProps => ({
+  dispatch,
+  onRefresh: diaryId => {
+    dispatch(fetchHomeworkTasks(diaryId));
+  },
+});
+
+const HomeworkTaskListContainer = connect(mapStateToProps, mapDispatchToProps)(HomeworkTaskListScreen);
+
+/**
+ * The tasks of a diary, by day, with the button to add one. Shown by the home of `homework` (a single diary) and by `homework/task-list`.
+ * It sets the title of the screen that shows it (the title of the diary) and the button of its header.
+ */
+export function HomeworkTaskListTemplate(props: HomeworkTaskListTemplate.Props) {
+  // The route of the screen that shows the template
+  const route = useRoute<RouteProp<Record<string, HomeworkTaskListTemplate.NavParams | undefined>>>();
+  // The class reads the navigation from its props
+  const navigation = useNavigation<RootNavigation>();
   const isFocused = useIsFocused();
-  return <HomeworkTaskListScreen {...props} isFocused={isFocused} />;
+  return (
+    <HomeworkTaskListContainer
+      {...props}
+      createdEntryId={route.params?.createdEntryId}
+      isFocused={isFocused}
+      navigation={navigation}
+    />
+  );
 }

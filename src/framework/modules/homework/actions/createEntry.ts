@@ -5,7 +5,7 @@
 import { Temporal } from '@js-temporal/polyfill';
 import { ThunkDispatch } from 'redux-thunk';
 
-import homeworkConfig from '~/framework/modules/homework/module-config';
+import { homeworkActionType } from '~/framework/modules/homework/actions/namespace';
 import { uploadWorkspaceFiles } from '~/framework/modules/workspace/actions';
 import { IDistantFile, IMAGE_MAX_DIMENSION, LocalFile } from '~/framework/util/fileHandler';
 import { createUUID } from '~/framework/util/string';
@@ -15,7 +15,7 @@ import { assertSession } from '~/modules/auth/store/accounts';
 
 // ACTION LIST ------------------------------------------------------------------------------------
 
-export const actionTypes = asyncActionTypes(homeworkConfig.namespaceActionType('CREATE_ENTRY'));
+export const actionTypes = asyncActionTypes(homeworkActionType('CREATE_ENTRY'));
 
 export function homeworkCreateEntryInvalidated() {
   return { type: actionTypes.invalidated };

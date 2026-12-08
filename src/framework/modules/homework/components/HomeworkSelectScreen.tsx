@@ -1,16 +1,14 @@
 import * as React from 'react';
 
 import { StackActions } from '@react-navigation/native';
-import type { NativeStackNavigationOptions, NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ThunkDispatch } from 'redux-thunk';
 
+import { useNavigation } from '~/app/navigation-new';
 import { EmptyScreen } from '~/framework/components/empty-screens';
 import ResourcePicker from '~/framework/components/explorer/resource-picker';
-import { AuthLoggedAccount } from '~/framework/modules/auth/model';
-import { HomeworkNavigationParams, homeworkRouteNames } from '~/framework/modules/homework/navigation';
 import { IHomeworkDiary } from '~/framework/modules/homework/reducers/diaryList';
 import { getHomeworkWorkflowInformation } from '~/framework/modules/homework/rights';
-import { navBarOptions } from '~/framework/navigation/navBar';
+import type { AuthActiveAccount } from '~/modules/auth/model';
 import { useModuleAppDisplay } from '~/modules/myapps/hooks';
 import { I18n } from '~/util/i18n';
 
@@ -28,35 +26,24 @@ export interface HomeworkSelectScreenDataProps {
   }[];
   didInvalidate?: boolean;
   isFetching?: boolean;
-  session?: AuthLoggedAccount;
+  session?: AuthActiveAccount;
 }
 export interface HomeworkSelectScreenEventProps {
   onRefresh: () => Promise<void>;
-  onSelect: (diaryId: string) => void;
   dispatch: ThunkDispatch<any, any, any>;
 }
-export type HomeworkSelectScreenProps = HomeworkSelectScreenDataProps &
-  HomeworkSelectScreenEventProps &
-  NativeStackScreenProps<HomeworkNavigationParams, typeof homeworkRouteNames.homeworkSelect>;
-
-export const computeNavBar = ({
-  navigation,
-  route,
-}: NativeStackScreenProps<HomeworkNavigationParams, typeof homeworkRouteNames.homeworkSelect>): NativeStackNavigationOptions => ({
-  ...navBarOptions({
-    navigation,
-    route,
-    title: I18n.get('homework-select-title'),
-  }),
-});
+export type HomeworkSelectScreenProps = HomeworkSelectScreenDataProps & HomeworkSelectScreenEventProps;
 
 function HomeworkSelectScreenComponent(props: HomeworkSelectScreenProps) {
   const appTheme = useModuleAppDisplay('homework');
-  const { diaryList, navigation, onRefresh, onSelect, session } = props;
+  const navigation = useNavigation();
+  const { diaryList, onRefresh, session } = props;
 
   const onPressDiary = (diary: IHomeworkDiary) => {
-    onSelect(diary.id);
-    navigation.navigate(homeworkRouteNames.homeworkCreate, { diaryId: diary.id, navActionOnSuccess: StackActions.popToTop() });
+    // ToDo(homework-migration): `homework/create` is a modal of the root stack: `popToTop` there closes the modal but leaves this
+    // screen open (before, it went back to the root of the stack of the module). Only reached by the workflow of `timeline`, not
+    // registered: to take back with it
+    navigation.navigate('homework/create', { diaryId: diary.id, navActionOnSuccess: StackActions.popToTop() });
   };
 
   const renderEmptyDiaryList = () => {

@@ -2,12 +2,11 @@ import React from 'react';
 import { ActivityIndicator, Keyboard, Pressable, StyleSheet, View } from 'react-native';
 
 import { Temporal } from '@js-temporal/polyfill';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { StackActionType, StaticScreenProps } from '@react-navigation/native';
 import { useDispatch } from 'react-redux';
 import { ThunkDispatch } from 'redux-thunk';
 
-import { headerAction, modalScreenOptions } from '~/app/navigation/util';
-import { useConfirmRemove } from '~/app/navigation-new';
+import { defineModal, headerAction, headerCustom, headerRightActions, useConfirmRemove, useNavigation } from '~/app/navigation-new';
 import theme from '~/app/theme';
 import { UI_SIZES } from '~/framework/components/constants';
 import InputContainer from '~/framework/components/inputs/container';
@@ -17,37 +16,31 @@ import TextInput from '~/framework/components/inputs/text';
 import DayPicker from '~/framework/components/pickers/day';
 import Separator from '~/framework/components/separator';
 import Toast from '~/framework/components/toast';
-import { withSession } from '~/framework/modules/auth/util';
 import { createHomeworkDiaryEntry } from '~/framework/modules/homework/actions/createEntry';
-import { HomeworkNavigationParams, homeworkRouteNames } from '~/framework/modules/homework/navigation';
-import { IModalsNavigationParams, ModalsRouteNames } from '~/framework/navigation/modals';
-import { StackNavigationAction } from '~/framework/navigation/types';
+import { withSession } from '~/modules/auth/hoc';
 import { I18n } from '~/util/i18n';
 
 import { fetchHomeworkTasks } from '../actions/tasks';
 
-export interface HomeworkCreateScreenNavigationParams {
+type HomeworkCreateScreenNavParams = {
   diaryId: string;
-  navActionOnSuccess: StackNavigationAction;
-}
-
-export type HomeworkCreateScreenProps = NativeStackScreenProps<HomeworkNavigationParams, typeof homeworkRouteNames.homeworkCreate>;
-
-export const HomeworkCreateScreenOptions = modalScreenOptions('fullScreenModal', () => ({
-  title: I18n.get('homework-create-title'),
-}));
+  /** Dispatched by the modal (root stack) once the task is created */
+  navActionOnSuccess: StackActionType;
+};
 
 const uploadParams = {
   parent: 'protected',
 };
 
-export const HomeworkCreateScreen = withSession(function ({
-  navigation,
-  route,
+const sendingIndicator = () =>
+  headerCustom(<ActivityIndicator size={UI_SIZES.elements.navbarIconSize} color={theme.palette.grey.black} />);
+
+const HomeworkCreateScreen = withSession<StaticScreenProps<HomeworkCreateScreenNavParams>>(function ({
   route: {
     params: { diaryId, navActionOnSuccess },
   },
-}: HomeworkCreateScreenProps) {
+}) {
+  const navigation = useNavigation();
   const dispatch = useDispatch<ThunkDispatch<any, any, any>>();
   const today = Temporal.Now.plainDateISO();
   const defaultSelectedDate = today.dayOfWeek === today.daysInWeek ? today.add(new Temporal.Duration(0, 0, 0, 1)) : today;
@@ -116,33 +109,26 @@ export const HomeworkCreateScreen = withSession(function ({
     }
   }, [content, date, diaryId, dispatch, navActionOnSuccess, navigation, title]);
 
-  React.useEffect(() => {
-    navigation.setOptions({
-      headerRight: p =>
-        saving ? (
-          <ActivityIndicator size="small" color={theme.ui.text.inverse} />
-        ) : (
-          headerAction(
-            {
+  React.useLayoutEffect(() => {
+    navigation.setOptions(
+      headerRightActions(
+        saving
+          ? sendingIndicator()
+          : headerAction({
               disabled: content.trim().length === 0 || title.trim().length === 0,
               icon: 'ui-send',
+              label: I18n.get('homework-create-addhomework'),
               onPress: handleSave,
               testID: 'homework-create-save',
-            },
-            p,
-          ).element
-        ),
-    });
+            }),
+      ),
+    );
   }, [content, handleSave, navigation, saving, title]);
 
   return (
     <RichEditorForm
       editorRef={editorRef}
       style={styles.page}
-      route={route as unknown as NativeStackScreenProps<IModalsNavigationParams, ModalsRouteNames.RichTextEditor>['route']}
-      navigation={
-        navigation as unknown as NativeStackScreenProps<IModalsNavigationParams, ModalsRouteNames.RichTextEditor>['navigation']
-      }
       topForm={topForm}
       initialContentHtml=""
       onChangeText={setContent}
@@ -151,6 +137,12 @@ export const HomeworkCreateScreen = withSession(function ({
       uploadParams={uploadParams}
     />
   );
+});
+HomeworkCreateScreen.displayName = 'HomeworkCreateScreen';
+
+export default defineModal({
+  options: () => ({ presentation: 'fullScreenModal', title: I18n.get('homework-create-title') }),
+  screen: HomeworkCreateScreen,
 });
 
 const styles = StyleSheet.create({

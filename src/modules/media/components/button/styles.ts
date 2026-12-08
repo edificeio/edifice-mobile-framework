@@ -19,6 +19,17 @@ export default StyleSheet.create({
     position: 'relative',
     width: sizeIconAudio,
   },
+  mediaIcon: {
+    alignItems: 'center',
+    backgroundColor: theme.palette.primary.regular,
+    borderRadius: UI_SIZES.radius.huge,
+    display: 'flex',
+    height: getScaleHeight(40),
+    justifyContent: 'center',
+    opacity: 1,
+    position: 'absolute',
+    width: getScaleHeight(40),
+  },
   player: {
     maxHeight: '100%',
     width: '100%',

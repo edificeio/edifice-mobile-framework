@@ -12,6 +12,7 @@ export default [
   import('~/framework/modules/comments'),
   import('~/modules/editor'),
   import('~/framework/modules/explorer'),
+  import('~/framework/modules/homework'),
   import('~/modules/media'),
   import('~/modules/myapps'),
   import('~/modules/notifications'),

@@ -1,60 +1,42 @@
 import * as React from 'react';
 
-import { useIsFocused } from '@react-navigation/native';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useDispatch } from 'react-redux';
-import { Action } from 'redux';
-import { ThunkDispatch } from 'redux-thunk';
+import type { StaticScreenProps } from '@react-navigation/native';
 
-import { I18n } from '~/util/i18n';
-import { IGlobalState } from '~/app/store';
+import { defineScreen, useIsFocused, useNavigation } from '~/app/navigation-new';
 import { EmptyScreen } from '~/framework/components/empty-screens';
-import { sessionScreen } from '~/framework/components/screen';
-import ResourceExplorer, { ResourceExplorerTemplate } from '~/framework/modules/explorer/templates/resource-explorer';
-import { createResourceExplorerNavBar } from '~/framework/modules/explorer/templates/resource-explorer/screen';
-import homeworkDiarySelected from '~/framework/modules/homework/actions/selectedDiary';
-import moduleConfig from '~/framework/modules/homework/module-config';
-import { HomeworkNavigationParams, homeworkRouteNames } from '~/framework/modules/homework/navigation';
-import { selectors } from '~/framework/modules/homework/reducers';
+import ResourceExplorer, {
+  explorerScreenHeader,
+  ResourceExplorerTemplate,
+} from '~/framework/modules/explorer/templates/resource-explorer';
 import { getHomeworkWorkflowInformation } from '~/framework/modules/homework/rights';
+import { withSession } from '~/modules/auth/hoc';
+import type { AuthActiveAccount } from '~/modules/auth/model';
+import { I18n } from '~/util/i18n';
 
-// # Props
-
-export namespace HomeworkExplorerScreen {
-  export interface NavParams extends ResourceExplorerTemplate.NavParams {}
-  export type NavigationProps = NativeStackScreenProps<HomeworkNavigationParams, 'homeworkExplorer'>;
-  export interface AllProps
-    extends Omit<ResourceExplorerTemplate.ScreenProps, keyof ResourceExplorerTemplate.NavigationProps>, NavigationProps {}
-}
-
-// # NavBar
-
-export const computeNavBar = createResourceExplorerNavBar('homework-explorer-homeworks', selectors.explorer);
-
-const homeworkExplorerContext = {
+export const homeworkExplorerContext = {
   application: 'homeworks',
   resource_type: 'homeworks',
 };
 
-// # Screen
+export interface HomeworkExplorerProps {
+  session: AuthActiveAccount;
+  /** Given by the home of `homework`, which shows the explorer: a folder opens in `homework/explorer`, not in the home again */
+  onOpenFolder?: ResourceExplorerTemplate.Props['onOpenFolder'];
+}
 
-export default sessionScreen<HomeworkExplorerScreen.AllProps>(({ navigation, route, session, ...props }) => {
-  const dispatch = useDispatch<ThunkDispatch<IGlobalState, undefined, Action>>();
-
-  // This is some hack used becasue this screen can be included within another (HomeworkInitialScreen).
-  // In this case, the navbar of explorer screen is not used, so we must use setOptions to make sure title is correct.
-  React.useEffect(() => {
-    navigation.setOptions(computeNavBar({ navigation, route }));
-  }, [navigation, route]);
+/**
+ * The explorer of the diaries. Shown by `homework/explorer` and by the home of `homework` (several diaries).
+ */
+export function HomeworkExplorer({ onOpenFolder, session }: HomeworkExplorerProps) {
+  const navigation = useNavigation();
 
   const isFocused = useIsFocused();
   const onOpenResource = React.useCallback<NonNullable<ResourceExplorerTemplate.Props['onOpenResource']>>(
     r => {
       if (!isFocused) return;
-      dispatch(homeworkDiarySelected(r.resourceId));
-      navigation.navigate(homeworkRouteNames.homeworkTaskList, {});
+      navigation.navigate('homework/task-list', { diaryId: r.resourceId });
     },
-    [dispatch, isFocused, navigation],
+    [isFocused, navigation],
   );
 
   const emptyComponent = React.useMemo(() => {
@@ -76,14 +58,24 @@ export default sessionScreen<HomeworkExplorerScreen.AllProps>(({ navigation, rou
 
   return (
     <ResourceExplorer
-      {...props}
-      navigation={navigation as ResourceExplorerTemplate.NavigationProps['navigation']}
-      route={{ ...route, name: homeworkRouteNames.homeworkExplorer }}
-      moduleConfig={moduleConfig}
+      onOpenFolder={onOpenFolder}
       onOpenResource={onOpenResource}
-      selectors={selectors.explorer}
       emptyComponent={emptyComponent}
       context={homeworkExplorerContext}
     />
   );
+}
+
+// # Screen
+
+const HomeworkExplorerScreen = withSession<StaticScreenProps<ResourceExplorerTemplate.NavParams | undefined>>(function ({
+  session,
+}) {
+  return <HomeworkExplorer session={session} />;
+});
+HomeworkExplorerScreen.displayName = 'HomeworkExplorerScreen';
+
+export default defineScreen({
+  options: explorerScreenHeader(homeworkExplorerContext, 'homework-explorer-homeworks'),
+  screen: HomeworkExplorerScreen,
 });

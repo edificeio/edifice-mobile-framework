@@ -4,13 +4,13 @@
  */
 import moment from 'moment';
 
-import homeworkConfig from '~/framework/modules/homework/module-config';
+import { getHomeworkState, homeworkActionType } from '~/framework/modules/homework/actions/namespace';
 import { IHomeworkDay, IHomeworkTasks } from '~/framework/modules/homework/reducers/tasks';
 import { sessionFetch } from '~/framework/util/transport';
 import { asyncActionTypes, asyncFetchIfNeeded, asyncGetJson, IState } from '~/infra/redux/async';
 
 /** Retuns the local state (global state -> homework -> tasks). Give the global state as parameter. */
-const localState = globalState => homeworkConfig.getState(globalState).tasks;
+const localState = globalState => getHomeworkState(globalState).tasks;
 
 // ADAPTER ----------------------------------------------------------------------------------------
 
@@ -56,9 +56,9 @@ const homeworkTasksAdapter: (data: IHomeworkTasksBackend) => IHomeworkTasks = da
     diaryInfo: {},
     ids: [],
   };
-  if (!data.data) return { byId: {}, ids: [] };
+  // A diary without days still gives its information (title, owner, shares: the rights of the screens)
   // Now it's time to iterate over the days.
-  for (const itemday of dataDays) {
+  for (const itemday of dataDays ?? []) {
     if (itemday.entries.length === 0) continue; // If no tasks this day we skip it.
     const date = moment(itemday.date);
     // each homeworkDay must have an id based on the date.
@@ -131,7 +131,7 @@ const homeworkTasksData = (tasksData: IHomeworkTasks, taskStatuses: IHomeworkTas
 
 // ACTION LIST ------------------------------------------------------------------------------------
 
-export const actionTypes = asyncActionTypes(homeworkConfig.namespaceActionType('TASKS'));
+export const actionTypes = asyncActionTypes(homeworkActionType('TASKS'));
 
 export function homeworkTasksInvalidated(diaryId: string) {
   return { diaryId, type: actionTypes.invalidated };

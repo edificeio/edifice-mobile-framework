@@ -8,8 +8,7 @@ import type { AllModulesNames } from '~/app/module/types';
 import type { ThemeLevel } from '~/app/theme';
 
 const tabs: Readonly<Record<ThemeLevel, readonly AllModulesNames[]>> = {
-  // ToDo(homework-migration): replace 'cmodule' by 'homework', once `homework` is loaded (its name doesn't compile before)
-  '1D': ['amodule', 'bmodule', 'cmodule', 'myapps'],
+  '1D': ['amodule', 'bmodule', 'homework', 'myapps'],
   '2D': ['amodule', 'bmodule', 'cmodule', 'myapps'],
 };
 

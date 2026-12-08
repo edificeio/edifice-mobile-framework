@@ -1,25 +1,19 @@
 import * as React from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import LottieView from 'lottie-react-native';
 import { Moment } from 'moment';
 import { ThunkDispatch } from 'redux-thunk';
 
-import { I18n } from '~/util/i18n';
+import { headerMenu, headerRightActions, menuAction, StackNavigation } from '~/app/navigation-new';
 import theme from '~/app/theme';
 import SecondaryButton from '~/framework/components/buttons/secondary';
 import { getScaleHeight, UI_SIZES } from '~/framework/components/constants';
 import { RichEditorViewer } from '~/framework/components/inputs/rich-text';
-import { deleteAction } from '~/framework/components/menus/actions';
-import PopupMenu from '~/framework/components/menus/popup';
-import NavBarAction from '~/framework/components/navigation/navbar-action';
 import { Svg } from '~/framework/components/picture';
 import { HeadingSText, TextSizeStyle } from '~/framework/components/text';
 import Toast from '~/framework/components/toast';
-import { AuthActiveAccount } from '~/framework/modules/auth/model';
 import HomeworkDayCheckpoint from '~/framework/modules/homework/components/HomeworkDayCheckpoint';
-import { HomeworkNavigationParams, homeworkRouteNames } from '~/framework/modules/homework/navigation';
 import { IHomeworkDiary } from '~/framework/modules/homework/reducers/diaryList';
 import {
   deleteHomeworkEntryResourceRight,
@@ -28,6 +22,8 @@ import {
 } from '~/framework/modules/homework/rights';
 import { getDayOfTheWeek } from '~/framework/util/date';
 import Feedback from '~/framework/util/feedback/feedback';
+import type { AuthActiveAccount } from '~/modules/auth/model';
+import { I18n } from '~/util/i18n';
 
 const dayImages = {
   friday: 'days-friday',
@@ -49,9 +45,25 @@ export interface HomeworkTaskDetailsScreenEventProps {
   dispatch: ThunkDispatch<any, any, any>;
 }
 
+export type HomeworkTaskDetailsScreenNavParams = {
+  task: {
+    date: Moment;
+    id: string;
+    title: string;
+    content: string;
+    taskId: string;
+    type: string;
+    finished: boolean;
+  };
+  diaryId: string;
+};
+
 export type IHomeworkTaskDetailsScreenProps = HomeworkTaskDetailsScreenDataProps &
-  HomeworkTaskDetailsScreenEventProps &
-  NativeStackScreenProps<HomeworkNavigationParams, typeof homeworkRouteNames.homeworkTaskDetails> & { session: AuthActiveAccount };
+  HomeworkTaskDetailsScreenEventProps & {
+    navigation: StackNavigation;
+    route: { params: HomeworkTaskDetailsScreenNavParams };
+    session: AuthActiveAccount;
+  };
 
 const styles = StyleSheet.create({
   banner: {
@@ -141,8 +153,11 @@ export class HomeworkTaskDetailsScreen extends React.PureComponent<IHomeworkTask
     const taskId = task.taskId;
     const date = task.date;
     const menuData = [
-      deleteAction({
-        action: () => {
+      menuAction({
+        destructive: true,
+        icon: { android: 'ic_delete_item', ios: { name: 'trash', type: 'sfSymbol' } },
+        label: I18n.get('common-delete'),
+        onPress: () => {
           Alert.alert(I18n.get('homework-taskdetails-deletion-title'), I18n.get('homework-taskdetails-deletion-text'), [
             {
               style: 'default',
@@ -157,17 +172,25 @@ export class HomeworkTaskDetailsScreen extends React.PureComponent<IHomeworkTask
             },
           ]);
         },
+        testID: 'homework-taskdetails-delete',
       }),
     ];
 
-    navigation.setOptions({
-      headerRight: () =>
-        hasDeletionRight ? (
-          <PopupMenu actions={menuData}>
-            <NavBarAction icon="ui-options" />
-          </PopupMenu>
-        ) : undefined,
-    });
+    navigation.setOptions(
+      headerRightActions(
+        ...(hasDeletionRight
+          ? [
+              headerMenu({
+                icon: { android: 'ui-options', ios: { name: 'ellipsis', type: 'sfSymbol' } },
+                items: menuData,
+                // ToDo(homework-migration): a translation of « options » for screen readers (none in the app yet)
+                label: I18n.get('common-edit'),
+                testID: 'homework-taskdetails-options',
+              }),
+            ]
+          : []),
+      ),
+    );
   }
 
   componentDidMount() {

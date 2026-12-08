@@ -2,14 +2,12 @@
  * Homework diary list actions
  * Build actions to be dispatched to the homework diary list reducer.
  */
-import { homeworkDiarySelected } from './selectedDiary';
-
-import homeworkConfig from '~/framework/modules/homework/module-config';
+import { getHomeworkState, homeworkActionType } from '~/framework/modules/homework/actions/namespace';
 import { IHomeworkDiaryList } from '~/framework/modules/homework/reducers/diaryList';
 import { asyncActionTypes, asyncFetchIfNeeded, asyncGetJson } from '~/infra/redux/async';
 
 /** Returns the local state (global state -> homework -> diaryList). Give the global state as parameter. */
-const localState = globalState => homeworkConfig.getState(globalState).diaryList;
+const localState = globalState => getHomeworkState(globalState).diaryList;
 
 // ADAPTER ----------------------------------------------------------------------------------------
 
@@ -59,7 +57,7 @@ const homeworkDiaryListAdapter: (data: IHomeworkDiaryListBackend) => IHomeworkDi
 
 // ACTION LIST ------------------------------------------------------------------------------------
 
-export const actionTypes = asyncActionTypes(homeworkConfig.namespaceActionType('DIARY_LIST'));
+export const actionTypes = asyncActionTypes(homeworkActionType('DIARY_LIST'));
 
 export function homeworkDiaryListInvalidated() {
   return { type: actionTypes.invalidated };
@@ -84,18 +82,12 @@ export function homeworkDiaryListFetchError(errmsg: string) {
  * Dispatches HOMEWORK_DIARY_LIST_REQUESTED, HOMEWORK_DIARY_LIST_RECEIVED, and HOMEWORK_DIARY_LIST_FETCH_ERROR if an error occurs.
  */
 export function fetchHomeworkDiaryList() {
-  return async (dispatch, getState) => {
+  return async dispatch => {
     dispatch(homeworkDiaryListRequested());
 
     try {
       const data = await asyncGetJson('/homeworks/list', homeworkDiaryListAdapter);
       dispatch(homeworkDiaryListReceived(data));
-
-      // This block accesses to another chunk of state and fire action outside his scope. (homework -> selectedDiary)
-      const dataIds = Object.keys(data);
-      if (dataIds.length === 1) {
-        dispatch(homeworkDiarySelected(dataIds[0]));
-      }
     } catch (errmsg) {
       dispatch(homeworkDiaryListFetchError(errmsg as string));
     }
