@@ -48,10 +48,16 @@ export const SearchBar = React.forwardRef<SearchBarHandle, SearchBarPropsWithFoc
   }, [effectiveFocused, props.query]);
 
   return (
-    <TouchableOpacity onPress={focusInput} activeOpacity={1} style={[styles.container, { borderColor }, props.containerStyle]}>
+    // Not an accessibility element: the field and the clear button inside must stay reachable by screen readers.
+    <TouchableOpacity
+      accessible={false}
+      onPress={focusInput}
+      activeOpacity={1}
+      style={[styles.container, { borderColor }, props.containerStyle]}>
       <Svg name="ui-search" width={20} height={20} fill={theme.ui.text.regular} style={styles.searchIcon} />
       <TextInput
         ref={inputRef}
+        accessibilityLabel={props.placeholder || I18n.get('common-search')}
         value={props.query}
         onChangeText={props.onChangeQuery}
         onSubmitEditing={props.onSearch}
