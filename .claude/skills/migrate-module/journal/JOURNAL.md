@@ -12,6 +12,14 @@ Entrées les plus récentes **en tête**. Une entrée par session, même courte.
 
 ---
 
+## 2026-12-08 — État des lieux de la migration (`feat/navigation`)
+
+- Fait : état des lieux à partir des fiches, du journal et du suivi recalculé (16 modules sur 45 passés, HEAD `5f4cd1b45`). STATUS mis à jour : en-tête, statuts « non commité » remplacés par les commits (`audience` `1a6fbb226`, `blog` + `comments` `6a7551f28`, `explorer` `99c334c12`, `wiki` `5fc630a51`, `workspace` `8ad0f4c60`, `splashads` `3e5a402dd`, `debug` `dcd1a5c06`, thème `3c9ff2e89`, `homework` `5f4cd1b45`) ; avancement des vagues (1 et 3 pas commencées, 2 et 4 faites) ; compteurs relevés à nouveau (façades `auth` 307 imports / 221 fichiers, `media-deprecated` 29, ancienne navigation 30, façades `audience` pour `news` et `communities` seulement) ; prochaines étapes réécrites. later.md : 3 lignes réglées retirées (types de `wiki` pris à `explorer`, `native-viewer` sur l'ancienne API `media`, contrat de route d'`explorer`). SUIVI régénéré.
+- Relevé : les préalables de `homework` cités avec `dd9922d3b` et `8c9376aea` sont sur la branche sous `77f508b8c` et `874575ebd` (rebase). `.claude/` est ignoré par git : `homework.md`, `workspace.md`, `splashads.md`, `theme.md`, `inventaire-dev-comm.md` ne sont pas commités, `debug.md` est perdue. `origin/dev/comm` (local) a 5 commits après `98236fb1f`.
+- Vérifié : documentation seulement, pas de code touché.
+- Fait ensuite : les 5 fiches non suivies sont commitées avec `git add -f`.
+- Prochaine étape : recettes dans l'app (priorité `homework`, `workspace`, `blog`, `wiki`), puis `scrapbook`.
+
 ## 2026-12-08 — `rich-text/native-viewer` sur les API migrées (`feat/navigation`)
 
 - Fait (non commité, demande du développeur) : le lecteur de contenu riche sans WebView (`src/framework/components/inputs/rich-text/native-viewer`, utilisé par `RichEditorViewer` et `comments`) était cassé par la migration : `openMedias(navigation, …)` n'existe plus dans la façade `~/framework/modules/media` (toucher une image, une pièce jointe ou un média plantait), `openUrl` ne renvoie plus de promesse, `selectors.session` ne prend plus d'argument. Passé à `useOpenMedia().openMedias`, `useSession()` (`~/modules/auth/store/accounts`), types et pont `Image` de `~/modules/media` ; `sessionImageSource` retiré de l'aperçu d'image (le pont `Image` signe, origine de la plateforme seulement) ; `NavigationRootParams` et `react-redux` retirés.

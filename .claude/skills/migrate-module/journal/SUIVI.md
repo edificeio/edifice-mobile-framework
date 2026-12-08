@@ -1,6 +1,6 @@
 # Suivi calculé de la migration
 
-> Généré par `yarn migration-status` le 2026-12-08, branche `feat/navigation`, commit `8c9376aea`. **Ne pas modifier à la main** : relancer la commande. Le contexte et les décisions sont dans [STATUS.md](STATUS.md) ; le sens des colonnes est en bas de page.
+> Généré par `yarn migration-status` le 2026-12-08, branche `feat/navigation`, commit `5f4cd1b45`. **Ne pas modifier à la main** : relancer la commande. Le contexte et les décisions sont dans [STATUS.md](STATUS.md) ; le sens des colonnes est en bas de page.
 
 ## En bref
 
@@ -21,7 +21,7 @@
 | `auth` | bascule incomplète | 171 | 10016 | 0 | 22 | 1 | 0 | — | — | 0 |
 | `debug` | basculé, sans test | 20 | 466 | 0 | 3 | 0 | 0 | — | — | 0 |
 | `editor` | basculé, sans test | 1 | 18 | 0 | 0 | 0 | 0 | — | — | 0 |
-| `media` | basculé, sans test | 71 | 4131 | 0 | 3 | 0 | 0 | — | — | 0 |
+| `media` | basculé, sans test | 76 | 4330 | 0 | 3 | 0 | 0 | — | — | 0 |
 | `myapps` | basculé, testable | 80 | 3576 | 0 | 6 | 0 | 0 | — | — | 6 |
 | `notifications` | basculé, sans test | 2 | 65 | 0 | 0 | 0 | 0 | — | — | 0 |
 | `splashads` | basculé, sans test | 11 | 351 | 0 | 1 | 0 | 0 | — | — | 0 |
