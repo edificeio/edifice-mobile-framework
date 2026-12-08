@@ -9,7 +9,7 @@ import { DayPickerProps } from './types';
 import { I18n } from '~/app/i18n';
 import theme from '~/app/theme';
 import IconButton from '~/framework/components/buttons/icon';
-import { deviceFontScale, genericHitSlop } from '~/framework/components/constants';
+import { deviceFontScale } from '~/framework/components/constants';
 import DayCell from '~/framework/components/pickers/day/day-cell';
 import { SmallText, TextSizeStyle } from '~/framework/components/text';
 import {
@@ -84,7 +84,6 @@ const DayPicker = ({ initialSelectedDate = defaultSelectedDate, maximumWeeks = 8
           disabled={isPastDisabled}
           action={onSetPreviousWeek}
           accessibilityLabel={I18n.get('date-week-previous-a11y')}
-          hitSlop={genericHitSlop}
         />
         <SmallText style={styles.week}>{displayWeekRange(startDate)}</SmallText>
         <IconButton
@@ -93,7 +92,6 @@ const DayPicker = ({ initialSelectedDate = defaultSelectedDate, maximumWeeks = 8
           disabled={isFutureDisabled}
           action={onSetNextWeek}
           accessibilityLabel={I18n.get('date-week-next-a11y')}
-          hitSlop={genericHitSlop}
         />
       </View>
       <View style={styles.daysContainer}>
