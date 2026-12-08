@@ -1,7 +1,7 @@
 {
   "accountlistitem-removealert-description": "Sind Sie sicher, dass Sie diese Kennung löschen möchten?",
   "accountlistitem-removealert-title": "Löschen bestätigen",
-  "attachment-attachment": "Attachment",
+  "attachment-attachment": "Anhang",
   "attachment-attachments": "Anhänge",
   "attachment-download-error": "Fehler beim Öffnen der Datei",
   "attachment-download-invalidurl": "(ungültiger Link)",
@@ -1535,7 +1535,7 @@
   "salvum-moduleconfig-tabname": "Salvum",
   "schoolbook-cardtopcontentcategory-categories-canteen": "Kantine",
   "schoolbook-cardtopcontentcategory-categories-event": "Ereignisse",
-  "schoolbook-cardtopcontentcategory-categories-last-minute": "Last minute",
+  "schoolbook-cardtopcontentcategory-categories-last-minute": "Letzter Besuch",
   "schoolbook-cardtopcontentcategory-categories-leisure": "Freizeit",
   "schoolbook-cardtopcontentcategory-categories-outing": "Ausflüge",
   "schoolbook-cardtopcontentcategory-categories-various": "Verschiedenes",
