@@ -17,6 +17,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Action } from 'redux';
 import { ThunkDispatch } from 'redux-thunk';
 
+import { I18n } from '~/app/i18n';
 import { IGlobalState } from '~/app/store';
 import theme from '~/app/theme';
 import IconButton from '~/framework/components/buttons/icon';
@@ -159,6 +160,7 @@ export default function WebviewResourceViewer({ fetchResource, navigation, sourc
     () => (
       <IconButton
         action={navigation.goBack}
+        accessibilityLabel={I18n.get('common-close')}
         icon="ui-close"
         color={theme.palette.grey.black}
         size={UI_SIZES.elements.icon.default}
@@ -177,6 +179,11 @@ export default function WebviewResourceViewer({ fetchResource, navigation, sourc
           style={styles.button}
           icon={orientation === OrientationType.PORTRAIT ? 'ui-fullScreen' : 'ui-closeFullScreen'}
           action={toggleOrientation}
+          accessibilityLabel={I18n.get(
+            orientation === OrientationType.PORTRAIT
+              ? 'webresourceviewer-fullscreen-a11y'
+              : 'webresourceviewer-exitfullscreen-a11y',
+          )}
           color={theme.palette.grey.black}
           size={UI_SIZES.elements.icon.small}
         />
