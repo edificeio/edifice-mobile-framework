@@ -116,7 +116,7 @@ export default new CoreModule({
   entries: {
     // facultatif, chaque clé aussi ; chaque entrée a une `route` obligatoire : un écran du module sans params obligatoires (`EntryRoute`)
     myApps: { route: 'media/…' }, // « Mes applis » et `useOpenModule` (sans elle, le module ne s'ouvre pas depuis ailleurs)
-    tab: { route: 'media/…', iconActive, iconInactive, order, testId, labelI18n }, // onglet de la tab bar
+    tab: { route: 'media/…', iconActive, iconInactive, testId, labelI18n }, // onglet de la tab bar ; affiché s'il est dans la liste du niveau du thème (`src/app/config/tabs.ts`), dans son ordre
     //   libellé : `labelI18n` (clé i18n) s'il est donné, sinon l'`appName` de l'app du module (`myapps`), sinon `name` (`getTabLabel`)
     userMenu: [{ route: 'media/…', labelI18n, icon, testID, section: 'configuration', order }], // liens dans l'accueil de `user`
   },
@@ -211,7 +211,7 @@ navigation-new/
 │   ├── navigation.ts      `useNavigation` (avec `navigateAsync`), `useIsFocused`…
 │   ├── promise.ts         `navigateAsync` / `useScreenPromise`
 │   ├── confirm-remove.tsx `useConfirmRemove`, `useConfirmDisptach`, `useConfirmChangeTab`
-│   ├── open-module.ts     `useOpenModule` / `useCanOpenModule`
+│   ├── open-module.ts     `useOpenModule`
 │   └── telemetry.ts       `useScreenTelemetry`
 └── header/                Items du header : `headerLeftActions` / `headerRightActions`, helpers `headerAction`, `headerMenu`… (`index.tsx`)
 ```
@@ -238,7 +238,7 @@ Règles :
 - Écran (modale ou non) qui rend un résultat : `const result = await navigation.navigateAsync('module/screen', params)` (pas de callback dans les params, ils doivent rester sérialisables). L'écran déclare ses params `StaticScreenProps<ScreenPromiseParams<Params, Result>>` : `result` est typé `Result | undefined`, et seuls ces écrans sont acceptés. Dans l'écran : `const { resolve, reject } = useScreenPromise(route)` ; l'un comme l'autre quitte l'écran (`goBack`). La promesse est réglée au démontage de l'écran, avec la dernière issue donnée, ou `undefined` si l'utilisateur l'a quitté lui-même. Un écran d'onglet reste monté quand l'utilisateur change d'onglet : la promesse attend jusque-là.
 - Écran qui a besoin de fonctions de l'écran qui l'ouvre (un envoi de fichier…) : il les déclare en troisième paramètre, `ScreenPromiseParams<Params, Result, Handlers>`, et les lit par `useScreenPromise(route).handlers`. L'appelant les donne à part : `navigateAsync('module/screen', params, handlers)`, argument obligatoire dès qu'un handler l'est, et un handler de mauvaise signature ne compile pas. Elles sont gardées hors des params, avec la promesse. Un tel écran ne s'ouvre que par `navigateAsync` : un simple `navigate` ne compile pas (`screenPromiseId` obligatoire). Modèle : `src/modules/media/screens/file-import/` (ajouté le 2026-12-07).
 - Un onglet ne change pas tout seul quand on navigue vers un autre module : cibler l'onglet avec `getTabScreenName` (action JUMP_TO).
-- Ouvrir un module : `const openModule = useOpenModule(); openModule('blog')`, pour un module qui a `entries.myApps` (onglet du module s'il en a un, sinon la route de `entries.myApps` dans l'onglet courant ; `false` si le module n'est pas disponible). `useCanOpenModule()` fait le même test sans naviguer. Seulement depuis un écran des onglets, pas depuis une modale.
+- Ouvrir un module : `const openModule = useOpenModule(); openModule('blog')`, pour un module qui a `entries.myApps` et que l'utilisateur peut utiliser (onglet du module s'il est dans la liste du niveau du thème, `src/app/config/tabs.ts`, sinon la route de `entries.myApps` dans l'onglet courant). Il accepte tout nom (venu des données aussi) et renvoie `false`, sans naviguer, si le module ne peut pas être ouvert : l'appelant fait alors autre chose (`useOpenApp` de `myapps` ouvre l'adresse de l'app). Seulement depuis un écran des onglets, pas depuis une modale.
 - Items du header : `...headerRightActions(item, …)` (ou `headerLeftActions`) dans les `options`, avec des items construits par `headerAction()`, `headerMenu()` (entrées `menuAction()` / `menuSubmenu()`), `headerSpacing()`, `headerCustom()`. Ce sont les items de react-navigation (`unstable_headerRightItems`), réduits aux champs que les deux plateformes respectent (ceux d'iOS seul dans `ios`), avec un `testID` **obligatoire** sur chaque action. Ordre : chaque côté part du bord de l'écran (`headerRightActions` liste ses items **de droite à gauche**). Icône : une icône de l'app (SVG, rendue en React) ou une paire `{ ios: SF Symbol ou image, android: SVG }` (item natif sur iOS). Android : rendu en React (`headerLeft` / `headerRight`), menus par `@react-native-menu/menu`. Une action qui lit des hooks : `headerCustom(props => <Composant {...props} />)` avec un `HeaderActionButton`. Détail : `src/app/navigation-new/header/index.tsx`. Remplace `headerAction` de l'ancien `~/app/navigation/util`.
 - Le registre des écrans de tous les modules est dans `src/app/module/`.
 

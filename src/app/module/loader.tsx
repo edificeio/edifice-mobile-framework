@@ -5,6 +5,8 @@
 import React from 'react';
 
 import moduleImports from '~/app/config/modules';
+import tabsByLevel from '~/app/config/tabs';
+import theme from '~/app/theme';
 import { registerModuleFileManager } from '~/framework/util/fileHandler/services/fileManagerRegistry';
 
 import { AllModulesArray, AllModulesNames, AllModulesRecord, AnyModule, AnyTabModule, Module } from '.';
@@ -15,10 +17,14 @@ import { AllModulesArray, AllModulesNames, AllModulesRecord, AnyModule, AnyTabMo
  */
 export let AllModules: AllModulesArray = [] as unknown as AllModulesArray;
 
-/** The loaded modules (context of `ModuleLoader`): in an array (in the order of `~/app/config/modules`), and by name (O(1)). */
+/**
+ * The loaded modules (context of `ModuleLoader`): in an array (in the order of `~/app/config/modules`), by name (O(1)), and the ones
+ * of the tab bar (see `getTabModules`).
+ */
 interface LoadedModules {
   modules: Readonly<AllModulesArray>;
   record: Readonly<AllModulesRecord>;
+  tabModules: readonly AnyTabModule[];
 }
 
 const ModuleContext = React.createContext<LoadedModules | undefined>(undefined);
@@ -34,7 +40,9 @@ const loadModules = Promise.all(moduleImports).then((imported): LoadedModules =>
     if (module.fileManager) registerModuleFileManager(module.name, module.fileManager);
   }
   const record = Object.freeze(Object.fromEntries(modules.map(module => [module.name, module]))) as AllModulesRecord;
-  return { modules: Object.freeze(modules), record };
+  // The level of the theme is fixed while the app runs (changing the theme restarts it): the tabs are resolved once
+  const tabModules = Object.freeze(getTabModules(record, tabsByLevel[theme.level]));
+  return { modules: Object.freeze(modules), record, tabModules };
 });
 export const ModuleLoader = React.memo(function ({ children }: React.PropsWithChildren) {
   // Load all modules
@@ -66,6 +74,20 @@ export const getModuleByName = (record: Readonly<AllModulesRecord>, name: string
   Object.hasOwn(record, name) ? record[name as AllModulesNames] : undefined;
 
 /**
+ * The modules of the tab bar, in the order of the list (`~/app/config/tabs`, for the level of the theme). A name of the list whose
+ * module is not loaded or has no `entries.tab` is skipped, with a warning: its tab is not shown.
+ */
+const getTabModules = (record: Readonly<AllModulesRecord>, names: readonly string[]): AnyTabModule[] =>
+  names.flatMap(name => {
+    const module = getModuleByName(record, name);
+    if (module?.entries.tab === undefined) {
+      console.warn(`[Modules] The tab "${name}" is not shown: its module is not loaded or has no \`entries.tab\`.`);
+      return [];
+    }
+    return [module as unknown as AnyTabModule];
+  });
+
+/**
  * A module by its name, in O(1).
  * - With the name of a module of the app (typed): that module.
  * - With any other name (from data): the module, if one is loaded under that name.
@@ -87,10 +109,7 @@ export const useModulesOfType = <T extends typeof Module>(type: T): InstanceType
 };
 
 /**
- * Retrieves all modules that are displayed in the tab bar.
- * @returns
+ * The modules shown in the tab bar, in their order: the ones of the list of the level of the theme (`~/app/config/tabs`) that have an
+ * `entries.tab`. Whether the session can use them is checked apart (`isModuleAvailableForUser`).
  */
-export const useTabModules = (): AnyTabModule[] => {
-  const modules = useModules();
-  return React.useMemo(() => modules.filter(module => module.entries.tab !== undefined) as unknown as AnyTabModule[], [modules]);
-};
+export const useTabModules = (): readonly AnyTabModule[] => useLoadedModules().tabModules;

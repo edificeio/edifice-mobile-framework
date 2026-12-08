@@ -101,7 +101,9 @@ export interface ConfigForMyAppsEntry<Route extends PropertyKey> {
   route: Route;
 }
 
-/** Entry of a module in the tab bar. */
+/**
+ * Entry of a module in the tab bar: how its tab looks. Whether it is shown, and where, is chosen by the app (`~/app/config/tabs`).
+ */
 export interface ConfigForTabEntry<Route extends PropertyKey> {
   // Route of the home of the tab: one of the screens of the module, that needs no params.
   route: Route;
@@ -111,9 +113,6 @@ export interface ConfigForTabEntry<Route extends PropertyKey> {
 
   // Visible icon when the tab is active
   iconActive: SvgIconName;
-
-  // Value to tell in which order the tabs must be displayed
-  order?: number;
 
   // TestID of the tab bar button
   testId: string;
@@ -397,11 +396,6 @@ export type AnyTabModule = AnyModule extends infer M
 export type AllModulesRecord = {
   [name in AllModulesNames]: Extract<AnyModule, { name: name }>;
 };
-
-// Names of the modules that have an entry in « Mes applis » (`entries.myApps`): the ones `useOpenModule` can open.
-export type AllModulesWithMyAppsEntryNames = {
-  [Name in AllModulesNames]: ModuleEntries<AllModulesRecord[Name]> extends { myApps: object } ? Name : never;
-}[AllModulesNames];
 
 // Names of the modules that provide a redux configuration (a module without it has `undefined` as state).
 export type AllModulesWithReduxNames = {

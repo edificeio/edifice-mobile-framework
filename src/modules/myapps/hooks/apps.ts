@@ -7,7 +7,7 @@ import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 import { AllModulesNames, useModule, useUserAvailableModules } from '~/app/module';
-import { useCanOpenModule, useOpenModule } from '~/app/navigation-new';
+import { useOpenModule } from '~/app/navigation-new';
 import { openUrl } from '~/framework/util/linking';
 import type { AuthActiveAccount } from '~/modules/auth/model';
 import { useSession } from '~/modules/auth/store/accounts';
@@ -59,23 +59,19 @@ export const useModuleAppName = (moduleName: AllModulesNames): string | undefine
 export const useModuleApp = (moduleName: AllModulesNames): EntApp | undefined => useEntApp(useModuleAppName(moduleName));
 
 /**
- * Opens an app: its module, if it can be opened (`useCanOpenModule`); else its address in the browser, signed in (`getAppUrl`).
- * Only from a screen of the tabs, as `useOpenModule`.
+ * Opens an app: its module, if it can be opened (`useOpenModule` gives `true`); else its address in the browser, signed in
+ * (`getAppUrl`). Only from a screen of the tabs, as `useOpenModule`.
  */
 export const useOpenApp = () => {
   const appModules = useAppModules();
-  const canOpenModule = useCanOpenModule();
   const openModule = useOpenModule();
   const session = useSession();
   return React.useCallback(
     (app: Pick<EntApp, 'address' | 'name'>) => {
       const moduleName = appModules.get(app.name);
-      if (moduleName !== undefined && canOpenModule(moduleName)) {
-        openModule(moduleName);
-        return;
-      }
+      if (moduleName !== undefined && openModule(moduleName)) return;
       if (session) openUrl(getAppUrl(app.address, session.platform.url));
     },
-    [appModules, canOpenModule, openModule, session],
+    [appModules, openModule, session],
   );
 };

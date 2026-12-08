@@ -23,7 +23,6 @@ export default new EntModule<
       tab: {
         iconActive: 'home-fill',
         iconInactive: 'home-outline',
-        order: 0,
         route: 'timeline',
         testId: 'tabbar-timeline',
       },

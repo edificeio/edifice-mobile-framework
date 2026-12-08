@@ -39,7 +39,6 @@ export default new EntModule({
     tab: {
       iconActive: 'ui-applications-fill',
       iconInactive: 'ui-applications',
-      order: 40,
       route: 'emodule/home',
       testId: 'tabbar-myapps',
     },

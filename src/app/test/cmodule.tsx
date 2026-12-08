@@ -39,7 +39,6 @@ export default new EntModule({
     tab: {
       iconActive: 'communities-fill',
       iconInactive: 'communities-outline',
-      order: 30,
       route: 'cmodule/home',
       testId: 'tabbar-communities',
     },

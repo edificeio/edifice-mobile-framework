@@ -1,5 +1,5 @@
 /**
- * How an app opens: by its module, if one of the app matches it and can be opened (`useCanOpenModule`); else its address, in the
+ * How an app opens: by its module, if one of the app matches it and can be opened (`useOpenModule`); else its address, in the
  * browser (see `getAppUrl`).
  */
 import type { AllModulesNames } from '~/app/module';

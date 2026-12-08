@@ -104,7 +104,8 @@ const createTabRoute = (screens: AllModulesStaticScreens, module: AnyTabModule) 
 };
 
 /**
- * Tab screens of all modules that have a tab, indexed by `getTabScreenName(module.name)`.
+ * Tab screens of the modules that can have a tab, indexed by `getTabScreenName(module.name)`. At runtime, only the ones of the list of
+ * the level of the theme are declared (`useTabModules`).
  */
 type AllModulesTabRoutes = {
   [Module in AnyTabModule as TabScreenName<Module['name']>]: ReturnType<typeof createTabRoute>;
@@ -117,7 +118,8 @@ type AllModulesTabRoutes = {
 export const useModuleTabRoutes = (): AllModulesTabRoutes => {
   const tabModules = useTabModules();
   const screens = useModuleScreens();
-  // All the tabs are declared: each one is shown only if the session can use its module (`if`), so the navigation stays static.
+  // The tabs of the list of the level of the theme are declared, in its order: each one is shown only if the session can use its
+  // module (`if`), so the navigation stays static.
   return React.useMemo(() => {
     return Object.assign(
       {},
