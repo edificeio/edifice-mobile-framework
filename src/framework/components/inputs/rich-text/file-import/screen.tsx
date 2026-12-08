@@ -315,7 +315,7 @@ export default function FileImportScreen(props: FileImportScreenProps.AllProps) 
     uploadFile(file, index);
   };
 
-  const fileStatusIcon = (index: number, status: UploadStatus) => {
+  const fileStatusIcon = (index: number, status: UploadStatus, filename: string) => {
     switch (status) {
       case UploadStatus.OK:
         return (
@@ -331,7 +331,7 @@ export default function FileImportScreen(props: FileImportScreenProps.AllProps) 
             icon="ui-restore"
             color={theme.palette.status.failure.regular}
             action={() => retryFile(index)}
-            accessibilityLabel={I18n.get('attachment-tryagain')}
+            accessibilityLabel={I18n.get('import-retryfile-a11y', { name: filename })}
           />
         );
       case UploadStatus.PENDING:
@@ -395,7 +395,7 @@ export default function FileImportScreen(props: FileImportScreenProps.AllProps) 
                 <SmallText numberOfLines={1}>{item.localFile.filename}</SmallText>
                 {item.status === UploadStatus.KO ? <CaptionBoldText>{item.error}</CaptionBoldText> : null}
               </View>
-              {fileStatusIcon(index, item.status)}
+              {fileStatusIcon(index, item.status, item.localFile.filename)}
               <IconButton
                 icon="ui-close"
                 style={{ marginLeft: UI_SIZES.spacing.small }}
