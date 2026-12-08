@@ -1,10 +1,28 @@
-import config from './module-config';
-import getRoot from './navigation/navigator';
-import setUpNotifHandlers from './notif-handler';
-import reducer from './reducer';
+import { EntModule } from '~/app/module';
 
-import { NavigableModule } from '~/framework/util/moduleTool';
+import { intents } from './intents';
+import schoolbookWordDetailsScreen from './screens/word-details';
+import schoolbookWordListScreen from './screens/word-list';
+import schoolbookWordRecipientsModal from './screens/word-recipients';
+import schoolbookWordReminderModal from './screens/word-reminder';
+import schoolbookWordReportScreen from './screens/word-report';
 
-module.exports = new NavigableModule({ config, getRoot, reducer });
-
-setUpNotifHandlers();
+export default new EntModule({
+  entries: {
+    myApps: { route: 'schoolbook' },
+  },
+  entTrackingName: 'SchoolBook',
+  intents,
+  matchEntcoreApp: 'Schoolbook',
+  modals: {
+    'schoolbook/word-recipients': schoolbookWordRecipientsModal,
+    'schoolbook/word-reminder': schoolbookWordReminderModal,
+  },
+  name: 'schoolbook',
+  scope: ['schoolbook'],
+  screens: {
+    'schoolbook': schoolbookWordListScreen,
+    'schoolbook/word-details': schoolbookWordDetailsScreen,
+    'schoolbook/word-report': schoolbookWordReportScreen,
+  },
+});

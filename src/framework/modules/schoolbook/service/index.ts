@@ -3,10 +3,10 @@
  */
 import moment from 'moment';
 
-import { AuthActiveAccount } from '~/framework/modules/auth/model';
-import { IStudentAndParentWordList, ITeacherWordList, IWordReport } from '~/framework/modules/schoolbook/reducer';
+import { IStudentAndParentWordList, ITeacherWordList, IWordReport } from '~/framework/modules/schoolbook/model';
 import { IResourceUriCaptureFunction } from '~/framework/util/notifications';
 import { sessionFetch } from '~/framework/util/transport';
+import { AuthActiveAccount } from '~/modules/auth/model';
 
 export type IEntcoreTeacherWordList = IEntcoreReportedWord[];
 

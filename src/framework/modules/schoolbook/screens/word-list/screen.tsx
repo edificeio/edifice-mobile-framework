@@ -4,38 +4,34 @@
 import React from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
-import type { NativeStackNavigationOptions, NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { StaticScreenProps } from '@react-navigation/native';
 import moment from 'moment';
 import { connect } from 'react-redux';
 
-import { I18n } from '~/util/i18n';
+import { defineScreen, headerMenu, headerRightActions, menuAction, useFocusEffect, useNavigation } from '~/app/navigation-new';
 import { IGlobalState } from '~/app/store';
 import theme from '~/app/theme';
 import { UI_SIZES } from '~/framework/components/constants';
 import { EmptyContentScreen, EmptyScreen } from '~/framework/components/empty-screens';
 import FlatList from '~/framework/components/list/flat-list';
 import { LoadingIndicator } from '~/framework/components/loading';
-import { linkAction } from '~/framework/components/menus/actions';
-import PopupMenu from '~/framework/components/menus/popup';
-import NavBarAction from '~/framework/components/navigation/navbar-action';
-import { PageView } from '~/framework/components/page';
-import UserList from '~/framework/components/UserList';
-import { AccountType, AuthLoggedAccount } from '~/framework/modules/auth/model';
-import { getSession } from '~/framework/modules/auth/redux/reducer';
-import { SchoolbookWordSummaryCard } from '~/framework/modules/schoolbook/components/SchoolbookWordSummaryCard';
-import { SchoolbookNavigationParams, schoolbookRouteNames } from '~/framework/modules/schoolbook/navigation';
+import UserList, { IUserListItem } from '~/framework/components/UserList';
+import { SchoolbookWordSummaryCard } from '~/framework/modules/schoolbook/components/word-summary-card';
 import {
   IChildrenWithUnacknowledgedWordsCount,
+  IChildWithUnacknowledgedWordsCount,
   IStudentAndParentWord,
   IStudentAndParentWordList,
   ITeacherWord,
   ITeacherWordList,
-} from '~/framework/modules/schoolbook/reducer';
-import { getSchoolbookWorkflowInformation } from '~/framework/modules/schoolbook/rights';
+} from '~/framework/modules/schoolbook/model';
+import { canCreateWord } from '~/framework/modules/schoolbook/model/business';
 import { schoolbookService } from '~/framework/modules/schoolbook/service';
-import { navBarOptions } from '~/framework/navigation/navBar';
 import { openUrl } from '~/framework/util/linking';
 import { AsyncPagedLoadingState } from '~/framework/util/redux/asyncPaged';
+import { withSession } from '~/modules/auth/hoc';
+import { AccountType, AuthActiveAccount } from '~/modules/auth/model';
+import { I18n } from '~/util/i18n';
 
 //FIXME: create/move to styles.ts
 const styles = {
@@ -46,35 +42,42 @@ const styles = {
 
 export interface ISchoolbookWordListScreenDataProps {
   initialLoadingState: AsyncPagedLoadingState;
-  session?: AuthLoggedAccount;
+  session: AuthActiveAccount;
 }
-export type ISchoolbookWordListScreenProps = ISchoolbookWordListScreenDataProps &
-  NativeStackScreenProps<SchoolbookNavigationParams, typeof schoolbookRouteNames.home>;
+export type ISchoolbookWordListScreenProps = ISchoolbookWordListScreenDataProps;
 
-// HEADER =====================================================================================
+// UTILS ==========================================================================================
 
-export const computeNavBar = ({
-  navigation,
-  route,
-}: NativeStackScreenProps<SchoolbookNavigationParams, typeof schoolbookRouteNames.home>): NativeStackNavigationOptions => ({
-  ...navBarOptions({
-    navigation,
-    route,
-    title: I18n.get('schoolbook-wordlist-appname'),
-  }),
-  headerRight: undefined,
-});
+const getChildIdWithNewestWord = (
+  childrenWithUnacknowledgedWordsCount: IChildrenWithUnacknowledgedWordsCount,
+  childrenWordLists: IStudentAndParentWordList[],
+) => {
+  const newestWordDates = childrenWordLists
+    ?.map((childWordList, index) => ({
+      index,
+      sendingDate: childWordList && childWordList[0]?.sendingDate,
+    }))
+    ?.filter(newestWordDate => newestWordDate.sendingDate);
+  const sortedNewestWordDates = newestWordDates?.sort((a, b) => moment(a.sendingDate).diff(b.sendingDate));
+  const newestWordDate = sortedNewestWordDates && sortedNewestWordDates[sortedNewestWordDates.length - 1];
+  const childWithNewestWord =
+    childrenWithUnacknowledgedWordsCount && newestWordDate && childrenWithUnacknowledgedWordsCount[newestWordDate.index];
+  const childIdWithNewestWord = childWithNewestWord?.id;
+  return childIdWithNewestWord;
+};
 
 // COMPONENT ======================================================================================
 
-const SchoolbookWordListScreen = (props: ISchoolbookWordListScreenProps) => {
+// Explicit return type: inferred, it would depend on the routes, typed from this screen (circular types)
+const SchoolbookWordListScreenContainer = (props: ISchoolbookWordListScreenProps): React.JSX.Element => {
+  const navigation = useNavigation();
   const session = props.session;
   const userId = session?.user?.id;
   const userType = session?.user?.type;
   const isTeacher = userType === AccountType.Teacher || userType === AccountType.Personnel;
   const isParent = userType === AccountType.Relative;
   // add isTeacher bc relative have right in session.rights.authorizedActions and we don't want to display context menu for them
-  const hasSchoolbookWordCreationRights = session && getSchoolbookWorkflowInformation(session).create && isTeacher;
+  const hasSchoolbookWordCreationRights = session && canCreateWord(session.rights.authorizedActions) && isTeacher;
 
   // EVENTS =====================================================================================
 
@@ -160,24 +163,6 @@ const SchoolbookWordListScreen = (props: ISchoolbookWordListScreenProps) => {
     [isParent, isTeacher, nextPageToFetch, pagingSize, schoolbookWords, selectedChildId, session, userId],
   );
 
-  const getChildIdWithNewestWord = (
-    childrenWithUnacknowledgedWordsCount: IChildrenWithUnacknowledgedWordsCount,
-    childrenWordLists: IStudentAndParentWordList[],
-  ) => {
-    const newestWordDates = childrenWordLists
-      ?.map((childWordList, index) => ({
-        index,
-        sendingDate: childWordList && childWordList[0]?.sendingDate,
-      }))
-      ?.filter(newestWordDate => newestWordDate.sendingDate);
-    const sortedNewestWordDates = newestWordDates?.sort((a, b) => moment(a.sendingDate).diff(b.sendingDate));
-    const newestWordDate = sortedNewestWordDates && sortedNewestWordDates[sortedNewestWordDates.length - 1];
-    const childWithNewestWord =
-      childrenWithUnacknowledgedWordsCount && newestWordDate && childrenWithUnacknowledgedWordsCount[newestWordDate.index];
-    const childIdWithNewestWord = childWithNewestWord?.id;
-    return childIdWithNewestWord;
-  };
-
   const fetchFromStart = React.useCallback(
     async (isFirstFetch?: boolean) => {
       if (isParent) {
@@ -221,11 +206,16 @@ const SchoolbookWordListScreen = (props: ISchoolbookWordListScreenProps) => {
     [fetchPage, isParent, session, userId],
   );
 
-  const openSchoolbookWord = (schoolbookWordId: string) =>
-    props.navigation.navigate(schoolbookRouteNames.details, {
-      schoolbookWordId,
-      studentId: selectedChildId,
-    });
+  // A body without `return`: the type of the callback must not depend on the routes, typed from this screen (circular types)
+  const openSchoolbookWord = React.useCallback(
+    (schoolbookWordId: string) => {
+      navigation.navigate('schoolbook/word-details', {
+        schoolbookWordId,
+        studentId: selectedChildId,
+      });
+    },
+    [navigation, selectedChildId],
+  );
 
   // LOADER =====================================================================================
 
@@ -236,55 +226,65 @@ const SchoolbookWordListScreen = (props: ISchoolbookWordListScreenProps) => {
   loadingRef.current = loadingState;
   // /!\ Need to use Ref of the state because of hooks Closure issue. @see https://stackoverflow.com/a/56554056/6111343
 
-  const reload = () => {
+  const reload = React.useCallback(() => {
     setLoadingState(AsyncPagedLoadingState.RETRY);
     fetchFromStart(true)
       .then(() => setLoadingState(AsyncPagedLoadingState.DONE))
       .catch(() => setLoadingState(AsyncPagedLoadingState.INIT_FAILED));
-  };
+  }, [fetchFromStart]);
 
-  const refresh = () => {
+  const refresh = React.useCallback(() => {
     setLoadingState(AsyncPagedLoadingState.REFRESH);
     fetchFromStart()
       .then(() => setLoadingState(AsyncPagedLoadingState.DONE))
       .catch(() => setLoadingState(AsyncPagedLoadingState.REFRESH_FAILED));
-  };
+  }, [fetchFromStart]);
 
-  const fetchNextPage = () => {
+  const fetchNextPage = React.useCallback(() => {
     setLoadingState(AsyncPagedLoadingState.FETCH_NEXT);
     fetchPage()
       .then(() => setLoadingState(AsyncPagedLoadingState.DONE))
       .catch(() => setLoadingState(AsyncPagedLoadingState.FETCH_NEXT_FAILED));
-  };
+  }, [fetchPage]);
 
-  React.useEffect(() => {
-    props.navigation.setOptions({
-      // React Navigation 6 uses this syntax to setup nav options
-
-      headerRight: () =>
-        hasSchoolbookWordCreationRights &&
-        (loadingState === AsyncPagedLoadingState.DONE || loadingState === AsyncPagedLoadingState.REFRESH) ? (
-          <PopupMenu
-            actions={[
-              linkAction({
-                action: () => {
-                  //TODO: get session.platform from redux
-                  if (!session?.platform) {
-                    return null;
-                  }
-                  const url = `${session?.platform!.url}/schoolbook#/list`;
-                  openUrl(url);
-                },
-                title: I18n.get('schoolbook-wordlist-wordcreate'),
+  // The menu « create a word » (on the web) is shown once the list is loaded, to the teachers who have the right
+  React.useLayoutEffect(() => {
+    const isMenuShown =
+      hasSchoolbookWordCreationRights &&
+      (loadingState === AsyncPagedLoadingState.DONE || loadingState === AsyncPagedLoadingState.REFRESH);
+    navigation.setOptions(
+      headerRightActions(
+        ...(isMenuShown
+          ? [
+              headerMenu({
+                icon: { android: 'ui-options', ios: { name: 'ellipsis', type: 'sfSymbol' } },
+                items: [
+                  menuAction({
+                    icon: { android: 'ic_open_in_browser', ios: { name: 'arrow.up.right', type: 'sfSymbol' } },
+                    label: I18n.get('schoolbook-wordlist-wordcreate'),
+                    onPress: () => {
+                      //TODO: get session.platform from redux
+                      if (!session?.platform) {
+                        return;
+                      }
+                      const url = `${session?.platform!.url}/schoolbook#/list`;
+                      openUrl(url);
+                    },
+                    testID: 'schoolbook-wordlist-create',
+                  }),
+                ],
+                // ToDo(schoolbook-migration): a translation of « options » for screen readers (none in the app yet)
+                label: I18n.get('common-edit'),
+                testID: 'schoolbook-wordlist-options',
               }),
-            ]}>
-            <NavBarAction icon="ui-options" />
-          </PopupMenu>
-        ) : undefined,
-    });
-  }, [hasSchoolbookWordCreationRights, loadingState, props.navigation, session?.platform]);
+            ]
+          : []),
+      ),
+    );
+  }, [hasSchoolbookWordCreationRights, loadingState, navigation, session?.platform]);
 
-  React.useEffect(() => {
+  // Loaded the first time the screen is focused, then refreshed silently each time it comes back
+  const fetchOnFocus = () => {
     const init = () => {
       setLoadingState(AsyncPagedLoadingState.INIT);
       fetchFromStart(true)
@@ -297,19 +297,21 @@ const SchoolbookWordListScreen = (props: ISchoolbookWordListScreenProps) => {
         .then(() => setLoadingState(AsyncPagedLoadingState.DONE))
         .catch(() => setLoadingState(AsyncPagedLoadingState.REFRESH_FAILED));
     };
-    const fetchOnNavigation = () => {
-      if (loadingRef.current === AsyncPagedLoadingState.PRISTINE) init();
-      else refreshSilent();
-    };
-    const unsubscribe = props.navigation.addListener('focus', () => {
-      fetchOnNavigation();
-    });
-    return unsubscribe;
-  }, [fetchFromStart, hasSchoolbookWordCreationRights, loadingState, props.navigation, session?.platform]);
+    if (loadingRef.current === AsyncPagedLoadingState.PRISTINE) init();
+    else refreshSilent();
+  };
+  // The effect must not run again while the screen stays focused: it reads the last `fetchOnFocus` through a ref
+  const fetchOnFocusRef = React.useRef(fetchOnFocus);
+  fetchOnFocusRef.current = fetchOnFocus;
+  useFocusEffect(
+    React.useCallback(() => {
+      fetchOnFocusRef.current();
+    }, []),
+  );
 
   // EMPTY SCREEN =================================================================================
 
-  const renderEmpty = () => {
+  const renderEmpty = React.useCallback(() => {
     return (
       <EmptyScreen
         svgImage="empty-schoolbook"
@@ -331,89 +333,122 @@ const SchoolbookWordListScreen = (props: ISchoolbookWordListScreenProps) => {
           : {})}
       />
     );
-  };
+  }, [hasSchoolbookWordCreationRights]);
 
   // ERROR ========================================================================================
 
-  const renderError = () => {
+  const renderError = React.useCallback(() => {
     return (
-      <ScrollView
-        refreshControl={<RefreshControl refreshing={loadingState === AsyncPagedLoadingState.RETRY} onRefresh={() => reload()} />}>
+      <ScrollView refreshControl={<RefreshControl refreshing={loadingState === AsyncPagedLoadingState.RETRY} onRefresh={reload} />}>
         <EmptyContentScreen />
       </ScrollView>
     );
-  };
+  }, [loadingState, reload]);
 
   // CHILDREN LIST ================================================================================
 
-  const renderChildrenList = () => {
+  const renderBadge = React.useCallback(
+    (user: IUserListItem & Partial<IChildWithUnacknowledgedWordsCount>) => ({
+      badgeColor: theme.ui.notificationBadge,
+      badgeContent: user.unacknowledgedWordsCount,
+    }),
+    [],
+  );
+
+  const renderChildrenList = React.useCallback(() => {
     return (
       <UserList
         data={children}
         style={{ padding: UI_SIZES.spacing.medium }}
-        renderBadge={user => ({ badgeColor: theme.ui.notificationBadge, badgeContent: user.unacknowledgedWordsCount })}
-        onSelect={id => setSelectedChildId(id)}
+        renderBadge={renderBadge}
+        onSelect={setSelectedChildId}
         selectedId={selectedChildId}
         horizontal
       />
     );
-  };
+  }, [children, renderBadge, selectedChildId]);
 
   // SCHOOLBOOK WORD LIST =========================================================================
 
-  const renderSchoolbookWordList = () => {
+  const keyExtractor = React.useCallback((item: IStudentAndParentWord | ITeacherWord) => item.id?.toString(), []);
+
+  const renderItem = React.useCallback(
+    ({ item }: { item: IStudentAndParentWord | ITeacherWord }) => (
+      <SchoolbookWordSummaryCard
+        action={() => openSchoolbookWord(item.id?.toString())}
+        userType={userType}
+        userId={userId}
+        {...item}
+      />
+    ),
+    [openSchoolbookWord, userId, userType],
+  );
+
+  const renderSchoolbookWordList = React.useCallback(() => {
     const listData = isParent ? schoolbookWords[selectedChildId] : schoolbookWords;
     const hasSeveralChildren = children?.length > 1;
     const isAllDataLoaded = isParent ? nextPageToFetch[selectedChildId] < 0 : nextPageToFetch < 0;
     return (
       <FlatList
         data={listData}
-        keyExtractor={item => item.id?.toString()}
-        renderItem={({ item }: { item: IStudentAndParentWord | ITeacherWord }) => (
-          <SchoolbookWordSummaryCard
-            action={() => openSchoolbookWord(item.id?.toString())}
-            userType={userType}
-            userId={userId}
-            {...item}
-          />
-        )}
+        keyExtractor={keyExtractor}
+        renderItem={renderItem}
         ListEmptyComponent={renderEmpty()}
         ListHeaderComponent={hasSeveralChildren ? renderChildrenList() : <View style={{ height: UI_SIZES.spacing.medium }} />}
         ListFooterComponent={loadingState === AsyncPagedLoadingState.FETCH_NEXT ? <LoadingIndicator withVerticalMargins /> : null}
-        refreshControl={<RefreshControl refreshing={loadingState === AsyncPagedLoadingState.REFRESH} onRefresh={() => refresh()} />}
+        refreshControl={<RefreshControl refreshing={loadingState === AsyncPagedLoadingState.REFRESH} onRefresh={refresh} />}
         contentContainerStyle={styles.schoolbookWordListContentContainer}
         onEndReached={() => (isAllDataLoaded ? null : fetchNextPage())}
         onEndReachedThreshold={0.5}
       />
     );
-  };
+  }, [
+    children?.length,
+    fetchNextPage,
+    isParent,
+    keyExtractor,
+    loadingState,
+    nextPageToFetch,
+    refresh,
+    renderChildrenList,
+    renderEmpty,
+    renderItem,
+    schoolbookWords,
+    selectedChildId,
+  ]);
 
   // RENDER =======================================================================================
 
-  const renderPage = () => {
-    switch (loadingState) {
-      case AsyncPagedLoadingState.DONE:
-      case AsyncPagedLoadingState.REFRESH:
-      case AsyncPagedLoadingState.REFRESH_FAILED:
-      case AsyncPagedLoadingState.REFRESH_SILENT:
-      case AsyncPagedLoadingState.FETCH_NEXT:
-      case AsyncPagedLoadingState.FETCH_NEXT_FAILED:
-        return renderSchoolbookWordList();
-      case AsyncPagedLoadingState.PRISTINE:
-      case AsyncPagedLoadingState.INIT:
-        return <LoadingIndicator />;
-      case AsyncPagedLoadingState.INIT_FAILED:
-      case AsyncPagedLoadingState.RETRY:
-        return renderError();
-    }
-  };
-
-  return <PageView>{renderPage()}</PageView>;
+  switch (loadingState) {
+    case AsyncPagedLoadingState.DONE:
+    case AsyncPagedLoadingState.REFRESH:
+    case AsyncPagedLoadingState.REFRESH_FAILED:
+    case AsyncPagedLoadingState.REFRESH_SILENT:
+    case AsyncPagedLoadingState.FETCH_NEXT:
+    case AsyncPagedLoadingState.FETCH_NEXT_FAILED:
+      return renderSchoolbookWordList();
+    case AsyncPagedLoadingState.PRISTINE:
+    case AsyncPagedLoadingState.INIT:
+      return <LoadingIndicator />;
+    case AsyncPagedLoadingState.INIT_FAILED:
+    case AsyncPagedLoadingState.RETRY:
+      return renderError();
+  }
 };
 
 // MAPPING ========================================================================================
 
-export default connect((state: IGlobalState) => ({
+const mapStateToProps = (state: IGlobalState, { session }: { session: AuthActiveAccount }) => ({
   initialLoadingState: AsyncPagedLoadingState.PRISTINE,
-  session: getSession(),
-}))(SchoolbookWordListScreen);
+  session,
+});
+
+const SchoolbookWordListScreen = withSession<StaticScreenProps<undefined>>(
+  connect(mapStateToProps)(SchoolbookWordListScreenContainer),
+);
+SchoolbookWordListScreen.displayName = 'SchoolbookWordListScreen';
+
+export default defineScreen({
+  options: () => ({ title: I18n.get('schoolbook-wordlist-appname') }),
+  screen: SchoolbookWordListScreen,
+});

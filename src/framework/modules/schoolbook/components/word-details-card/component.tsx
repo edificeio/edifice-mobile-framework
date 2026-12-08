@@ -8,12 +8,10 @@ import { ContentCardHeader, ResourceView } from '~/framework/components/card';
 import CommentField, { InfoCommentField } from '~/framework/components/commentField';
 import { UI_SIZES } from '~/framework/components/constants';
 import FlatList from '~/framework/components/list/flat-list';
-import ModalBox from '~/framework/components/ModalBox';
 import { Picture } from '~/framework/components/picture';
 import { CaptionBoldText, CaptionText, HeadingSText, SmallBoldText, SmallText, TextSizeStyle } from '~/framework/components/text';
-import UserList from '~/framework/components/UserList';
-import usePreventBack from '~/framework/hooks/prevent-back';
-import { AccountType } from '~/framework/modules/auth/model';
+import CardTopContentCategory from '~/framework/modules/schoolbook/components/cardtopcontent-category';
+import type { IConcernedStudent, IWordReport } from '~/framework/modules/schoolbook/model';
 import {
   getHasSingleRecipientForTeacher,
   getIsWordAcknowledgedForParent,
@@ -21,15 +19,11 @@ import {
   getIsWordAcknowledgedForTeacher,
   getIsWordRepliedToForParent,
   getReportByStudentForParent,
-  getStudentsForTeacher,
-  IConcernedStudent,
-  IWordReport,
-} from '~/framework/modules/schoolbook/reducer';
+} from '~/framework/modules/schoolbook/model/business';
+import { AccountType } from '~/modules/auth/model';
 import { SingleAvatar } from '~/ui/avatars/SingleAvatar';
 import HtmlContentView from '~/ui/HtmlContentView';
 import { I18n } from '~/util/i18n';
-
-import CardTopContentCategory from './cardtopcontent-category';
 
 const acknowledgementsString = (ackNumber: number, total: number) =>
   `${ackNumber}/${total} ${I18n.get(ackNumber === 1 ? 'schoolbook-worddetails-acknowledgement' : 'schoolbook-worddetails-acknowledgements').toLowerCase()}`;
@@ -48,6 +42,8 @@ export interface ISchoolBookWordDetailsCardProps {
   action: () => void;
   onPublishReply: (comment: string, commentId?: string) => any;
   onEditComment: (data) => any;
+  /** The teacher opens the list of the recipients (a word sent to several students). */
+  onOpenRecipients: () => void;
   isPublishingReply: boolean;
   isAcknowledgingWord: boolean;
   userType: AccountType | undefined;
@@ -68,11 +64,6 @@ const styles = {
     borderBottomWidth: UI_SIZES.dimensions.width.tiny,
     paddingVertical: UI_SIZES.spacing.minor,
   },
-  modalBoxContainer: {
-    flexGrow: 1,
-    flexShrink: 1,
-    paddingBottom: UI_SIZES.screen.bottomInset + UI_SIZES.elements.tabbarHeight + Platform.select({ default: 48, ios: 8 }), // Still magic numbers here
-  },
   responsesContainer: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -80,7 +71,6 @@ const styles = {
     paddingVertical: UI_SIZES.spacing.minor,
   },
   unacknowledged: { alignSelf: 'center', color: theme.palette.status.warning.regular, marginTop: UI_SIZES.spacing.small },
-  userListContentContainer: { flexGrow: 1 },
 };
 
 const SchoolbookWordDetailsCard = (
@@ -89,6 +79,7 @@ const SchoolbookWordDetailsCard = (
     isAcknowledgingWord,
     isPublishingReply,
     onEditComment,
+    onOpenRecipients,
     onPublishReply,
     schoolbookWord,
     studentId,
@@ -98,8 +89,6 @@ const SchoolbookWordDetailsCard = (
   ref,
 ) => {
   const flatListRef = React.useRef<typeof FlatList>();
-  const flatListModalRef = React.useRef<typeof FlatList>();
-  const modalBoxRef: { current: any } = React.createRef();
   const commentFieldRefs = React.useRef([]);
   const bottomEditorSheetRef: { current: any } = React.useRef();
 
@@ -117,7 +106,6 @@ const SchoolbookWordDetailsCard = (
   const isStudent = userType === AccountType.Student;
   const isAuthorOtherTeacher = isTeacher && !isUserSchoolbookWordOwner;
   const hasSingleRecipientForTeacher = getHasSingleRecipientForTeacher(report);
-  const studentsForTeacher = getStudentsForTeacher(report)?.map(student => ({ id: student.owner, name: student.ownerName }));
   const reportByStudentForParent = getReportByStudentForParent(studentId, report);
   const isWordAcknowledgedForParent =
     userId && reportByStudentForParent && getIsWordAcknowledgedForParent(userId, reportByStudentForParent?.acknowledgments);
@@ -134,12 +122,6 @@ const SchoolbookWordDetailsCard = (
   const doesContentExceedView = contentHeight && viewHeight ? contentHeight > viewHeight : undefined;
 
   const editorOffsetRef = React.useRef<number>(0);
-
-  usePreventBack({
-    showAlert: isParent && !isWordAcknowledgedForParent,
-    text: I18n.get('schoolbook-worddetails-alertAcknowledge-text'),
-    title: I18n.get('schoolbook-worddetails-alertAcknowledge-title'),
-  });
 
   const scrollToEnd = () => {
     setTimeout(() => {
@@ -218,14 +200,7 @@ const SchoolbookWordDetailsCard = (
           ) : null
         }
         header={
-          <TouchableOpacity
-            disabled={!isTeacher || hasSingleRecipientForTeacher}
-            onPress={() => {
-              modalBoxRef?.current?.doShowModal();
-              setTimeout(() => {
-                flatListModalRef?.current?.flashScrollIndicators();
-              });
-            }}>
+          <TouchableOpacity disabled={!isTeacher || hasSingleRecipientForTeacher} onPress={onOpenRecipients}>
             <ContentCardHeader
               icon={
                 <SingleAvatar
@@ -305,7 +280,7 @@ const SchoolbookWordDetailsCard = (
       isBottomSheetVisible,
       isTeacher,
       isWordAcknowledged,
-      modalBoxRef,
+      onOpenRecipients,
       report,
       schoolbookWordResponsesNumber,
       userType,
@@ -422,34 +397,6 @@ const SchoolbookWordDetailsCard = (
           />
         ) : null
       ) : null}
-      <ModalBox
-        ref={modalBoxRef}
-        content={
-          <View style={styles.modalBoxContainer}>
-            <HeadingSText style={{ marginBottom: UI_SIZES.spacing.tiny }}>
-              {I18n.get('schoolbook-worddetails-recipientsmodal-title')}
-            </HeadingSText>
-            <SmallText style={{ color: theme.palette.grey.graphite, marginBottom: UI_SIZES.spacing.medium }}>
-              {I18n.get('schoolbook-worddetails-recipientsmodal-text')}
-            </SmallText>
-            <UserList
-              ref={flatListModalRef}
-              data={studentsForTeacher}
-              avatarSize={24}
-              contentContainerStyle={styles.userListContentContainer}
-              initialNumToRender={15}
-              viewabilityConfig={{
-                minimumViewTime: -1,
-                viewAreaCoveragePercentThreshold: 0,
-                waitForInteraction: false,
-              }}
-              alwaysBounceVertical={false}
-              persistentScrollbar
-              showsVerticalScrollIndicator
-            />
-          </View>
-        }
-      />
     </>
   );
 };

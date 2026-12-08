@@ -4,62 +4,56 @@
 import React from 'react';
 import { Alert, RefreshControl, ScrollView } from 'react-native';
 
-import type { NativeStackNavigationOptions, NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { StaticScreenProps } from '@react-navigation/native';
 import { connect } from 'react-redux';
 
+import {
+  defineScreen,
+  headerMenu,
+  headerRightActions,
+  menuAction,
+  useConfirmRemove,
+  useFocusEffect,
+  useNavigation,
+} from '~/app/navigation-new';
 import { IGlobalState } from '~/app/store';
 import { InfoCommentField } from '~/framework/components/commentField';
 import { EmptyContentScreen } from '~/framework/components/empty-screens';
 import { KeyboardAvoidingView } from '~/framework/components/keyboard';
 import { LoadingIndicator } from '~/framework/components/loading';
-import { deleteAction } from '~/framework/components/menus/actions';
-import PopupMenu from '~/framework/components/menus/popup';
-import NavBarAction from '~/framework/components/navigation/navbar-action';
 import Toast from '~/framework/components/toast';
-import usePreventBack from '~/framework/hooks/prevent-back';
-import { AccountType, AuthLoggedAccount } from '~/framework/modules/auth/model';
-import { getSession } from '~/framework/modules/auth/redux/reducer';
-import SchoolbookWordDetailsCard from '~/framework/modules/schoolbook/components/SchoolbookWordDetailsCard';
-import { SchoolbookNavigationParams, schoolbookRouteNames } from '~/framework/modules/schoolbook/navigation';
-import { ISchoolbookNotification } from '~/framework/modules/schoolbook/notif-handler';
-import { IWordReport } from '~/framework/modules/schoolbook/reducer';
-import { hasDeleteRight } from '~/framework/modules/schoolbook/rights';
-import { schoolbookService, schoolbookUriCaptureFunction } from '~/framework/modules/schoolbook/service';
-import { navBarOptions } from '~/framework/navigation/navBar';
+import SchoolbookWordDetailsCard from '~/framework/modules/schoolbook/components/word-details-card';
+import { IWordReport } from '~/framework/modules/schoolbook/model';
+import {
+  canDeleteWord,
+  getIsWordAcknowledgedForParent,
+  getReportByStudentForParent,
+  getStudentsForTeacher,
+} from '~/framework/modules/schoolbook/model/business';
+import { schoolbookService } from '~/framework/modules/schoolbook/service';
 import { AsyncPagedLoadingState } from '~/framework/util/redux/asyncPaged';
+import { withSession } from '~/modules/auth/hoc';
+import { AccountType, AuthActiveAccount } from '~/modules/auth/model';
 import { I18n } from '~/util/i18n';
 
 // TYPES ==========================================================================================
 
 export interface SchoolbookWordDetailsScreenDataProps {
   initialLoadingState: AsyncPagedLoadingState;
-  session?: AuthLoggedAccount;
+  session: AuthActiveAccount;
 }
-export interface SchoolbookWordDetailsScreenNavigationParams {
-  notification?: ISchoolbookNotification;
+export type SchoolbookWordDetailsScreenNavParams = {
   schoolbookWordId: string;
+  // The child of a parent; empty for the other users
   studentId: string;
-}
+};
 export type SchoolbookWordDetailsScreenProps = SchoolbookWordDetailsScreenDataProps &
-  NativeStackScreenProps<SchoolbookNavigationParams, typeof schoolbookRouteNames.details>;
-
-// HEADER =====================================================================================
-
-export const computeNavBar = ({
-  navigation,
-  route,
-}: NativeStackScreenProps<SchoolbookNavigationParams, typeof schoolbookRouteNames.details>): NativeStackNavigationOptions => ({
-  ...navBarOptions({
-    navigation,
-    route,
-    title: I18n.get('schoolbook-worddetails-appname'),
-  }),
-  headerRight: undefined,
-});
+  StaticScreenProps<SchoolbookWordDetailsScreenNavParams>;
 
 // COMPONENT ======================================================================================
 
-const SchoolbookWordDetailsScreen = (props: SchoolbookWordDetailsScreenProps) => {
+const SchoolbookWordDetailsScreenContainer = (props: SchoolbookWordDetailsScreenProps) => {
+  const navigation = useNavigation();
   const session = props.session;
   const [schoolbookWordId, setSchoolbookWordId] = React.useState('');
   const [schoolbookWord, setSchoolbookWord] = React.useState({} as IWordReport);
@@ -86,29 +80,16 @@ const SchoolbookWordDetailsScreen = (props: SchoolbookWordDetailsScreenProps) =>
   // EVENTS =====================================================================================
 
   const getSchoolbookWordIds = React.useCallback(async () => {
-    const notification = props.route.params.notification;
-    let ids;
-    if (notification) {
-      const resourceUri = notification?.resource?.uri;
-      if (!resourceUri) {
-        throw new Error('failed to call api (resourceUri is undefined)');
-      }
-      ids = schoolbookUriCaptureFunction(resourceUri) as Required<ReturnType<typeof schoolbookUriCaptureFunction>>;
-      if (!ids.schoolbookWordId) {
-        throw new Error(`failed to capture resourceUri "${resourceUri}": ${ids}`);
-      }
-    } else {
-      const paramsSchoolbookWordId = props.route.params.schoolbookWordId;
-      const paramsStudentId = props.route.params.studentId;
-      if (!paramsSchoolbookWordId || (isParent && !paramsStudentId)) {
-        throw new Error(`missing schoolbookWordId or studentId : ${{ paramsSchoolbookWordId, paramsStudentId }}`);
-      }
-      ids = { schoolbookWordId: paramsSchoolbookWordId, studentId: paramsStudentId };
+    const paramsSchoolbookWordId = props.route.params.schoolbookWordId;
+    const paramsStudentId = props.route.params.studentId;
+    if (!paramsSchoolbookWordId || (isParent && !paramsStudentId)) {
+      throw new Error(`missing schoolbookWordId or studentId : ${{ paramsSchoolbookWordId, paramsStudentId }}`);
     }
+    const ids = { schoolbookWordId: paramsSchoolbookWordId, studentId: paramsStudentId };
     setSchoolbookWordId(ids.schoolbookWordId);
     if (isParent) setStudentId(ids.studentId);
     return ids.schoolbookWordId;
-  }, [isParent, props.route.params.notification, props.route.params.schoolbookWordId, props.route.params.studentId]);
+  }, [isParent, props.route.params.schoolbookWordId, props.route.params.studentId]);
 
   const fetchSchoolbookWord = React.useCallback(
     async wordId => {
@@ -168,10 +149,19 @@ const SchoolbookWordDetailsScreen = (props: SchoolbookWordDetailsScreenProps) =>
     [refreshSilent, schoolbookWordId, session, studentId],
   );
 
-  const openSchoolbookWordReport = () =>
-    props.navigation.navigate(schoolbookRouteNames.report, {
+  // Bodies without `return`: the type of the callbacks must not depend on the routes, typed from this screen (circular types)
+  const openSchoolbookWordReport = React.useCallback(() => {
+    navigation.navigate('schoolbook/word-report', {
       schoolbookWordId,
     });
+  }, [navigation, schoolbookWordId]);
+
+  const openSchoolbookWordRecipients = React.useCallback(() => {
+    navigation.navigate('schoolbook/word-recipients', {
+      students:
+        getStudentsForTeacher(schoolbookWord.report)?.map(student => ({ id: student.owner, name: student.ownerName })) ?? [],
+    });
+  }, [navigation, schoolbookWord.report]);
 
   // LOADER =====================================================================================
 
@@ -181,20 +171,21 @@ const SchoolbookWordDetailsScreen = (props: SchoolbookWordDetailsScreenProps) =>
   loadingRef.current = loadingState;
   // /!\ Need to use Ref of the state because of hooks Closure issue. @see https://stackoverflow.com/a/56554056/6111343
 
-  const reload = () => {
+  const reload = React.useCallback(() => {
     setLoadingState(AsyncPagedLoadingState.RETRY);
     getSchoolbookWordIds()
       .then(wordId => fetchSchoolbookWord(wordId))
       .then(() => setLoadingState(AsyncPagedLoadingState.DONE))
       .catch(() => setLoadingState(AsyncPagedLoadingState.INIT_FAILED));
-  };
+  }, [fetchSchoolbookWord, getSchoolbookWordIds]);
 
-  React.useEffect(() => {
+  // The menu « delete » is shown once the word is loaded, to its author and to the users with the right to delete it
+  React.useLayoutEffect(() => {
     const deleteSchoolbookWord = async () => {
       try {
         if (!session) throw new Error('missing session');
         await schoolbookService.word.delete(session, schoolbookWordId);
-        props.navigation.goBack();
+        navigation.goBack();
       } catch {
         Toast.showError(I18n.get('schoolbook-worddetails-error-text'));
       }
@@ -211,46 +202,60 @@ const SchoolbookWordDetailsScreen = (props: SchoolbookWordDetailsScreenProps) =>
           text: I18n.get('common-delete'),
         },
       ]);
-    const schoolbookWordOwnerId = schoolbookWord?.word?.ownerId;
-    const isUserSchoolbookWordOwner = userId === schoolbookWordOwnerId;
-    const schoolbookWordResource = { author: { userId: schoolbookWord?.word?.ownerId }, shared: schoolbookWord?.word?.shared };
-    const hasSchoolbookWordDeleteRights = session && hasDeleteRight(schoolbookWordResource, session);
-    const canDeleteSchoolbookWord = isUserSchoolbookWordOwner || hasSchoolbookWordDeleteRights;
-    props.navigation.setOptions({
-      // React Navigation 6 uses this syntax to setup nav options
+    const canDeleteSchoolbookWord = session && canDeleteWord(schoolbookWord?.word, session);
+    navigation.setOptions(
+      headerRightActions(
+        ...(isSchoolbookWordRendered && canDeleteSchoolbookWord
+          ? [
+              headerMenu({
+                icon: { android: 'ui-options', ios: { name: 'ellipsis', type: 'sfSymbol' } },
+                items: [
+                  menuAction({
+                    destructive: true,
+                    icon: { android: 'ic_delete_item', ios: { name: 'trash', type: 'sfSymbol' } },
+                    label: I18n.get('common-delete'),
+                    onPress: showDeleteSchoolbookWordAlert,
+                    testID: 'schoolbook-worddetails-delete',
+                  }),
+                ],
+                // ToDo(schoolbook-migration): a translation of « options » for screen readers (none in the app yet)
+                label: I18n.get('common-edit'),
+                testID: 'schoolbook-worddetails-options',
+              }),
+            ]
+          : []),
+      ),
+    );
+  }, [isSchoolbookWordRendered, navigation, schoolbookWord?.word, schoolbookWordId, session]);
 
-      headerRight: () =>
-        isSchoolbookWordRendered && canDeleteSchoolbookWord ? (
-          <PopupMenu actions={[deleteAction({ action: () => showDeleteSchoolbookWordAlert() })]}>
-            <NavBarAction icon="ui-options" />
-          </PopupMenu>
-        ) : undefined,
-    });
-  }, [
-    isSchoolbookWordRendered,
-    props.navigation,
-    schoolbookWord?.word?.ownerId,
-    schoolbookWord?.word?.shared,
-    schoolbookWordId,
-    session,
-    userId,
-  ]);
+  // Leaving the word asks a confirmation: first to a parent that didn't acknowledge it, then when a reply is being written
+  const reportByStudentForParent = getReportByStudentForParent(studentId, schoolbookWord.report);
+  const isWordAcknowledgedForParent =
+    userId && reportByStudentForParent && getIsWordAcknowledgedForParent(userId, reportByStudentForParent?.acknowledgments);
+  const mustAcknowledge = isSchoolbookWordRendered && isParent && !isWordAcknowledgedForParent;
+  useConfirmRemove(
+    mustAcknowledge || infoComment.changed,
+    mustAcknowledge
+      ? {
+          text: I18n.get('schoolbook-worddetails-alertAcknowledge-text'),
+          title: I18n.get('schoolbook-worddetails-alertAcknowledge-title'),
+        }
+      : {
+          text: I18n.get(
+            infoComment.isPublication
+              ? `schoolbook-worddetails-${infoComment.type}-confirmation-unsaved-publication`
+              : `schoolbook-worddetails-${infoComment.type}-confirmation-unsaved-modification`,
+          ),
+          title: I18n.get(
+            infoComment.isPublication
+              ? 'schoolbook-worddetails-confirmation-unsaved-publication'
+              : 'schoolbook-worddetails-confirmation-unsaved-modification',
+          ),
+        },
+  );
 
-  usePreventBack({
-    showAlert: infoComment.changed,
-    text: I18n.get(
-      infoComment.isPublication
-        ? `schoolbook-worddetails-${infoComment.type}-confirmation-unsaved-publication`
-        : `schoolbook-worddetails-${infoComment.type}-confirmation-unsaved-modification`,
-    ),
-    title: I18n.get(
-      infoComment.isPublication
-        ? 'schoolbook-worddetails-confirmation-unsaved-publication'
-        : 'schoolbook-worddetails-confirmation-unsaved-modification',
-    ),
-  });
-
-  React.useEffect(() => {
+  // Loaded the first time the screen is focused, then refreshed silently each time it comes back
+  const fetchOnFocus = () => {
     const init = () => {
       setLoadingState(AsyncPagedLoadingState.INIT);
       getSchoolbookWordIds()
@@ -258,22 +263,23 @@ const SchoolbookWordDetailsScreen = (props: SchoolbookWordDetailsScreenProps) =>
         .then(() => setLoadingState(AsyncPagedLoadingState.DONE))
         .catch(() => setLoadingState(AsyncPagedLoadingState.INIT_FAILED));
     };
-    const fetchOnNavigation = () => {
-      if (loadingRef.current === AsyncPagedLoadingState.PRISTINE) init();
-      else refreshSilent();
-    };
-    const unsubscribe = props.navigation.addListener('focus', () => {
-      fetchOnNavigation();
-    });
-    return unsubscribe;
-  }, [fetchSchoolbookWord, getSchoolbookWordIds, props.navigation, refreshSilent]);
+    if (loadingRef.current === AsyncPagedLoadingState.PRISTINE) init();
+    else refreshSilent();
+  };
+  // The effect must not run again while the screen stays focused: it reads the last `fetchOnFocus` through a ref
+  const fetchOnFocusRef = React.useRef(fetchOnFocus);
+  fetchOnFocusRef.current = fetchOnFocus;
+  useFocusEffect(
+    React.useCallback(() => {
+      fetchOnFocusRef.current();
+    }, []),
+  );
 
   // ERROR ========================================================================================
 
   const renderError = React.useCallback(() => {
     return (
-      <ScrollView
-        refreshControl={<RefreshControl refreshing={loadingState === AsyncPagedLoadingState.RETRY} onRefresh={() => reload()} />}>
+      <ScrollView refreshControl={<RefreshControl refreshing={loadingState === AsyncPagedLoadingState.RETRY} onRefresh={reload} />}>
         <EmptyContentScreen />
       </ScrollView>
     );
@@ -310,9 +316,21 @@ const SchoolbookWordDetailsScreen = (props: SchoolbookWordDetailsScreenProps) =>
         isAcknowledgingWord={isAcknowledgingWord}
         onPublishReply={onPublishReply}
         onEditComment={onEditComment}
+        onOpenRecipients={openSchoolbookWordRecipients}
       />
     );
-  }, [action, isAcknowledgingWord, isPublishingReply, onEditComment, onPublishReply, schoolbookWord, studentId, userId, userType]);
+  }, [
+    action,
+    isAcknowledgingWord,
+    isPublishingReply,
+    onEditComment,
+    onPublishReply,
+    openSchoolbookWordRecipients,
+    schoolbookWord,
+    studentId,
+    userId,
+    userType,
+  ]);
 
   // RENDER =======================================================================================
 
@@ -331,16 +349,22 @@ const SchoolbookWordDetailsScreen = (props: SchoolbookWordDetailsScreenProps) =>
     }
   }, [loadingState, renderError, renderSchoolbookWordDetails]);
 
-  return (
-    <>
-      <KeyboardAvoidingView>{renderPage()}</KeyboardAvoidingView>
-    </>
-  );
+  return <KeyboardAvoidingView>{renderPage()}</KeyboardAvoidingView>;
 };
 
 // MAPPING ========================================================================================
 
-export default connect((state: IGlobalState) => ({
+const mapStateToProps = (state: IGlobalState, { session }: { session: AuthActiveAccount }) => ({
   initialLoadingState: AsyncPagedLoadingState.PRISTINE,
-  session: getSession(),
-}))(SchoolbookWordDetailsScreen);
+  session,
+});
+
+const SchoolbookWordDetailsScreen = withSession<StaticScreenProps<SchoolbookWordDetailsScreenNavParams>>(
+  connect(mapStateToProps)(SchoolbookWordDetailsScreenContainer),
+);
+SchoolbookWordDetailsScreen.displayName = 'SchoolbookWordDetailsScreen';
+
+export default defineScreen({
+  options: () => ({ title: I18n.get('schoolbook-worddetails-appname') }),
+  screen: SchoolbookWordDetailsScreen,
+});

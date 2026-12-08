@@ -1,15 +1,14 @@
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { StaticScreenProps } from '@react-navigation/native';
 
-import { AuthLoggedAccount } from '~/framework/modules/auth/model';
-import { SchoolbookNavigationParams, schoolbookRouteNames } from '~/framework/modules/schoolbook/navigation';
 import { AsyncPagedLoadingState } from '~/framework/util/redux/asyncPaged';
+import { AuthActiveAccount } from '~/modules/auth/model';
 
 export interface ISchoolbookWordReportScreenDataProps {
   initialLoadingState: AsyncPagedLoadingState;
-  session?: AuthLoggedAccount;
+  session: AuthActiveAccount;
 }
-export interface SchoolbookWordReportScreenNavigationParams {
+export type SchoolbookWordReportScreenNavParams = {
   schoolbookWordId: string;
-}
+};
 export type SchoolbookWordReportScreenProps = ISchoolbookWordReportScreenDataProps &
-  NativeStackScreenProps<SchoolbookNavigationParams, typeof schoolbookRouteNames.report>;
+  StaticScreenProps<SchoolbookWordReportScreenNavParams>;
