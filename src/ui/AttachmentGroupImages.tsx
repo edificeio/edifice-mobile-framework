@@ -127,7 +127,10 @@ export class AttachmentGroupImages extends React.PureComponent<{
 
     return (
       <View style={styles.photoContainer}>
-        <TouchableOpacity onPress={this.onOpenImage}>
+        <TouchableOpacity
+          accessibilityRole="imagebutton"
+          accessibilityLabel={I18n.get('photospicker-openphoto-a11y', { count: images.length, index: index + 1 })}
+          onPress={this.onOpenImage}>
           <Image style={styles.photo} resizeMode="cover" source={formatSource(item.uri)} onError={() => onRemove(index)} />
         </TouchableOpacity>
 

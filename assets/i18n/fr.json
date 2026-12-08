@@ -1328,6 +1328,7 @@
   "passwordinput-show-a11y": "Afficher le mot de passe",
   "peertube-moduleconfig-appname": "Peertube",
   "photospicker-addphotos": "Ajouter des photos",
+  "photospicker-openphoto-a11y": "Afficher la photo {{index}} sur {{count}}",
   "photospicker-remove-a11y": "Retirer la photo {{index}} sur {{count}}",
   "pickfile-document": "Ajouter un document",
   "pickfile-error-filetype": "Le format du fichier sélectionné n'est pas pris en charge",
