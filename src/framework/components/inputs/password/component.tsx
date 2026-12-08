@@ -6,7 +6,7 @@ import { PasswordInputProps } from './types';
 import { I18n } from '~/app/i18n';
 import TextInput from '~/framework/components/inputs/text';
 
-const PasswordInput = React.forwardRef<RNTextInput, PasswordInputProps>(({ autoComplete = 'current-password', ...props }, ref) => {
+const PasswordInput = React.forwardRef<RNTextInput, PasswordInputProps>(({ autoComplete = 'off', ...props }, ref) => {
   const [showPassword, setShowPassword] = React.useState(false);
   return (
     <TextInput

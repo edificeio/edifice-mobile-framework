@@ -26,12 +26,10 @@ import {
 export const ICON_INPUT_SIZE = UI_SIZES.elements.icon.small;
 export type TextInputType = RNTextInput;
 
-// The toggle is as high as the input; widen its touch area to the minimum target when the scaled layout is narrower.
-const TOGGLE_HIT_SLOP_HORIZONTAL = Math.max(
-  0,
-  Math.ceil((UI_SIZES.elements.minTouchTarget - (ICON_INPUT_SIZE + 2 * UI_SIZES.spacing.small)) / 2),
-);
-const TOGGLE_HIT_SLOP = { bottom: 0, left: TOGGLE_HIT_SLOP_HORIZONTAL, right: TOGGLE_HIT_SLOP_HORIZONTAL, top: 0 };
+// The toggle is as high as the input and pinned to its right edge (a hitSlop never extends beyond the parent):
+// widen its touch area to the left only, up to the minimum target, when the scaled layout is narrower.
+const TOGGLE_HIT_SLOP_LEFT = Math.max(0, UI_SIZES.elements.minTouchTarget - (ICON_INPUT_SIZE + 2 * UI_SIZES.spacing.small));
+const TOGGLE_HIT_SLOP = { bottom: 0, left: TOGGLE_HIT_SLOP_LEFT, right: 0, top: 0 };
 
 // Toggles already reported without accessibility labels (dev warning shown once per icon pair).
 const TOGGLES_WARNED_WITHOUT_LABEL = new Set<string>();
