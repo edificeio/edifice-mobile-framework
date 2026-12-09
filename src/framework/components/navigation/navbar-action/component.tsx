@@ -44,7 +44,7 @@ export default function NavBarAction(
       {...(props.onPress ? { onPress: props.onPress } : {})}
       hitSlop={genericHitSlop}
       disabled={props.disabled}
-      style={pressableStyle}
+      style={props.onPress ? pressableStyle : buttonStyle}
       {...(props.testID ? { testID: props.testID } : {})}>
       {props.icon ? (
         <Svg
