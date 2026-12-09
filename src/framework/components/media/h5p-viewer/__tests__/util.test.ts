@@ -3,9 +3,12 @@ import {
   H5P_ACTIVITY_ID_PATTERN,
   H5P_BLOCK_SELECTOR,
   H5P_EMBED_PATH,
+  H5P_SURFACES,
   h5pEmbedPath,
   isH5PActivityId,
+  isH5PSurface,
 } from '~/framework/components/media/h5p-viewer/util';
+import { withQueryParamToken } from '~/framework/components/pages/web-resource-viewer/util';
 
 const ACTIVITY_ID = '3f2b8c1e-9a4d-4e7b-8c2f-1a2b3c4d5e6f';
 const PLATFORM_URL = 'https://ent.example.org';
@@ -92,7 +95,29 @@ describe('isH5PActivityId', () => {
 });
 
 /** Same resolution as `platformURISource` (`getUrlWithBase`) for a path that starts with `/`. */
-const embedUrl = (activityId: string) => new URL(h5pEmbedPath(activityId), PLATFORM_URL);
+const embedUrl = (activityId: string, surface?: H5PSurfaceArg) => new URL(h5pEmbedPath(activityId, surface), PLATFORM_URL);
+
+type H5PSurfaceArg = Parameters<typeof h5pEmbedPath>[1];
+
+/** Surfaces a forged navigation param can hold: none of them may reach the query of the embed page. */
+const FORGED_SURFACES: unknown[] = [
+  '',
+  'Communities',
+  'COMMUNITIES',
+  ' communities',
+  'communities ',
+  'communities&queryparam_token=stolen',
+  'communities#fragment',
+  'communities/../wiki',
+  'blog',
+  'hasOwnProperty',
+  '__proto__',
+  'constructor',
+  ['communities'],
+  { toString: () => 'communities' },
+  42,
+  null,
+];
 
 describe('h5pEmbedPath', () => {
   it('is the embed page of the Exercices service', () => {
@@ -130,5 +155,63 @@ describe('h5pEmbedPath', () => {
     expect(embedUrl('..').pathname).toBe('/exercices/');
     expect(isH5PActivityId('..')).toBe(false);
     expect(isH5PActivityId('.')).toBe(false);
+  });
+});
+
+describe('isH5PSurface', () => {
+  it('lists the surfaces of a wiki, as HOST_SURFACES.wiki of the Exercices service', () => {
+    expect(H5P_SURFACES).toEqual(['wiki', 'communities']);
+  });
+
+  it.each(['wiki', 'communities'])('accepts %j', surface => {
+    expect(isH5PSurface(surface)).toBe(true);
+  });
+
+  it('rejects no surface', () => {
+    expect(isH5PSurface(undefined)).toBe(false);
+  });
+
+  it.each(FORGED_SURFACES)('rejects the forged value %j', value => {
+    expect(isH5PSurface(value)).toBe(false);
+  });
+});
+
+describe('h5pEmbedPath with a surface', () => {
+  it('adds the surface of a community course in the query', () => {
+    expect(h5pEmbedPath(ACTIVITY_ID, 'communities')).toBe(`/exercices/embed/${ACTIVITY_ID}?surface=communities`);
+    expect(h5pEmbedPath(ACTIVITY_ID, 'wiki')).toBe(`/exercices/embed/${ACTIVITY_ID}?surface=wiki`);
+  });
+
+  it('adds nothing without a surface, so the service takes the one of the host', () => {
+    expect(h5pEmbedPath(ACTIVITY_ID)).toBe(`/exercices/embed/${ACTIVITY_ID}`);
+    expect(h5pEmbedPath(ACTIVITY_ID, undefined)).toBe(`/exercices/embed/${ACTIVITY_ID}`);
+  });
+
+  it.each(FORGED_SURFACES)('drops the forged surface %j', value => {
+    const url = embedUrl(ACTIVITY_ID, value as H5PSurfaceArg);
+    expect(url.href).toBe(`${PLATFORM_URL}/exercices/embed/${ACTIVITY_ID}`);
+  });
+
+  it('gives a platform URL whose only query value is the surface', () => {
+    const url = embedUrl(ACTIVITY_ID, 'communities');
+    expect(url.origin).toBe(PLATFORM_URL);
+    expect(url.pathname).toBe(`/exercices/embed/${ACTIVITY_ID}`);
+    expect([...url.searchParams.entries()]).toEqual([['surface', 'communities']]);
+    expect(url.hash).toBe('');
+  });
+
+  it.each(INJECTED_ATTRIBUTE_VALUES)('keeps the injected id %j out of the query', value => {
+    const url = embedUrl(value, 'communities');
+    expect(url.origin).toBe(PLATFORM_URL);
+    expect([...url.searchParams.entries()]).toEqual([['surface', 'communities']]);
+    expect(url.hash).toBe('');
+  });
+
+  it('keeps the surface next to the token the viewer adds, which the embed page drops when it redirects', () => {
+    const uri = withQueryParamToken(embedUrl(ACTIVITY_ID, 'communities').href, PLATFORM_URL, 'token-value');
+    const url = new URL(uri);
+    expect(url.pathname).toBe(`/exercices/embed/${ACTIVITY_ID}`);
+    expect(url.searchParams.get('surface')).toBe('communities');
+    expect(url.searchParams.get('queryparam_token')).toBe('token-value');
   });
 });

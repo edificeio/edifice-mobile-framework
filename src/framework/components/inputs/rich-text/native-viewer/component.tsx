@@ -29,7 +29,7 @@ const onOpenLink = (url: string) => {
 
 const onLinkPress = ({ url }: OnLinkPressEvent) => onOpenLink(url);
 
-const RichEditorNativeViewer = ({ content }: Readonly<RichEditorNativeViewerProps>) => {
+const RichEditorNativeViewer = ({ activitySurface, content }: Readonly<RichEditorNativeViewerProps>) => {
   const navigation = useNavigation<NavigationProp<NavigationRootParams>>();
   const platformUrl = useSelector((state: IGlobalState) => selectors.session(state)?.platform.url);
   const segments = React.useMemo(() => splitRichContent(content, platformUrl), [content, platformUrl]);
@@ -66,7 +66,7 @@ const RichEditorNativeViewer = ({ content }: Readonly<RichEditorNativeViewerProp
           <AttachmentPreview key={`${index}-${attachment.href}`} attachment={attachment} onPress={onOpenMedia} />
         ));
       case RichContentSegmentType.H5P:
-        return <ActivityPreview key={index} activityId={segment.activityId} />;
+        return <ActivityPreview key={index} activityId={segment.activityId} surface={activitySurface} />;
       default:
         return <MediaPreview key={index} segment={segment} onOpenMedia={onOpenMedia} onOpenLink={onOpenLink} />;
     }

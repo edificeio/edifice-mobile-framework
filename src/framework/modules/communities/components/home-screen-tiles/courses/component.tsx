@@ -11,6 +11,7 @@ import Pill from '~/framework/components/pill';
 import { SmallBoldText } from '~/framework/components/text';
 import { communitiesRouteNames } from '~/framework/modules/communities/navigation';
 import { wikiRouteNames } from '~/framework/modules/wiki/navigation';
+import type { WikiSummaryScreen } from '~/framework/modules/wiki/screens/summary';
 
 import styles from './styles';
 import { CoursesTileProps } from './types';
@@ -20,7 +21,11 @@ const CoursesTile = ({ communityId, navigation, platformUrl, spotlightedCourseId
 
   const navigateToSpotlightedCourse = React.useCallback(() => {
     if (!isUnavailable) {
-      navigation.navigate(wikiRouteNames.summary, { resourceId: spotlightedCourseId });
+      // The course is a wiki shown by the community: its activities are played on the `communities` surface
+      navigation.navigate(wikiRouteNames.summary, {
+        activitySurface: 'communities',
+        resourceId: spotlightedCourseId,
+      } satisfies WikiSummaryScreen.NavParams);
     }
 
     if (isUnavailable && userRole === MembershipRole.ADMIN) {

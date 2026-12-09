@@ -21,7 +21,23 @@ export const isH5PActivityId = (value: unknown): value is string =>
 export const H5P_EMBED_PATH = '/exercices/embed/';
 
 /**
+ * Applications that show the activities of a wiki, as the Exercices service lists them (`HOST_SURFACES.wiki`).
+ * The surface sorts the results of an activity by the application where it was played. The app is not a surface:
+ * it gives the one of the module that opens the activity, or none, and the service then takes the host's own.
+ */
+export const H5P_SURFACES = ['wiki', 'communities'] as const;
+export type H5PSurface = (typeof H5P_SURFACES)[number];
+
+export const isH5PSurface = (value: unknown): value is H5PSurface =>
+  typeof value === 'string' && (H5P_SURFACES as readonly string[]).includes(value);
+
+/**
  * The id is encoded, so the URL stays on the platform whatever the value: it can name neither another host,
  * nor a query, nor a fragment. Check the id with `isH5PActivityId` first, so that it also stays on the embed page.
+ * The surface is added only when it is a known one, so the query holds no other value; the embed page keeps it
+ * when it redirects to drop the queryparam_token.
  */
-export const h5pEmbedPath = (activityId: string) => `${H5P_EMBED_PATH}${encodeURIComponent(activityId)}`;
+export const h5pEmbedPath = (activityId: string, surface?: H5PSurface) => {
+  const path = `${H5P_EMBED_PATH}${encodeURIComponent(activityId)}`;
+  return isH5PSurface(surface) ? `${path}?surface=${surface}` : path;
+};
