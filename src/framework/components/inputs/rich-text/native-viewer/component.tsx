@@ -2,7 +2,6 @@ import * as React from 'react';
 import { TextStyle, View } from 'react-native';
 
 import { NavigationProp, useNavigation } from '@react-navigation/native';
-import { EnrichedText, OnLinkPressEvent } from 'react-native-enriched-html';
 import { useSelector } from 'react-redux';
 
 import { NavigationRootParams } from '~/app/navigation/types';
@@ -11,12 +10,13 @@ import { selectors } from '~/framework/modules/auth/redux/reducer';
 import { openMedias } from '~/framework/modules/media';
 import { openUrl } from '~/framework/util/linking';
 
+import HtmlSegment from './components/html-segment';
 import Pane from './components/pane';
 import AttachmentPreview from './components/preview/attachment';
 import ImagePreview from './components/preview/image';
 import MediaPreview from './components/preview/media';
 import Table from './components/table';
-import styles, { ENRICHED_TEXT_HEADER_STYLE, ENRICHED_TEXT_HTML_STYLE, ENRICHED_TEXT_STYLE } from './styles';
+import styles, { ENRICHED_TEXT_HEADER_STYLE, ENRICHED_TEXT_STYLE } from './styles';
 import { RichContentSegment, RichContentSegmentType, RichEditorNativeViewerProps } from './types';
 import { buildCarouselMedias, findMediaIndex } from './utils/carousel';
 import { splitRichContent } from './utils/parser';
@@ -24,8 +24,6 @@ import { splitRichContent } from './utils/parser';
 const onOpenLink = (url: string) => {
   openUrl(url).catch(e => console.error('Error while opening rich content link', e));
 };
-
-const onLinkPress = ({ url }: OnLinkPressEvent) => onOpenLink(url);
 
 /**
  * Read-only rich content viewer without WebView, made to be rendered many times in a list.
@@ -47,12 +45,12 @@ const RichEditorNativeViewer = ({ content }: Readonly<RichEditorNativeViewerProp
     switch (segment.type) {
       case RichContentSegmentType.HTML:
         return (
-          <EnrichedText key={index} style={textStyle} htmlStyle={ENRICHED_TEXT_HTML_STYLE} onLinkPress={onLinkPress}>
-            {segment.html}
-          </EnrichedText>
+          <HtmlSegment key={index} html={segment.html} textStyle={textStyle} platformUrl={platformUrl} onOpenLink={onOpenLink} />
         );
       case RichContentSegmentType.IMAGE:
-        return <ImagePreview key={index} src={segment.src} declaredSize={segment.declaredSize} onPress={onOpenMedia} />;
+        return (
+          <ImagePreview key={index} src={segment.src} alt={segment.alt} declaredSize={segment.declaredSize} onPress={onOpenMedia} />
+        );
       case RichContentSegmentType.PANE:
         return (
           <Pane key={index} type={segment.paneType}>
