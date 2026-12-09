@@ -219,6 +219,7 @@ export class ActivationScreen extends React.PureComponent<
               }}
               input={
                 <PasswordInput
+                  autoComplete="new-password"
                   annotation={formModel.showPasswordError(password) ? errorText : ''}
                   onChangeText={formModel.password.changeCallback(this.onFieldChange('password'))}
                   placeholder={I18n.get('auth-activation-password-placeholder')}
@@ -240,6 +241,7 @@ export class ActivationScreen extends React.PureComponent<
               }}
               input={
                 <PasswordInput
+                  autoComplete="new-password"
                   annotation={formModel.showConfirmError(confirmPassword) ? errorText : ''}
                   onChangeText={formModel.confirm.changeCallback(this.onFieldChange('confirmPassword'))}
                   placeholder={I18n.get('auth-activation-password-placeholder')}

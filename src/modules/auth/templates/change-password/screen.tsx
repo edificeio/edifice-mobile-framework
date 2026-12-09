@@ -140,6 +140,7 @@ const ChangePasswordScreen = (props: AuthChangePasswordScreenProps) => {
                       showStatusIcon
                       showError={formModel.showOldPasswordError(oldPassword)}
                       value={oldPassword}
+                      autoComplete="current-password"
                       onChangeText={formModel.oldPassword.changeCallback(onChange('oldPassword'))}
                       annotation=" "
                       disabled={prefillLock}
@@ -154,6 +155,7 @@ const ChangePasswordScreen = (props: AuthChangePasswordScreenProps) => {
                       ref={inputOldPassword}
                       onChangeText={formModel.oldPassword.changeCallback(onChange('oldPassword'))}
                       value={oldPassword}
+                      autoComplete="username"
                       keyboardType="email-address"
                       disabled={prefillLock}
                       autoCapitalize="none"
@@ -180,6 +182,7 @@ const ChangePasswordScreen = (props: AuthChangePasswordScreenProps) => {
                     showStatusIcon
                     showError={formModel.showNewPasswordError(newPassword)}
                     value={newPassword}
+                    autoComplete="new-password"
                     onChangeText={formModel.newPassword.changeCallback(onChange('newPassword'))}
                     annotation={formModel.showNewPasswordError(newPassword) ? errorText : ' '}
                     ref={inputNewPassword}
@@ -203,6 +206,7 @@ const ChangePasswordScreen = (props: AuthChangePasswordScreenProps) => {
                     showStatusIcon
                     showError={formModel.showPasswordConfirmError(confirm)}
                     value={confirm}
+                    autoComplete="new-password"
                     onChangeText={formModel.confirm.changeCallback(onChange('confirm'))}
                     annotation={formModel.showPasswordConfirmError(confirm) ? errorText : ' '}
                     ref={inputConfirmPassword}

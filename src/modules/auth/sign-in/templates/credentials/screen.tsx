@@ -161,6 +161,7 @@ export const SignInCredentialsScreenTemplate = React.memo(function ({
               onChangeText={onLoginChanged}
               value={login}
               keyboardType="email-address"
+              autoComplete="username"
               autoCapitalize="none"
               autoCorrect={false}
               spellCheck={false}
@@ -177,6 +178,7 @@ export const SignInCredentialsScreenTemplate = React.memo(function ({
           label={{ icon: 'ui-lock', text: I18n.get('auth-login-password') }}
           input={
             <PasswordInput
+              autoComplete="current-password"
               placeholder={I18n.get('auth-login-inputPassword')}
               ref={inputPassword}
               onChangeText={onPasswordChanged}
