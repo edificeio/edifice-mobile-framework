@@ -4,10 +4,10 @@ import { RichEditorNativeViewer } from '~/framework/components/inputs/rich-text/
 
 import { RichEditorViewerProps } from './types';
 
-export const RichEditorViewer = ({ content, onLoad }: Readonly<RichEditorViewerProps>) => {
+export const RichEditorViewer = ({ activitySurface, content, onLoad }: Readonly<RichEditorViewerProps>) => {
   React.useEffect(() => {
     onLoad?.();
   }, [content, onLoad]);
 
-  return <RichEditorNativeViewer content={content} />;
+  return <RichEditorNativeViewer activitySurface={activitySurface} content={content} />;
 };

@@ -4,7 +4,7 @@ import { Keyboard, Platform, StyleSheet, TextInput, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 
 import theme from '~/app/theme';
-import { isH5PContentId, isH5PPreviewFrameUrl } from '~/framework/components/media/h5p-viewer/util';
+import { isH5PActivityId } from '~/framework/components/media/h5p-viewer/util';
 import { getSession } from '~/framework/modules/auth/redux/reducer';
 import { ModalsRouteNames } from '~/framework/navigation/modals';
 import { openUrl } from '~/framework/util/linking';
@@ -71,7 +71,6 @@ export default class RichEditor extends Component {
     that._onLinkTouched = that._onLinkTouched.bind(that);
     that._onMediaTouched = that._onMediaTouched.bind(that);
     that._onH5PTouched = that._onH5PTouched.bind(that);
-    that._onShouldStartLoadWithRequest = that._onShouldStartLoadWithRequest.bind(that);
     const {
       autoCapitalize,
       autoCorrect,
@@ -196,16 +195,11 @@ export default class RichEditor extends Component {
     }
   }
 
-  _onH5PTouched(contentId) {
+  _onH5PTouched(activityId) {
     const { disabled } = this.props;
-    if (disabled && isH5PContentId(contentId)) {
-      this.props.navigation?.navigate(ModalsRouteNames.H5PViewer, { contentId });
+    if (disabled && isH5PActivityId(activityId)) {
+      this.props.navigation?.navigate(ModalsRouteNames.H5PViewer, { activityId });
     }
-  }
-
-  _onShouldStartLoadWithRequest(request) {
-    // H5P previews are frames inserted once the content is read-only, so after the initial load
-    return !this.htmlLoaded || (request.isTopFrame === false && isH5PPreviewFrameUrl(request.url, this.pfUrl));
   }
 
   onMessage(event) {
@@ -349,7 +343,7 @@ export default class RichEditor extends Component {
           javaScriptEnabled
           source={viewHTML}
           onLoad={that.init}
-          onShouldStartLoadWithRequest={that._onShouldStartLoadWithRequest}
+          onShouldStartLoadWithRequest={() => !that.htmlLoaded}
           setSupportMultipleWindows={false}
           webviewDebuggingEnabled={__DEV__}
           testID="rich-editor-webview"

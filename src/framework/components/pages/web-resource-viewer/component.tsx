@@ -36,6 +36,7 @@ import { openUrl } from '~/framework/util/linking';
 
 import styles from './styles';
 import { WebResourceViewerPrivateProps } from './types';
+import { isAllowedInViewer, isPlatformUrl, withQueryParamToken } from './util';
 
 export const computeNavBar = ({ navigation, route }: NativeStackScreenProps<ParamListBase>): NativeStackNavigationOptions => ({
   ...navBarOptions({
@@ -101,14 +102,14 @@ export default function WebviewResourceViewer({
   source: _source,
 }: WebResourceViewerPrivateProps) {
   const session = useSelector(selectors.session);
-  const sourceOrigin = new URL(_source.uri).origin;
+  const platformUrl = session?.platform.url;
   const dispatch = useDispatch<ThunkDispatch<IGlobalState, never, Action>>();
-  const isUrlInternal = session && sourceOrigin === session.platform.url;
-  const source = React.useMemo(() => {
-    const url = new URL(_source.uri);
-    if (isUrlInternal && session.tokens.queryParam) url.searchParams.append('queryparam_token', session.tokens.queryParam.value);
-    return { ..._source, uri: url.href };
-  }, [_source, isUrlInternal, session?.tokens.queryParam]);
+  const isUrlInternal = session && isPlatformUrl(_source.uri, platformUrl);
+  const queryParamToken = session?.tokens.queryParam?.value;
+  const source = React.useMemo(
+    () => ({ ..._source, uri: withQueryParamToken(_source.uri, platformUrl, queryParamToken) }),
+    [_source, platformUrl, queryParamToken],
+  );
 
   const checkResourceAvailability = React.useCallback(async () => {
     if (isUrlInternal) {
@@ -140,23 +141,11 @@ export default function WebviewResourceViewer({
 
   const onShouldStartLoadWithRequest: OnShouldStartLoadWithRequest = React.useCallback(
     request => {
-      if (firstLoadRef.current) return true;
-      const reqUrl = request.url;
-
-      if (
-        !(session && reqUrl.startsWith(session.platform.url)) &&
-        !reqUrl.includes('embed') &&
-        !reqUrl.includes('imasdk.googleapis.com') &&
-        !reqUrl.includes('player.vimeo.com') &&
-        !reqUrl.includes('learningapps.org') &&
-        reqUrl !== 'about:blank'
-      ) {
-        openUrl(reqUrl);
-        return false;
-      }
-      return true;
+      if (firstLoadRef.current || isAllowedInViewer(request, platformUrl)) return true;
+      openUrl(request.url);
+      return false;
     },
-    [session],
+    [platformUrl],
   );
 
   useConstructor(() => {

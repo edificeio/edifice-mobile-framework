@@ -161,11 +161,12 @@ const WikiPageNavigationWrapper = ({
 };
 
 const WikiReaderContent = ({
+  activitySurface,
   onGoToPage,
   onLoad,
   pageId,
   resourceId,
-}: Pick<WikiReaderScreen.NavParams, 'pageId' | 'resourceId'> &
+}: Pick<WikiReaderScreen.NavParams, 'activitySurface' | 'pageId' | 'resourceId'> &
   Pick<RichEditorViewerProps, 'onLoad'> & {
     onGoToPage: (id: WikiPage['id'], reverse?: boolean) => void;
   }) => {
@@ -182,7 +183,7 @@ const WikiReaderContent = ({
   return (
     <WikiPageNavigationWrapper wiki={wiki} page={page} onGoToPage={onGoToPage}>
       <View style={styles.content} testID="page-content">
-        <RichEditorViewer content={page.content} onLoad={onLoad} />
+        <RichEditorViewer activitySurface={activitySurface} content={page.content} onLoad={onLoad} />
       </View>
       <View style={styles.bottomNavigation}>
         <GhostButton
@@ -216,7 +217,7 @@ export function WikiReaderScreenLoaded({
   refreshControl,
   route,
   route: {
-    params: { pageId, resourceId },
+    params: { activitySurface, pageId, resourceId },
   },
 }: WikiReaderScreen.AllProps & { refreshControl: FlashListProps<any>['refreshControl'] }) {
   const wiki = useSelector(selectors.wiki(resourceId));
@@ -224,9 +225,9 @@ export function WikiReaderScreenLoaded({
 
   const switchToPage = React.useCallback(
     (id: WikiPage['id'], reverse?: boolean) => {
-      navigation.replace(wikiRouteNames.reader, { pageId: id, resourceId, reverseAnimation: reverse });
+      navigation.replace(wikiRouteNames.reader, { activitySurface, pageId: id, resourceId, reverseAnimation: reverse });
     },
-    [navigation, resourceId],
+    [activitySurface, navigation, resourceId],
   );
   const [loaded, setLoaded] = React.useState(false);
   const onLoad = React.useCallback(() => {
@@ -289,7 +290,13 @@ export function WikiReaderScreenLoaded({
         focusItem={autoScrollItem}
         refreshControl={refreshControl}
         ListHeaderComponent={
-          <WikiReaderContent onGoToPage={switchToPage} pageId={pageId} resourceId={resourceId} onLoad={onLoad} />
+          <WikiReaderContent
+            activitySurface={activitySurface}
+            onGoToPage={switchToPage}
+            pageId={pageId}
+            resourceId={resourceId}
+            onLoad={onLoad}
+          />
         }
       />
       {!loaded && <View style={styles.webViewPlaceholder}>{renderPlaceholder()}</View>}
