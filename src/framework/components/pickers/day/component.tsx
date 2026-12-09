@@ -3,6 +3,7 @@ import { AppState, AppStateStatus, View } from 'react-native';
 
 import { Moment } from 'moment';
 
+import { I18n } from '~/util/i18n';
 import theme from '~/app/theme';
 import IconButton from '~/framework/components/buttons/icon';
 import { CHEVRON_HIT_SLOP, deviceFontScale } from '~/framework/components/constants';
@@ -85,6 +86,7 @@ const DayPicker = ({ initialSelectedDate = defaultSelectedDate, maximumWeeks = 8
           disabled={isPastDisabled}
           action={onSetPreviousWeek}
           hitSlop={CHEVRON_HIT_SLOP}
+          accessibilityLabel={I18n.get('date-week-previous-a11y')}
         />
         <SmallText style={styles.week}>{displayWeekRange(startDate)}</SmallText>
         <IconButton
@@ -93,6 +95,7 @@ const DayPicker = ({ initialSelectedDate = defaultSelectedDate, maximumWeeks = 8
           disabled={isFutureDisabled}
           action={onSetNextWeek}
           hitSlop={CHEVRON_HIT_SLOP}
+          accessibilityLabel={I18n.get('date-week-next-a11y')}
         />
       </View>
       <View style={styles.daysContainer}>

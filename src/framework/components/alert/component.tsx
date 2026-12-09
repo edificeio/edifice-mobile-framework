@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Platform, View } from 'react-native';
 
+import { I18n } from '~/util/i18n';
 import theme, { IShades } from '~/app/theme';
 import IconButton from '~/framework/components/buttons/icon';
 import TertiaryButton from '~/framework/components/buttons/tertiary';
@@ -73,7 +74,9 @@ function useToastStyles(type: AlertCardProps['type'], picture: AlertCardProps['i
 }
 
 const defaultRenderCloseButton: Required<AlertCardProps>['renderCloseButton'] = (shades, onClose) =>
-  onClose ? <IconButton icon="ui-close" color={theme.ui.alert.closeIcon} action={onClose} /> : null;
+  onClose ? (
+    <IconButton icon="ui-close" color={theme.ui.alert.closeIcon} action={onClose} accessibilityLabel={I18n.get('common-close')} />
+  ) : null;
 
 export function AlertCard(props: AlertCardProps) {
   const {

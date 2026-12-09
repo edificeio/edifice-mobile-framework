@@ -152,6 +152,9 @@ export const UI_SIZES = {
     },
     logoSize: { height: getScaleHeight(64), width: getScaleWidth(300) },
 
+    /** Minimum touch target (pt / dp), not scaled: platform accessibility guideline. */
+    minTouchTarget: 44,
+
     /** @todo replace these constants by native ones. For the moment, use useHeaderHeight() instead if possible.
      * @deprecated use useHeaderHeight() hook instead.
      */

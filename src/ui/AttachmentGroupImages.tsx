@@ -120,7 +120,7 @@ export class AttachmentGroupImages extends React.PureComponent<{
   };
 
   renderItem = ({ index, item }) => {
-    const { onRemove } = this.props;
+    const { images, onRemove } = this.props;
     if (isEmpty(item)) return this.AddPhotosButton();
 
     return (
@@ -135,6 +135,7 @@ export class AttachmentGroupImages extends React.PureComponent<{
           size={UI_SIZES.dimensions.height.smallPlus}
           color={theme.palette.grey.white}
           action={() => onRemove(index)}
+          accessibilityLabel={I18n.get('photospicker-remove-a11y', { count: images.length, index: index + 1 })}
         />
       </View>
     );
