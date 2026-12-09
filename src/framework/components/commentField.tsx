@@ -250,6 +250,7 @@ const CommentField = (props: CommentFieldProps, ref) => {
               action={() => publishComment()}
               disabled={isEmpty(comment.trim()) || isCommentUnchanged()}
               loading={props.isPublishingComment}
+              accessibilityLabel={I18n.get(isEditing ? 'common-save' : 'common-send')}
               testID="button-comment-send"
             />
           </View>
