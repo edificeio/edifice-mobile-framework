@@ -1,3 +1,5 @@
+import { AccessibilityInfo } from 'react-native';
+
 import ToastMessage, { ToastShowParams } from 'react-native-toast-message';
 
 import Feedback from '~/framework/util/feedback/feedback';
@@ -28,12 +30,31 @@ function showToastGeneric(type: string, text: string, options: ToastOptions & To
   });
 }
 
-function showToast(type: string, text: string, options: ToastOptions = {}) {
-  showToastGeneric(type, text, { ...options, autoHide: true, visibilityTime: options.duration ?? DEFAULTS.visibilityTime });
-}
-
 function showToastPermanent(type: string, text: string, options: ToastOptions = {}) {
   showToastGeneric(type, text, { ...options, autoHide: false });
+}
+
+// The duration follows the user's accessibility timeout setting (Android; iOS returns the given value),
+// and a toast holding an action stays while a screen reader runs: it would vanish before being reached.
+async function getToastVisibility(options: ToastOptions): Promise<{ permanent: boolean; visibilityTime: number }> {
+  const duration = options.duration ?? DEFAULTS.visibilityTime;
+  try {
+    const [visibilityTime, screenReaderEnabled] = await Promise.all([
+      AccessibilityInfo.getRecommendedTimeoutMillis(duration),
+      options.onLabelPress ? AccessibilityInfo.isScreenReaderEnabled() : Promise.resolve(false),
+    ]);
+    return { permanent: screenReaderEnabled, visibilityTime };
+  } catch {
+    return { permanent: false, visibilityTime: duration };
+  }
+}
+
+function showToast(type: string, text: string, options: ToastOptions = {}) {
+  getToastVisibility(options).then(({ permanent, visibilityTime }) =>
+    permanent
+      ? showToastPermanent(type, text, options)
+      : showToastGeneric(type, text, { ...options, autoHide: true, visibilityTime }),
+  );
 }
 
 export const showError = (text: string = I18n.get('toast-error-text'), options?: ToastOptions) => {
