@@ -9,6 +9,7 @@ import {
 } from '@react-navigation/native-stack';
 import { StackPresentationTypes } from 'react-native-screens';
 
+import { I18n } from '~/util/i18n';
 import { UI_SIZES } from '~/framework/components/constants';
 import { Svg, SvgIconName, SvgProps } from '~/framework/components/picture';
 
@@ -35,6 +36,7 @@ const defaultNavBarOptions = <T extends keyof AllModulesNavigationParams = keyof
                 )}
                 tintColor={tintColor}
                 onPress={navigation.goBack}
+                accessibilityLabel={I18n.get('common-back')}
                 displayMode="minimal"
                 pressColor="transparent"
                 testID="header-back"
@@ -65,6 +67,7 @@ const defaultNavBarOptions = <T extends keyof AllModulesNavigationParams = keyof
                       )}
                       tintColor={tintColor}
                       onPress={navigation.goBack}
+                      accessibilityLabel={I18n.get('common-back')}
                       displayMode="minimal"
                       testID="header-back"
                       style={styles.headerBackButton}
