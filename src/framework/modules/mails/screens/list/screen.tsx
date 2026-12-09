@@ -680,16 +680,14 @@ const MailsListScreen = (props: MailsListScreenPrivateProps) => {
           p,
         ).element,
 
-      headerRight: p => [
-        headerAction(
-          {
-            disabled: isContentLoading,
-            icon: 'ui-edit',
-            onPress: () => navigation.navigate(mailsRouteNames.edit, { fromFolder: selectedFolder }),
-            testID: 'mails-header-new',
-          },
-          p,
-        ).element,
+      headerRight: () => [
+        <NavBarAction
+          key="new-mail"
+          disabled={isContentLoading}
+          icon="ui-edit"
+          onPress={() => navigation.navigate(mailsRouteNames.edit, { fromFolder: selectedFolder })}
+          testID="mails-header-new"
+        />,
         <PopupMenu
           key="popup-menu"
           actions={typeof selectedFolder === 'object' && selectedFolder.id ? allPopupActionsMenu : allPopupActionsMenu.slice(0, 3)}>
