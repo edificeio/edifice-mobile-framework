@@ -1,4 +1,4 @@
-import type { ImageSize } from '~/framework/components/inputs/rich-text/native-viewer/types';
+import type { ImageSize } from '~/framework/components/rich-text-viewer/types';
 
 export interface ImagePreviewProps {
   declaredSize?: ImageSize;

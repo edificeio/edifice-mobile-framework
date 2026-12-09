@@ -1,6 +1,6 @@
 import type * as React from 'react';
 
-import type { RichContentSegment, RichContentSegmentType } from '~/framework/components/inputs/rich-text/native-viewer/types';
+import type { RichContentSegment, RichContentSegmentType } from '~/framework/components/rich-text-viewer/types';
 
 export interface TableProps {
   // Cells content is rendered by the viewer, like the children of a pane

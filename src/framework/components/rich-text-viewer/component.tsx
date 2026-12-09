@@ -18,7 +18,7 @@ import ImagePreview from './components/preview/image';
 import MediaPreview from './components/preview/media';
 import Table from './components/table';
 import styles, { ENRICHED_TEXT_HEADER_STYLE, ENRICHED_TEXT_HTML_STYLE, ENRICHED_TEXT_STYLE } from './styles';
-import { RichContentSegment, RichContentSegmentType, RichEditorNativeViewerProps } from './types';
+import { RichContentSegment, RichContentSegmentType, RichTextViewerProps } from './types';
 import { buildCarouselMedias, findMediaIndex } from './utils/carousel';
 import { splitRichContent } from './utils/parser';
 
@@ -28,7 +28,7 @@ const onOpenLink = (url: string) => {
 
 const onLinkPress = ({ url }: OnLinkPressEvent) => onOpenLink(url);
 
-const RichEditorNativeViewer = ({ content }: Readonly<RichEditorNativeViewerProps>) => {
+const RichTextViewer = ({ content }: Readonly<RichTextViewerProps>) => {
   const navigation = useNavigation<NavigationProp<NavigationRootParams>>();
   const platformUrl = useSelector((state: IGlobalState) => selectors.session(state)?.platform.url);
   const segments = React.useMemo(() => splitRichContent(content, platformUrl), [content, platformUrl]);
@@ -77,4 +77,4 @@ const RichEditorNativeViewer = ({ content }: Readonly<RichEditorNativeViewerProp
   return <View style={styles.container}>{segments.map((segment, index) => renderSegment(segment, index))}</View>;
 };
 
-export default React.memo(RichEditorNativeViewer);
+export default React.memo(RichTextViewer);

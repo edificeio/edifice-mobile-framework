@@ -5,7 +5,7 @@
  */
 import { decode } from 'html-entities';
 
-import { RichContentSegment, RichContentSegmentType } from '~/framework/components/inputs/rich-text/native-viewer/types';
+import { RichContentSegment, RichContentSegmentType } from '~/framework/components/rich-text-viewer/types';
 
 import { getAttributes, ParsedTag, TAG_REGEX, toParsedTag, VOID_TAGS } from './html-tokenizer';
 

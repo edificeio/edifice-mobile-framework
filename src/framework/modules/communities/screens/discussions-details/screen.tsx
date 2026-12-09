@@ -7,12 +7,12 @@ import { Fade, Placeholder, PlaceholderLine } from 'rn-placeholder';
 import { I18n } from '~/app/i18n';
 import { screenOptions } from '~/app/navigation/util';
 import theme from '~/app/theme';
-import { hasNonTextContent } from '~/framework/components/inputs/rich-text/native-viewer';
 import {
   DEFAULT_FLATLIST_PLACEHOLDER_ROWS,
   PaginatedFlashList,
   PaginatedFlashListProps,
 } from '~/framework/components/list/paginated-list';
+import { hasNonTextContent } from '~/framework/components/rich-text-viewer';
 import { BodyText } from '~/framework/components/text';
 import toast from '~/framework/components/toast';
 import { AccountType } from '~/framework/modules/auth/model';

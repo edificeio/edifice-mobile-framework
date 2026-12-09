@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import { UI_SIZES } from '~/framework/components/constants';
-import type { ImageSize } from '~/framework/components/inputs/rich-text/native-viewer/types';
+import type { ImageSize } from '~/framework/components/rich-text-viewer/types';
 
 const styles = StyleSheet.create({
   image: {
