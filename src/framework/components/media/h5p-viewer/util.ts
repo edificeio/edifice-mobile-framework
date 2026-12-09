@@ -32,12 +32,42 @@ export const isH5PSurface = (value: unknown): value is H5PSurface =>
   typeof value === 'string' && (H5P_SURFACES as readonly string[]).includes(value);
 
 /**
+ * Resource that shows the activity (the wiki being read), from which the Exercices service takes the rights and
+ * the version to play: an activity linked from another resource plays the version pinned by this one.
+ * Same format as `parseHostRef` of the Exercices REST client: `<application>:<resourceId>`.
+ */
+export interface H5PHost {
+  application: string;
+  resourceId: string;
+}
+
+export const H5P_HOST_APPLICATION_PATTERN = /^[a-z][a-z0-9-]{0,31}$/;
+export const H5P_HOST_RESOURCE_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/;
+
+/** True for a host whose two parts are well formed: neither can end the value of the query nor add another one. */
+export const isH5PHost = (value: unknown): value is H5PHost => {
+  if (typeof value !== 'object' || value === null) return false;
+  const { application, resourceId } = value as Partial<Record<keyof H5PHost, unknown>>;
+  return (
+    typeof application === 'string' &&
+    typeof resourceId === 'string' &&
+    H5P_HOST_APPLICATION_PATTERN.test(application) &&
+    H5P_HOST_RESOURCE_ID_PATTERN.test(resourceId)
+  );
+};
+
+/**
  * The id is encoded, so the URL stays on the platform whatever the value: it can name neither another host,
  * nor a query, nor a fragment. Check the id with `isH5PActivityId` first, so that it also stays on the embed page.
- * The surface is added only when it is a known one, so the query holds no other value; the embed page keeps it
- * when it redirects to drop the queryparam_token.
+ * The surface is added only when it is a known one, and the host (`host=wiki:<id>`) only when it is well formed
+ * (`isH5PHost`), so the query holds no other value; the embed page keeps them when it redirects to drop the
+ * queryparam_token.
  */
-export const h5pEmbedPath = (activityId: string, surface?: H5PSurface) => {
+export const h5pEmbedPath = (activityId: string, surface?: H5PSurface, host?: H5PHost) => {
   const path = `${H5P_EMBED_PATH}${encodeURIComponent(activityId)}`;
-  return isH5PSurface(surface) ? `${path}?surface=${surface}` : path;
+  const query = [
+    ...(isH5PSurface(surface) ? [`surface=${surface}`] : []),
+    ...(isH5PHost(host) ? [`host=${host.application}:${host.resourceId}`] : []),
+  ];
+  return query.length ? `${path}?${query.join('&')}` : path;
 };

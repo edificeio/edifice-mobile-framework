@@ -16,6 +16,7 @@ import { AvatarSizes } from '~/framework/components/avatar/styles';
 import GhostButton from '~/framework/components/buttons/ghost';
 import { RichEditorViewer } from '~/framework/components/inputs/rich-text/viewer';
 import { RichEditorViewerProps } from '~/framework/components/inputs/rich-text/viewer/types';
+import type { H5PHost } from '~/framework/components/media/h5p-viewer';
 import { BottomSheetModalMethods } from '~/framework/components/modals/bottom-sheet';
 import { BodyBoldText, HeadingMText, SmallText, TextSizeStyle } from '~/framework/components/text';
 import { ContentLoader, ContentLoaderProps } from '~/framework/hooks/loader';
@@ -179,11 +180,13 @@ const WikiReaderContent = ({
     () => (pageIndex !== -1 ? wiki.pages.at(pageIndex + 1)?.id : undefined),
     [pageIndex, wiki.pages],
   );
+  // The wiki being read hosts the activities of its pages: rights and pinned version come from it
+  const activityHost = React.useMemo<H5PHost>(() => ({ application: 'wiki', resourceId: wiki.assetId }), [wiki.assetId]);
 
   return (
     <WikiPageNavigationWrapper wiki={wiki} page={page} onGoToPage={onGoToPage}>
       <View style={styles.content} testID="page-content">
-        <RichEditorViewer activitySurface={activitySurface} content={page.content} onLoad={onLoad} />
+        <RichEditorViewer activityHost={activityHost} activitySurface={activitySurface} content={page.content} onLoad={onLoad} />
       </View>
       <View style={styles.bottomNavigation}>
         <GhostButton

@@ -16,13 +16,13 @@ import { ActivityPreviewProps } from './types';
  * Card of an activity of the Exercices service. No preview of the activity: the card opens the player,
  * which loads the embed page of the platform with the session.
  */
-const ActivityPreview = ({ activityId, surface }: Readonly<ActivityPreviewProps>) => {
+const ActivityPreview = ({ activityId, host, surface }: Readonly<ActivityPreviewProps>) => {
   const navigation = useNavigation<NavigationProp<IModalsNavigationParams>>();
   const title = I18n.get('h5p-activity-title');
   const start = I18n.get('h5p-activity-start');
   const onPress = React.useCallback(
-    () => navigation.navigate(ModalsRouteNames.H5PViewer, { activityId, surface }),
-    [activityId, navigation, surface],
+    () => navigation.navigate(ModalsRouteNames.H5PViewer, { activityId, host, surface }),
+    [activityId, host, navigation, surface],
   );
 
   return (

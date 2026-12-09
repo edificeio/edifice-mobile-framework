@@ -17,11 +17,11 @@ export const computeNavBar = computeWebResourceViewerNavbar;
 /**
  * Displays an H5P activity inserted in a rich content (wiki page…) through the platform embed page.
  * The URL belongs to the platform, so WebResourceViewer adds the queryparam_token that opens the session.
- * It carries the surface given by the module that opens the activity, if any.
+ * It carries the surface and the host given by the module that opens the activity, if any.
  * The screen closes at once when its param is not an activity id: no URL is built from it.
  */
 export default function H5PViewerScreen({ navigation, route }: H5PViewerScreenProps) {
-  const { activityId, surface } = route.params;
+  const { activityId, host, surface } = route.params;
   const isActivityId = isH5PActivityId(activityId);
   const session = assertSession();
   const insets = useSafeAreaInsets();
@@ -38,9 +38,9 @@ export default function H5PViewerScreen({ navigation, route }: H5PViewerScreenPr
   const source = React.useMemo(
     () =>
       isActivityId
-        ? platformURISource(session.platform, toURISource<WebViewSourceUri>(h5pEmbedPath(activityId, surface)))
+        ? platformURISource(session.platform, toURISource<WebViewSourceUri>(h5pEmbedPath(activityId, surface, host)))
         : undefined,
-    [activityId, isActivityId, session.platform, surface],
+    [activityId, host, isActivityId, session.platform, surface],
   );
 
   React.useEffect(() => {

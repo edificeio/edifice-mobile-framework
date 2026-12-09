@@ -6,6 +6,7 @@ import {
   H5P_SURFACES,
   h5pEmbedPath,
   isH5PActivityId,
+  isH5PHost,
   isH5PSurface,
 } from '~/framework/components/media/h5p-viewer/util';
 import { withQueryParamToken } from '~/framework/components/pages/web-resource-viewer/util';
@@ -95,7 +96,8 @@ describe('isH5PActivityId', () => {
 });
 
 /** Same resolution as `platformURISource` (`getUrlWithBase`) for a path that starts with `/`. */
-const embedUrl = (activityId: string, surface?: H5PSurfaceArg) => new URL(h5pEmbedPath(activityId, surface), PLATFORM_URL);
+const embedUrl = (activityId: string, surface?: H5PSurfaceArg, host?: Parameters<typeof h5pEmbedPath>[2]) =>
+  new URL(h5pEmbedPath(activityId, surface, host), PLATFORM_URL);
 
 type H5PSurfaceArg = Parameters<typeof h5pEmbedPath>[1];
 
@@ -212,6 +214,97 @@ describe('h5pEmbedPath with a surface', () => {
     const url = new URL(uri);
     expect(url.pathname).toBe(`/exercices/embed/${ACTIVITY_ID}`);
     expect(url.searchParams.get('surface')).toBe('communities');
+    expect(url.searchParams.get('queryparam_token')).toBe('token-value');
+  });
+});
+
+const WIKI_ID = '3f1c7c2a-0d4e-4c3b-9a43-111111111111';
+const WIKI_HOST = { application: 'wiki', resourceId: WIKI_ID };
+
+type H5PHostArg = Parameters<typeof h5pEmbedPath>[2];
+
+/** Hosts a forged navigation param can hold: none of them may reach the query of the embed page. */
+const FORGED_HOSTS: unknown[] = [
+  null,
+  undefined,
+  42,
+  `wiki:${WIKI_ID}`,
+  ['wiki', WIKI_ID],
+  {},
+  { application: 'wiki' },
+  { resourceId: WIKI_ID },
+  { application: 'Wiki', resourceId: WIKI_ID },
+  { application: '1wiki', resourceId: WIKI_ID },
+  { application: 'wi:ki', resourceId: WIKI_ID },
+  { application: 'wiki&queryparam_token=stolen', resourceId: WIKI_ID },
+  { application: 'a'.repeat(33), resourceId: WIKI_ID },
+  { application: '', resourceId: WIKI_ID },
+  { application: 'wiki', resourceId: '' },
+  { application: 'wiki', resourceId: `-${WIKI_ID}` },
+  { application: 'wiki', resourceId: `${WIKI_ID}&queryparam_token=stolen` },
+  { application: 'wiki', resourceId: `${WIKI_ID}#fragment` },
+  { application: 'wiki', resourceId: `${WIKI_ID}/../x` },
+  { application: 'wiki', resourceId: `${WIKI_ID} ` },
+  { application: 'wiki', resourceId: `${WIKI_ID}\n` },
+  { application: 'wiki', resourceId: `${WIKI_ID}%26x=1` },
+  { application: 'wiki', resourceId: 'a'.repeat(65) },
+  { application: 'wiki', resourceId: 42 },
+  { application: { toString: () => 'wiki' }, resourceId: WIKI_ID },
+];
+
+describe('isH5PHost', () => {
+  it.each([
+    WIKI_HOST,
+    { application: 'wiki', resourceId: 'abc' },
+    { application: 'my-app2', resourceId: 'A1_b.c:d-e' },
+    { application: 'a'.repeat(32), resourceId: 'a'.repeat(64) },
+  ])('accepts %j, as parseHostRef of the Exercices REST client', host => {
+    expect(isH5PHost(host)).toBe(true);
+  });
+
+  it.each(FORGED_HOSTS)('rejects the forged value %j', value => {
+    expect(isH5PHost(value)).toBe(false);
+  });
+});
+
+describe('h5pEmbedPath with a host', () => {
+  it('adds the wiki being read in the query', () => {
+    expect(h5pEmbedPath(ACTIVITY_ID, undefined, WIKI_HOST)).toBe(`/exercices/embed/${ACTIVITY_ID}?host=wiki:${WIKI_ID}`);
+  });
+
+  it('adds the surface then the host', () => {
+    expect(h5pEmbedPath(ACTIVITY_ID, 'communities', WIKI_HOST)).toBe(
+      `/exercices/embed/${ACTIVITY_ID}?surface=communities&host=wiki:${WIKI_ID}`,
+    );
+  });
+
+  it('adds nothing without a host, as before', () => {
+    expect(h5pEmbedPath(ACTIVITY_ID, undefined, undefined)).toBe(`/exercices/embed/${ACTIVITY_ID}`);
+    expect(h5pEmbedPath(ACTIVITY_ID, 'wiki')).toBe(`/exercices/embed/${ACTIVITY_ID}?surface=wiki`);
+  });
+
+  it.each(FORGED_HOSTS)('drops the forged host %j', value => {
+    expect(embedUrl(ACTIVITY_ID, undefined, value as H5PHostArg).href).toBe(`${PLATFORM_URL}/exercices/embed/${ACTIVITY_ID}`);
+    const url = embedUrl(ACTIVITY_ID, 'communities', value as H5PHostArg);
+    expect([...url.searchParams.entries()]).toEqual([['surface', 'communities']]);
+  });
+
+  it('gives a platform URL whose only query values are the surface and the host', () => {
+    const url = embedUrl(ACTIVITY_ID, 'communities', WIKI_HOST);
+    expect(url.origin).toBe(PLATFORM_URL);
+    expect(url.pathname).toBe(`/exercices/embed/${ACTIVITY_ID}`);
+    expect([...url.searchParams.entries()]).toEqual([
+      ['surface', 'communities'],
+      ['host', `wiki:${WIKI_ID}`],
+    ]);
+    expect(url.hash).toBe('');
+  });
+
+  it('keeps the host next to the token the viewer adds, which the embed page drops when it redirects', () => {
+    const uri = withQueryParamToken(embedUrl(ACTIVITY_ID, undefined, WIKI_HOST).href, PLATFORM_URL, 'token-value');
+    const url = new URL(uri);
+    expect(url.pathname).toBe(`/exercices/embed/${ACTIVITY_ID}`);
+    expect(url.searchParams.get('host')).toBe(`wiki:${WIKI_ID}`);
     expect(url.searchParams.get('queryparam_token')).toBe('token-value');
   });
 });
