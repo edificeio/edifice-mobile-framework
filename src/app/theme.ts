@@ -293,6 +293,11 @@ const MOODS: Record<ThemeLevel, ITheme['moods']> = {
   [THEME_LEVEL.SECOND_DEGREE]: moodsI18nKeys('2d'),
 };
 
+const LEVEL_I18N_SUFFIX: Record<ThemeLevel, MoodKeySuffix> = {
+  [THEME_LEVEL.FIRST_DEGREE]: '1d',
+  [THEME_LEVEL.SECOND_DEGREE]: '2d',
+};
+
 export const defaultTheme: ThemeInitializer = {
   displayName: 'user-theme-displayname-2d',
   init() {
@@ -682,6 +687,8 @@ export function setThemeAfterLogin(structuresLevels?: number[]) {
   const levelIndex = themes.findIndex(t => t.level === resolveLevel(structuresLevels));
   setTheme(isValidThemeIndex(levelIndex) ? levelIndex : currentIndex);
 }
+
+export const getThemeLevelI18nSuffix = () => LEVEL_I18N_SUFFIX[currentTheme.level];
 
 export const navBarActionColor = (
   currentTheme.ui.navigation.navBar.actionTint ?? currentTheme.ui.navigation.navBar.tint
