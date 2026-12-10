@@ -1,10 +1,12 @@
 import * as React from 'react';
 import { View } from 'react-native';
 
+import { HeaderTitle } from '@react-navigation/elements';
 import type { NativeStackHeaderItemProps } from '@react-navigation/native-stack';
 import DraggableFlatList, { RenderItemParams } from 'react-native-draggable-flatlist';
 
 import { I18n } from '~/app/i18n';
+import { hasNavigationLine } from '~/app/navigation/layout';
 import { useConfirmRemove } from '~/app/navigation/use-confirm-remove';
 import { headerAction, modalScreenOptions } from '~/app/navigation/util';
 import theme from '~/app/theme';
@@ -18,12 +20,19 @@ import { styles } from './styles';
 import type { MyAppsFavoritesReorderScreen } from './types';
 
 export const computeNavBar = modalScreenOptions('modal', () => ({
-  headerShadowVisible: false,
-  headerStyle: {
-    backgroundColor: theme.palette.grey.white.toString(),
-  },
-  headerTintColor: theme.palette.grey.black.toString(),
-  statusBarStyle: 'dark',
+  ...(!hasNavigationLine && {
+    headerShadowVisible: false,
+    headerStyle: {
+      backgroundColor: theme.palette.grey.white.toString(),
+    },
+    headerTintColor: theme.palette.grey.black.toString(),
+    headerTitle: ({ children, tintColor }) => (
+      <HeaderTitle tintColor={tintColor} testID="header-title">
+        {children}
+      </HeaderTitle>
+    ),
+    statusBarStyle: 'dark',
+  }),
   title: I18n.get('myapp-reorderfavorites-title'),
 }));
 
@@ -75,7 +84,16 @@ const FavoritesReorderScreen = ({ navigation }: MyAppsFavoritesReorderScreen.All
 
   React.useLayoutEffect(() => {
     const getSaveAction = (props: NativeStackHeaderItemProps) =>
-      headerAction({ disabled: isSaveDisabled, icon: 'ui-check', onPress: onSave, testID: 'myapps-reorder-save' }, props);
+      headerAction(
+        {
+          disabled: isSaveDisabled,
+          icon: 'ui-check',
+          onPress: onSave,
+          style: hasNavigationLine ? styles.saveHighlighted : undefined,
+          testID: 'myapps-reorder-save',
+        },
+        props,
+      );
 
     navigation.setOptions({
       headerRight: props => getSaveAction(props).element,
