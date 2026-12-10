@@ -1,20 +1,22 @@
 import * as React from 'react';
 import { Pressable, View } from 'react-native';
 
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import theme from '~/app/theme';
 
-import { styles, TRANSLATE_X_OFF, TRANSLATE_X_ON } from './styles';
-import { ToggleProps, ToggleSide } from './types';
+import { styles, THUMB_SIZE_OFF, THUMB_SIZE_ON, THUMB_X } from './styles';
+import { ToggleProps } from './types';
 
 const TRANSITION_DURATION = 150;
 
 const colors = theme.ui.toggle;
 
-const restingPosition = (checked: boolean, side: ToggleSide) => {
-  if (side === 'right') return checked ? TRANSLATE_X_OFF : TRANSLATE_X_ON;
-  return checked ? TRANSLATE_X_ON : TRANSLATE_X_OFF;
+// themes without pressedOffContent keep the off content, instead of a transparent thumb
+const offContent = (disabled?: boolean, isPressed?: boolean) => {
+  if (disabled) return colors.disabledOffContent;
+  if (isPressed) return colors.pressedOffContent ?? colors.offContent;
+  return colors.offContent;
 };
 
 const trackColors = (checked: boolean, disabled?: boolean, isPressed?: boolean) => {
@@ -27,20 +29,22 @@ const trackColors = (checked: boolean, disabled?: boolean, isPressed?: boolean) 
   return {
     background: colors.offBackground,
     border: disabled ? colors.disabledOffBorder : isPressed ? colors.pressedOffBorder : colors.offBorder,
-    content: disabled ? colors.disabledOffContent : colors.offContent,
+    content: offContent(disabled, isPressed),
   };
 };
 
 export const Toggle: React.FC<ToggleProps> = ({ checked, disabled = false, onChange, side = 'left', testID }) => {
-  const translateX = useSharedValue(restingPosition(checked, side));
+  const progress = useSharedValue(checked ? 1 : 0);
 
   React.useEffect(() => {
-    translateX.value = withTiming(restingPosition(checked, side), { duration: TRANSITION_DURATION });
-  }, [checked, side, translateX]);
+    progress.value = withTiming(checked ? 1 : 0, { duration: TRANSITION_DURATION });
+  }, [checked, progress]);
 
-  const thumbAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: translateX.value }],
-  }));
+  const thumbAnimatedStyle = useAnimatedStyle(() => {
+    const size = interpolate(progress.value, [0, 1], [THUMB_SIZE_OFF, THUMB_SIZE_ON]);
+    const translateX = interpolate(progress.value, [0, 1], THUMB_X[side]);
+    return { borderRadius: size / 2, height: size, transform: [{ translateX }], width: size };
+  });
 
   const onPress = () => onChange(!checked);
 
@@ -50,7 +54,7 @@ export const Toggle: React.FC<ToggleProps> = ({ checked, disabled = false, onCha
     return (
       <View style={[styles.halo, pressed && !disabled && { backgroundColor: colors.highlight }]}>
         <View style={[styles.track, { backgroundColor: track.background, borderColor: track.border }]}>
-          <Animated.View style={[styles.thumb, { backgroundColor: track.content }, thumbAnimatedStyle]} />
+          <Animated.View style={[{ backgroundColor: track.content }, thumbAnimatedStyle]} />
         </View>
       </View>
     );
