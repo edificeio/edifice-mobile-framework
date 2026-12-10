@@ -17,6 +17,7 @@ export default function NavBarAction(
     titleStyle?: TextStyle;
     disabled?: boolean;
     color?: ColorValue;
+    highlighted?: boolean;
     testID?: string;
     onPress?: () => void;
     style?: StyleProp<ViewStyle>;
@@ -30,8 +31,13 @@ export default function NavBarAction(
   const Component = props.onPress ? Pressable : View;
 
   const buttonStyle = React.useMemo(
-    () => [styles.navBarActionWrapper, { ...(props.icon ? styles.navBarActionWrapperIcon : {}) }, props.style],
-    [props.icon, props.style],
+    () => [
+      styles.navBarActionWrapper,
+      { ...(props.icon ? styles.navBarActionWrapperIcon : {}) },
+      props.highlighted ? styles.navBarActionHighlighted : undefined,
+      props.style,
+    ],
+    [props.highlighted, props.icon, props.style],
   );
 
   const pressableStyle = React.useCallback(
