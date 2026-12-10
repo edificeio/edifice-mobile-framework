@@ -182,6 +182,7 @@ export const UI_SIZES = {
     toggle: {
       height: getScaleWidth(22),
       thumb: getScaleWidth(18),
+      thumbOff: getScaleWidth(14),
       width: getScaleWidth(39),
     },
     videoThumbnail: 200,

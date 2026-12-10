@@ -56,6 +56,7 @@ export interface ISelectionColors extends IControlColors {
   offBorder: ColorValue;
   offContent: ColorValue;
   pressedOffBorder: ColorValue;
+  pressedOffContent?: ColorValue;
 }
 
 /**
