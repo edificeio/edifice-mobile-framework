@@ -50,7 +50,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="screeb-<YOUR-CHANNEL-ID>" />
+                <data android:scheme="screeb-YOUR-CHANNEL-ID" />
             </intent-filter>
         </activity>
         <activity android:name="zendesk.support.guide.HelpCenterActivity"

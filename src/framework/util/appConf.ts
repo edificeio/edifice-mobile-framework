@@ -7,7 +7,6 @@ import type { ImageStyle, PlatformOSType } from 'react-native';
 import AppConfValues from '~/app/appconf';
 import { I18n } from '~/app/i18n';
 import type { PictureProps } from '~/framework/components/picture';
-import type { AccountType } from '~/framework/modules/auth/model';
 import { WhoAreWellustrationType, WhoAreWeQuoteType } from '~/framework/modules/user/screens/who-are-we';
 import AppInfo from '~/framework/util/app-info';
 
@@ -94,22 +93,12 @@ export interface IAppConfDeclaration {
   debugEnabled?: boolean;
   i18nOTA?: boolean;
   level?: '1d' | '2d';
-  matomo: {
-    url: string;
-    siteId: number;
-  };
   onboarding?: {
     showDiscoverLink?: PlatformOSType[];
     showDiscoveryClass?: boolean;
     showAppName?: boolean;
   };
   platforms: IPlatformAccessDeclaration[];
-  space?: {
-    expirationDate?: string;
-    userType?: AccountType;
-    lang?: string;
-    exceptionProject?: string[];
-  };
   screeb?: {
     channelId?: string;
   };
@@ -136,19 +125,12 @@ export class AppConf {
   debugEnabled = false;
   i18nOTA = false;
   level: '1d' | '2d' = '2d';
-  matomo: { url: string; siteId: number };
   onboarding: {
     showDiscoverLink: { [p in PlatformOSType]?: boolean };
     showDiscoveryClass: boolean;
     showAppName: boolean;
   };
   platforms: Platform[];
-  space: {
-    expirationDate: string;
-    userType: AccountType;
-    lang: string;
-    exceptionProject: string[];
-  };
   splashads?: string;
   screeb?: {
     channelId?: string;
@@ -249,7 +231,6 @@ export class AppConf {
     this.debugEnabled = opts?.debugEnabled ?? true;
     this.i18nOTA = opts?.i18nOTA || false;
     if (opts.level) this.level = opts.level;
-    this.matomo = opts.matomo;
     const onboarding: Partial<AppConf['onboarding']> = {};
     if (opts.onboarding?.showDiscoverLink) {
       onboarding.showDiscoverLink = {};
@@ -261,14 +242,7 @@ export class AppConf {
     }
     onboarding.showDiscoveryClass = opts.onboarding?.showDiscoveryClass ?? false;
     onboarding.showAppName = opts.onboarding?.showAppName ?? false;
-    const space: Partial<AppConf['space']> = {
-      exceptionProject: opts.space?.exceptionProject ?? [],
-      expirationDate: opts.space?.expirationDate ?? undefined,
-      lang: opts.space?.lang ?? undefined,
-      userType: opts.space?.userType ?? undefined,
-    };
     this.onboarding = onboarding as AppConf['onboarding'];
-    this.space = space as AppConf['space'];
     this.platforms = opts.platforms.map(pfd => new Platform(pfd));
     this.screeb = opts.screeb ? { channelId: opts.screeb?.channelId } : undefined;
     this.webviewIdentifier = opts.webviewIdentifier;
