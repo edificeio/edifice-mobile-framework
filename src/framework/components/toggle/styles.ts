@@ -1,12 +1,19 @@
-import { StyleSheet } from 'react-native';
+import { PixelRatio, StyleSheet } from 'react-native';
 
 import { UI_SIZES } from '~/framework/components/constants';
 
-const { height, thumb, width } = UI_SIZES.elements.toggle;
+const { height: scaledHeight, thumb: scaledThumb, width: scaledWidth } = UI_SIZES.elements.toggle;
 
-const TRACK_BORDER_WIDTH = UI_SIZES.border.thin;
+// rounds to physical pixels to keep the thumb centered on Android.
+const TRACK_BORDER_WIDTH = PixelRatio.roundToNearestPixel(UI_SIZES.border.thin);
 
-const INNER_SPACING = (height - 2 * TRACK_BORDER_WIDTH - thumb) / 2;
+const thumb = PixelRatio.roundToNearestPixel(scaledThumb);
+
+const INNER_SPACING = PixelRatio.roundToNearestPixel((scaledHeight - 2 * TRACK_BORDER_WIDTH - thumb) / 2);
+
+const height = thumb + 2 * (TRACK_BORDER_WIDTH + INNER_SPACING);
+
+const width = PixelRatio.roundToNearestPixel(scaledWidth);
 
 const THUMB_CROSS_DISTANCE = width - 2 * TRACK_BORDER_WIDTH - 2 * INNER_SPACING - thumb;
 
