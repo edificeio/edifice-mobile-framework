@@ -65,13 +65,14 @@
 	<true/>
 	<key>UIAppFonts</key>
 	<array>
+		<string>Arimo-Bold.ttf</string>
+		<string>Arimo-BoldItalic.ttf</string>
+		<string>Arimo-Italic.ttf</string>
+		<string>Urbanist-Bold.ttf</string>
+		<string>Urbanist-BoldItalic.ttf</string>
+		<string>Arimo-Regular.ttf</string>
 		<string>icomoon.ttf</string>
 		<string>MaterialIcons.ttf</string>
-		<string>Font-Bold.ttf</string>
-		<string>Font-BoldItalic.ttf</string>
-		<string>Font-Italic.ttf</string>
-		<string>Font-Regular.ttf</string>
-		<string>Comfortaa-Bold.ttf</string>
 		<string>NabookRoboto.ttf</string>
 		<string>NabookPoppinsBoldItalic.ttf</string>
 		<string>NabookPoppinsItalic.ttf</string>

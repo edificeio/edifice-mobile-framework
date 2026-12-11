@@ -7,10 +7,18 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		1D20446B2B6BD1810020EABA /* font_bold.woff in Resources */ = {isa = PBXBuildFile; fileRef = 1D20445D2B6BD1500020EABA /* font_bold.woff */; };
-		1D20446C2B6BD1810020EABA /* font_bolditalic.woff in Resources */ = {isa = PBXBuildFile; fileRef = 1D2044622B6BD1500020EABA /* font_bolditalic.woff */; };
-		1D20446D2B6BD1810020EABA /* font_italic.woff in Resources */ = {isa = PBXBuildFile; fileRef = 1D2044682B6BD1510020EABA /* font_italic.woff */; };
-		1D20446E2B6BD1810020EABA /* font_regular.woff in Resources */ = {isa = PBXBuildFile; fileRef = 1D2044642B6BD1510020EABA /* font_regular.woff */; };
+		0FCD69FA30CC3E7500F1B2F9 /* arimo_bold.woff in Resources */ = {isa = PBXBuildFile; fileRef = 0FCD69EE30CC3E7500F1B2F9 /* arimo_bold.woff */; };
+		0FCD69FB30CC3E7500F1B2F9 /* Urbanist-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0FCD69F830CC3E7500F1B2F9 /* Urbanist-Bold.ttf */; };
+		0FCD69FC30CC3E7500F1B2F9 /* arimo_regular.woff in Resources */ = {isa = PBXBuildFile; fileRef = 0FCD69F130CC3E7500F1B2F9 /* arimo_regular.woff */; };
+		0FCD69FD30CC3E7500F1B2F9 /* urbanist_bolditalic.woff in Resources */ = {isa = PBXBuildFile; fileRef = 0FCD69F730CC3E7500F1B2F9 /* urbanist_bolditalic.woff */; };
+		0FCD69FE30CC3E7500F1B2F9 /* Urbanist-BoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0FCD69F930CC3E7500F1B2F9 /* Urbanist-BoldItalic.ttf */; };
+		0FCD69FF30CC3E7500F1B2F9 /* Arimo-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0FCD69F530CC3E7500F1B2F9 /* Arimo-Regular.ttf */; };
+		0FCD6A0030CC3E7500F1B2F9 /* arimo_italic.woff in Resources */ = {isa = PBXBuildFile; fileRef = 0FCD69F030CC3E7500F1B2F9 /* arimo_italic.woff */; };
+		0FCD6A0130CC3E7500F1B2F9 /* Arimo-BoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0FCD69F330CC3E7500F1B2F9 /* Arimo-BoldItalic.ttf */; };
+		0FCD6A0230CC3E7500F1B2F9 /* urbanist_bold.woff in Resources */ = {isa = PBXBuildFile; fileRef = 0FCD69F630CC3E7500F1B2F9 /* urbanist_bold.woff */; };
+		0FCD6A0330CC3E7500F1B2F9 /* arimo_bolditalic.woff in Resources */ = {isa = PBXBuildFile; fileRef = 0FCD69EF30CC3E7500F1B2F9 /* arimo_bolditalic.woff */; };
+		0FCD6A0430CC3E7500F1B2F9 /* Arimo-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0FCD69F230CC3E7500F1B2F9 /* Arimo-Bold.ttf */; };
+		0FCD6A0530CC3E7500F1B2F9 /* Arimo-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0FCD69F430CC3E7500F1B2F9 /* Arimo-Italic.ttf */; };
 		1D20446F2B6BD1810020EABA /* ibmplexmono_bold.woff in Resources */ = {isa = PBXBuildFile; fileRef = 1D2044602B6BD1500020EABA /* ibmplexmono_bold.woff */; };
 		1D2044702B6BD1810020EABA /* ibmplexmono_bolditalic.woff in Resources */ = {isa = PBXBuildFile; fileRef = 1D2044662B6BD1510020EABA /* ibmplexmono_bolditalic.woff */; };
 		1D2044712B6BD1810020EABA /* ibmplexmono_italic.woff in Resources */ = {isa = PBXBuildFile; fileRef = 1D2044592B6BD1500020EABA /* ibmplexmono_italic.woff */; };
@@ -31,10 +39,6 @@
 		7404C07422E8B012008546A8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7404C07322E8B012008546A8 /* Assets.xcassets */; };
 		745D891522DE014D0038F1FA /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 745D891422DE014D0038F1FA /* GoogleService-Info.plist */; };
 		74EC2C4926E63F04008EB301 /* icomoon.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 74EC2C4026E63F04008EB301 /* icomoon.ttf */; };
-		91D2CEFA28D0D33A00A1A1C2 /* Font-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 91D2CEF628D0D33A00A1A1C2 /* Font-Italic.ttf */; };
-		91D2CEFB28D0D33A00A1A1C2 /* Font-BoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 91D2CEF728D0D33A00A1A1C2 /* Font-BoldItalic.ttf */; };
-		91D2CEFC28D0D33A00A1A1C2 /* Font-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 91D2CEF828D0D33A00A1A1C2 /* Font-Bold.ttf */; };
-		91D2CEFD28D0D33A00A1A1C2 /* Font-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 91D2CEF928D0D33A00A1A1C2 /* Font-Regular.ttf */; };
 		A6C891CC3077C82F00BA7D11 /* marelle_regular.woff in Resources */ = {isa = PBXBuildFile; fileRef = A6C891CB3077C82F00BA7D11 /* marelle_regular.woff */; };
 		AF3322982DB137020021465B /* NabookPoppinsBoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AF3322932DB137020021465B /* NabookPoppinsBoldItalic.ttf */; };
 		AF3322992DB137020021465B /* NabookPoppinsSemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AF3322962DB137020021465B /* NabookPoppinsSemiBold.ttf */; };
@@ -42,7 +46,6 @@
 		AF33229B2DB137020021465B /* NabookPoppinsItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AF3322942DB137020021465B /* NabookPoppinsItalic.ttf */; };
 		AF33229C2DB137020021465B /* NabookPoppinsRegular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AF3322952DB137020021465B /* NabookPoppinsRegular.ttf */; };
 		F014BC672F7865EB003559F5 /* ZendeskUnifiedImpl.swift in Sources */ = {isa = PBXBuildFile; fileRef = F014BC662F7865EB003559F5 /* ZendeskUnifiedImpl.swift */; };
-		F0440EF328AF98A50065A34A /* Comfortaa-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F0440EEA28AF98A50065A34A /* Comfortaa-Bold.ttf */; };
 		F0625946264574A4001AE555 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = F062593E26454B14001AE555 /* InfoPlist.strings */; };
 		F069BA6F2E86F29D00B3BA52 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0551DBC2E86CC62002F1F4E /* AppDelegate.swift */; };
 		F07FC1AF2F7A8FC300E5AE51 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = F07FC1AE2F7A8FC300E5AE51 /* LaunchScreen.storyboard */; };
@@ -60,6 +63,18 @@
 
 /* Begin PBXFileReference section */
 		008F07F21AC5B25A0029DE68 /* main.jsbundle */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = main.jsbundle; sourceTree = "<group>"; };
+		0FCD69EE30CC3E7500F1B2F9 /* arimo_bold.woff */ = {isa = PBXFileReference; lastKnownFileType = file; path = arimo_bold.woff; sourceTree = "<group>"; };
+		0FCD69EF30CC3E7500F1B2F9 /* arimo_bolditalic.woff */ = {isa = PBXFileReference; lastKnownFileType = file; path = arimo_bolditalic.woff; sourceTree = "<group>"; };
+		0FCD69F030CC3E7500F1B2F9 /* arimo_italic.woff */ = {isa = PBXFileReference; lastKnownFileType = file; path = arimo_italic.woff; sourceTree = "<group>"; };
+		0FCD69F130CC3E7500F1B2F9 /* arimo_regular.woff */ = {isa = PBXFileReference; lastKnownFileType = file; path = arimo_regular.woff; sourceTree = "<group>"; };
+		0FCD69F230CC3E7500F1B2F9 /* Arimo-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Arimo-Bold.ttf"; sourceTree = "<group>"; };
+		0FCD69F330CC3E7500F1B2F9 /* Arimo-BoldItalic.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Arimo-BoldItalic.ttf"; sourceTree = "<group>"; };
+		0FCD69F430CC3E7500F1B2F9 /* Arimo-Italic.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Arimo-Italic.ttf"; sourceTree = "<group>"; };
+		0FCD69F530CC3E7500F1B2F9 /* Arimo-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Arimo-Regular.ttf"; sourceTree = "<group>"; };
+		0FCD69F630CC3E7500F1B2F9 /* urbanist_bold.woff */ = {isa = PBXFileReference; lastKnownFileType = file; path = urbanist_bold.woff; sourceTree = "<group>"; };
+		0FCD69F730CC3E7500F1B2F9 /* urbanist_bolditalic.woff */ = {isa = PBXFileReference; lastKnownFileType = file; path = urbanist_bolditalic.woff; sourceTree = "<group>"; };
+		0FCD69F830CC3E7500F1B2F9 /* Urbanist-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Urbanist-Bold.ttf"; sourceTree = "<group>"; };
+		0FCD69F930CC3E7500F1B2F9 /* Urbanist-BoldItalic.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Urbanist-BoldItalic.ttf"; sourceTree = "<group>"; };
 		13B07F961A680F5B00A75B9A /* appe.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = appe.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = appe/Info.plist; sourceTree = "<group>"; };
 		1B95597B3CEBB7E33AE92F2C /* libPods-appe-tvOS.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-appe-tvOS.a"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -69,16 +84,12 @@
 		1D20445A2B6BD1500020EABA /* opendyslexic_bolditalic.woff */ = {isa = PBXFileReference; lastKnownFileType = file; path = opendyslexic_bolditalic.woff; sourceTree = "<group>"; };
 		1D20445B2B6BD1500020EABA /* lora_bolditalic.woff */ = {isa = PBXFileReference; lastKnownFileType = file; path = lora_bolditalic.woff; sourceTree = "<group>"; };
 		1D20445C2B6BD1500020EABA /* opendyslexic_italic.woff */ = {isa = PBXFileReference; lastKnownFileType = file; path = opendyslexic_italic.woff; sourceTree = "<group>"; };
-		1D20445D2B6BD1500020EABA /* font_bold.woff */ = {isa = PBXFileReference; lastKnownFileType = file; path = font_bold.woff; sourceTree = "<group>"; };
 		1D20445F2B6BD1500020EABA /* opendyslexic_regular.woff */ = {isa = PBXFileReference; lastKnownFileType = file; path = opendyslexic_regular.woff; sourceTree = "<group>"; };
 		1D2044602B6BD1500020EABA /* ibmplexmono_bold.woff */ = {isa = PBXFileReference; lastKnownFileType = file; path = ibmplexmono_bold.woff; sourceTree = "<group>"; };
-		1D2044622B6BD1500020EABA /* font_bolditalic.woff */ = {isa = PBXFileReference; lastKnownFileType = file; path = font_bolditalic.woff; sourceTree = "<group>"; };
 		1D2044632B6BD1500020EABA /* lora_bold.woff */ = {isa = PBXFileReference; lastKnownFileType = file; path = lora_bold.woff; sourceTree = "<group>"; };
-		1D2044642B6BD1510020EABA /* font_regular.woff */ = {isa = PBXFileReference; lastKnownFileType = file; path = font_regular.woff; sourceTree = "<group>"; };
 		1D2044652B6BD1510020EABA /* opendyslexic_bold.woff */ = {isa = PBXFileReference; lastKnownFileType = file; path = opendyslexic_bold.woff; sourceTree = "<group>"; };
 		1D2044662B6BD1510020EABA /* ibmplexmono_bolditalic.woff */ = {isa = PBXFileReference; lastKnownFileType = file; path = ibmplexmono_bolditalic.woff; sourceTree = "<group>"; };
 		1D2044672B6BD1510020EABA /* lora_italic.woff */ = {isa = PBXFileReference; lastKnownFileType = file; path = lora_italic.woff; sourceTree = "<group>"; };
-		1D2044682B6BD1510020EABA /* font_italic.woff */ = {isa = PBXFileReference; lastKnownFileType = file; path = font_italic.woff; sourceTree = "<group>"; };
 		1D20447D2B6BD6C60020EABA /* ecriturea_italic.woff */ = {isa = PBXFileReference; lastKnownFileType = file; path = ecriturea_italic.woff; sourceTree = "<group>"; };
 		1D20447E2B6BD6C60020EABA /* ecriturea_regular.woff */ = {isa = PBXFileReference; lastKnownFileType = file; path = ecriturea_regular.woff; sourceTree = "<group>"; };
 		1D2044852B7267190020EABA /* attachment.svg */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; name = attachment.svg; path = appe/images/attachment.svg; sourceTree = "<group>"; };
@@ -96,10 +107,6 @@
 		74EC2C4026E63F04008EB301 /* icomoon.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = icomoon.ttf; sourceTree = "<group>"; };
 		7DFD5F26543B345536ED6D5D /* Pods-appeTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-appeTests.debug.xcconfig"; path = "Target Support Files/Pods-appeTests/Pods-appeTests.debug.xcconfig"; sourceTree = "<group>"; };
 		8513074532BD790A5E39FCEF /* Pods-appeTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-appeTests.release.xcconfig"; path = "Target Support Files/Pods-appeTests/Pods-appeTests.release.xcconfig"; sourceTree = "<group>"; };
-		91D2CEF628D0D33A00A1A1C2 /* Font-Italic.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Font-Italic.ttf"; sourceTree = "<group>"; };
-		91D2CEF728D0D33A00A1A1C2 /* Font-BoldItalic.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Font-BoldItalic.ttf"; sourceTree = "<group>"; };
-		91D2CEF828D0D33A00A1A1C2 /* Font-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Font-Bold.ttf"; sourceTree = "<group>"; };
-		91D2CEF928D0D33A00A1A1C2 /* Font-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Font-Regular.ttf"; sourceTree = "<group>"; };
 		95CC73870D22D38A2E17B6AA /* libPods-appe-tvOSTests.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-appe-tvOSTests.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		A6C891CB3077C82F00BA7D11 /* marelle_regular.woff */ = {isa = PBXFileReference; lastKnownFileType = file; path = marelle_regular.woff; sourceTree = "<group>"; };
 		AF3322932DB137020021465B /* NabookPoppinsBoldItalic.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = NabookPoppinsBoldItalic.ttf; sourceTree = "<group>"; };
@@ -112,7 +119,6 @@
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		ED2971642150620600B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = Platforms/AppleTVOS.platform/Developer/SDKs/AppleTVOS12.0.sdk/System/Library/Frameworks/JavaScriptCore.framework; sourceTree = DEVELOPER_DIR; };
 		F014BC662F7865EB003559F5 /* ZendeskUnifiedImpl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ZendeskUnifiedImpl.swift; path = appe/ZendeskUnifiedImpl.swift; sourceTree = "<group>"; };
-		F0440EEA28AF98A50065A34A /* Comfortaa-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Comfortaa-Bold.ttf"; sourceTree = "<group>"; };
 		F0551DBC2E86CC62002F1F4E /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = appe/AppDelegate.swift; sourceTree = "<group>"; };
 		F062593D26454B14001AE555 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		F062593F26454B17001AE555 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -190,6 +196,18 @@
 		74EC2C3F26E63F04008EB301 /* Fonts */ = {
 			isa = PBXGroup;
 			children = (
+				0FCD69EE30CC3E7500F1B2F9 /* arimo_bold.woff */,
+				0FCD69EF30CC3E7500F1B2F9 /* arimo_bolditalic.woff */,
+				0FCD69F030CC3E7500F1B2F9 /* arimo_italic.woff */,
+				0FCD69F130CC3E7500F1B2F9 /* arimo_regular.woff */,
+				0FCD69F230CC3E7500F1B2F9 /* Arimo-Bold.ttf */,
+				0FCD69F330CC3E7500F1B2F9 /* Arimo-BoldItalic.ttf */,
+				0FCD69F430CC3E7500F1B2F9 /* Arimo-Italic.ttf */,
+				0FCD69F530CC3E7500F1B2F9 /* Arimo-Regular.ttf */,
+				0FCD69F630CC3E7500F1B2F9 /* urbanist_bold.woff */,
+				0FCD69F730CC3E7500F1B2F9 /* urbanist_bolditalic.woff */,
+				0FCD69F830CC3E7500F1B2F9 /* Urbanist-Bold.ttf */,
+				0FCD69F930CC3E7500F1B2F9 /* Urbanist-BoldItalic.ttf */,
 				A6C891CB3077C82F00BA7D11 /* marelle_regular.woff */,
 				AF3322932DB137020021465B /* NabookPoppinsBoldItalic.ttf */,
 				AF3322942DB137020021465B /* NabookPoppinsItalic.ttf */,
@@ -198,10 +216,6 @@
 				AF3322972DB137020021465B /* NabookRoboto.ttf */,
 				1D20447D2B6BD6C60020EABA /* ecriturea_italic.woff */,
 				1D20447E2B6BD6C60020EABA /* ecriturea_regular.woff */,
-				1D20445D2B6BD1500020EABA /* font_bold.woff */,
-				1D2044622B6BD1500020EABA /* font_bolditalic.woff */,
-				1D2044682B6BD1510020EABA /* font_italic.woff */,
-				1D2044642B6BD1510020EABA /* font_regular.woff */,
 				1D2044602B6BD1500020EABA /* ibmplexmono_bold.woff */,
 				1D2044662B6BD1510020EABA /* ibmplexmono_bolditalic.woff */,
 				1D2044592B6BD1500020EABA /* ibmplexmono_italic.woff */,
@@ -214,11 +228,6 @@
 				1D20445A2B6BD1500020EABA /* opendyslexic_bolditalic.woff */,
 				1D20445C2B6BD1500020EABA /* opendyslexic_italic.woff */,
 				1D20445F2B6BD1500020EABA /* opendyslexic_regular.woff */,
-				F0440EEA28AF98A50065A34A /* Comfortaa-Bold.ttf */,
-				91D2CEF828D0D33A00A1A1C2 /* Font-Bold.ttf */,
-				91D2CEF728D0D33A00A1A1C2 /* Font-BoldItalic.ttf */,
-				91D2CEF628D0D33A00A1A1C2 /* Font-Italic.ttf */,
-				91D2CEF928D0D33A00A1A1C2 /* Font-Regular.ttf */,
 				74EC2C4026E63F04008EB301 /* icomoon.ttf */,
 			);
 			path = Fonts;
@@ -357,10 +366,6 @@
 				1D20447F2B6BD70B0020EABA /* ecriturea_italic.woff in Resources */,
 				A6C891CC3077C82F00BA7D11 /* marelle_regular.woff in Resources */,
 				1D2044802B6BD70B0020EABA /* ecriturea_regular.woff in Resources */,
-				1D20446B2B6BD1810020EABA /* font_bold.woff in Resources */,
-				1D20446C2B6BD1810020EABA /* font_bolditalic.woff in Resources */,
-				1D20446D2B6BD1810020EABA /* font_italic.woff in Resources */,
-				1D20446E2B6BD1810020EABA /* font_regular.woff in Resources */,
 				1D20446F2B6BD1810020EABA /* ibmplexmono_bold.woff in Resources */,
 				F0E1FD482C0F1D6C00B9CE7C /* image-not-found.svg in Resources */,
 				1D2044702B6BD1810020EABA /* ibmplexmono_bolditalic.woff in Resources */,
@@ -383,19 +388,26 @@
 				1D20447A2B6BD1810020EABA /* opendyslexic_regular.woff in Resources */,
 				1D2044862B7267190020EABA /* attachment.svg in Resources */,
 				F0FDEEF32BDBE64F00056775 /* attachment.svg in Resources */,
-				F0440EF328AF98A50065A34A /* Comfortaa-Bold.ttf in Resources */,
 				7404C07422E8B012008546A8 /* Assets.xcassets in Resources */,
 				F0625946264574A4001AE555 /* InfoPlist.strings in Resources */,
 				F0CB475F2BC6BF83006A73F3 /* PrivacyInfo.xcprivacy in Resources */,
 				745D891522DE014D0038F1FA /* GoogleService-Info.plist in Resources */,
-				91D2CEFA28D0D33A00A1A1C2 /* Font-Italic.ttf in Resources */,
 				1DCD7ADC2B7E01460010EB27 /* play.svg in Resources */,
-				91D2CEFC28D0D33A00A1A1C2 /* Font-Bold.ttf in Resources */,
-				91D2CEFB28D0D33A00A1A1C2 /* Font-BoldItalic.ttf in Resources */,
 				F0FDEEF42BDBE64F00056775 /* audio.svg in Resources */,
+				0FCD69FA30CC3E7500F1B2F9 /* arimo_bold.woff in Resources */,
+				0FCD69FB30CC3E7500F1B2F9 /* Urbanist-Bold.ttf in Resources */,
+				0FCD69FC30CC3E7500F1B2F9 /* arimo_regular.woff in Resources */,
+				0FCD69FD30CC3E7500F1B2F9 /* urbanist_bolditalic.woff in Resources */,
+				0FCD69FE30CC3E7500F1B2F9 /* Urbanist-BoldItalic.ttf in Resources */,
+				0FCD69FF30CC3E7500F1B2F9 /* Arimo-Regular.ttf in Resources */,
+				0FCD6A0030CC3E7500F1B2F9 /* arimo_italic.woff in Resources */,
+				0FCD6A0130CC3E7500F1B2F9 /* Arimo-BoldItalic.ttf in Resources */,
+				0FCD6A0230CC3E7500F1B2F9 /* urbanist_bold.woff in Resources */,
+				0FCD6A0330CC3E7500F1B2F9 /* arimo_bolditalic.woff in Resources */,
+				0FCD6A0430CC3E7500F1B2F9 /* Arimo-Bold.ttf in Resources */,
+				0FCD6A0530CC3E7500F1B2F9 /* Arimo-Italic.ttf in Resources */,
 				74EC2C4926E63F04008EB301 /* icomoon.ttf in Resources */,
 				F0FDEEF52BDBE64F00056775 /* play.svg in Resources */,
-				91D2CEFD28D0D33A00A1A1C2 /* Font-Regular.ttf in Resources */,
 				F0AC1B422BDAA6A900563199 /* help_center_article_style.css in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
