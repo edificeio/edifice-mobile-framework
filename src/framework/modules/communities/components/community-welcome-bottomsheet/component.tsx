@@ -1,13 +1,10 @@
 import React from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import { View } from 'react-native';
 
 import { MembershipRole } from '@edifice.io/community-client-rest-rn';
 import LottieView from 'lottie-react-native';
 import { Trans } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
-
-import styles from './styles';
-import { CommunityWelcomeBottomSheetModalProps } from './types';
 
 import { I18n } from '~/app/i18n';
 import theme from '~/app/theme';
@@ -17,6 +14,9 @@ import CustomBottomSheetModal, { BottomSheetModalMethods } from '~/framework/com
 import { Svg } from '~/framework/components/picture';
 import { BodyBoldText, BodyText, HeadingMText, SmallBoldText, SmallText } from '~/framework/components/text';
 import { useSyncRef } from '~/framework/hooks/ref';
+
+import styles from './styles';
+import { CommunityWelcomeBottomSheetModalProps } from './types';
 
 const introI18n = {
   [MembershipRole.ADMIN]: 'community-join-onboarding-intro-admin',
