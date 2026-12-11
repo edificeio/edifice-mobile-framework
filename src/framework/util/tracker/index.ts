@@ -384,35 +384,25 @@ export class ConcreteScreebTracker extends AbstractTracker<undefined> {
       case 'Teacher':
         return 'ENSEIGNANT';
     }
-    return 'UNDEFINED';
+    return accountType;
   }
 
   async _init(): Promise<void> {
-    if (!appConf.screebEnabled) {
-      console.debug('[Screeb] init: Screeb not configured');
-      return;
-    }
     initSdk(appConf.screeb!.channelId!);
+    console.debug('[Screeb] Screeb Tracker Initialized');
   }
 
   async _resetUserId(id: string) {
-    if (!appConf.screebEnabled) {
-      console.debug('[Screeb] resetUserId: Screeb not configured');
-      return false;
-    }
+    const hashedUserId = this.hashUserId(id);
     await resetIdentity();
+    console.debug(`[Screeb] resetUserId(${id}): Identity resetted for ${hashedUserId}`);
     return true;
   }
 
   async _setUserId(id: string) {
-    if (!appConf.screebEnabled) {
-      console.debug('[Screeb] setUserId: Screeb not configured');
-      return false;
-    }
     const hashedUserId = this.hashUserId(id);
     const session = getSession();
-    //await resetIdentity();
-    setIdentity(hashedUserId, {
+    await setIdentity(hashedUserId, {
       device: AppInfo.device.model,
       language: I18n.getLanguage(),
       os: AppInfo.device.getOsLabel(),
@@ -427,31 +417,20 @@ export class ConcreteScreebTracker extends AbstractTracker<undefined> {
   }
 
   async _setCustomDimension(id: number, name: string, value: string) {
-    if (!appConf.screebEnabled) {
-      console.debug('[Screeb] setCustomDimension: Screeb not configured');
-      return false;
-    }
     if (name === 'type') {
       setProperties({ profile: this.userProfile(value) });
+    } else {
+      setProperties({ [name]: value });
     }
-    setProperties({ [name]: value });
     return true;
   }
 
   protected async _trackEvent(category: string, action: string, name?: string, value?: number): Promise<boolean> {
-    if (!appConf.screebEnabled) {
-      console.debug('[Screeb] trackEvent: Screeb not configured');
-      return false;
-    }
     trackEvent(`[${category}] ${action}${name ? `:${name}` : ''}${value ? `:${value}` : ''}`);
     return true;
   }
 
   async _trackView(path: string[]) {
-    if (!appConf.screebEnabled) {
-      console.debug('[Screeb] trackView: Screeb not configured');
-      return false;
-    }
     trackScreen(path.join('/'));
     return true;
   }
@@ -495,7 +474,7 @@ export class ConcreteTrackerSet {
 
   async resetUserId(id: string) {
     console.debug('[Tracking] Reset User ID :', id);
-    await Promise.all(this._trackers.map(t => t.setUserId(id)));
+    await Promise.all(this._trackers.map(t => t.resetUserId(id)));
   }
 
   async setUserId(id: string) {
@@ -542,8 +521,14 @@ export class ConcreteTrackerSet {
 export const Trackers = new ConcreteTrackerSet(
   new ConcreteEntcoreTracker('Entcore', undefined),
   new ConcreteCrashsTracker('Crashs', undefined),
-  new ConcreteScreebTracker('Screeb', undefined),
 );
+
+if (appConf.screebEnabled) {
+  Trackers.addTracker(new ConcreteScreebTracker('Screeb', undefined));
+  console.debug('[Screeb] Screeb tracker added');
+} else {
+  console.debug('[Screeb] Screeb not configured');
+}
 
 export const TRACKING_ACTION_SUFFIX_SUCCESS = 'Succès';
 export const TRACKING_ACTION_SUFFIX_FAILURE = 'Échec';

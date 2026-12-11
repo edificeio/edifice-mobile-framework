@@ -205,9 +205,10 @@ export const loginSteps = {
           userPublicInfo,
         );
         await Storage.sessionInit(sessionInfo);
-        Trackers.setUserId(sessionInfo.user.id);
-        Trackers.setCustomDimension(1, 'type', sessionInfo.user.type.toString());
-        Trackers.setCustomDimension(2, 'project', new URL(sessionInfo.platform.url).hostname);
+        await Trackers.resetUserId(sessionInfo.user.id);
+        await Trackers.setUserId(sessionInfo.user.id);
+        await Trackers.setCustomDimension(1, 'type', sessionInfo.user.type.toString());
+        await Trackers.setCustomDimension(2, 'project', new URL(sessionInfo.platform.url).hostname);
         return sessionInfo;
       },
       'finalizeSession',
@@ -275,7 +276,7 @@ export function deactivateLoggedAccountActionIfApplicable(action?: Action | Thun
     const account = getSession();
     if (account) {
       // Unregister userId with Trackers
-      await Trackers.resetUserId(account.user.id);
+      // await Trackers.resetUserId(account.user.id);
       // Unregister the device token from the backend
       await firebaseService.disablePushNotificationsForAccount(account);
       // flush sessionReducers

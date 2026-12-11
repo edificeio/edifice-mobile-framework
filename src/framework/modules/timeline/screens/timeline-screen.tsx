@@ -32,7 +32,6 @@ import {
   startLoadNotificationsAction,
 } from '~/framework/modules/timeline/actions';
 import TimelineNotification from '~/framework/modules/timeline/components/notification';
-import TimelineSpace from '~/framework/modules/timeline/components/space';
 import TimelineFlashMessage from '~/framework/modules/timeline/components/timeline-flash-message';
 import { WidgetChip } from '~/framework/modules/timeline/components/widget-chip';
 import moduleConfig from '~/framework/modules/timeline/module-config';
@@ -300,7 +299,6 @@ export class TimelineScreen extends React.PureComponent<ITimelineScreenProps, IT
       <HeadingSText style={{ marginBottom: UI_SIZES.spacing.minor, marginLeft: UI_SIZES.spacing.medium }}>
         {I18n.get('timeline-greeting', { firstName: this.props.session.user.firstName })}
       </HeadingSText>
-      <TimelineSpace session={this.props.session} />
     </>
   );
 
