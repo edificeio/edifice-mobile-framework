@@ -24,4 +24,13 @@ export const styles = StyleSheet.create({
   placeholder: {
     paddingHorizontal: UI_SIZES.spacing.medium,
   },
+  saveHighlighted: {
+    backgroundColor: theme.palette.primary.feather,
+    borderRadius: UI_SIZES.elements.navbarButtonSize / 2,
+    height: UI_SIZES.elements.navbarButtonSize,
+    minHeight: UI_SIZES.elements.navbarButtonSize,
+    paddingHorizontal: 0,
+    paddingVertical: 0,
+    width: UI_SIZES.elements.navbarButtonSize,
+  },
 });

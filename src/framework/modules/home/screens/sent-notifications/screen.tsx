@@ -69,7 +69,7 @@ const EMPTY_TEXTS_I18N = { text: 'user-sentnotifications-emptyscreen-text', titl
 const renderHeaderActions = (onPressInfo: () => void, onPressFilter: () => void) => () => (
   <NavBarActionsGroup
     elements={[
-      <NavBarAction key="info" icon="ui-infoCircle" onPress={onPressInfo} testID="user-sentnotifications-info" />,
+      <NavBarAction key="info" highlighted icon="ui-infoCircle" onPress={onPressInfo} testID="user-sentnotifications-info" />,
       <NavBarAction key="filter" icon="ui-filter" onPress={onPressFilter} testID="user-sentnotifications-filter" />,
     ]}
   />
