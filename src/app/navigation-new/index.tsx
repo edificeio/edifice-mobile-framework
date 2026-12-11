@@ -24,27 +24,30 @@ import {
 } from '@react-navigation/native';
 
 import { useTelemetryDelegatedRoutes } from '~/app/module/hooks';
-import type { SessionNavigation } from '~/app/module/types';
 import { ToastContainer } from '~/framework/components/toast';
-import { CloudMessagingProvider } from '~/framework/util/notifications/cloudMessaging';
 import { selectActiveAccount, useAccountsStore } from '~/modules/auth/store/accounts';
 
-import { ConfirmRemoveProvider, useScreenTelemetry } from './hooks';
 import { TABS_SCREEN_NAME, useRootStackNavigation } from './navigators';
 import { navigationLightTheme } from './theme';
+import { useScreenTelemetry } from './util/telemetry';
+import { type OnUserScreensReady, UserScreensReadyContext } from './util/user-screens-ready';
 
 export * from './types';
 export * from './components';
 export * from './header';
 export * from './hooks';
 export * from './screen';
+export * from './util';
 
 export interface AppNavigationProps {
+  /** Called once the navigation is ready, after the telemetry. Must be stable (the navigation is not meant to re-render). */
+  onReady?: () => void;
   /**
-   * Called once the navigation is ready, after the telemetry, with the navigation container (to navigate from outside the screens,
-   * see `SessionNavigation`). Must be stable (the navigation is not meant to re-render).
+   * Called each time the screens of a user are ready (each sign-in, each account switch), with the navigation container (see
+   * `OnUserScreensReady`, `useUserScreensReady`): to navigate from outside the screens once they are there. Must be stable (the
+   * navigation is not meant to re-render).
    */
-  onReady?: (navigation: SessionNavigation) => void;
+  onUserScreensReady?: OnUserScreensReady;
 }
 
 /**
@@ -53,6 +56,9 @@ export interface AppNavigationProps {
  * Neither the stage nor the connected account tell it: signing in with the account that is already connected changes none of them, and
  * when the account changes, putting the previous one to sleep and connecting the next happen in the same tick, so the stage is never
  * rendered as signed out (which would have replaced the screens, modals included).
+ * Only while the tabs are shown: after a sign-out (or a switch to an account that must sign in again), the auth screens replaced
+ * them, there is nothing to reset to, and the stage mounts them again when the next account signs in. Either way, the tabs are
+ * mounted again at each sign-in (see `useUserScreensReady`).
  * Listens to the store, instead of reading it with a hook: the navigation must not re-render.
  */
 const useResetOnSignIn = (navigationRef: NavigationContainerRefWithCurrent<ReactNavigation.RootParamList>) => {
@@ -62,8 +68,15 @@ const useResetOnSignIn = (navigationRef: NavigationContainerRefWithCurrent<React
     return useAccountsStore.subscribe(state => {
       const current = selectActiveAccount(state)?.logTimestamp;
       if (current === undefined || current === previous) return;
-      // The first sign-in of the session starts the navigation from the home anyway
-      if (previous !== undefined && navigationRef.isReady()) {
+      // The first sign-in of the session starts the navigation from the home anyway. So does a sign-in after a sign-out: the screens
+      // were replaced by the auth ones, which have no tabs to reset to (the user screens are only there once the stage is rendered).
+      if (
+        previous !== undefined &&
+        navigationRef.isReady() &&
+        navigationRef.getRootState()?.routeNames.includes(TABS_SCREEN_NAME)
+      ) {
+        // No key given: the router makes a new one at each reset (`StackRouter`: `${name}-${nanoid()}`), so the tabs are a new route
+        // and are mounted again, even for the same account. No need to build a key of the sign-in here.
         navigationRef.reset({ index: 0, routes: [{ name: TABS_SCREEN_NAME }] });
       }
       previous = current;
@@ -71,7 +84,7 @@ const useResetOnSignIn = (navigationRef: NavigationContainerRefWithCurrent<React
   }, [navigationRef]);
 };
 
-export const AppNavigation = React.memo(function ({ onReady: _onReady }: AppNavigationProps) {
+export const AppNavigation = React.memo(function ({ onReady: _onReady, onUserScreensReady }: AppNavigationProps) {
   // Ensure static navigation is only created once.
   const isMounted = React.useRef(false);
   if (isMounted.current) {
@@ -83,16 +96,10 @@ export const AppNavigation = React.memo(function ({ onReady: _onReady }: AppNavi
 
   const rootStack = useRootStackNavigation().with(({ Navigator }) => (
     // Note : these providers depends on navigation so we can't put them in app providers.
-    <ConfirmRemoveProvider>
-      <BottomSheetModalProvider>
-        <CloudMessagingProvider>
-          <BottomSheetModalProvider>
-            <Navigator />
-            <ToastContainer />
-          </BottomSheetModalProvider>
-        </CloudMessagingProvider>
-      </BottomSheetModalProvider>
-    </ConfirmRemoveProvider>
+    <BottomSheetModalProvider>
+      <Navigator />
+      <ToastContainer />
+    </BottomSheetModalProvider>
   ));
   const Navigation = createStaticNavigation(rootStack);
   const navigationRef = useNavigationContainerRef();
@@ -101,18 +108,18 @@ export const AppNavigation = React.memo(function ({ onReady: _onReady }: AppNavi
   const { onReady: onReadyTelemetry, onScreenChange, onUnhandledAction } = useScreenTelemetry({ ignoredRoutes });
   const onReady = React.useCallback(() => {
     onReadyTelemetry();
-    // The container has the methods of `SessionNavigation`. Its type doesn't know the routes (`ReactNavigation.RootParamList` is not
-    // declared), the root stack does: `SessionNavigation` takes them from `RootNavigation`.
-    _onReady?.(navigationRef as unknown as SessionNavigation);
-  }, [_onReady, navigationRef, onReadyTelemetry]);
+    _onReady?.();
+  }, [_onReady, onReadyTelemetry]);
   return (
-    <Navigation
-      ref={navigationRef}
-      theme={navigationLightTheme}
-      onReady={onReady}
-      onStateChange={onScreenChange}
-      onUnhandledAction={onUnhandledAction}
-    />
+    <UserScreensReadyContext value={onUserScreensReady}>
+      <Navigation
+        ref={navigationRef}
+        theme={navigationLightTheme}
+        onReady={onReady}
+        onStateChange={onScreenChange}
+        onUnhandledAction={onUnhandledAction}
+      />
+    </UserScreensReadyContext>
   );
 });
 AppNavigation.displayName = 'AppNavigation';

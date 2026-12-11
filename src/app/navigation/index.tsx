@@ -19,11 +19,10 @@ import { createNativeStackNavigator, NativeStackScreenProps } from '@react-navig
 import { useSelector } from 'react-redux';
 
 import { useAvailableModules } from '~/app/modules';
-import { ConfirmRemoveProvider, useScreenTelemetry } from '~/app/navigation-new/hooks';
+import { useScreenTelemetry } from '~/app/navigation-new';
 import { ToastContainer } from '~/framework/components/toast';
 import { getAuthReduxNavigationState } from '~/framework/modules/auth/new-navigation';
 import { selectors } from '~/framework/modules/auth/redux/reducer';
-import { CloudMessagingProvider } from '~/framework/util/notifications/cloudMessaging';
 
 import navigationLightTheme, { BaseStackScreenLayout, defaultScreenOptions } from './layout';
 import { LeafStackScreenLayout } from './leaf-stack';
@@ -128,27 +127,23 @@ export function AppNavigation() {
        * @see https://reactnavigation.org/docs/navigation-container#initialstate
        */
       initialState={navigationState}>
-      <ConfirmRemoveProvider>
-        <CloudMessagingProvider>
-          <BottomSheetModalProvider>
-            <RootStack.Navigator screenLayout={BaseStackScreenLayout} screenOptions={defaultScreenOptions}>
-              {/**
-               * Show main screen depending on session data and requirements.
-               * We can't remove the `tabs` route since react-navigation has to that it exists to navigate to it.
-               * So, we handle this by using another empty render component
-               */}
-              {userIsCompletelyLoggedIn ? (
-                <RootStack.Screen options={MainNavigationOptions} name={TABS_ROUTE_NAME} component={MainNavigation} />
-              ) : (
-                <RootStack.Group screenLayout={LeafStackScreenLayout} navigationKey={navigationKey}>
-                  {renderCoreModulesScreens(RootStack)}
-                </RootStack.Group>
-              )}
-            </RootStack.Navigator>
-            <ToastContainer />
-          </BottomSheetModalProvider>
-        </CloudMessagingProvider>
-      </ConfirmRemoveProvider>
+      <BottomSheetModalProvider>
+        <RootStack.Navigator screenLayout={BaseStackScreenLayout} screenOptions={defaultScreenOptions}>
+          {/**
+           * Show main screen depending on session data and requirements.
+           * We can't remove the `tabs` route since react-navigation has to that it exists to navigate to it.
+           * So, we handle this by using another empty render component
+           */}
+          {userIsCompletelyLoggedIn ? (
+            <RootStack.Screen options={MainNavigationOptions} name={TABS_ROUTE_NAME} component={MainNavigation} />
+          ) : (
+            <RootStack.Group screenLayout={LeafStackScreenLayout} navigationKey={navigationKey}>
+              {renderCoreModulesScreens(RootStack)}
+            </RootStack.Group>
+          )}
+        </RootStack.Navigator>
+        <ToastContainer />
+      </BottomSheetModalProvider>
     </NavigationContainer>
   );
 }

@@ -5,7 +5,7 @@ import { createNativeStackNavigator, NativeStackNavigationOptions } from '@react
 import { useSelector } from 'react-redux';
 
 import { EntModule, TabModule } from '~/app/module';
-import { useConfirmChangeTab } from '~/app/navigation-new/hooks';
+import { useConfirmChangeTab } from '~/app/navigation-new';
 import { getTabLabel } from '~/app/navigation-new/navigators';
 import { UI_SIZES } from '~/framework/components/constants';
 import { Picture, PictureProps, Svg } from '~/framework/components/picture';
@@ -152,7 +152,8 @@ export const MainNavigation = React.memo(function MainNavigation() {
     }));
   }, [rightsMemoValue]);
 
-  const confirmChangeTabListeners = useConfirmChangeTab();
+  // Same value as `popToTopOnBlur` of `defaultTabOptions` (`layout.tsx`)
+  const confirmChangeTabListeners = useConfirmChangeTab({ popToTopOnBlur: true });
   const tabListeners: NonNullable<BottomTabNavigatorProps['screenListeners']> = props => ({
     ...confirmChangeTabListeners(props),
     tabPress: event => {

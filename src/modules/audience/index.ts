@@ -16,10 +16,11 @@ export default new CoreModule({
     'audience/views': audienceViewsModal,
   },
   name: 'audience',
-  // Failures are only logged: it must not prevent the use of the app
-  onSessionStart: session => {
-    loadPlatformReactionTypes(session).catch(e => console.warn('[Audience] Unable to load valid reaction types:', e));
-  },
 
   scope: ['audience'],
+
+  // Failures are only logged: it must not prevent the use of the app
+  sessionEffect: session => {
+    loadPlatformReactionTypes(session).catch(e => console.warn('[Audience] Unable to load valid reaction types:', e));
+  },
 });

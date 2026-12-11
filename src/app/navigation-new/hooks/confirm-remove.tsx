@@ -4,33 +4,18 @@
  * Provides all toolchain to prompt user a confirmation to change screen
  *
  * Use `useConfirmRemove` in your screen to handle most regular use cases.
- * If needed, `useConfirmDisptach` return a function similar to the regular navigation `disptach`,
- * but ask user for confirmation if `useConfirmRemove` is triggered on the current screen.
+ * To navigate after leaving the screens that are open (a redirection), use `redirect` of `useNavigation` (see `util/redirect.ts`).
+ * The tabs ask too before changing tab: `useConfirmChangeTab` (`util/change-tab.ts`).
+ * The action prevented waits in `usePendingNavigationStore` (`util/pending.ts`), with what navigates after it.
  *
  */
-import React from 'react';
 import { Alert } from 'react-native';
 
-import { BottomTabNavigatorProps } from '@react-navigation/bottom-tabs';
-import {
-  NavigationAction,
-  NavigationProp,
-  NavigationState,
-  ParamListBase,
-  StackActions,
-  TabActions,
-  useNavigation,
-  usePreventRemove,
-} from '@react-navigation/native';
+import { NavigationProp, ParamListBase, useNavigation, usePreventRemove } from '@react-navigation/native';
 
 import { I18n } from '~/util/i18n';
 
-export const ConfirmRemoveContext = React.createContext<React.RefObject<NavigationAction[]>>({ current: [] });
-
-export function ConfirmRemoveProvider({ children }: React.PropsWithChildren) {
-  const storedActionsRef = React.useRef<NavigationAction[]>([]);
-  return <ConfirmRemoveContext value={storedActionsRef}>{children}</ConfirmRemoveContext>;
-}
+import { usePendingNavigationStore } from '../util/pending';
 
 /**
  * Ask user a confirmation popup to remove the screen.
@@ -52,16 +37,17 @@ export function useConfirmRemove(
   },
 ) {
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
-  const storedActionsRef = React.useContext(ConfirmRemoveContext);
 
   usePreventRemove(preventRemove, options => {
-    storedActionsRef.current.push(options.data.action);
+    usePendingNavigationStore.getState().addPendingAction(options.data.action);
     Alert.alert(title, text, [
       {
         onPress: () => {
           onConfirm?.(options);
-          storedActionsRef.current.forEach(navigation.dispatch);
-          storedActionsRef.current.length = 0;
+          usePendingNavigationStore
+            .getState()
+            .consumePendingActions()
+            .forEach(pending => (typeof pending === 'function' ? pending() : navigation.dispatch(pending)));
         },
         style: 'destructive',
         text: I18n.get('common-quit'),
@@ -69,86 +55,11 @@ export function useConfirmRemove(
       {
         onPress: () => {
           onCancel?.(options);
-          storedActionsRef.current.length = 0;
+          usePendingNavigationStore.getState().clearPendingActions();
         },
         style: 'default',
         text: I18n.get('common-continue'),
       },
     ]);
   });
-}
-
-/**
- * Expose a navigation dispatch function that triggers any usePreventDefault in current screens, then dispatch the given action.
- */
-export function useConfirmDisptach<ParamList extends ParamListBase, State extends NavigationState = NavigationState>(
-  navigation: NavigationProp<ParamList, keyof ParamList, string | undefined, State>,
-): typeof navigation.dispatch {
-  const storedActionsRef = React.useContext(ConfirmRemoveContext);
-  return React.useCallback(
-    (_action: NavigationAction) => {
-      const previousNavState = navigation.getState(); // root nav state
-      const action: NavigationAction = { ..._action, source: previousNavState.key };
-      const previousActiveRootState = previousNavState.routes[previousNavState.index ?? 0]?.state;
-      const previousActiveTabState =
-        previousActiveRootState && previousActiveRootState.index !== undefined
-          ? previousActiveRootState.routes[previousActiveRootState.index].state
-          : undefined;
-      const previousRoute = previousNavState.routes[previousNavState.index];
-
-      if (previousActiveTabState && previousActiveTabState.index && previousActiveTabState.index > 0) {
-        // If not on the home screen of the tab stack, we try to popToTop to see if some usePreventRemove triggers
-        navigation.dispatch({ ...StackActions.popToTop(), source: previousRoute.key, target: previousActiveTabState.key });
-        const newNavState = navigation.getState();
-        if (newNavState === previousNavState) /* same state -> usePreventRemove WAS triggered */ {
-          storedActionsRef.current.push(action);
-        } else /* different state -> usePreventRemove was NOT triggered */ {
-          requestAnimationFrame(() => {
-            navigation.dispatch(action);
-          });
-        }
-      } else {
-        navigation.dispatch(action);
-      }
-    },
-    [navigation, storedActionsRef],
-  );
-}
-
-/**
- * @todo factorise with useNavigationRedirectionDispatch
- */
-export function useConfirmChangeTab() {
-  const storedActionsRef = React.useContext(ConfirmRemoveContext);
-  const tabListeners: NonNullable<BottomTabNavigatorProps['screenListeners']> = React.useCallback(
-    ({ navigation, route: nextRoute }) => ({
-      tabPress: ({ preventDefault }) => {
-        const action = TabActions.jumpTo(nextRoute.name, nextRoute.params);
-        // complex logic to handle usePreventRemove correctly when switching tabs
-        const previousNavState = navigation.getState();
-        const previousActiveTabState = previousNavState.routes[previousNavState.index].state;
-        const previousRoute = previousNavState.routes[previousNavState.index];
-
-        if (previousRoute.key !== nextRoute.key) /* if next tab is different than the current one */ {
-          preventDefault(); // Action is canceled and be re-dispatched if usePreventRemove isn't triggered
-          // Note: only tab-changing actions must be canceled to let scrollToTop be triggered when the active tab is pressed
-
-          if (previousActiveTabState && previousActiveTabState.index && previousActiveTabState.index > 0) {
-            // If not on the home screen of the tab stack, we try to popToTop to see if some usePreventRemove triggers
-            navigation.dispatch({ ...StackActions.popToTop(), source: previousRoute.key, target: previousActiveTabState.key });
-            const newNavState = navigation.getState();
-            if (newNavState === previousNavState) /* same state -> usePreventRemove WAS triggered */ {
-              storedActionsRef.current.push(action);
-            } else /* different state -> usePreventRemove was NOT triggered */ {
-              navigation.dispatch(action);
-            }
-          } else {
-            navigation.dispatch(action);
-          }
-        }
-      },
-    }),
-    [storedActionsRef],
-  );
-  return tabListeners;
 }

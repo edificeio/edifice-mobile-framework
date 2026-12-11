@@ -41,7 +41,7 @@ Un module est une fonctionnalité isolée (blog, mails, auth, …) avec son doss
 | Enregistrement | par le framework à la connexion                      | `src/app/config/modules.ts`                                                  |
 | Écrans         | `navigation/navigator.tsx` (`createModuleNavigator`) | déclarés dans `screens` / `modals` du module (`defineScreen`, `defineModal`) |
 | Redux          | `reducer.ts` / `store.ts` + `Reducers.register`      | `redux: { reducer }` dans la config du module                                |
-| Notifications  | `notif-handler.ts`                                   | **pas encore d'équivalent** (voir §6) ; cible décidée : `intents.notification` (déclaré, pas encore lu) |
+| Notifications  | `notif-handler.ts`                                   | `intents.notification`, lu à l'ouverture d'une notification push ; pas encore depuis le fil (timeline / home, voir §6) |
 | Exemples       | `blog`, `timeline`, `wiki`, …                        | `auth` (le plus complet), `media`                                            |
 
 **Pourquoi deux emplacements ?** Le dossier `src/modules/` n'existe que pour éviter les confusions. Il accueille les premiers modules convertis, **techniques**, qui centralisent la plupart des fonctionnalités du framework : ils sont **entièrement recodés**, d'où un emplacement distinct. Les modules **fonctionnels** (blog, wiki, timeline, …) seront migrés **sur place**, dans `src/framework/modules/`. Raison : d'autres équipes les modifient pendant la migration, et rester au même endroit garde les conflits git faciles à gérer.
@@ -122,7 +122,7 @@ export default new CoreModule({
   },
   intents, // facultatif ; déclaré dans `intents.ts` à la racine du module (voir plus bas)
   // EntModule : matchEntcoreApp, matchEntcoreWidget, hasRight, entTrackingName
-  // Hooks de session : sessionSetup, onSessionStart, onSessionRelease
+  // Hooks de session : sessionSetup, sessionEffect, sessionTeardown
 });
 ```
 
@@ -143,11 +143,13 @@ export default new CoreModule({
 
   Le type `ConfigForIntents` suffit à typer les callbacks (même typage qu'en ligne).
   - `intents.resource` : `{ resourceType, callback(resource: ResourceMedia, navigation) }`. `useOpenMedia` (`openResource`, `openMedia(s)`) appelle ceux dont le `resourceType` est égal à `ResourceMedia.resourceType` (nom technique de l'app : `'blog'`, `'wiki'`…), parmi les modules disponibles pour l'utilisateur (`runResourceIntents`) ; si aucun ne renvoie `true`, la ressource s'ouvre dans le navigateur. Remplace les anciens intents (`registerIntent`).
-  - `intents.notification` : `{ type, eventType: string | string[], callback(notification, navigation) }`, déclaré par `notificationIntent({ … })` pour que la notification (`IAbstractNotification`) ait le `type` et l'`event-type` de l'intent. **Pas encore lu** : l'ouverture des notifications reste à faire (§6).
+  - `intents.notification` : `{ type, eventType: string | string[], callback(notification, navigation) }`, déclaré par `notificationIntent({ … })` pour que la notification (`IAbstractNotification`) ait le `type` et l'`event-type` de l'intent. Lu par `runNotificationIntents` à l'ouverture d'une **notification push** (module `notifications` : écoutées par `PushNotificationsProvider`, déclaré dans `src/app/providers.ts` ; ouvertes par `push-opening.ts` dans la session en cours, sinon au prochain `sessionEffect`) : le `navigate` de la navigation donnée y est une **redirection** (`redirect` de `useNavigation`) ; sans intent qui l'ouvre, la notification s'ouvre dans le navigateur si elle a une ressource. Pas encore lu depuis le fil de notifications (timeline / home, `navigate` normal, §6).
   - **Typage, à ne pas simplifier** : `navigation` est une `IntentNavigation`, interface qui étend `RootNavigation` (l'alias direct rend circulaires les types de tous les modules dès qu'un callback est écrit dans la config), et `intents` n'est pas un générique du module. Les callbacks sont des méthodes (paramètres bivariants), pour qu'un intent restreint entre dans le tableau.
 - `fileManager` : enregistré au chargement des modules (`ModuleLoader`) dans le registre que lit `FileManager.pick`.
-- Les modules peuvent se brancher sur le cycle de session (`sessionSetup`, `onSessionStart`, `onSessionRelease`). Voir les commentaires de `src/app/module/types.ts`.
-  - `onSessionStart(session, { signal, navigation })` n'est appelé qu'une fois la navigation prête : au lancement, la session restaurée attend le `onReady` du conteneur (`AppStartupHandler` donne la navigation aux flows par `attachNavigation`), et n'est jamais démarrée si elle finit avant. `navigation` (`SessionNavigation`) est le conteneur de navigation, pas celui d'un écran : `navigate`, `dispatch`, `reset`, `goBack`, `canGoBack`, sur les routes de la pile racine. Il sert à ce que la session affiche d'elle-même, sans écran (une modale après la connexion). `sessionSetup` et `onSessionRelease` ne la reçoivent pas.
+- Les modules peuvent se brancher sur le cycle de session (`sessionSetup`, `sessionEffect`, `sessionTeardown`). Voir les commentaires de `src/app/module/types.ts`.
+  - `sessionSetup` / `sessionTeardown` mettent en place et démontent ce dont la session a **besoin pour fonctionner** ; `sessionEffect` et son cleanup sont ses **effets de bord**. Exception : ce qui est durable mais a besoin des écrans de l'utilisateur (une permission demandée, comme celle des notifications push) se met en place dans `sessionEffect`, et reste défait par `sessionTeardown` (dans `sessionSetup`, la demande s'afficherait par-dessus l'écran de connexion). `sessionSetup` ne doit rien écrire : il rend un `onSuccess` (synchrone) qui écrit ce qu'il a chargé, appelé une fois que les setups de tous les modules ont réussi et que la session existe (avant `sessionEffect`).
+  - `sessionEffect` peut rendre un **cleanup** (comme `useEffect`), appelé à la fin de la session : c'est là que s'arrête ce qu'il a lancé pour la durée de la session (abonnements, timers). `signal` annule le travail encore en cours (requêtes). `sessionTeardown(account)` défait ce que les sessions d'un compte ont mis en place de **durable** (enregistrement sur un serveur) : appelé à la fin de la session, mais aussi pour les autres comptes au démarrage d'une session (rattrapage, éventuellement d'un lancement précédent), et avant la suppression d'un compte. Ce n'est donc pas un appel par session : il doit ne rien faire quand il n'y a rien à défaire.
+  - `sessionEffect(session, { signal, navigation, modules })` n'est appelé qu'une fois que la navigation **affiche la session** : ses onglets sont montés, avec la pile de leur onglet. Les onglets se donnent à chaque session (`useUserScreensReady` dans `navigators/tabs.tsx` appelle `onUserScreensReady` d'`AppNavigation`, auquel `AppStartupHandler` passe `attachNavigation` des flows) ; au lancement, ils attendent que le conteneur soit prêt (événement `ready`). Ils sont remontés à chaque connexion (`reset` vers les onglets avec une nouvelle clé), et le cycle de vie oublie la navigation à la fin de chaque session : une session qui démarre avant que React ait rendu ses onglets (connexion, changement de compte) attend. Elle n'est jamais démarrée si elle finit avant. `navigation` (`SessionNavigation`) est le conteneur de navigation, pas celui d'un écran : `navigate`, `dispatch`, `reset`, `goBack`, `canGoBack`, `getState`, `getRootState`, `addListener`, sur les routes de la pile racine. `getState` ne donne que l'état que le conteneur a stocké : un navigateur imbriqué qui n'a pas encore changé (les onglets et la pile de leur onglet, au démarrage d'une session) n'y est pas ; `getRootState` les a tous. `modules` : les modules disponibles pour l'utilisateur, pour lire leur config hors de React (`intents`…). Il sert à ce que la session affiche d'elle-même, sans écran (une modale après la connexion). `sessionSetup` et `sessionTeardown` ne la reçoivent pas.
 - Structure attendue d'un module : `model/` (domaine agnostique, règles par objectif), `actions.ts` (actions de l'utilisateur), `util.ts`, `service/`, `store/`, `storage.ts`. Voir « Structure d'un module » dans `.claude/skills/migrate-module/CONVENTIONS.md` (exemple : `src/modules/myapps`).
 - Dossiers observés dans `modules/auth` (le plus complet) : `screens/`, `navigation/`, `components/`, `hooks/`, `service/`, `model/`, `store/`, `storage.ts`, `tracking.ts`, tests `*.test.ts` à côté du code.
 
@@ -207,16 +209,21 @@ navigation-new/
 │   ├── sheet.tsx          Sheets : `SheetView`, `useSheetMaxHeight`, `sheetSpacingStyles`
 │   ├── options.tsx        Options des écrans des stacks et des onglets
 │   └── layout.tsx         `BaseStackScreenLayout` (enveloppe de chaque écran)
-├── hooks/                 (`index.ts`)
-│   ├── navigation.ts      `useNavigation` (avec `navigateAsync`), `useIsFocused`…
+├── hooks/                 Hooks des écrans (`index.ts`)
+│   ├── navigation.ts      `useNavigation` (avec `navigateAsync` et `redirect`), `useIsFocused`…
 │   ├── promise.ts         `navigateAsync` / `useScreenPromise`
-│   ├── confirm-remove.tsx `useConfirmRemove`, `useConfirmDisptach`, `useConfirmChangeTab`
-│   ├── open-module.ts     `useOpenModule`
-│   └── telemetry.ts       `useScreenTelemetry`
+│   ├── confirm-remove.tsx `useConfirmRemove`
+│   └── open-module.ts     `useOpenModule`
+├── util/                  Outils de la navigation elle-même, pas des écrans (`index.ts`)
+│   ├── pending.ts         `usePendingNavigationStore` : file des navigations qui attendent la confirmation de l'utilisateur, partagée par `useConfirmRemove` et la redirection (`continueAfterConfirmation`)
+│   ├── redirect.ts        Redirection (`createRedirect`, `leaveScreens`), utilisable sans écran : quitter les écrans ouverts (modales, puis pile de l'onglet), avec confirmation, puis naviguer
+│   ├── change-tab.ts      `useConfirmChangeTab` : listeners des onglets, qui quittent les écrans de l'onglet courant avant d'en changer (si `popToTopOnBlur`)
+│   ├── user-screens-ready.tsx `useUserScreensReady` : appelle `onUserScreensReady` d'`AppNavigation` chaque fois que les écrans de l'utilisateur (les onglets, groupe `UserScreens`) sont prêts, à chaque connexion et changement de compte, avec le conteneur (l'app le donne à la session)
+│   └── telemetry.ts       `useScreenTelemetry`, donné à chaque conteneur de navigation
 └── header/                Items du header : `headerLeftActions` / `headerRightActions`, helpers `headerAction`, `headerMenu`… (`index.tsx`)
 ```
 
-**Les modules importent de `~/app/navigation-new`**, jamais d'un fichier du dossier. `index.tsx` réexporte tout (`export *`) : `types.ts` et l'index de chaque sous-dossier (`components/`, `header/`, `hooks/`, `screen/`), qui exporte lui-même tout son dossier ; `navigators/` et `theme.ts` ne sont pas réexportés. **`navigators/` ne doit pas l'être** : un `export *` est évalué dès que l'index l'est (contrairement à un import utilisé seulement dans une fonction, que les inline requires de Metro diffèrent) ; `root-stack.tsx` importe le module `~/modules/auth/requirements`, dont les écrans appellent `defineScreen` de l'index au chargement : réexporté avant `./screen`, il fait planter l'app au démarrage (« undefined is not a function », 2026-11-27). Le code de l'app qui construit une navigation (ancienne navigation, conteneur de `auth`, notifications) importe encore de l'index d'un sous-dossier (`~/app/navigation-new/hooks`, `…/screen`, `…/navigators`) et de `…/theme`. Dans le dossier, les fichiers s'importent directement entre eux (pas par un index), pour que les index ne créent pas de cycle d'imports. Un fichier de `components/`, `header/`, `hooks/` ou `screen/` (réexportés par l'index) n'importe rien de `navigators/` à part `names.tsx`, qui ne charge rien (2026-11-27).
+**Les modules importent de `~/app/navigation-new`**, jamais d'un fichier du dossier. `index.tsx` réexporte tout (`export *`) : `types.ts` et l'index de chaque sous-dossier (`components/`, `header/`, `hooks/`, `screen/`, `util/`), qui exporte lui-même tout son dossier ; `navigators/` et `theme.ts` ne sont pas réexportés. **`navigators/` ne doit pas l'être** : un `export *` est évalué dès que l'index l'est (contrairement à un import utilisé seulement dans une fonction, que les inline requires de Metro diffèrent) ; `root-stack.tsx` importe le module `~/modules/auth/requirements`, dont les écrans appellent `defineScreen` de l'index au chargement : réexporté avant `./screen`, il fait planter l'app au démarrage (« undefined is not a function », 2026-11-27). Le code de l'app qui construit une navigation importe aussi de l'index ; seuls `navigators/` et `theme.ts`, non réexportés, s'importent directement (`getTabLabel` dans l'ancienne `main-navigation.tsx`, `navigationLightTheme` dans le conteneur de `auth`). Dans le dossier, les fichiers s'importent directement entre eux (pas par un index), pour que les index ne créent pas de cycle d'imports. Un fichier de `components/`, `header/`, `hooks/`, `screen/` ou `util/` (réexportés par l'index) n'importe rien de `navigators/` à part `names.tsx`, qui ne charge rien (2026-11-27).
 
 **Raison d'être de la migration : le typage automatique de la navigation.** Les noms de route et leurs params sont déduits des composants d'écran déclarés par les modules (`StaticParamList`, `StackNavigation`, `RootNavigation`, `TabNavigation`). **Favorise toujours ce typage**, pas de types de params écrits à la main, pas de `any`, pas de casts.
 
@@ -244,7 +251,7 @@ Règles :
 
 ### 3.3 Cohabitation
 
-Les deux systèmes existent en même temps : l'ancien `index.tsx` importe encore `ConfirmRemoveProvider` et `useScreenTelemetry` de `~/app/navigation-new/hooks`. La majorité des imports récents ciblent `navigation-new` (36 fichiers contre 6 pour `app/navigation`). Ne vise pas à migrer un module sans demande explicite.
+Les deux systèmes existent en même temps : l'ancien `index.tsx` importe `useScreenTelemetry` de `~/app/navigation-new`. La majorité des imports récents ciblent `navigation-new` (36 fichiers contre 6 pour `app/navigation`). Ne vise pas à migrer un module sans demande explicite.
 
 ## 4. Notifications (ancien système uniquement)
 
@@ -270,11 +277,11 @@ Les reducers s'enregistrent dans une map globale : `Reducers.register(moduleConf
 
 À date, ce qui existe dans l'ancien système et n'a **pas encore d'équivalent** dans le nouveau. Constaté dans `src/app/module/` : à confirmer avec l'équipe avant de t'y fier.
 
-- **Notifications / push** : pas de `notif-handler.ts` ni de `registerNotifHandlers` dans `src/app/module/`, et `src/modules/notifications/` ne contient qu'un `index.ts`. Un module migré qui a besoin de rediriger une notification ne peut pas encore le faire via le nouveau système : **demande avant d'improviser**.
+- **Notifications / push** : pas de `notif-handler.ts` ni de `registerNotifHandlers` dans `src/app/module/`, et `src/modules/notifications/` ne contient qu'un `index.ts`. Un module migré déclare l'ouverture de ses notifications dans `intents.notification` : lu pour les notifications push, pas encore depuis le fil (timeline / home) : **demande avant d'improviser** pour ce cas.
 - **Champs d'affichage `display*`** (`displayI18n`, `displayColor`, `displayOrder`, `displayBadges`, …) : absents de `ModuleConfig`. `entries.tab` ne porte que la route, les icônes, l'ordre, le `testId` et la clé du libellé.
 - **Droits par fonction sur les apps ENT** : `hasRight` reçoit désormais la session (`AuthActiveAccount`), plus `matchingApps` / `matchingWidgets`. `matchEntcoreApp` est une string.
 
-À l'inverse, le nouveau système ajoute : les hooks de session (`sessionSetup`, `onSessionStart`, `onSessionRelease`), les liens d'un module dans l'accueil de `user` (`entries.userMenu`), la déclaration des `storages` avec migrations, et la télémétrie des écrans.
+À l'inverse, le nouveau système ajoute : les hooks de session (`sessionSetup`, `sessionEffect`, `sessionTeardown`), les liens d'un module dans l'accueil de `user` (`entries.userMenu`), la déclaration des `storages` avec migrations, et la télémétrie des écrans.
 
 ## 7. Autres documents
 

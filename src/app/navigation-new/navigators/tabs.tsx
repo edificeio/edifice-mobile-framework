@@ -30,8 +30,9 @@ import { getTabScreenName, type TabScreenName } from './names';
 import styles from './styles';
 import { createTabStackNavigation } from './tab-stack';
 import { BarBackground } from '../components/bar-background';
-import { useConfirmChangeTab } from '../hooks/confirm-remove';
 import { commonScreenOptions } from '../screen/options';
+import { useConfirmChangeTab } from '../util/change-tab';
+import { useUserScreensReady } from '../util/user-screens-ready';
 
 /**
  * Label of the tab of a module: an arbitrary rule, kept here. In order:
@@ -161,12 +162,20 @@ const TabBarBackground = () => (
   <BarBackground backgroundColor={theme.ui.navigation.tabBar.background} barType="tabBar" lineImage="ui-navigation-line" />
 );
 
-export const tabsOptions: BottomTabNavigatorProps['screenOptions'] = ({ theme: navTheme }) => ({
-  ...commonScreenOptions,
+/**
+ * What the tabs do when the user opens or leaves one, apart from how they look (`tabsOptions`). Given to `useConfirmChangeTab` too:
+ * `popToTopOnBlur` alone decides whether leaving a tab closes its screens, so whether the user is asked first.
+ */
+const tabsBehaviorOptions = {
   freezeOnBlur: true,
-  headerShown: false,
   lazy: true,
   popToTopOnBlur: true,
+} satisfies BottomTabNavigationOptions;
+
+export const tabsOptions: BottomTabNavigatorProps['screenOptions'] = ({ theme: navTheme }) => ({
+  ...commonScreenOptions,
+  ...tabsBehaviorOptions,
+  headerShown: false,
   tabBarActiveTintColor: theme.ui.navigation.tabBar.tintFocus?.toString(),
   tabBarBackground: !isLegacyTheme ? TabBarBackground : undefined,
   tabBarButton: TabBarButton,
@@ -177,9 +186,15 @@ export const tabsOptions: BottomTabNavigatorProps['screenOptions'] = ({ theme: n
   ],
 });
 
+/** Around the tabs, the screens of the user: tells the app each time they are ready (`useUserScreensReady`). */
+const TabsLayout = ({ Navigator }: { Navigator: React.ComponentType }) => {
+  useUserScreensReady();
+  return <Navigator />;
+};
+
 export const useTabNavigation = () => {
   const tabs = useModuleTabRoutes();
-  const confirmChangeTabListeners = useConfirmChangeTab();
+  const confirmChangeTabListeners = useConfirmChangeTab(tabsBehaviorOptions);
   const tabListeners = React.useCallback<NonNullable<BottomTabNavigatorProps['screenListeners'] & Function>>(
     props => ({
       ...confirmChangeTabListeners(props),
@@ -196,7 +211,7 @@ export const useTabNavigation = () => {
         screenListeners: tabListeners,
         screenOptions: tabsOptions,
         screens: tabs,
-      }),
+      }).with(TabsLayout),
     [tabListeners, tabs],
   );
   return Navigation;

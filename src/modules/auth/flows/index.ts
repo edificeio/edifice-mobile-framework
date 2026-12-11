@@ -46,9 +46,10 @@ export { refreshOAuth2Token, refreshOneSessionId, refreshQueryParamToken };
 
 /**
  * All the flows, for the React code: `useAuthFlows()` is the one way to get them.
- * The ones that start or end a session call the hooks of the modules (`sessionSetup`, `onSessionStart`, `onSessionRelease`).
+ * The ones that start or end a session call the hooks of the modules (`sessionSetup`, `sessionEffect`, `sessionTeardown`).
  * The others (`refresh*` of the tokens) don't need them: they are just forwarded, so a flow is never looked for elsewhere.
- * `attachNavigation` is not a flow: the app gives through it its navigation, once ready, to `onSessionStart` (see `AppStartupHandler`).
+ * `attachNavigation` is not a flow: the navigation gives itself through it to each session, once it shows it, for `sessionEffect` (see
+ * `onUserScreensReady` of `AppNavigation`).
  * They are built once the modules are known: see `AuthSessionProvider` and `useAuthFlows()`.
  */
 export const createAuthFlows = ({ lifecycle }: { lifecycle: SessionLifecycle }) => {
@@ -66,7 +67,7 @@ export const createAuthFlows = ({ lifecycle }: { lifecycle: SessionLifecycle }) 
   const logout = createLogout(endSession);
   const removeAccount = createRemoveAccount(lifecycle, logout);
   return {
-    // Not a flow: gives the navigation of the app to the sessions, once it is ready (see `SessionLifecycle.attachNavigation`)
+    // Not a flow: gives the navigation of the app to each session, once it shows it (see `SessionLifecycle.attachNavigation`)
     attachNavigation: lifecycle.attachNavigation,
     changePassword,
     changePasswordRequirement: createChangePasswordRequirement(changePassword, logout),

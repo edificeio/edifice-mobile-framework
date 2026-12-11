@@ -47,9 +47,9 @@ export abstract class Module<
   redux: ModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction, Entries, Scope>['redux'];
   storages: NonNullable<ModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction, Entries, Scope>['storages']>;
   fileManager: ModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction, Entries, Scope>['fileManager'];
-  onSessionRelease: ModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction, Entries, Scope>['onSessionRelease'];
-  onSessionStart: ModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction, Entries, Scope>['onSessionStart'];
   sessionSetup: ModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction, Entries, Scope>['sessionSetup'];
+  sessionEffect: ModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction, Entries, Scope>['sessionEffect'];
+  sessionTeardown: ModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction, Entries, Scope>['sessionTeardown'];
   screens: ModuleStaticScreens<Screens>;
   modals: ModuleStaticScreens<Modals>;
   /** Routes (screens and modals) that only host another navigation container, which tracks them itself (`delegatesTelemetry`). */
@@ -69,9 +69,9 @@ export abstract class Module<
       ...Module.getDelegatedRoutes(opts.screens),
       ...Module.getDelegatedRoutes(opts.modals),
     ]);
-    this.onSessionRelease = opts.onSessionRelease;
-    this.onSessionStart = opts.onSessionStart;
     this.sessionSetup = opts.sessionSetup;
+    this.sessionEffect = opts.sessionEffect;
+    this.sessionTeardown = opts.sessionTeardown;
   }
 
   // Screens and modals will always be added to a native stack navigator.

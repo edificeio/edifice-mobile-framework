@@ -8,7 +8,7 @@ import type { EndSession } from './end-session';
 
 /**
  * Gives `logout`: disconnects the connected account and removes its tokens (the account stays among the saved ones).
- * Its session, if any, ends first (modules release it: the account still has its tokens then).
+ * Its session, if any, ends first (modules tear down what it set up: the account still has its tokens then).
  * Works at any stage: an account with a requirement can be logged out (its session never started).
  * @throws if there is no connected account.
  */

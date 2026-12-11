@@ -28,7 +28,7 @@
 | 9 | `~/framework/navigation/*` : `navBar`, `helper` (`navigate` par l'ancien `navigationRef`, plus branché), `hideTabBarAndroid`, `tabModules` | navigation par hooks, `~/app/navigation-new`. `~/framework/navigation/modals` (modales globales) : condition d'arrêt |
 | 10 | `usePreventBack({ showAlert, title, text, actionOnBack })` (`~/framework/hooks/prevent-back`) | `useConfirmRemove(showAlert, { title, text, onConfirm: actionOnBack })` (`~/app/navigation-new`) |
 | 11 | `AllModules()` (renvoie `[]` : le code qui l'appelle plante), `moduleConfig.*` d'un autre module | `useModules()`, `useModule(name)`, `useModulesRecord()` (CONVENTIONS « Portage ») |
-| 12 | `callAtLogin` | `sessionSetup` (ce que l'app ne peut pas afficher sans) ou `onSessionStart` (le reste), branchés dans `index.ts` et appelant les actions existantes. Sans eux, rien n'est chargé à la connexion |
+| 12 | `callAtLogin` | `sessionSetup` (ce que l'app ne peut pas afficher sans) ou `sessionEffect` (le reste), branchés dans `index.ts` et appelant les actions existantes. Sans eux, rien n'est chargé à la connexion |
 | 13 | storage avec migrations (`Storage.account` / `Storage.device`) | déclaré dans `storages: [...]`, sinon il lève une exception à l'usage. Clés et namespaces inchangés |
 | 14 | imports de `~/framework/modules/auth` (`getSession`, `assertSession`, types) | `~/modules/auth/store/accounts`, `~/modules/auth/model` |
 | 15 | d'autres modules importent `module-config.ts` ou `navigation/` du module | une **façade** `@deprecated` reste au même chemin, avec seulement ce qu'ils lisent (nom, routes renommées, préfixe d'actions) ; ils ne changent pas. Supprimée quand plus personne ne l'importe |

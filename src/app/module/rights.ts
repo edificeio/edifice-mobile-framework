@@ -3,13 +3,14 @@
  */
 import type { AuthActiveAccount } from '~/modules/auth/model';
 
-import type { AnyModule, ConfigForRights } from './types';
+import type { ConfigForRights } from './types';
 
 /**
  * What `isModuleAvailableForUser` reads of a module: its rights, if it has any. A `CoreModule` has none, an `EntModule` may have some.
- * (`name` is only there so that any module can be given, a `CoreModule` too: it shares no property with the rights.)
+ * (`name` is only there so that any module can be given, a `CoreModule` too: it shares no property with the rights. Any name: the
+ * session lifecycle only knows the modules by `ModuleWithSessionLifecycle`.)
  */
-type ModuleWithRights = Pick<AnyModule, 'name'> & ConfigForRights;
+type ModuleWithRights = { name: string } & ConfigForRights;
 
 /**
  * Whether the user can use the module, by the rights of the session. Every condition the module declares must be met:

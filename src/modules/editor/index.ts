@@ -11,7 +11,7 @@ export default new CoreModule({
   name: 'editor',
 
   // Failures are only logged: it must not prevent the use of the app
-  onSessionStart: session => {
+  sessionEffect: session => {
     refreshOneSessionId(session).catch(e => console.warn('[Editor] Unable to refresh the oneSessionId:', e));
   },
 });

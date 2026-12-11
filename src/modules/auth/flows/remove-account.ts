@@ -16,7 +16,7 @@ export const createRemoveAccount =
   (lifecycle: SessionLifecycle, logout: LogoutFlow) => async (account: AuthActiveAccount | AuthSavedAccount) => {
     if (getActiveAccount()?.user.id === account.user.id) await logout();
     // Its tokens are about to go: the last chance for the modules to undo what it left
-    else if (accountIsLoggable(account)) lifecycle.release(account);
+    else if (accountIsLoggable(account)) lifecycle.runSessionTeardowns(account);
     useAccountsStore.getState().removeAccount(account.user.id);
     // Whatever situation the sign-in was in, the user now must choose again among the accounts left.
     useSignInStore.getState().reset();

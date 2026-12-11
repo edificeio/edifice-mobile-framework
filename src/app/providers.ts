@@ -8,6 +8,7 @@ import { NetworkMonitorProvider } from '~/framework/util/monitoring/network';
 import { StorageProvider } from '~/framework/util/storage/provider';
 import { ZendeskProvider } from '~/framework/util/zendesk';
 import { AuthFlowsProvider } from '~/modules/auth/flows/provider';
+import { PushNotificationsProvider } from '~/modules/notifications/provider';
 import { provider } from '~/util/compose-providers';
 import { DeviceTrust } from '~/util/device-trust';
 import { I18nProvider } from '~/util/i18n';
@@ -25,6 +26,7 @@ export const providers = [
   provider(TransportProvider),
   provider(NetworkMonitorProvider),
   provider(AuthFlowsProvider),
+  provider(PushNotificationsProvider),
   provider(GestureHandlerRootView, { style: UI_STYLES.flex1 }),
   provider(SafeAreaProvider, { initialMetrics: initialWindowMetrics }),
   provider(KeyboardProvider, { navigationBarTranslucent: true, statusBarTranslucent: true }),

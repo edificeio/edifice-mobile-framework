@@ -29,7 +29,7 @@ const showSplashads = (navigation: SessionNavigation, signal: AbortSignal, platf
 
 /**
  * Shows the splashads of the day, if the platform has some for the profile of the user and they were not shown today.
- * Called when a session starts (`onSessionStart`). Never throws: a page that is missing or too slow is only logged.
+ * Called when a session starts (`sessionEffect`). Never throws: a page that is missing or too slow is only logged.
  */
 export const checkAndShowSplashAds = async (
   platform: Platform,

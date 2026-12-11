@@ -188,8 +188,8 @@ export type IntentNotification<Type extends string, EventType extends string> = 
 };
 
 /**
- * Opens a notification of a `type` and one of the `eventType` (`notification['event-type']`). Not read yet: the opening of the
- * notifications is to be done.
+ * Opens a notification of a `type` and one of the `eventType` (`notification['event-type']`). Read when a push notification is opened
+ * (`runNotificationIntents`): there, `navigate` of the navigation given is a redirection (see `redirect` of `useNavigation`).
  * Declare it with `notificationIntent`, so that the notification given to `callback` has the `type` and `event-type` of the intent.
  */
 export interface NotificationIntent<Type extends string = string, EventType extends string = string> {
@@ -210,7 +210,7 @@ export interface ConfigForIntents {
   // The resources of the module (`useOpenMedia`). A resource without a compatible intent that gives `true` opens in the browser.
   resource?: readonly ResourceIntent[];
 
-  // The notifications of the module (not read yet).
+  // The notifications of the module (`runNotificationIntents`: opening of a push notification).
   notification?: readonly NotificationIntent[];
 }
 
@@ -224,19 +224,36 @@ export interface SessionHookOptions {
 }
 
 /**
- * The navigation given to `onSessionStart`: the navigation container of the app (the root of every navigator), not the one of a
- * screen. So it only has what the container has: navigate, dispatch, reset, go back. Its routes are the ones of the root stack
- * (screens and modals of the modules). An interface, not a `Pick` of `RootNavigation` used inline: see `IntentNavigation`.
+ * The navigation given to `sessionEffect`: the navigation container of the app (the root of every navigator), not the one of a
+ * screen. So it only has what the container has: navigate, dispatch, reset, go back, read the state and listen to its changes
+ * (`state` event). Its routes are the ones of the root stack (screens and modals of the modules). An interface, not a `Pick` of
+ * `RootNavigation` used inline: see `IntentNavigation`.
  */
-export interface SessionNavigation extends Pick<RootNavigation, 'canGoBack' | 'dispatch' | 'goBack' | 'navigate' | 'reset'> {}
-
-export interface SessionStartOptions extends SessionHookOptions {
-  // The navigation of the app, ready: `onSessionStart` is only called once it is (see there).
-  navigation: SessionNavigation;
+export interface SessionNavigation extends Pick<
+  RootNavigation,
+  'addListener' | 'canGoBack' | 'dispatch' | 'getState' | 'goBack' | 'navigate' | 'reset'
+> {
+  /**
+   * The state of every navigator, the ones inside included. `getState` only has the state that the container stores: a navigator
+   * inside is missing from it until it changes (the tabs and the stack of their tab, at the start of a session).
+   */
+  getRootState: () => ReturnType<RootNavigation['getState']>;
 }
 
-/** What `sessionSetup` gives back: `commit` writes what it loaded, once the session is created. */
-export type SessionSetupResult = void | { commit: () => void };
+export interface SessionEffectOptions extends SessionHookOptions {
+  // The navigation of the app, ready: `sessionEffect` is only called once it is (see there).
+  navigation: SessionNavigation;
+
+  // The modules the user of the session can use (`isModuleAvailableForUser`), in the order they are loaded: to read their config
+  // outside React (their `intents`...).
+  modules: readonly ModuleWithSessionLifecycle[];
+}
+
+/** What `sessionSetup` gives back: `onSuccess` writes what it loaded, once every setup succeeded and the session is created. */
+export type SessionSetupResult = void | { onSuccess: () => void };
+
+/** What `sessionEffect` gives back: the cleanup of what it started, called when the session ends (like the one of `useEffect`). */
+export type SessionEffectResult = void | (() => void);
 
 /**
  * What a module can do when sessions start and end. A session starts when an account becomes usable (signed in, nothing left to
@@ -244,39 +261,54 @@ export type SessionSetupResult = void | { commit: () => void };
  */
 export interface ConfigForSession {
   /**
-   * Loads what the app can't show without, before the session is created (the sign-in waits for it). It runs on an account that
-   * is not connected yet, maybe while the previous session still runs: write nothing, give the `commit` that writes it, which the
-   * framework calls once the session exists (before `onSessionStart`). Use `accountFetch(session, …)`, not `sessionFetch`.
-   * A failure makes the sign-in fail (`SessionSetupError`) and no `commit` is called, for any module. It has no delay of its own: the
-   * timeout of each request applies.
-   * Everything that can be shown while loading belongs in `onSessionStart`.
+   * Sets up what the session needs to work, before it is created: loads what the app can't show without (the sign-in waits for
+   * it). It runs on an account that is not connected yet, maybe while the previous session still runs: write nothing, give the
+   * `onSuccess` that writes it (synchronous), which the framework calls once the setups of every module succeeded and the session
+   * exists (before `sessionEffect`). Use `accountFetch(session, …)`, not `sessionFetch`.
+   * A failure makes the sign-in fail (`SessionSetupError`) and no `onSuccess` is called, for any module. It has no delay of its own:
+   * the timeout of each request applies.
+   * What it sets up durably (a registration on a server) is undone by `sessionTeardown`. Everything that can be shown while loading
+   * belongs in `sessionEffect`, and so does what needs the screens of the user (a permission asked to the user, like the one of the
+   * push notifications: here, it would show over the sign-in).
    */
   sessionSetup?: (session: AuthActiveAccount, options: SessionHookOptions) => SessionSetupResult | Promise<SessionSetupResult>;
 
   /**
-   * Called when a session starts, once the navigation of the app is ready. Not awaited: modules are independent and
-   * a failure is only logged. Not called when a restore fails.
-   * At launch, the session is restored before the navigation exists: its start waits for the navigation to be ready, and doesn't
-   * happen if the session ends before. Afterwards (sign-in, account switch), the navigation is already there: it is called at once.
+   * The effect of the session, like the one of `useEffect`: called when a session starts, once the navigation shows it, and gives
+   * back its cleanup, called when the session ends. Not awaited: modules are independent and a failure is only logged.
+   * Not called when a restore fails.
+   * The navigation shows a session once its tabs are mounted, with the stack of their tab: they give it to the session (at launch,
+   * once the container is ready). At a sign-in or an account switch, the session starts before React renders them: it waits. It is
+   * never called for a session that ends before.
    * `navigation` opens what the session needs to show by itself, without a screen (a modal after the sign-in...).
-   * Stop local work (timers, subscriptions) on `signal`, aborted when the session ends. It says nothing about what happens when the
-   * app is killed: for what must be undone anyway (a registration on a server), use `onSessionRelease`.
+   * What it starts that lasts the session (subscriptions, timers) is stopped by the cleanup it gives back. Given by a promise, the
+   * cleanup is called as soon as it is given if the session ended in between. A cleanup that throws is only logged. `signal`,
+   * aborted when the session ends, cancels the work still running (requests).
+   * Neither says anything about what happens when the app is killed: for what must be undone anyway (a registration on a server), use
+   * `sessionTeardown`.
    */
-  onSessionStart?: (session: AuthActiveAccount, options: SessionStartOptions) => void | Promise<void>;
+  sessionEffect?: (session: AuthActiveAccount, options: SessionEffectOptions) => SessionEffectResult | Promise<SessionEffectResult>;
 
   /**
-   * Undoes what the sessions of an account left durably (the pair of `onSessionStart`). Called by the framework when the session
-   * of the account ends, when another session starts (for every other account with tokens: it catches up what was missed or failed),
-   * and before an account with tokens is deleted. Never at launch. Must do nothing when there is nothing to undo.
+   * Tears down what the sessions of an account set up durably (a registration on a server), by `sessionSetup` or by `sessionEffect`
+   * (the push notifications: their registration may ask the user for a permission). Not the cleanup of `sessionEffect`, which stops
+   * what is local to one session.
+   * Not one call for each session: it is given an account, not a session, and is called more often. Called by the framework
+   * when the session of the account ends, when another session starts (for every other account with tokens: it catches up what was
+   * missed or failed, maybe in a previous launch of the app), and before an account with tokens is deleted. Never at launch. Must do
+   * nothing when there is nothing to undo, and must not rely on what was set up in the same launch of the app.
    * The requests it makes with `accountFetch(account, …)` work although the session is over (the account given carries its tokens,
-   * even if the store has dropped them), and are only limited by the timeout of a request. A release that fails is not retried
+   * even if the store has dropped them), and are only limited by the timeout of a request. A teardown that fails is not retried
    * before the next session starts.
    */
-  onSessionRelease?: (account: AuthLoggedAccount) => void | Promise<void>;
+  sessionTeardown?: (account: AuthLoggedAccount) => void | Promise<void>;
 }
 
-/** What the framework needs to know of a loaded module to run the sessions. */
-export type ModuleWithSessionLifecycle = { name: string } & ConfigForSession;
+/**
+ * What the framework needs to know of a loaded module to run the sessions: its callbacks, its rights (to give `sessionEffect` the
+ * modules available for the user) and its intents (read by the ones that use these modules).
+ */
+export type ModuleWithSessionLifecycle = { name: string; intents?: ConfigForIntents } & ConfigForSession & ConfigForRights;
 
 export interface ModuleConfig<
   Name extends string,

@@ -12,7 +12,7 @@ import { storage } from './storage';
 import reducer from './store';
 
 // Loads the apps (blocking the sign-in) and the preferences (see `session.ts`)
-const { onSessionStart, sessionSetup } = createMyAppsSessionHooks({
+const { sessionEffect, sessionSetup } = createMyAppsSessionHooks({
   dispatch: action => getStore().dispatch(action),
 });
 
@@ -37,12 +37,12 @@ export default new EntModule({
     'myapps/onboarding': myAppsOnboardingModal,
   },
   name: 'myapps',
-  onSessionStart,
   redux: { reducer },
   scope: ['portal', 'userbook'],
   screens: {
     'myapps/home': myAppsHomeScreen,
   },
+  sessionEffect,
   sessionSetup,
   storages: [storage],
 });

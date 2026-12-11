@@ -16,7 +16,7 @@ export default new CoreModule({
   name: 'splashads',
 
   // Not awaited: a failure is only logged (see `checkAndShowSplashAds`)
-  onSessionStart: (session, { navigation, signal }) => {
+  sessionEffect: (session, { navigation, signal }) => {
     checkAndShowSplashAds(session.platform, session.user.type, navigation, signal);
   },
 });

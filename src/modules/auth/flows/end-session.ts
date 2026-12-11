@@ -9,7 +9,8 @@ import { resetSessionStores } from '~/modules/auth/store/session';
  * Not a flow of its own: the sequence shared by the flows that make a session end (`logout`, `sleepCurrentSession`, `setAccount`).
  * 1. its signed requests in flight are canceled;
  * 2. the stores of the session are emptied (the legacy redux ones included);
- * 3. the modules stop what they do locally and release what the session left (`lifecycle.end`); their new requests are not canceled.
+ * 3. the modules stop what they do locally and tear down what the session set up (`lifecycle.end`); their new requests are not
+ *    canceled.
  * To call BEFORE the accounts store changes: the account still has its tokens.
  */
 export const createEndSession = (lifecycle: SessionLifecycle) => (account: AuthActiveAccount | AuthSavedLoggedInAccount) => {

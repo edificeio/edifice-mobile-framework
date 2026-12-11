@@ -35,13 +35,13 @@ describe('myapps session hooks', () => {
   });
 
   describe('sessionSetup', () => {
-    it('loads the apps with the account, and writes them only on commit', async () => {
+    it('loads the apps with the account, and writes them only on `onSuccess`', async () => {
       service.apps.mockResolvedValue([app]);
       const { signal } = new AbortController();
       const result = await hooks.sessionSetup(session, { signal });
       expect(service.apps).toHaveBeenCalledWith(session, { signal });
       expect(dispatch).not.toHaveBeenCalled();
-      (result as { commit: () => void }).commit();
+      (result as { onSuccess: () => void }).onSuccess();
       expect(dispatch).toHaveBeenCalledWith(myAppsActions.appsLoaded([app]));
     });
 
@@ -52,19 +52,19 @@ describe('myapps session hooks', () => {
     });
   });
 
-  describe('onSessionStart', () => {
+  describe('sessionEffect', () => {
     // Not used by « Mes applis »
     const navigation = {} as SessionNavigation;
 
     it('loads the preferences', async () => {
       service.preferences.get.mockResolvedValue(preferences);
-      await hooks.onSessionStart(session, { navigation, signal: new AbortController().signal });
+      await hooks.sessionEffect(session, { modules: [], navigation, signal: new AbortController().signal });
       expect(dispatch).toHaveBeenCalledWith(myAppsActions.preferencesLoaded(preferences));
     });
 
     it('sets an error when they cannot be loaded', async () => {
       service.preferences.get.mockRejectedValue(new Error('down'));
-      await hooks.onSessionStart(session, { navigation, signal: new AbortController().signal });
+      await hooks.sessionEffect(session, { modules: [], navigation, signal: new AbortController().signal });
       expect(dispatch).toHaveBeenCalledWith(myAppsActions.preferencesFailed());
     });
 
@@ -74,11 +74,11 @@ describe('myapps session hooks', () => {
         controller.abort();
         return preferences;
       });
-      await hooks.onSessionStart(session, { navigation, signal: controller.signal });
+      await hooks.sessionEffect(session, { modules: [], navigation, signal: controller.signal });
       service.preferences.get.mockImplementation(async () => {
         throw new Error('aborted');
       });
-      await hooks.onSessionStart(session, { navigation, signal: controller.signal });
+      await hooks.sessionEffect(session, { modules: [], navigation, signal: controller.signal });
       expect(dispatch).not.toHaveBeenCalled();
     });
   });
