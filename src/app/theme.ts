@@ -273,32 +273,37 @@ type ThemeInitializer = Omit<ITheme, 'ui' | 'color' | 'media' | 'moods' | 'is1D'
   init(): ITheme;
 };
 
-type MoodKeySuffix = '1d' | '2d';
-
-const moodsI18nKeys = (suffix: MoodKeySuffix): ITheme['moods'] => ({
-  angry: { label: `user-profile-mood-angry-${suffix}`, notification: `timeline-notiftype-mood-angry-${suffix}` },
-  default: { label: `user-profile-mood-default-${suffix}`, notification: `timeline-notiftype-mood-default-${suffix}` },
-  dreamy: { label: `user-profile-mood-dreamy-${suffix}`, notification: `timeline-notiftype-mood-dreamy-${suffix}` },
-  happy: { label: `user-profile-mood-happy-${suffix}`, notification: `timeline-notiftype-mood-happy-${suffix}` },
-  joker: { label: `user-profile-mood-joker-${suffix}`, notification: `timeline-notiftype-mood-joker-${suffix}` },
-  love: { label: `user-profile-mood-love-${suffix}`, notification: `timeline-notiftype-mood-love-${suffix}` },
-  proud: { label: `user-profile-mood-proud-${suffix}`, notification: `timeline-notiftype-mood-proud-${suffix}` },
-  sad: { label: `user-profile-mood-sad-${suffix}`, notification: `timeline-notiftype-mood-sad-${suffix}` },
-  sick: { label: `user-profile-mood-sick-${suffix}`, notification: `timeline-notiftype-mood-sick-${suffix}` },
-  tired: { label: `user-profile-mood-tired-${suffix}`, notification: `timeline-notiftype-mood-tired-${suffix}` },
-  worried: { label: `user-profile-mood-worried-${suffix}`, notification: `timeline-notiftype-mood-worried-${suffix}` },
+const moodI18nKeys = (mood: MoodName) => ({
+  label: `user-profile-mood-${mood}`,
+  notification: `timeline-notiftype-mood-${mood}`,
 });
 
-const MOODS: Record<ThemeLevel, ITheme['moods']> = {
-  [THEME_LEVEL.FIRST_DEGREE]: moodsI18nKeys('1d'),
-  [THEME_LEVEL.SECOND_DEGREE]: moodsI18nKeys('2d'),
+const MOODS: ITheme['moods'] = {
+  angry: moodI18nKeys('angry'),
+  default: moodI18nKeys('default'),
+  dreamy: moodI18nKeys('dreamy'),
+  happy: moodI18nKeys('happy'),
+  joker: moodI18nKeys('joker'),
+  love: moodI18nKeys('love'),
+  proud: moodI18nKeys('proud'),
+  sad: moodI18nKeys('sad'),
+  sick: moodI18nKeys('sick'),
+  tired: moodI18nKeys('tired'),
+  worried: moodI18nKeys('worried'),
+};
+
+type LevelI18nSuffix = '1d' | '2d';
+
+const LEVEL_I18N_SUFFIX: Record<ThemeLevel, LevelI18nSuffix> = {
+  [THEME_LEVEL.FIRST_DEGREE]: '1d',
+  [THEME_LEVEL.SECOND_DEGREE]: '2d',
 };
 
 export const defaultTheme: ThemeInitializer = {
   displayName: 'user-theme-displayname-2d',
   init() {
     (this as Partial<ITheme>).is1D = this.level === THEME_LEVEL.FIRST_DEGREE;
-    (this as Partial<ITheme>).moods = MOODS[this.level];
+    (this as Partial<ITheme>).moods = MOODS;
     // primary when the override declares no accent
     this.palette.accent ??= this.palette.primary;
     // complementary when the override declares no app colours
@@ -683,6 +688,8 @@ export function setThemeAfterLogin(structuresLevels?: number[]) {
   const levelIndex = themes.findIndex(t => t.level === resolveLevel(structuresLevels));
   setTheme(isValidThemeIndex(levelIndex) ? levelIndex : currentIndex);
 }
+
+export const getThemeLevelI18nSuffix = () => LEVEL_I18N_SUFFIX[currentTheme.level];
 
 export const navBarActionColor = (
   currentTheme.ui.navigation.navBar.actionTint ?? currentTheme.ui.navigation.navBar.tint

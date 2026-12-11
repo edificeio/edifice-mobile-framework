@@ -12,6 +12,7 @@ import * as Redux from 'react-redux';
 import { Action, Store } from 'redux';
 
 import { AppStartupHandler } from '~/app/startup';
+import { getThemeLevelI18nSuffix } from '~/app/theme';
 import { UI_STYLES } from '~/framework/components/constants';
 import { useConstructor } from '~/framework/hooks/constructor';
 import AppInfo from '~/framework/util/app-info';
@@ -99,7 +100,7 @@ function useNotificationEvent() {
 const useCoreDependencies = () => {
   useConstructor(async () => {
     await Storage.init();
-    await I18n.init();
+    await I18n.init(getThemeLevelI18nSuffix());
   });
 };
 
