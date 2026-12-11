@@ -5,7 +5,7 @@ import moment from 'moment';
 
 import { I18n } from '~/app/i18n';
 import TertiaryButton from '~/framework/components/buttons/tertiary';
-import { BodyBoldText, CaptionText } from '~/framework/components/text';
+import { CaptionText, HeadingXSText } from '~/framework/components/text';
 import { ScreenTimeMessage } from '~/framework/modules/widgets/screen-time/components/message';
 import { ScreenTimeDayResponse, ScreenTimeWeekResponse } from '~/framework/modules/widgets/screen-time/model';
 import { formatDuration, totalMinutes } from '~/framework/modules/widgets/screen-time/util/duration';
@@ -146,9 +146,9 @@ export const BarChart: React.FC<BarChartProps> = ({ data, type }) => {
     return (
       <>
         <View style={styles.titleContainer}>
-          <BodyBoldText style={styles.totalTime}>
+          <HeadingXSText style={styles.totalTime}>
             {I18n.get('widget-screen-time-total', { duration: formatDuration(total) })}
-          </BodyBoldText>
+          </HeadingXSText>
           <TertiaryButton
             iconLeft="ui-rafterLeft"
             iconRight="ui-rafterRight"

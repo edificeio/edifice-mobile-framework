@@ -4,7 +4,7 @@ import { TouchableOpacity, View } from 'react-native';
 import theme from '~/app/theme';
 import { UI_SIZES } from '~/framework/components/constants';
 import { Svg } from '~/framework/components/picture';
-import { SmallBoldText, SmallText } from '~/framework/components/text';
+import { HeadingXSText, SmallBoldText, SmallText } from '~/framework/components/text';
 import { SECTION_ICON_INNER_SIZE, SECTION_STYLE } from '~/framework/modules/widgets/carnet-de-board/model';
 
 import styles from './styles';
@@ -24,7 +24,7 @@ export function CarnetDeBordSectionCard({ emptyText, labels, onPress, section, t
         <View style={iconStyle}>
           <Svg name={icon} fill={colors.icon} width={SECTION_ICON_INNER_SIZE} height={SECTION_ICON_INNER_SIZE} />
         </View>
-        <SmallBoldText style={styles.title}>{title}</SmallBoldText>
+        <HeadingXSText style={styles.title}>{title}</HeadingXSText>
         {labels ? (
           <Svg
             name="ui-rafterRight"
