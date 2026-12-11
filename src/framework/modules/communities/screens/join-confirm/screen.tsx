@@ -55,9 +55,6 @@ export default sessionScreen<Readonly<CommunitiesJoinConfirmScreen.AllProps>>(fu
   const pendingCommunities = useSelector(communitiesSelectors.getPendingCommunities);
   const allCommunities = useSelector(communitiesSelectors.getAllCommunities);
   const isCurrentInvitation = (item: (typeof allCommunities)[number]) => item !== LOADING_ITEM_DATA && item.id === invitationId;
-  // TODO: when this screen is opened from a notification, the invitation won't be in the store: fetch it before navigating
-  // with `getInvitationWithCommunity` and pass it as the `invitation` param (not fetched here, as the formSheet sizes itself
-  // on its first render). For now, the screen is only opened from the list, so the store is always used.
   const data =
     invitation ??
     ((pendingCommunities.find(isCurrentInvitation) ?? allCommunities.find(isCurrentInvitation)) as
@@ -96,6 +93,8 @@ export default sessionScreen<Readonly<CommunitiesJoinConfirmScreen.AllProps>>(fu
     ],
     [headerHeight, insets.bottom],
   );
+
+  console.log('joinconfirrmmmmm');
 
   const navTheme = useTheme();
   const edges = React.useMemo(() => ['right', 'left', 'bottom'] as const, []);

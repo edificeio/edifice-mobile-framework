@@ -116,16 +116,13 @@ export const CommunitiesHomeScreenLoaded = function ({
   spotlightedCourseId,
   title,
   totalMembers,
+  userInvitation: invitation,
   welcomeNote,
 }: Readonly<CommunitiesHomeScreen.AllPropsLoaded>) {
   const welcomeModalRef = React.useRef<BottomSheetModalMethods>(null);
   React.useEffect(() => {
     (showWelcome && invitationId !== undefined ? welcomeModalRef.current?.present : welcomeModalRef.current?.dismiss)?.();
   }, [showWelcome, invitationId]);
-
-  const invitation = useSelector(communitiesSelectors.getAllCommunities).find(
-    item => item !== LOADING_ITEM_DATA && item.id === invitationId,
-  ) as InvitationResponseDto | undefined;
 
   const { role, sentBy } = invitation || {};
   const { displayName: senderName, entId: senderId } = sentBy || {};
@@ -424,11 +421,11 @@ export default sessionScreen<CommunitiesHomeScreen.AllProps>(function Communitie
       dispatch(communitiesActions.loadCommunityDetails(communityId, newData)),
     [dispatch, communityId],
   );
-  const [invitationId, setInvitationId] = React.useState<number | undefined>(undefined);
+  const [userInvitation, setUserInvitation] = React.useState<InvitationResponseDto | undefined>(undefined);
   const [discussionsSummary, setDiscussionsSummary] = React.useState<DiscussionsSummary>(EMPTY_DISCUSSIONS_SUMMARY);
 
   const loadContent = React.useCallback(async () => {
-    const [community, invitations, userInvitation, fetchedDiscussionsSummary] = await Promise.all([
+    const [community, invitations, fetchedUserInvitations, fetchedDiscussionsSummary] = await Promise.all([
       accountApi(session, moduleConfig, CommunityClient).getCommunity(communityId),
       accountApi(session, moduleConfig, MembershipClient).getMembers(communityId, { includePending: true, page: 1, size: 20 }),
       accountApi(session, moduleConfig, InvitationClient).getUserInvitations({ communityId }),
@@ -443,7 +440,7 @@ export default sessionScreen<CommunitiesHomeScreen.AllProps>(function Communitie
       membersId: invitations.items.map(item => item.user.entId),
       totalMembers: invitations.meta.totalItems,
     });
-    setInvitationId(userInvitation.items.at(0)?.id);
+    setUserInvitation(fetchedUserInvitations.items.at(0));
     setDiscussionsSummary(fetchedDiscussionsSummary);
   }, [communityId, session, setData]);
 
@@ -457,6 +454,7 @@ export default sessionScreen<CommunitiesHomeScreen.AllProps>(function Communitie
 
   const spotlightedCourseId = React.useMemo(() => (data ? data.courseEntId : undefined), [data]);
 
+  const invitationId = userInvitation?.id;
   const realRoute = React.useMemo(() => ({ ...route, params: { ...route.params, invitationId } }), [invitationId, route]);
 
   const renderContent: NonNullable<ContentLoaderProps['renderContent']> = React.useCallback(
@@ -474,11 +472,22 @@ export default sessionScreen<CommunitiesHomeScreen.AllProps>(function Communitie
           session={session}
           spotlightedCourseId={spotlightedCourseId}
           totalMembers={data.totalMembers ?? 0}
+          userInvitation={userInvitation}
         />
       ) : (
         <EmptyContentScreen />
       ),
-    [data, navigation, realRoute, discussionsSummary, refreshDiscussionsSummary, image, session, spotlightedCourseId],
+    [
+      data,
+      navigation,
+      realRoute,
+      discussionsSummary,
+      refreshDiscussionsSummary,
+      image,
+      session,
+      spotlightedCourseId,
+      userInvitation,
+    ],
   );
 
   return <ContentLoader loadContent={loadContent} renderLoading={CommunitiesHomeScreenPlaceholder} renderContent={renderContent} />;
