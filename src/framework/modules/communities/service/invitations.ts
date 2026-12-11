@@ -51,6 +51,19 @@ export const getInvitationWithCommunity = async (
   return invitation;
 };
 
+export const getUserInvitationForCommunity = async (
+  session: AuthActiveAccount,
+  communityId: number,
+): Promise<InvitationResponseDtoWithThumbnails | undefined> => {
+  const { items } = await accountApi(session, moduleConfig, InvitationClient).getUserInvitations({
+    communityId,
+    fields: INVITATION_FIELDS,
+    targetType: InvitationTargetType.ALL,
+  });
+
+  return items.at(0);
+};
+
 export const getPendingInvitationsCount = async (session: AuthActiveAccount): Promise<number> => {
   const { meta } = await accountApi(session, moduleConfig, InvitationClient).getUserInvitations({
     size: 1,
