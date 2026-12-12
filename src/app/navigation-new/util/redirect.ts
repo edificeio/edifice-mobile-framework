@@ -62,8 +62,11 @@ export type RedirectRoutes = readonly [...RedirectScreenRoute[], RedirectRoute];
  */
 export type RedirectTabParams = { state: { routes: RedirectRoutes } };
 
-/** The form of `redirect` that opens a tab: `redirect(getTabScreenName(module), { state: { routes } })`. */
-export type RedirectToTab = (name: TabScreenName<string>, params?: RedirectTabParams) => void;
+/**
+ * The form of `redirect` that opens a tab: `redirect(getTabScreenName(module), { state: { routes } })`. Resolves `true` once the tab
+ * shows the stack, `false` if the user stays on a screen that asks (`useConfirmRemove`): see `createRedirect`.
+ */
+export type RedirectToTab = (name: TabScreenName<string>, params?: RedirectTabParams) => Promise<boolean>;
 
 /**
  * State of the navigators that are shown, to find one of them. The container stores the state of a navigator inside only once that
@@ -125,47 +128,54 @@ const getNextLeaveAction = (rootState: NavigationState | undefined): TargetedAct
  * `usePendingNavigationStore`. The next step is queued after it (`continueAfterConfirmation`), run when the user leaves, dropped when
  * they stay.
  * A screen that prevents its removal without asking (a plain `usePreventRemove`) queues nothing: the redirection is abandoned.
+ * @returns a promise of how it went: `true` once `then` is called, `false` if the redirection is abandoned (the user stays, or a
+ * screen prevents its removal without asking). Without a screen that asks, it is settled before `runSteps` returns: the steps run
+ * synchronously.
  */
 const runSteps = (
   navigation: RedirectNavigation,
   getNextAction: (shownState: NavigationState | undefined) => TargetedAction | undefined,
   then: () => void,
-) => {
-  const root = getRootNavigation(navigation);
-  // Navigator whose screens were already tried to be left: its action is not dispatched again, only the one confirmed by the user is
-  // (another screen of the same navigator may then ask too).
-  let triedTarget: string | undefined;
-  const step = () => {
-    // The stored state (`getState`) tells whether a dispatch changed something: `getRootState` builds a new object at each call while
-    // a navigator inside has not stored its state.
-    const storedState = root.getState();
-    const action = getNextAction(getShownState(root));
-    if (action === undefined) {
-      then();
-      return;
-    }
-    if (action.target !== triedTarget) {
-      triedTarget = action.target;
-      root.dispatch(action);
-      // Same state: a screen prevented it. Else the next step goes on right away: react-navigation updates the state as soon as an
-      // action is dispatched, so the next one is computed from it.
-      if (root.getState() !== storedState) {
-        step();
+): Promise<boolean> =>
+  new Promise(resolve => {
+    const root = getRootNavigation(navigation);
+    // Navigator whose screens were already tried to be left: its action is not dispatched again, only the one confirmed by the user is
+    // (another screen of the same navigator may then ask too).
+    let triedTarget: string | undefined;
+    const step = () => {
+      // The stored state (`getState`) tells whether a dispatch changed something: `getRootState` builds a new object at each call while
+      // a navigator inside has not stored its state.
+      const storedState = root.getState();
+      const action = getNextAction(getShownState(root));
+      if (action === undefined) {
+        then();
+        resolve(true);
         return;
       }
-    }
-    // No screen asks the user (a plain `usePreventRemove`): nothing is queued, the redirection is abandoned
-    usePendingNavigationStore.getState().continueAfterConfirmation(step);
-  };
-  step();
-};
+      if (action.target !== triedTarget) {
+        triedTarget = action.target;
+        root.dispatch(action);
+        // Same state: a screen prevented it. Else the next step goes on right away: react-navigation updates the state as soon as an
+        // action is dispatched, so the next one is computed from it.
+        if (root.getState() !== storedState) {
+          step();
+          return;
+        }
+      }
+      const waits = usePendingNavigationStore.getState().continueAfterConfirmation({ drop: () => resolve(false), run: step });
+      // No screen asks the user (a plain `usePreventRemove`): nothing is queued, the redirection is abandoned
+      if (!waits) resolve(false);
+    };
+    step();
+  });
 
 /**
  * Leaves the screens that are open (see `getNextLeaveAction`), one stack after the other, then calls `then`. See `runSteps` for the
  * screens that ask the user first.
  * @param navigation any navigation object of react-navigation, or the navigation container.
  */
-export const leaveScreens = (navigation: RedirectNavigation, then: () => void) => runSteps(navigation, getNextLeaveAction, then);
+export const leaveScreens = (navigation: RedirectNavigation, then: () => void): Promise<boolean> =>
+  runSteps(navigation, getNextLeaveAction, then);
 
 /** Key of the deepest navigator shown that has the route `name`. */
 const findNavigatorKey = (rootState: NavigationState | undefined, name: string) =>
@@ -211,7 +221,7 @@ const redirectToModal = (root: RedirectNavigation, name: string, params?: object
  */
 const redirectToScreen = (root: RedirectNavigation, name: string, params?: object) => {
   const target = { name, params };
-  runSteps(
+  return runSteps(
     root,
     shownState => {
       const leaveModals = getLeaveModalsAction(shownState);
@@ -262,7 +272,7 @@ const redirectToTab = (root: RedirectNavigation, tabName: string, params?: Redir
   const openFinalModal = () => {
     if (modal !== undefined) openModal(root, modal.name, modal.params);
   };
-  runSteps(
+  return runSteps(
     root,
     shownState => {
       const leaveModals = getLeaveModalsAction(shownState);
@@ -317,6 +327,38 @@ const redirectToTab = (root: RedirectNavigation, tabName: string, params?: Redir
 };
 
 /**
+ * The routes, above the screen shown in the current tab: the modals are left first (see `runSteps` for the ones that ask the user),
+ * then each screen is pushed on the stack of the current tab, in order; a modal that ends the routes is opened above them, in the root
+ * stack. Nothing else of the tab is left: unlike `redirectToTab`, the user stays in the tab, where they were.
+ */
+const pushInCurrentTab = (root: RedirectNavigation, routes: RedirectRoutes) =>
+  runSteps(root, getLeaveModalsAction, () => {
+    for (const { name, params } of routes) {
+      if (isModalName(root, name)) {
+        openModal(root, name, params);
+        continue;
+      }
+      const shownState = getShownState(root);
+      const action = StackActions.push(name, params);
+      // The stack of the current tab; unknown (read from a screen, it never changed): the deepest navigator shown that has the route
+      const target = getCurrentTab(shownState).stack?.key ?? findNavigatorKey(shownState, name);
+      root.dispatch(target === undefined ? action : { ...action, target });
+    }
+  });
+
+/**
+ * Builds the `pushInTab` of a navigation: pushes routes above the screen shown in the current tab, after leaving the modals (with
+ * the confirmations of `useConfirmRemove`). For what opens in the tab where the user is, even from a modal (a resource touched in a
+ * content, `useOpenMedia`), where `push` from the modal would reach the root stack, which has no screen of the tabs.
+ * @param navigation any navigation object of react-navigation, or the navigation container (better: it reads the state of every
+ * navigator).
+ */
+export const createPushInTab =
+  (navigation: unknown) =>
+  (routes: RedirectRoutes): Promise<boolean> =>
+    pushInCurrentTab(getRootNavigation(navigation as RedirectNavigation), routes);
+
+/**
  * Builds the `redirect` of a navigation: same name and params as `navigate` (no options: the screen is found by its params), and a
  * form for a tab. Leaves first the screens in the way, the ones that ask the user included (`useConfirmRemove`):
  * - a screen of the tabs (`redirect('blog/list', { blogId })`): opened in the current tab. If it is open there, the screens above it
@@ -326,21 +368,18 @@ const redirectToTab = (root: RedirectNavigation, tabName: string, params?: Redir
  *   above the tab, once it shows its stack. See `redirectToTab`.
  * - a modal: opened above the first screen of the current tab. See `redirectToModal`.
  * The modals are always left first.
+ * Returns a promise of how it went: `true` once the screen is opened (handed to react-navigation: a tab whose stack never changed
+ * gets it at the next frame), `false` if the redirection is abandoned, because the user stays on a screen that asks
+ * (`useConfirmRemove`). See `runSteps`. Typed on the form for a tab only (`RedirectToTab`), the one of the intents.
  * @param navigation any navigation object of react-navigation, or the navigation container (better: it reads the state of every
  * navigator).
  */
 export const createRedirect =
   (navigation: unknown) =>
-  (name: string, params?: object): void => {
+  (name: string, params?: object): Promise<boolean> => {
     // Any navigation object of react-navigation has these methods. Typed by them only, like `createNavigateAsync`.
     const root = getRootNavigation(navigation as RedirectNavigation);
-    if (isTabScreenName(name)) {
-      redirectToTab(root, name, params as RedirectTabParams | undefined);
-      return;
-    }
-    if (isModalName(root, name)) {
-      redirectToModal(root, name, params);
-      return;
-    }
-    redirectToScreen(root, name, params);
+    if (isTabScreenName(name)) return redirectToTab(root, name, params as RedirectTabParams | undefined);
+    if (isModalName(root, name)) return redirectToModal(root, name, params);
+    return redirectToScreen(root, name, params);
   };

@@ -32,7 +32,11 @@ const NabookHomeScreen = withSession<StaticScreenProps<undefined>>(function ({ s
   const [msgError, setMsgError] = React.useState<string | null>(null);
 
   const load = async () => {
-    const oneSessionId = await refreshOneSessionId(session);
+    // A refresh that fails (network, expired token) shows the error, like a missing id: else the screen would load forever
+    const oneSessionId = await refreshOneSessionId(session).catch(e => {
+      console.error('[🛑] Nabook | Screen: Cannot refresh the oneSessionId:', e);
+      return undefined;
+    });
 
     if (!session.platform || !oneSessionId?.value) {
       console.error('[🛑] Nabook | Screen: Cannot load token:', oneSessionId, session.platform);

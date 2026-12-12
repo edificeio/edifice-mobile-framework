@@ -1,6 +1,5 @@
-import { useNavigation } from '@react-navigation/native';
-
 import { useUserAvailableModules } from '~/app/module';
+import { useNavigation } from '~/app/navigation-new';
 import toast from '~/framework/components/toast';
 import { openUrl } from '~/framework/util/linking';
 import { type FileMedia, type LinkMedia, MediaType, type ResourceMedia } from '~/modules/media/types';
@@ -13,6 +12,7 @@ jest.mock('~/app/module', () => ({
   runResourceIntents: jest.requireActual('~/app/module/intents').runResourceIntents,
   useUserAvailableModules: jest.fn(),
 }));
+jest.mock('~/app/navigation-new', () => ({ useNavigation: jest.fn() }));
 jest.mock('~/framework/components/toast', () => ({ __esModule: true, default: { showError: jest.fn() } }));
 jest.mock('~/framework/util/linking', () => ({ openUrl: jest.fn() }));
 
@@ -36,8 +36,8 @@ const moduleWithResourceIntent = (getRoutes: () => unknown) => ({
 });
 
 const setup = (modules = [moduleWithResourceIntent(openBlogResource)]) => {
-  const navigation = { navigate: jest.fn(), push: jest.fn() };
-  jest.mocked(useNavigation).mockReturnValue(navigation);
+  const navigation = { navigate: jest.fn(), pushInTab: jest.fn() };
+  jest.mocked(useNavigation).mockReturnValue(navigation as unknown as ReturnType<typeof useNavigation>);
   jest.mocked(useUserAvailableModules).mockReturnValue(modules as unknown as ReturnType<typeof useUserAvailableModules>);
   return { navigation, ...renderHook(useOpenMedia).result.current };
 };
@@ -77,7 +77,7 @@ describe('openMedias', () => {
     const { navigation, openMedias } = setup();
     openMedias([resource], 0);
     expect(openBlogResource).toHaveBeenCalledWith(resource, 'navigate');
-    expect(navigation.push).toHaveBeenCalledWith('blog/list', { blogId: 'r1' });
+    expect(navigation.pushInTab).toHaveBeenCalledWith([{ name: 'blog/list', params: { blogId: 'r1' } }]);
     expect(openUrl).not.toHaveBeenCalled();
   });
 
@@ -91,7 +91,7 @@ describe('openMedias', () => {
     openMedias([resource], 0);
     expect(declineBlogResource).toHaveBeenCalled();
     expect(throwingBlogResource).toHaveBeenCalled();
-    expect(navigation.push).toHaveBeenCalledWith('blog/list', { blogId: 'r1' });
+    expect(navigation.pushInTab).toHaveBeenCalledWith([{ name: 'blog/list', params: { blogId: 'r1' } }]);
     expect(openUrl).not.toHaveBeenCalled();
   });
 

@@ -149,7 +149,8 @@ export const useOpenModule = () => {
  * Opens in the app the urls of the platform that a module takes (`intents.url`, mode `'redirect'`), instead of the browser: sets the
  * url handler of `openUrl` (`setUrlHandler`) while it is mounted. The url opens like a push notification: by a redirection to the
  * module (`getModuleTarget`), the modals closed first, without confirmation. An url no intent takes, or whose module can't be opened,
- * opens in the browser.
+ * opens in the browser. `openUrl` is told how the redirection went: abandoned (the user stays on a screen that asks), it reports a
+ * cancel, not a success.
  * Called once, by the layout of the tabs: it is only mounted with a session, the tabs shown, and stays under the modals. Without
  * session (sign-in screens...), there is no handler: the urls open in the browser.
  */
@@ -163,8 +164,7 @@ export const useUrlOpening = () => {
         const result = runUrlIntents(modules, url, 'redirect');
         const target = result && getTarget(result.module, result.routes);
         if (target === undefined) return false;
-        navigation.redirect(...target);
-        return true;
+        return navigation.redirect(...target);
       }),
     [getTarget, modules, navigation],
   );

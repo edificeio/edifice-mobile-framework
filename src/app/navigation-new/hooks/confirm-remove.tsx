@@ -47,7 +47,7 @@ export function useConfirmRemove(
           usePendingNavigationStore
             .getState()
             .consumePendingActions()
-            .forEach(pending => (typeof pending === 'function' ? pending() : navigation.dispatch(pending)));
+            .forEach(pending => ('run' in pending ? pending.run() : navigation.dispatch(pending)));
         },
         style: 'destructive',
         text: I18n.get('common-quit'),

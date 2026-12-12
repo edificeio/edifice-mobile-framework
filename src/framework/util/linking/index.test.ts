@@ -125,9 +125,9 @@ describe('openUrlAsync', () => {
 
 describe('url handler', () => {
   let removeHandler: (() => void) | undefined;
-  /** Sets an url handler that takes the urls whose path ends with `taken`. */
+  /** Sets an url handler that takes the urls whose path ends with `taken`, and opens them. */
   const setHandler = () => {
-    const handler = jest.fn((url: URL) => url.pathname.endsWith('taken'));
+    const handler = jest.fn((url: URL) => (url.pathname.endsWith('taken') ? Promise.resolve(true) : false));
     removeHandler = setUrlHandler(handler);
     return handler;
   };

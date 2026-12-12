@@ -12,6 +12,19 @@ Entrées les plus récentes **en tête**. Une entrée par session, même courte.
 
 ---
 
+## 2026-12-12 — `openUrl` et redirection abandonnée (`feat/navigation`)
+
+- Constaté (revue) : une URL prise par le gestionnaire d'URL faisait résoudre `openUrlAsync` à `true` (et appeler `onSuccess`) dès que la redirection démarrait, même si elle s'arrêtait ensuite parce que l'utilisateur restait sur un écran à `useConfirmRemove`.
+- Fait : la redirection dit son issue. `usePendingNavigationStore` garde des étapes `{ run, drop }` (`clearPendingActions` appelle `drop`) ; `runSteps` rend une `Promise<boolean>` (`true` après `then`, `false` si abandon, y compris un `usePreventRemove` sans confirmation) ; `redirect`, `leaveScreens`, `pushInTab` la propagent (typée sur `RedirectToTab`). `UrlHandler` rend `false` (navigateur) ou la promesse de l'ouverture ; `useUrlOpening` rend celle de `redirect` ; `openUrlAsync` la rend telle quelle. Mock du test `linking` adapté. ARCHITECTURE §3.2 et arborescence.
+- Vérifié : `tsc` 648 ; `lint-all` 1 844 ; Jest 620 / 620 (échec déjà connu de `media/source.test.ts`). Dans l'app (iOS, Android ; banc retiré : intent d'URL `/banc` et entrée « Mes applis » temporaires sur `amodule`, modale à `useConfirmRemove`) : rester → `onCancel` ; quitter → `onSuccess` et `amodule/details` ouvert dans l'onglet. Pas testé avec Nabook (le compte de test ne l'a pas).
+
+## 2026-12-12 — Ressource ouverte depuis une modale (`feat/navigation`)
+
+- Constaté (revue) : un lien de ressource touché dans un contenu affiché en modale ne faisait rien : `useOpenMedia` poussait les routes de l'intent depuis la modale, et la pile racine n'a pas les écrans des onglets.
+- Décidé (avec l'utilisateur) : la ressource s'ouvre dans l'**onglet courant**, pas dans celui du module (`useOpenMedia` sert dans plusieurs onglets : myapps → blog, communautés, homework) ; les modales sont fermées d'abord. Le choix du mode reste à l'appelant de l'intent (`'navigate'` ici).
+- Fait : `navigation.pushInTab(routes)` (`useNavigation`, `createPushInTab` dans `util/redirect.ts`) : quitte les modales (confirmations de `useConfirmRemove`), pousse les routes sur la pile de l'onglet courant, ouvre une modale finale par-dessus. `openResource` s'en sert ; tests de `open-media` mis à jour (mock de `~/app/navigation-new`). ARCHITECTURE §2.3 et §3.2.
+- Vérifié : `tsc` 648 ; `lint-all` 1 844 ; Jest 620 / 620 (échec déjà connu de `media/source.test.ts`). Dans l'app (iOS, Android, banc retiré) : ressource blog depuis la modale d'`amodule` → modale fermée, Blog dans l'onglet `amodule`, retour vers son accueil ; depuis l'accueil d'`amodule` : inchangé.
+
 ## 2026-12-12 — Modale en fin de redirection (`feat/navigation`)
 
 - Constaté (revue) : l'intent de notification de `scrapbook` rend la modale `scrapbook/details` ; `getModuleTarget` la mettait dans la pile de l'onglet, qui n'a pas cette route (la push n'ouvrait pas le scrapbook). Les types laissaient passer : `RedirectRoute` réunissait écrans et modales.

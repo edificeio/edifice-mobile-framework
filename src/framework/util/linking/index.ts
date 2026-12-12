@@ -17,8 +17,11 @@ import type { OpenUrlAsyncOptions, OpenUrlConfirmation, OpenUrlOptions } from '.
 
 export type { OpenUrlAsyncOptions, OpenUrlConfirmation, OpenUrlOptions };
 
-/** Opens in the app an url of the platform (absolute). Gives `true` if it did, `false` to let it open in the browser. */
-export type UrlHandler = (url: URL) => boolean;
+/**
+ * Opens in the app an url of the platform (absolute). Gives `false` to let it open in the browser; else it takes it, and gives a
+ * promise of whether it opened: `false` if the user chose to stay where they were (a screen that asks before it is left).
+ */
+export type UrlHandler = (url: URL) => false | Promise<boolean>;
 
 /**
  * An exception, accepted on purpose: a global and mutable handler, set from outside, instead of reading the modules (their intents)
@@ -62,11 +65,12 @@ const confirm = (confirmation: OpenUrlConfirmation) =>
  *
  * 1. An url without domain (`/workspace/document/123`) is the one of the platform of the connected account.
  * 2. An url of the platform of the connected account (same origin) is given to the url handler (`setUrlHandler`), if there is one:
- *    if it opens it in the app, nothing is asked.
+ *    if it takes it, it opens in the app and nothing is asked.
  * 3. Else, it is open in the browser logged in: a query param token is added. If the token can't be obtained, the url is open anyway,
  *    without it. The other urls are open as they are.
  *
- * Resolves `true` if the url is open (in the app or outside), `false` if the user cancelled. Rejects if the url can't be open: use `openUrl` to
+ * Resolves `true` if the url is open (in the app or outside), `false` if the user cancelled: the confirmation, or, in the app, a
+ * screen they chose not to leave. Rejects if the url can't be open: use `openUrl` to
  * have the error shown to the user.
  */
 export async function openUrlAsync(_url: string, { confirmation = {} }: OpenUrlAsyncOptions = {}): Promise<boolean> {
@@ -83,7 +87,8 @@ export async function openUrlAsync(_url: string, { confirmation = {} }: OpenUrlA
   const { origin } = new URL(url);
   const isUrlInternal = !!platform && origin === new URL(platform.url).origin;
 
-  if (isUrlInternal && urlHandler?.(new URL(url))) return true;
+  const opening = isUrlInternal ? urlHandler?.(new URL(url)) : undefined;
+  if (opening) return opening;
 
   if (confirmation && !(await confirm(confirmation))) return false;
 
