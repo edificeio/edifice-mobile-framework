@@ -1,40 +1,41 @@
 # Suivi calculé de la migration
 
-> Généré par `yarn migration-status` le 2026-12-08, branche `feat/navigation`, commit `1f4c46cb0`. **Ne pas modifier à la main** : relancer la commande. Le contexte et les décisions sont dans [STATUS.md](STATUS.md) ; le sens des colonnes est en bas de page.
+> Généré par `yarn migration-status` le 2026-12-12, branche `feat/navigation`, commit `0715672d6`. **Ne pas modifier à la main** : relancer la commande. Le contexte et les décisions sont dans [STATUS.md](STATUS.md) ; le sens des colonnes est en bas de page.
 
 ## En bref
 
 | Indicateur | Valeur |
 | --- | ---: |
-| Modules sur la nouvelle génération | 18 / 45 |
-| Modules restant sur l'ancienne | 27 |
-| Lignes dans les modules anciens | 50659 |
-| Écrans anciens à porter (`<Stack.Screen>`) | 76 |
-| Fichiers sur l'ancienne navigation | 173 |
+| Modules sur la nouvelle génération | 19 / 45 |
+| Modules restant sur l'ancienne | 26 |
+| Lignes dans les modules anciens | 49861 |
+| Écrans anciens à porter (`<Stack.Screen>`) | 75 |
+| Fichiers sur l'ancienne navigation | 170 |
 | Fichiers avec `connect(` | 48 |
 
 ## Modules sur la nouvelle génération
 
 | Module | Statut | Fichiers | Lignes | Écrans anciens | Écrans nouveaux | Navigation ancienne | `connect(` | Modules anciens importés | Notif. | Flows |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | :---: | ---: |
-| `audience` | basculé, sans test | 32 | 1609 | 0 | 2 | 0 | 0 | — | — | 0 |
-| `auth` | bascule incomplète | 171 | 10016 | 0 | 22 | 1 | 0 | — | — | 0 |
+| `audience` | basculé, sans test | 32 | 1610 | 0 | 2 | 0 | 0 | — | — | 0 |
+| `auth` | bascule incomplète | 171 | 10066 | 0 | 22 | 1 | 0 | — | — | 0 |
 | `debug` | basculé, sans test | 20 | 466 | 0 | 3 | 0 | 0 | — | — | 0 |
 | `editor` | basculé, sans test | 1 | 18 | 0 | 0 | 0 | 0 | — | — | 0 |
-| `media` | basculé, sans test | 76 | 4330 | 0 | 3 | 0 | 0 | — | — | 0 |
+| `media` | basculé, sans test | 76 | 4337 | 0 | 3 | 0 | 0 | — | — | 0 |
 | `myapps` | basculé, testable | 80 | 3576 | 0 | 6 | 0 | 0 | — | — | 6 |
-| `notifications` | basculé, sans test | 2 | 65 | 0 | 0 | 0 | 0 | — | — | 0 |
+| `notifications` | basculé, sans test | 5 | 213 | 0 | 0 | 0 | 0 | — | — | 0 |
 | `splashads` | basculé, sans test | 11 | 351 | 0 | 1 | 0 | 0 | — | — | 0 |
 | `user` | basculé, sans test | 6 | 187 | 0 | 2 | 0 | 0 | — | — | 0 |
-| `blog` | basculé, sans test | 47 | 2521 | 0 | 6 | 0 | 0 | — | oui | 0 |
+| `blog` | basculé, sans test | 47 | 2520 | 0 | 6 | 0 | 0 | — | oui | 0 |
 | `comments` | basculé, sans test | 23 | 1973 | 0 | 1 | 0 | 0 | — | — | 0 |
 | `explorer` | basculé, sans test | 13 | 515 | 0 | 0 | 0 | 0 | — | — | 0 |
-| `homework` | basculé, sans test | 34 | 2519 | 0 | 6 | 0 | 4 | — | oui | 0 |
-| `schoolbook` | basculé, sans test | 30 | 2501 | 0 | 5 | 0 | 3 | — | oui | 0 |
-| `scrapbook` | basculé, sans test | 6 | 174 | 0 | 2 | 0 | 0 | — | oui | 0 |
+| `homework` | basculé, sans test | 34 | 2514 | 0 | 6 | 0 | 4 | — | oui | 0 |
+| `nabook` | basculé, sans test | 12 | 714 | 0 | 1 | 0 | 0 | — | — | 0 |
+| `schoolbook` | basculé, sans test | 30 | 2493 | 0 | 5 | 0 | 3 | — | oui | 0 |
+| `scrapbook` | basculé, sans test | 6 | 166 | 0 | 2 | 0 | 0 | — | oui | 0 |
 | `support` | basculé, testable | 10 | 533 | 0 | 1 | 0 | 0 | — | — | 1 |
-| `wiki` | basculé, sans test | 55 | 2536 | 0 | 4 | 0 | 0 | — | oui | 0 |
-| `workspace` | basculé, sans test | 37 | 2127 | 0 | 4 | 0 | 0 | — | oui | 0 |
+| `wiki` | basculé, sans test | 55 | 2525 | 0 | 4 | 0 | 0 | — | oui | 0 |
+| `workspace` | basculé, sans test | 37 | 2108 | 0 | 4 | 0 | 0 | — | oui | 0 |
 
 ## Modules sur l'ancienne génération
 
@@ -51,7 +52,6 @@
 | `connectors/lvs` | à faire | 8 | 138 | 1 | 0 | 3 | 1 | — | — | 0 |
 | `connectors/pronote` | à faire | 7 | 253 | 2 | 0 | 2 | 0 | — | — | 0 |
 | `collaborativewall` | à faire | 15 | 302 | 2 | 0 | 4 | 0 | — | oui | 0 |
-| `nabook` | à faire | 16 | 798 | 1 | 0 | 3 | 0 | — | oui | 0 |
 | `widgets/cantine` | à faire | 14 | 963 | 1 | 0 | 3 | 0 | — | — | 0 |
 | `viescolaire/edt` | à faire | 18 | 1104 | 1 | 0 | 3 | 1 | `viescolaire/dashboard` | — | 0 |
 | `widgets/screen-time` | à faire | 19 | 1195 | 1 | 0 | 3 | 0 | — | — | 0 |

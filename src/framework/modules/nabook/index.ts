@@ -1,9 +1,18 @@
-import config from './module-config';
-import getRoot from './navigation/navigator';
-import setUpNotifHandlers from './notif-handler';
+import { EntModule } from '~/app/module';
 
-import { NavigableModule } from '~/framework/util/moduleTool';
+import { intents } from './intents';
+import nabookHomeScreen from './screens/home';
 
-module.exports = new NavigableModule({ config, getRoot, reducer: () => null });
-
-setUpNotifHandlers();
+export default new EntModule({
+  entries: {
+    myApps: { route: 'nabook' },
+  },
+  entTrackingName: 'Nabook',
+  intents,
+  matchEntcoreApp: 'nabook',
+  name: 'nabook',
+  scope: ['nabook'],
+  screens: {
+    nabook: nabookHomeScreen,
+  },
+});

@@ -1,6 +1,6 @@
 # Bascule : `nabook`
 
-> Statut : à faire — mis à jour le 2026-12-12
+> Statut : basculé (joué en partie dans l'app) — mis à jour le 2026-12-12
 >
 > Fiche du module : sa bascule (étape 1), puis son assainissement (étape 2, §9). Le pourquoi de la migration, les règles et la définition de « terminé » sont dans [INTENT.md](../INTENT.md) et ne se répètent pas ici ; le patron est dans [BASCULE.md](../BASCULE.md). Une page : ce qui est propre à ce module.
 
@@ -30,13 +30,13 @@ Pas de `testID` dans le module, pas de stockage (`storageName: 'nabook'` déclar
 
 | # | Comportement | Flow ou recette | Passe sur l'ancienne | Passe après |
 | --- | --- | --- | :---: | :---: |
-| 1 | « Mes applis » → Nabook : en-tête « Nabook », indicateur de chargement sur fond sombre | recette : ouvrir l'app depuis « Mes applis » ; flow proposé `nabook-01-ouverture.yaml` | — | |
-| 2 | Premier accès d'un non-enseignant (`created` et `type !== 'teacher'`) : bienvenue → « Découvrir » → 3 pages → « Suivant » sur la dernière → accueil | recette : compte parent jamais connecté à Nabook (difficile à rejouer : `created` vient du serveur) | — | |
-| 3 | Accès suivant, ou enseignant : accueil direct, code élève chargé (`GET /main/edifice/code`) | recette : compte déjà connu de Nabook | — | |
-| 4 | Toucher le code ou l'icône copie le code, toast « Code élève copié dans le presse-papier » | recette | — | |
-| 5 | « Ouvrir l'application Nabook » ouvre le lien onelink (store ou app) | recette | — | |
-| 7 | Un lien `<plateforme>/nabook` (contenu riche, bouton…) ouvre le module sans confirmation d'ouverture. **Changé le 2026-12-12** (§6 décision 7) : il s'ouvre dans l'onglet « Mes applis » (pile `myapps/home → nabook`), modales fermées, et non plus dans l'onglet courant ; un écran avec `useConfirmRemove` (formulaire en cours) demande d'abord sa confirmation de sortie | recette : contenu (billet de `blog`, page de `wiki`…) avec ce lien ; s'ouvre dans le navigateur sur la branche jusqu'à la bascule | — | |
-| 6 | Erreur (pas de `oneSessionId`, réponse avec `error`, exception) : écran d'erreur avec le message (`msgCode` traduit, sinon « Erreur inconnue »), « Retour » revient à « Mes applis » | recette : couper le réseau avant d'ouvrir | — | |
+| 1 | « Mes applis » → Nabook : en-tête « Nabook », indicateur de chargement sur fond sombre | recette : ouvrir l'app depuis « Mes applis » ; flow proposé `nabook-01-ouverture.yaml` | — | en partie : en-tête « Nabook » vu (iOS), écran ouvert depuis « Mes applis » par le lien ; tuile non visible (aucun compte de test n'a l'app) |
+| 2 | Premier accès d'un non-enseignant (`created` et `type !== 'teacher'`) : bienvenue → « Découvrir » → 3 pages → « Suivant » sur la dernière → accueil | recette : compte parent jamais connecté à Nabook (difficile à rejouer : `created` vient du serveur) | — | pas joué (compte Nabook requis) |
+| 3 | Accès suivant, ou enseignant : accueil direct, code élève chargé (`GET /main/edifice/code`) | recette : compte déjà connu de Nabook | — | pas joué (compte Nabook requis) |
+| 4 | Toucher le code ou l'icône copie le code, toast « Code élève copié dans le presse-papier » | recette | — | pas joué (compte Nabook requis) |
+| 5 | « Ouvrir l'application Nabook » ouvre le lien onelink (store ou app) | recette | — | pas joué (compte Nabook requis) |
+| 7 | Un lien `<plateforme>/nabook` (contenu riche, bouton…) ouvre le module sans confirmation d'ouverture. **Changé le 2026-12-12** (§6 décision 7) : il s'ouvre dans l'onglet « Mes applis » (pile `myapps/home → nabook`), modales fermées, et non plus dans l'onglet courant ; un écran avec `useConfirmRemove` (formulaire en cours) demande d'abord sa confirmation de sortie | recette : contenu (billet de `blog`, page de `wiki`…) avec ce lien ; s'ouvre dans le navigateur sur la branche jusqu'à la bascule | — | oui, iOS et Android (banc : `matchEntcoreApp` remplacé le temps du test) : sans confirmation, onglet « Mes applis », pile `myapps/home → nabook`. Module non disponible pour le compte : confirmation, puis navigateur |
+| 6 | Erreur (pas de `oneSessionId`, réponse avec `error`, exception) : écran d'erreur avec le message (`msgCode` traduit, sinon « Erreur inconnue »), « Retour » revient à « Mes applis » | recette : couper le réseau avant d'ouvrir | — | oui, iOS et Android : « Erreur de chargement de l'application » (compte sans Nabook), « Retour » revient à l'écran précédent (accueil d'amodule, ou « Mes applis ») |
 
 Télémétrie : la vue s'appelle `nabook` (route d'accueil = nom du module) ; inchangée (§6 décision 1).
 
@@ -51,11 +51,13 @@ Télémétrie : la vue s'appelle `nabook` (route d'accueil = nom du module) ; in
   - `getPlatform()` → `session.platform` ; `dispatch(refreshSessionIdForAccountAction(session))` → `refreshOneSessionId(session)` (`~/modules/auth/flows`, ce que fait la façade), `useDispatch` et les types Redux retirés ;
   - `props.navigation.goBack` → `useNavigation().goBack`.
 - **`screens/home/index.ts`** : ne fait plus que réexporter l'écran.
-- **`intents.ts`** (geste 22, §6 décision 7) : `export const intents: ConfigForIntents = { url: [{ getRoutes: url => (url.href.endsWith('nabook') ? [{ name: 'nabook' }] : undefined) }] }`, passé par `index.ts`. Pas de façade.
+- **`intents.ts`** (geste 22, §6 décision 7) : `export const intents: ConfigForIntents = { url: [{ getRoutes: url => (<premier segment non vide de url.pathname> === 'nabook' ? [{ name: 'nabook' }] : undefined) }] }`, passé par `index.ts`. Pas de façade. **Changé le 2026-12-12** (revue, développeur) : l'ancienne règle `url.href.endsWith('nabook')` captait aussi une query ou une ancre finissant par `nabook` (`/blog#/view/1?tag=nabook`) et un segment `mynabook`. Le ticket donne `https://<plateforme>/nabook` : seul le premier segment du chemin compte, la suite est permise (`/nabook`, `/nabook/`, `/nabook/…`), pas un préfixe (`/a/nabook`).
 - **Registre** (geste 17) : `import('~/framework/modules/nabook')` dans `src/app/config/modules.ts`.
 - Composants (`components/*`), `utils/` : inchangés.
 
 Fichiers touchés hors du module : `src/app/config/modules.ts` seulement (ne compte pas).
+
+Fait le 2026-12-12 comme prévu. Écart : `getPlatform()` devient `session.platform`, en gardant la condition et le `?.` de l'original (`!session.platform`, `session.platform?.url`), toujours définis : porté tel quel.
 
 ## 5. Hors de la bascule
 
@@ -107,16 +109,20 @@ Aucune.
 
 | Contrôle | Avant | Après |
 | --- | --- | --- |
-| `tsc` dans le dossier du module (comparé fichier par fichier) | 5 (4 TS2769, 1 TS2339) ; dépôt : 651 | |
-| ESLint sur le dossier | 25 erreurs ; `lint-all` : 1 860 problèmes | |
-| Jest | 611 / 611 (une suite en échec, déjà : `media/source.test.ts`) | |
-| Compteurs de [SUIVI.md](SUIVI.md) | `à faire`, 1 écran ancien, navigation ancienne 3 | |
-| Flows Maestro ou recette manuelle | | |
-| Parcours joué dans l'app (iOS, Android) | | |
+| `tsc` dans le dossier du module (comparé fichier par fichier) | 5 (4 TS2769, 1 TS2339) ; dépôt : 648 (après le chantier intents) | 5, les mêmes ; dépôt : 648, identique fichier par fichier |
+| ESLint sur le dossier | 25 erreurs ; `lint-all` : 1 860 problèmes | 9 erreurs, toutes déjà là (dont l'`exhaustive-deps` de l'écran, backlog 6) ; `lint-all` : 1 844 |
+| Jest | 620 / 620 (une suite en échec, déjà : `media/source.test.ts`) | 620 / 620, la même suite en échec |
+| Compteurs de [SUIVI.md](SUIVI.md) | `à faire`, 1 écran ancien, navigation ancienne 3 | `basculé, sans test`, 0 écran ancien, 1 nouveau, navigation ancienne 0 ; `migration-status --check` passe |
+| Flows Maestro ou recette manuelle | | recette §3 : comportements 6 et 7 joués, 1 en partie, 2 à 5 non joués |
+| Parcours joué dans l'app (iOS, Android) | | iOS 26.5 (iPhone 17) et émulateur Android, avec un banc retiré : `navigate('nabook')`, `openUrl('/nabook')` |
 
 Évolution du framework de la décision 6, jamais commitée (remplacée par la décision 7) : `tsc` 651 → 650 (TS2345 de `linking/index.ts` partie, aucune nouvelle par fichier) ; ESLint des fichiers touchés sans erreur ; Jest de `linking` 17 / 17 ; bundle de dev iOS construit. **Pas testé dans l'app.**
 
 ## 8. Mesure
+
+- Taille : 16 fichiers, 798 lignes → 12 fichiers, 714 lignes ([SUIVI.md](SUIVI.md)).
+- Une question posée pendant la bascule : aucune (décisions de §6 déjà prises).
+- Imprévu : un écran rouge de développement « Attempted to remove more Orientation listeners than added » (`react-native-orientation-locker`, à la libération du module natif) à chaque rechargement complet du bundle sur iOS ; sans lien avec `nabook` (noté dans [later.md](later.md)).
 
 ## 9. Assainissement
 

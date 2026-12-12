@@ -4,7 +4,7 @@ import type { createNativeStackScreen } from '@react-navigation/native-stack';
 import type { Action, Reducer } from 'redux';
 
 import type importModules from '~/app/config/modules';
-import type { RedirectRoute, RootNavigation, ScreenComponent, ScreenTelemetryConfig } from '~/app/navigation-new';
+import type { RedirectRoutes, RootNavigation, ScreenComponent, ScreenTelemetryConfig } from '~/app/navigation-new';
 import type { SvgIconName } from '~/framework/components/picture';
 import type { IModuleFileManagerConfig } from '~/framework/util/fileHandler/types';
 import type { IAbstractNotification } from '~/framework/util/notifications';
@@ -174,9 +174,10 @@ export type IntentMode = 'navigate' | 'redirect';
 
 /**
  * The screens an intent gives back, in order, never empty: routes of a stack (`{ name, params }`, `params` optional only when the
- * screen accepts `undefined`), the ones `redirect` and `getModuleTarget` take.
+ * screen accepts `undefined`), the ones `redirect` and `getModuleTarget` take. Only the last one may be a modal (see
+ * `RedirectRoutes`).
  */
-export type IntentRoutes = readonly [RedirectRoute, ...RedirectRoute[]];
+export type IntentRoutes = RedirectRoutes;
 
 /**
  * Opens a resource (`ResourceMedia`, a link to a blog in a rich content...) whose `resourceType` is the one of the intent

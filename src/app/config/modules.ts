@@ -15,6 +15,7 @@ export default [
   import('~/framework/modules/homework'),
   import('~/modules/media'),
   import('~/modules/myapps'),
+  import('~/framework/modules/nabook'),
   import('~/modules/notifications'),
   import('~/modules/splashads'),
   import('~/framework/modules/schoolbook'),

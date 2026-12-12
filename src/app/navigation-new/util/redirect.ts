@@ -15,7 +15,7 @@ import {
   StackActions,
 } from '@react-navigation/native';
 
-import type { AllModulesNavigationParams } from '~/app/module';
+import type { AllModulesModalsParams, AllModulesScreensParams } from '~/app/module';
 
 import { usePendingNavigationStore } from './pending';
 import { isTabScreenName, TABS_SCREEN_NAME, type TabScreenName } from '../navigators/names';
@@ -34,17 +34,33 @@ type AnyNavigationState = NavigationState | PartialState<NavigationState>;
 /** An action of the redirection, for one navigator (its key). */
 type TargetedAction = NavigationAction & { target: string };
 
-/**
- * A screen of a stack to open with `redirect`: its name, and the params that identify it. Same name and params as `navigate`.
- */
-export type RedirectRoute = {
-  [Name in keyof AllModulesNavigationParams]: undefined extends AllModulesNavigationParams[Name]
-    ? { name: Name; params?: AllModulesNavigationParams[Name] }
-    : { name: Name; params: AllModulesNavigationParams[Name] };
-}[keyof AllModulesNavigationParams];
+/** Routes (`{ name, params }`) of a list of params: `params` optional only when the screen accepts `undefined`. */
+type RoutesOf<Params> = {
+  [Name in keyof Params]: undefined extends Params[Name]
+    ? { name: Name; params?: Params[Name] }
+    : { name: Name; params: Params[Name] };
+}[keyof Params];
 
-/** Params of a tab given to `redirect`: the stack to show in the tab, from its first screen (see `redirect`). */
-export type RedirectTabParams = { state: { routes: readonly [RedirectRoute, ...RedirectRoute[]] } };
+/** A screen of the tabs (not a modal) to open with `redirect`: its name, and the params that identify it. Same as `navigate`. */
+export type RedirectScreenRoute = RoutesOf<AllModulesScreensParams>;
+
+/** A modal (a screen of the root stack) to open with `redirect`: its name and params. Same as `navigate`. */
+export type RedirectModalRoute = RoutesOf<AllModulesModalsParams>;
+
+/** A screen or a modal to open with `redirect`. */
+export type RedirectRoute = RedirectScreenRoute | RedirectModalRoute;
+
+/**
+ * Routes to open one above the other, never empty: screens of a stack of the tabs, the last one may be a modal (opened above them,
+ * in the root stack). A modal anywhere else is refused: a stack of the tabs has no modal.
+ */
+export type RedirectRoutes = readonly [...RedirectScreenRoute[], RedirectRoute];
+
+/**
+ * Params of a tab given to `redirect`: the stack to show in the tab, from its first screen, and a modal above it if the last route
+ * is one (see `redirect`).
+ */
+export type RedirectTabParams = { state: { routes: RedirectRoutes } };
 
 /** The form of `redirect` that opens a tab: `redirect(getTabScreenName(module), { state: { routes } })`. */
 export type RedirectToTab = (name: TabScreenName<string>, params?: RedirectTabParams) => void;
@@ -171,14 +187,21 @@ const isTabStackStored = (storedRootState: NavigationState | undefined, tabName:
   storedRootState?.routes.find(route => route.name === TABS_SCREEN_NAME)?.state?.routes.find(route => route.name === tabName)
     ?.state !== undefined;
 
+/** Whether a route is a modal: a route of the root stack, other than the tabs. */
+const isModalName = (root: RedirectNavigation, name: string) =>
+  name !== TABS_SCREEN_NAME && getShownState(root)?.routeNames.includes(name) === true;
+
+/** Opens a modal, in the root stack (the deepest navigator shown that has the route). */
+const openModal = (root: RedirectNavigation, name: string, params?: object) => {
+  const action = CommonActions.navigate(name, params);
+  const target = findNavigatorKey(getShownState(root), name);
+  // Unknown route: dispatched as is, react-navigation reports it as not handled
+  root.dispatch(target === undefined ? action : { ...action, target });
+};
+
 /** A modal (a screen of the root stack): leaves the screens that are open (see `leaveScreens`), then opens it. */
 const redirectToModal = (root: RedirectNavigation, name: string, params?: object) =>
-  leaveScreens(root, () => {
-    const action = CommonActions.navigate(name, params);
-    const target = findNavigatorKey(getShownState(root), name);
-    // Unknown route: dispatched as is, react-navigation reports it as not handled
-    root.dispatch(target === undefined ? action : { ...action, target });
-  });
+  leaveScreens(root, () => openModal(root, name, params));
 
 /**
  * A screen of the tabs, in the current tab. The modals are left. Then, if the screen is open in the stack of the tab (see
@@ -216,8 +239,8 @@ const redirectToScreen = (root: RedirectNavigation, name: string, params?: objec
 };
 
 /**
- * A tab, with the stack to show in it (`params.state.routes`, from its first screen), or on its first screen without one. The modals
- * are left. Then:
+ * A tab, with the stack to show in it (`params.state.routes`, from its first screen), or on its first screen without one. A modal
+ * that ends the routes is not a screen of the stack: it is opened last, above the tab, in the root stack. The modals are left. Then:
  * - the current tab: the part of its stack that is the same as the given one, from the first screen (see `matchesRoute`), is kept,
  *   the rest is replaced by the given screens. In one `reset` of the stack, dispatched: the screens kept stay mounted, the ones
  *   removed may ask the user (`useConfirmRemove`).
@@ -229,7 +252,16 @@ const redirectToScreen = (root: RedirectNavigation, name: string, params?: objec
  *   leaves the tab. Once mounted, a stack given `params.state` is reset and stores its state.
  */
 const redirectToTab = (root: RedirectNavigation, tabName: string, params?: RedirectTabParams) => {
-  const routes = params?.state.routes;
+  const allRoutes = params?.state.routes;
+  const last = allRoutes?.at(-1);
+  const modal = last !== undefined && isModalName(root, last.name) ? last : undefined;
+  // The screens of the stack of the tab: `undefined` for its first screen only
+  const screens = modal === undefined ? allRoutes : allRoutes?.slice(0, -1);
+  const routes = screens !== undefined && screens.length > 0 ? screens : undefined;
+  const tabParams = routes === undefined ? undefined : { state: { routes } };
+  const openFinalModal = () => {
+    if (modal !== undefined) openModal(root, modal.name, modal.params);
+  };
   runSteps(
     root,
     shownState => {
@@ -261,16 +293,25 @@ const redirectToTab = (root: RedirectNavigation, tabName: string, params?: Redir
       if (tab?.name === tabName) {
         // Done by the steps. Unless the stack of the tab is unknown (read from a screen, its stack never changed): on its first
         // screen, it is mounted, so it is reset by the given stack, and stores its state.
-        if (stack === undefined && routes !== undefined) dispatchToTabs(CommonActions.navigate(tabName, params, { merge: false }));
+        if (stack === undefined && routes !== undefined)
+          dispatchToTabs(CommonActions.navigate(tabName, tabParams, { merge: false }));
+        openFinalModal();
         return;
       }
       if (routes === undefined || !isTabStackStored(root.getState(), tabName)) {
         dispatchToTabs(CommonActions.navigate(tabName, undefined, { merge: false }));
-        if (routes !== undefined)
-          requestAnimationFrame(() => dispatchToTabs(CommonActions.navigate(tabName, params, { merge: false })));
+        if (routes === undefined) {
+          openFinalModal();
+          return;
+        }
+        requestAnimationFrame(() => {
+          dispatchToTabs(CommonActions.navigate(tabName, tabParams, { merge: false }));
+          openFinalModal();
+        });
         return;
       }
-      dispatchToTabs(CommonActions.navigate(tabName, params, { merge: false }));
+      dispatchToTabs(CommonActions.navigate(tabName, tabParams, { merge: false }));
+      openFinalModal();
     },
   );
 };
@@ -281,7 +322,8 @@ const redirectToTab = (root: RedirectNavigation, tabName: string, params?: Redir
  * - a screen of the tabs (`redirect('blog/list', { blogId })`): opened in the current tab. If it is open there, the screens above it
  *   are left; else it is opened above the first screen of the tab. See `redirectToScreen`.
  * - a tab with the stack to show in it (`redirect('$tab/myapps', { state: { routes } })`, built by `getModuleTarget`): the current
- *   tab keeps the part of its stack that is the same; another tab is shown with the stack. See `redirectToTab`.
+ *   tab keeps the part of its stack that is the same; another tab is shown with the stack. A modal that ends the routes is opened
+ *   above the tab, once it shows its stack. See `redirectToTab`.
  * - a modal: opened above the first screen of the current tab. See `redirectToModal`.
  * The modals are always left first.
  * @param navigation any navigation object of react-navigation, or the navigation container (better: it reads the state of every
@@ -296,7 +338,7 @@ export const createRedirect =
       redirectToTab(root, name, params as RedirectTabParams | undefined);
       return;
     }
-    if (name !== TABS_SCREEN_NAME && getShownState(root)?.routeNames.includes(name)) {
+    if (isModalName(root, name)) {
       redirectToModal(root, name, params);
       return;
     }

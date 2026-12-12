@@ -12,6 +12,20 @@ Entrées les plus récentes **en tête**. Une entrée par session, même courte.
 
 ---
 
+## 2026-12-12 — Modale en fin de redirection (`feat/navigation`)
+
+- Constaté (revue) : l'intent de notification de `scrapbook` rend la modale `scrapbook/details` ; `getModuleTarget` la mettait dans la pile de l'onglet, qui n'a pas cette route (la push n'ouvrait pas le scrapbook). Les types laissaient passer : `RedirectRoute` réunissait écrans et modales.
+- Décidé (option B, avec l'utilisateur) : la forme onglet de `redirect` accepte une modale **en dernière route** ; `redirectToTab` la met de côté, montre l'onglet avec les écrans, puis ouvre la modale dans la pile racine (dans le même `requestAnimationFrame` pour un onglet dont la pile n'a jamais changé). Écartée : séparer la modale dans `getModuleTarget` et enchaîner deux `redirect` (il ne dit pas quand il a fini).
+- Fait : `RedirectScreenRoute` / `RedirectModalRoute` / `RedirectRoutes` (`readonly [...écrans, écran | modale]`) ; `IntentRoutes = RedirectRoutes` ; `ModuleRoutes<Name>` pour `getModuleTarget`, avec `NoInfer` (une route d'un autre module était acceptée, déjà avant). ARCHITECTURE §2.3 et §3.2, BASCULE geste 19.
+- Vérifié : `tsc` 648 (inchangé) ; sonde de types (modale avant un écran et route d'un autre module refusées, modale finale acceptée) ; `lint-all` 1 844 (inchangé) ; Jest 620 / 620 (échec déjà connu de `media/source.test.ts`). Dans l'app (iOS, Android, banc retiré) : modale finale vers un autre onglet jamais changé (`requestAnimationFrame`), puis la fermer montre `myapps/home → blog/explorer` ; même onglet (iOS) ; `getModuleTarget('scrapbook', [scrapbook/details])` : modale au-dessus de « Mes applis » → Cahier multimédia. Pas joué : une vraie notification push de scrapbook.
+
+## 2026-12-12 — Bascule de `nabook` (`feat/navigation`)
+
+- Fait : `EntModule` sur place (`entries.myApps`, route `nabook` inchangée, scope et `matchEntcoreApp` `nabook`), écran en `defineScreen` + `withSession` (`refreshOneSessionId`, `session.platform`, `useNavigation().goBack`), `intents.ts` avec le premier `intents.url` (lien qui finit par `nabook`, geste 22). Supprimés : `module-config.ts`, `navigation/` (plus de façade : `linking` ne l'importe plus), `notif-handler.ts` (gabarit vide, sans intent), `screens/home/types.ts`. Registre : `src/app/config/modules.ts`.
+- Vérifié : `tsc` identique fichier par fichier (648) ; ESLint du module 25 → 9, toutes déjà là ; `lint-all` 1 860 → 1 844 ; Jest 620 / 620 (échec déjà connu de `media/source.test.ts`) ; `migration-status --check`. Dans l'app (iOS, Android, banc retiré) : écran, erreur et « Retour » ; lien capté sans confirmation dans « Mes applis » (avec un `matchEntcoreApp` temporaire), lien vers le navigateur quand le module n'est pas disponible.
+- En suspens : accueil, bienvenue, code élève et lien onelink non joués (aucun compte de test n'a Nabook). Non commité.
+- Prochaine étape : relecture, recette avec un compte Nabook, commit de la bascule ; puis `/sanitize-module src/framework/modules/nabook` (backlog §5 : 15 points).
+
 ## 2026-12-12 — Intents, redirection, ouverture des URL (`feat/navigation`)
 
 - Fait : `redirect` réécrit (forme écran : retour à l'écran de mêmes params ou ouverture par `navigate` au-dessus du premier écran de l'onglet ; forme onglet `'$tab/x'` avec `{ state: { routes } }` ; modales quittées d'abord ; confirmations de `useConfirmRemove` à chaque étape). `getModuleTarget` / `useModuleTarget` / `createModuleTarget` et `useOpenModule` réécrit dessus, tout dans `navigation-new/hooks/open-module.ts`. Intents : `getRoutes(data, mode)` rend une liste de routes `{ name, params }`, `run*Intents` rendent `{ module, routes }` ; `blogPostRoutes` exporté. Push : `getModuleTarget` + `redirect`. Ressource : routes poussées dans l'ordre. `intents.url` + `runUrlIntents`, `setUrlHandler` dans `linking` (cas Nabook retiré), `useUrlOpening` dans le layout des onglets. Règle ESLint contre `navigate` / `push` vers un onglet. Docs : ARCHITECTURE §2.3 et §3.2, BASCULE (geste 19 réécrit, geste 22), framework.md, fiche nabook, later.md.
