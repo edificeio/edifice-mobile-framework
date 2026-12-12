@@ -17,7 +17,7 @@ export const intents: ConfigForIntents = {
         const diaryId = diaryUri.split('/').pop();
         if (!diaryId) return undefined;
 
-        return ['homework/task-list', { diaryId }];
+        return [{ name: 'homework/task-list', params: { diaryId } }];
       },
       type: 'HOMEWORKS',
     }),

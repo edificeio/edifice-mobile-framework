@@ -15,7 +15,7 @@ import { toURISource } from '~/modules/media/util';
  * - `openCarousel`: the carousel on the files given;
  * - `openPdf`: a pdf in the carousel, which is the reader of the app;
  * - `openResource`: a resource with the intents of the modules the user can use (`intents.resource` of its `resourceType`): pushes the
- *   route of the first one that gives one; else in the browser;
+ *   screens of the first one that gives some, in order; else in the browser;
  * - `openMedias`: the one of the medias that was touched, the way its type needs: the files in the carousel (with the other files of the
  *   list, the touched one first), a resource with `openResource`, anything else in the browser;
  * - `openMedia`: the same for a single media.
@@ -44,9 +44,11 @@ export const useOpenMedia = () => {
     };
 
     const openResource = (media: ResourceMedia) => {
-      const route = runResourceIntents(modules, media);
-      if (route) {
-        navigation.push(...route);
+      const result = runResourceIntents(modules, media, 'navigate');
+      if (result) {
+        // `push` is typed route by route: a route of the union (`{ name, params }`) only fits it with a wider type
+        const push = navigation.push as (name: string, params?: object) => void;
+        for (const { name, params } of result.routes) push(name, params);
       } else {
         openInBrowser(media);
       }

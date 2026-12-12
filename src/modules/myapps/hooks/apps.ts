@@ -60,7 +60,7 @@ export const useModuleApp = (moduleName: AllModulesNames): EntApp | undefined =>
 
 /**
  * Opens an app: its module, if it can be opened (`useOpenModule` gives `true`); else its address in the browser, signed in
- * (`getAppUrl`). Only from a screen of the tabs, as `useOpenModule`.
+ * (`getAppUrl`).
  */
 export const useOpenApp = () => {
   const appModules = useAppModules();

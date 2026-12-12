@@ -18,13 +18,13 @@ export const intents: ConfigForIntents = {
         const wikiUri = wikiNotif?.resource.uri;
         const wikiId = wikiUri?.match(WIKI_ID_REGEX)?.[1];
         if (!wikiId) return undefined;
-        return ['wiki/summary', { resourceId: wikiId }];
+        return [{ name: 'wiki/summary', params: { resourceId: wikiId } }];
       },
       type: 'WIKI',
     }),
     notificationIntent({
       eventType: ['PAGE-UPDATED', 'PAGE-CREATED', 'PAGE-VISIBLE'],
-      getRoutes: notification => {
+      getRoutes: (notification, mode) => {
         const wikiNotif = getAsResourceUriNotification(notification);
         if (!wikiNotif) return undefined;
 
@@ -35,14 +35,16 @@ export const intents: ConfigForIntents = {
         const pageId = wikiUri?.match(PAGE_ID_REGEX)?.[1];
         if (!pageId) return undefined;
 
-        return ['wiki/reader', { pageId, resourceId: wikiId }];
+        const page = { name: 'wiki/reader', params: { pageId, resourceId: wikiId } } as const;
+        // Redirected: the summary of the wiki below the page
+        return mode === 'redirect' ? [{ name: 'wiki/summary', params: { resourceId: wikiId } }, page] : [page];
       },
       type: 'WIKI',
     }),
   ],
   resource: [
     {
-      getRoutes: resource => ['wiki/summary', { resourceId: resource.resourceId }],
+      getRoutes: resource => [{ name: 'wiki/summary', params: { resourceId: resource.resourceId } }],
       resourceType: 'wiki',
     },
   ],

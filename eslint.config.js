@@ -30,6 +30,27 @@ const restrictedReactNativeImports = [
 ];
 const appInfoMessage = 'Use AppInfo from ~/framework/util/app-info instead.';
 
+// No `navigate` or `push` to a tab (`'$tab/x'`, a template that starts with `$tab/`, `getTabScreenName(…)`), given as the name (first
+// argument), as `name` (`navigate({ name })`) or as a nested `screen` (`navigate(TABS_SCREEN_NAME, { screen })`). Called by mistake
+// on the current tab, a `navigate('$tab/x', { state })` removes its screens without asking the user (`useConfirmRemove`): `redirect`
+// asks, and handles the current tab, another one and the modals.
+const navigateToTabCall = 'CallExpression:matches([callee.name=/^(navigate|push)$/], [callee.property.name=/^(navigate|push)$/])';
+// The regexps match `$tab/` and not `$tabs` (`TABS_SCREEN_NAME`, the screen of all the tabs).
+const tabNameValues = [
+  'Literal[value=/^\\$tab\\//]',
+  'TemplateLiteral[quasis.0.value.raw=/^\\$tab\\//]',
+  'CallExpression[callee.name="getTabScreenName"]',
+];
+const navigateToTabMessage =
+  'Open a tab with `redirect` (`useNavigation` of `~/app/navigation-new`), not `navigate` or `push`: on the current tab, they remove its screens without asking the user.';
+const restrictedNavigateToTab = tabNameValues.flatMap(value => [
+  { message: navigateToTabMessage, selector: `${navigateToTabCall} > ${value}.arguments:first-child` },
+  {
+    message: navigateToTabMessage,
+    selector: `${navigateToTabCall} > ObjectExpression > Property:matches([key.name="name"], [key.name="screen"]) > ${value}.value`,
+  },
+]);
+
 module.exports = [
   // ── Ignores (replaces eslintIgnore in package.json) ──────────────────
   {
@@ -140,6 +161,8 @@ module.exports = [
           { message: appInfoMessage, name: '~/specs/NativeBuildInfo' },
         ],
       }],
+      // ── Restricted syntax ───────────────────────────────────────────
+      'no-restricted-syntax': ['error', ...restrictedNavigateToTab],
       // ── Prettier ────────────────────────────────────────────────────
       'prettier/prettier': ['error', {
         arrowParens: 'avoid',

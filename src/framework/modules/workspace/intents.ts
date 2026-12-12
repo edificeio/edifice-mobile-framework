@@ -16,7 +16,12 @@ export const intents: ConfigForIntents = {
         if (!resourceUri) return undefined;
         const parentId = getFolderIdOfUri(resourceUri);
         if (parentId === undefined) return undefined;
-        return ['workspace', { filter: Filter.SHARED, parentId, title: notification.backupData.params.resourceName ?? '' }];
+        return [
+          {
+            name: 'workspace',
+            params: { filter: Filter.SHARED, parentId, title: notification.backupData.params.resourceName ?? '' },
+          },
+        ];
       },
       type: 'WORKSPACE',
     }),
@@ -30,7 +35,7 @@ export const intents: ConfigForIntents = {
           notification.backupData.params.resourceFolderName === 'Documents personnels'
             ? I18n.get('workspace-filelist-shared')
             : notification.backupData.params.resourceFolderName;
-        return ['workspace', { filter: Filter.SHARED, parentId, title }];
+        return [{ name: 'workspace', params: { filter: Filter.SHARED, parentId, title } }];
       },
       type: 'WORKSPACE',
     }),

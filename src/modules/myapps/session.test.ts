@@ -58,13 +58,13 @@ describe('myapps session hooks', () => {
 
     it('loads the preferences', async () => {
       service.preferences.get.mockResolvedValue(preferences);
-      await hooks.sessionEffect(session, { modules: [], navigation, signal: new AbortController().signal });
+      await hooks.sessionEffect(session, { modules: [], navigation, signal: new AbortController().signal, tabModules: [] });
       expect(dispatch).toHaveBeenCalledWith(myAppsActions.preferencesLoaded(preferences));
     });
 
     it('sets an error when they cannot be loaded', async () => {
       service.preferences.get.mockRejectedValue(new Error('down'));
-      await hooks.sessionEffect(session, { modules: [], navigation, signal: new AbortController().signal });
+      await hooks.sessionEffect(session, { modules: [], navigation, signal: new AbortController().signal, tabModules: [] });
       expect(dispatch).toHaveBeenCalledWith(myAppsActions.preferencesFailed());
     });
 
@@ -74,11 +74,11 @@ describe('myapps session hooks', () => {
         controller.abort();
         return preferences;
       });
-      await hooks.sessionEffect(session, { modules: [], navigation, signal: controller.signal });
+      await hooks.sessionEffect(session, { modules: [], navigation, signal: controller.signal, tabModules: [] });
       service.preferences.get.mockImplementation(async () => {
         throw new Error('aborted');
       });
-      await hooks.sessionEffect(session, { modules: [], navigation, signal: controller.signal });
+      await hooks.sessionEffect(session, { modules: [], navigation, signal: controller.signal, tabModules: [] });
       expect(dispatch).not.toHaveBeenCalled();
     });
   });

@@ -1,8 +1,8 @@
 /**
  * Opening of the push notifications that the user touches, with the intents of the modules (`intents.notification`, see
- * `runNotificationIntents`). The route they give is opened by a redirection: the screens that are open are left first, with a
- * confirmation if one of them asks it, and the tab of the route is shown (see `redirect` of `useNavigation`). A notification that no
- * intent opens is opened in the browser when it has a resource.
+ * `runNotificationIntents`, mode `'redirect'`). The screens they give are stacked after the home of their module, in its tab
+ * (`createModuleTarget`), by a redirection: the screens in the way are left first, with a confirmation if one of them asks it (see
+ * `redirect` of `useNavigation`). A notification that no intent opens is opened in the browser when it has a resource.
  *
  * When it is touched:
  * - the app is stopped: it is the notification that launches the app (`getInitialNotification`);
@@ -15,17 +15,19 @@
 import type { RemoteMessage } from '@react-native-firebase/messaging';
 
 import { runNotificationIntents, type SessionEffectOptions } from '~/app/module';
-import { createRedirect } from '~/app/navigation-new';
+import { createModuleTarget, createRedirect } from '~/app/navigation-new';
 import { openUrl } from '~/framework/util/linking';
 import {
   getAsResourceUriNotification,
   type IEntcoreTimelineNotification,
   notificationAdapter,
 } from '~/framework/util/notifications';
+import type { AuthActiveAccount } from '~/modules/auth/model';
 
 import { usePushNotificationStore } from './store';
 
-type PushOpeningOptions = Pick<SessionEffectOptions, 'modules' | 'navigation'>;
+/** What `sessionEffect` gives that the opening uses, with its session: where a module opens depends on its user. */
+type PushOpeningOptions = Pick<SessionEffectOptions, 'modules' | 'navigation' | 'tabModules'> & { session: AuthActiveAccount };
 
 /** Parses the data of a push notification into a notification of the app (`undefined` if it has none). */
 const parseNotification = (message: RemoteMessage) => {
@@ -37,16 +39,18 @@ const parseNotification = (message: RemoteMessage) => {
   } as IEntcoreTimelineNotification);
 };
 
-/** Opens the notification with the intents of the modules available for the user, else its resource in the browser. */
-const openNotification = (message: RemoteMessage, { modules, navigation }: PushOpeningOptions) => {
+/**
+ * Opens the notification with the intents of the modules available for the user, in the tab of the module of the intent; else its
+ * resource in the browser (no intent gives screens, or the module can't be opened).
+ */
+const openNotification = (message: RemoteMessage, { modules, navigation, session, tabModules }: PushOpeningOptions) => {
   try {
     const notification = parseNotification(message);
     if (!notification) return;
-    const route = runNotificationIntents(modules, notification);
-    if (route) {
-      // Typed like `redirect` of `useNavigation`: same arguments as `navigate` (`createRedirect` takes any navigation, untyped)
-      const redirect = createRedirect(navigation) as PushOpeningOptions['navigation']['navigate'];
-      redirect(...route);
+    const result = runNotificationIntents(modules, notification, 'redirect');
+    const target = result && createModuleTarget({ modules, session, tabModules })(result.module, result.routes);
+    if (target) {
+      createRedirect(navigation)(...target);
       return;
     }
     const notificationWithUri = getAsResourceUriNotification(notification);

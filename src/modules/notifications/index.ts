@@ -22,7 +22,7 @@ export default new CoreModule({
     // prevent the use of the app. No cleanup: undone by `sessionTeardown` below, which is also called when the app was killed.
     firebaseService.enablePushNotificationsForAccount(session);
     // The notifications touched are opened until the session ends
-    return listenToPushNotifications(options);
+    return listenToPushNotifications({ ...options, session });
   },
 
   // Unregisters the device registered by `sessionEffect` above

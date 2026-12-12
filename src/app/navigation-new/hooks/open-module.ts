@@ -1,44 +1,159 @@
 /**
- * Open a module from anywhere in the tabs: « Mes applis », and later notifications, intents, deep links...
+ * Open a module from anywhere: « Mes applis », the screens that redirect to a module (after a resource is created...), the push
+ * notifications, the urls of the platform (`useUrlOpening`). Where it opens is given by `getModuleTarget`, the only part of the redirection that knows the modules (`redirect`
+ * stays pure navigation), and it is opened by `redirect` (`redirect(...target)`).
+ * In a screen, use `useModuleTarget` or `useOpenModule`; outside React (`sessionEffect`), `createModuleTarget`. All of it in this
+ * file, the functions usable without React included (an exception to `hooks/`): they only exist for these hooks and the push.
  */
 import React from 'react';
 
-import { CommonActions, TabActions, useNavigation } from '@react-navigation/native';
-
-import { getModuleByName, isModuleAvailableForUser, useModulesRecord, useTabModules } from '~/app/module';
+import {
+  type AnyTabModule,
+  type ModuleWithSessionLifecycle,
+  type ModuleWithTab,
+  runUrlIntents,
+  useModules,
+  useTabModules,
+  useUserAvailableModules,
+} from '~/app/module';
+import { isModuleAvailableForUser } from '~/app/module/rights';
+import { setUrlHandler } from '~/framework/util/linking';
+import type { AuthActiveAccount } from '~/modules/auth/model';
 import { useSession } from '~/modules/auth/store/accounts';
 
-import { getTabScreenName } from '../navigators/names';
+import { useNavigation } from './navigation';
+import { getTabScreenName, type TabScreenName } from '../navigators/names';
+import type { RedirectRoute, RedirectTabParams } from '../util/redirect';
+
+/** The module whose tab opens the modules that have no tab of their own (« Mes applis »). It is in the tabs of every level. */
+const MY_APPS_MODULE_NAME = 'myapps';
+
+/** What `getModuleTarget` reads: the modules (their entry in « Mes applis », their rights), the ones of the tab bar, the session. */
+export interface ModuleTargetContext {
+  modules: readonly ModuleWithSessionLifecycle[];
+  session: AuthActiveAccount;
+  tabModules: readonly ModuleWithTab[];
+}
+
+/** A screen of the module `Name` (its route is `Name`, or starts with `Name/`), to stack after the home of the module. */
+export type ModuleRoute<Name extends string> = Extract<RedirectRoute, { name: Name | `${Name}/${string}` }>;
+
+/** Arguments of `redirect` that open a module: its tab, with the stack to show in it. */
+export type ModuleTarget = [name: TabScreenName<string>, params: RedirectTabParams];
+
+/** Whether a route only repeats the previous one: same name, without params. A screen is never stacked twice like that. */
+const repeatsPrevious = (route: RedirectRoute, previous: RedirectRoute | undefined) =>
+  previous?.name === route.name && Object.keys(route.params ?? {}).length === 0;
 
 /**
- * Opens a module, by its name (any name: from data too), if it can be opened: it is loaded, it has an entry in « Mes applis »
- * (`entries.myApps`), and the user can use it (`isModuleAvailableForUser`: `matchEntcoreApp`, `hasRight`…). Then:
- * - a module whose tab is in the tab bar: jumps to its tab (`JUMP_TO`), which shows the screen it is on (the route of its tab, unless
- *   the user went further). Its tab is there when the module has an `entries.tab` and is in the list of the tabs of the level
- *   of the theme (`useTabModules`);
- * - another one: navigates to the route of `entries.myApps` in the current tab.
- * Only from a screen of the tabs: the tab navigator is one of its parents, that handle the action. Not from a modal.
+ * Where the module opens, if it can be opened: it is loaded, it has an entry in « Mes applis » (`entries.myApps`), and the user can
+ * use it (`isModuleAvailableForUser`). Then:
+ * - a module whose tab is in the tab bar (`tabModules`): its tab, with the stack `[first screen of its tab, ...routes]`;
+ * - another one: the tab of « Mes applis », with the stack `[first screen of « Mes applis », entries.myApps.route, ...routes]`.
+ * A route that only repeats the previous one (same name, without params: `routes` that start by the home of the module) is not
+ * stacked again.
+ * Pure: it doesn't know the current tab. The tab of « Mes applis » must be in the tabs of every level (`~/app/config/tabs`): without
+ * it, a module without tab can't be opened (warning in dev).
+ * @param name the name of the module (any name: from data too).
+ * @param routes the screens of the module to stack after its home.
+ * @returns the arguments of `redirect`, `undefined` if the module can't be opened.
+ */
+export const getModuleTarget = <Name extends string>(
+  { modules, session, tabModules }: ModuleTargetContext,
+  name: Name,
+  routes: readonly ModuleRoute<Name>[] = [],
+): ModuleTarget | undefined => {
+  const module = modules.find(m => m.name === name);
+  const myAppsRoute = module?.entries?.myApps?.route;
+  if (module === undefined || myAppsRoute === undefined || !isModuleAvailableForUser(module, session)) return undefined;
+  const ownTab = tabModules.find(tab => tab.name === name);
+  const tab = ownTab ?? tabModules.find(m => m.name === MY_APPS_MODULE_NAME);
+  if (tab === undefined) {
+    if (__DEV__)
+      console.warn(`[Navigation] The module ${name} can't be opened: the tab of « Mes applis » is missing from the tabs.`);
+    return undefined;
+  }
+  // The entries of the modules are screens of theirs that need no params
+  const tabHome = { name: tab.entries.tab.route } as RedirectRoute;
+  const myAppsHome = { name: myAppsRoute } as RedirectRoute;
+  const stack = [...(ownTab === undefined ? [myAppsHome] : []), ...routes].reduce<RedirectTabParams['state']['routes']>(
+    (kept, route) => (repeatsPrevious(route, kept.at(-1)) ? kept : [...kept, route]),
+    [tabHome],
+  );
+  return [getTabScreenName(tab.name as AnyTabModule['name']), { state: { routes: stack } }];
+};
+
+/**
+ * `getModuleTarget` for a context, outside React (`sessionEffect`: `modules`, `tabModules` and the session it is given).
+ * @returns `(name, routes?)`, see `getModuleTarget`.
+ */
+export const createModuleTarget =
+  (context: ModuleTargetContext) =>
+  <Name extends string>(name: Name, routes?: readonly ModuleRoute<Name>[]) =>
+    getModuleTarget(context, name, routes);
+
+/**
+ * `getModuleTarget` in a screen: with the loaded modules, the ones of the tab bar and the session.
+ * @returns `getTarget(name, routes?)`: the arguments of `redirect` that open the module, with `routes` stacked after its home;
+ * `undefined` if it can't be opened (or without session). See `getModuleTarget`.
+ * ```ts
+ * const getTarget = useModuleTarget();
+ * const target = getTarget('blog', blogPostRoutes(ids));
+ * if (target) navigation.redirect(...target);
+ * ```
+ */
+export const useModuleTarget = () => {
+  const modules = useModules();
+  const session = useSession();
+  const tabModules = useTabModules();
+  return React.useCallback(
+    <Name extends string>(name: Name, routes?: readonly ModuleRoute<Name>[]) =>
+      session === undefined ? undefined : getModuleTarget({ modules, session, tabModules }, name, routes),
+    [modules, session, tabModules],
+  );
+};
+
+/**
+ * Opens a module, by its name (any name: from data too), if it can be opened (see `getModuleTarget`): its tab if it has one in the
+ * tab bar, else the tab of « Mes applis », on its home. By a redirection: the modals are closed, the screens left may ask the user
+ * (`useConfirmRemove`). From any screen, a modal included.
  * @returns `openModule(name)`, which gives `false` and does nothing if the module can't be opened.
  */
 export const useOpenModule = () => {
   const navigation = useNavigation();
-  const record = useModulesRecord();
-  const session = useSession();
-  const tabModules = useTabModules();
+  const getTarget = useModuleTarget();
   return React.useCallback(
     (name: string): boolean => {
-      // Loaded, with an entry in « Mes applis », and usable by the user (rights)
-      const module = getModuleByName(record, name);
-      if (module?.entries.myApps === undefined || session === undefined || !isModuleAvailableForUser(module, session)) return false;
-      // Its tab exists: an `entries.tab`, in the list of the tabs of the level of the theme
-      const tabModule = tabModules.find(tab => tab.name === module.name);
-      navigation.dispatch(
-        tabModule !== undefined
-          ? TabActions.jumpTo(getTabScreenName(tabModule.name))
-          : CommonActions.navigate(module.entries.myApps.route),
-      );
+      const target = getTarget(name);
+      if (target === undefined) return false;
+      navigation.redirect(...target);
       return true;
     },
-    [navigation, record, session, tabModules],
+    [getTarget, navigation],
+  );
+};
+
+/**
+ * Opens in the app the urls of the platform that a module takes (`intents.url`, mode `'redirect'`), instead of the browser: sets the
+ * url handler of `openUrl` (`setUrlHandler`) while it is mounted. The url opens like a push notification: by a redirection to the
+ * module (`getModuleTarget`), the modals closed first, without confirmation. An url no intent takes, or whose module can't be opened,
+ * opens in the browser.
+ * Called once, by the layout of the tabs: it is only mounted with a session, the tabs shown, and stays under the modals. Without
+ * session (sign-in screens...), there is no handler: the urls open in the browser.
+ */
+export const useUrlOpening = () => {
+  const navigation = useNavigation();
+  const modules = useUserAvailableModules();
+  const getTarget = useModuleTarget();
+  React.useEffect(
+    () =>
+      setUrlHandler(url => {
+        const result = runUrlIntents(modules, url, 'redirect');
+        const target = result && getTarget(result.module, result.routes);
+        if (target === undefined) return false;
+        navigation.redirect(...target);
+        return true;
+      }),
+    [getTarget, modules, navigation],
   );
 };

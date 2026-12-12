@@ -15,6 +15,9 @@ export type TabScreenName<Name extends string> = `$tab/${Name}`;
  */
 export const getTabScreenName = <Name extends AnyTabModule['name']>(name: Name): TabScreenName<Name> => `$tab/${name}`;
 
+/** Whether a route name is the one of a tab screen (built by `getTabScreenName`). */
+export const isTabScreenName = (name: string): name is TabScreenName<string> => name.startsWith('$tab/');
+
 /** First screen of the root stack while signed out: it must be the first of the guest screens. */
 export const GUEST_START_SCREEN: keyof ReturnType<typeof useCoreModuleScreens> = 'auth/$load-account';
 

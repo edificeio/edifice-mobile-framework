@@ -4,7 +4,7 @@ import type { createNativeStackScreen } from '@react-navigation/native-stack';
 import type { Action, Reducer } from 'redux';
 
 import type importModules from '~/app/config/modules';
-import type { RootNavigation, ScreenComponent, ScreenTelemetryConfig } from '~/app/navigation-new';
+import type { RedirectRoute, RootNavigation, ScreenComponent, ScreenTelemetryConfig } from '~/app/navigation-new';
 import type { SvgIconName } from '~/framework/components/picture';
 import type { IModuleFileManagerConfig } from '~/framework/util/fileHandler/types';
 import type { IAbstractNotification } from '~/framework/util/notifications';
@@ -152,10 +152,10 @@ export interface ConfigForUserMenuEntry<Route extends PropertyKey> {
  * (`EntryRoute`). A module without any can only be reached by the navigation of other screens.
  */
 export interface ConfigForEntries<Route extends PropertyKey> {
-  // « Mes applis » (and `useOpenModule`: notifications, deep links...).
+  // « Mes applis » (and `getModuleTarget`, `useOpenModule`: notifications, redirections after a creation, links...).
   myApps?: ConfigForMyAppsEntry<Route>;
 
-  // The tab bar. Opening the module (`useOpenModule`) jumps to its tab when it has one.
+  // The tab bar. Opening the module (`getModuleTarget`) shows its tab when it has one, else the tab of « Mes applis ».
   tab?: ConfigForTabEntry<Route>;
 
   // Links in the home of the module `user` (« Mon compte »).
@@ -163,15 +163,20 @@ export interface ConfigForEntries<Route extends PropertyKey> {
 }
 
 /**
- * The route an intent gives back: the arguments of `navigate` (`[name, params]`, `params` optional only when the screen accepts
- * `undefined`). The caller opens it, with the verb its case needs: `navigation.redirect(...route)` for a push notification,
- * `navigation.navigate(...route)` from the notifications of the timeline, `navigation.push(...route)` for a resource.
+ * How the caller opens the routes of an intent, given to `getRoutes`:
+ * - `'redirect'`: they are stacked after the home of the module, in its tab (a push notification, a link of the platform, after a
+ *   resource is created): `redirect(...getModuleTarget(module, routes))`. Give the screens the user goes back to (a post: the list
+ *   of its blog, then the post);
+ * - `'navigate'`: they are pushed above the current screen (a resource in a content, the notifications of the timeline). Give only
+ *   the screen to show, most of the time.
  */
-export type IntentRoute = {
-  [Name in keyof AllModulesNavigationParams]: undefined extends AllModulesNavigationParams[Name]
-    ? [name: Name, params?: AllModulesNavigationParams[Name]]
-    : [name: Name, params: AllModulesNavigationParams[Name]];
-}[keyof AllModulesNavigationParams];
+export type IntentMode = 'navigate' | 'redirect';
+
+/**
+ * The screens an intent gives back, in order, never empty: routes of a stack (`{ name, params }`, `params` optional only when the
+ * screen accepts `undefined`), the ones `redirect` and `getModuleTarget` take.
+ */
+export type IntentRoutes = readonly [RedirectRoute, ...RedirectRoute[]];
 
 /**
  * Opens a resource (`ResourceMedia`, a link to a blog in a rich content...) whose `resourceType` is the one of the intent
@@ -181,9 +186,10 @@ export interface ResourceIntent {
   // Technical name of the app of the resource (`'blog'`, `'wiki'`...), compared to `ResourceMedia.resourceType`.
   resourceType: string;
 
-  // Gives the route that opens the resource: the search stops. `undefined` lets the next compatible intent try, then the browser.
-  // It only reads the resource: no navigation, no side effect (a throw counts as `undefined`).
-  getRoutes(resource: ResourceMedia): IntentRoute | undefined;
+  // Gives the screens that open the resource: the search stops. `undefined` lets the next compatible intent try, then the browser.
+  // It only reads the resource: no navigation, no side effect (a throw counts as `undefined`). A resource opens above the current
+  // screen: `mode` can be left out.
+  getRoutes(resource: ResourceMedia, mode: IntentMode): IntentRoutes | undefined;
 }
 
 /** The notification given to a `NotificationIntent`: its `type` and `event-type` are the ones the intent declares. */
@@ -194,19 +200,30 @@ export type IntentNotification<Type extends string, EventType extends string> = 
 
 /**
  * Opens a notification of a `type` and one of the `eventType` (`notification['event-type']`). Read when a push notification is opened
- * (`runNotificationIntents`): the route is opened there by a redirection (see `redirect` of `useNavigation`); from the notifications
- * of the timeline, it will be a plain `navigate`.
+ * (`runNotificationIntents`, mode `'redirect'`); from the notifications of the timeline, it will be mode `'navigate'`.
  * Declare it with `notificationIntent`, so that the notification given to `getRoutes` has the `type` and `event-type` of the intent.
  */
 export interface NotificationIntent<Type extends string = string, EventType extends string = string> {
   type: Type;
   eventType: EventType | readonly EventType[];
 
-  // Gives the route that opens the notification: the search stops. `undefined` lets the next compatible intent try.
-  // It only reads the notification: no navigation, no side effect (a throw counts as `undefined`).
+  // Gives the screens that open the notification, for the mode (see `IntentMode`): the search stops. `undefined` lets the next
+  // compatible intent try. It only reads the notification: no navigation, no side effect (a throw counts as `undefined`).
   // A method, not a property: its parameters are then bivariant, so that an intent of a given type (`'WIKI'`) is a
   // `NotificationIntent` (with a property, the parameter of a narrower `getRoutes` would be refused).
-  getRoutes(notification: IntentNotification<Type, EventType>): IntentRoute | undefined;
+  getRoutes(notification: IntentNotification<Type, EventType>, mode: IntentMode): IntentRoutes | undefined;
+}
+
+/**
+ * Opens in the app an url of the platform of the connected account, instead of the browser (`openUrl`, through the url handler of
+ * the session: `useUrlOpening`). `getRoutes` is written as a method: see `NotificationIntent`.
+ */
+export interface UrlIntent {
+  // Gives the screens that open the url, for the mode (see `IntentMode`; `'redirect'` from `openUrl`): the search stops, and the url
+  // opens in the app without confirmation. `undefined` lets the next intent try, then the browser. There is no filter: read the url
+  // (absolute, always of the platform) and give `undefined` when it isn't one of the module. No navigation, no side effect (a throw
+  // counts as `undefined`).
+  getRoutes(url: URL, mode: IntentMode): IntentRoutes | undefined;
 }
 
 /**
@@ -214,11 +231,14 @@ export interface NotificationIntent<Type extends string = string, EventType exte
  * don't open a route of the module but take the hand on an object (a resource, a notification).
  */
 export interface ConfigForIntents {
-  // The resources of the module (`useOpenMedia`). A resource without a compatible intent that gives `true` opens in the browser.
+  // The resources of the module (`useOpenMedia`). A resource without a compatible intent that gives routes opens in the browser.
   resource?: readonly ResourceIntent[];
 
   // The notifications of the module (`runNotificationIntents`: opening of a push notification).
   notification?: readonly NotificationIntent[];
+
+  // The urls of the platform the module opens in the app (`runUrlIntents`: `openUrl`). Any other url opens in the browser.
+  url?: readonly UrlIntent[];
 }
 
 interface ConfigForRedux<State = undefined, ActionType extends Action = never> {
@@ -248,6 +268,15 @@ export interface SessionNavigation extends Pick<
   getRootState: () => ReturnType<RootNavigation['getState']>;
 }
 
+/**
+ * A module of the tab bar, as the framework gives it outside React: its name and its tab (`entries.tab`). Not `AnyTabModule`:
+ * computed from the types of all modules, it would make them circular (see `SessionNavigation`).
+ */
+export interface ModuleWithTab {
+  name: string;
+  entries: Required<Pick<ConfigForEntries<string>, 'tab'>>;
+}
+
 export interface SessionEffectOptions extends SessionHookOptions {
   // The navigation of the app, ready: `sessionEffect` is only called once it is (see there).
   navigation: SessionNavigation;
@@ -255,6 +284,10 @@ export interface SessionEffectOptions extends SessionHookOptions {
   // The modules the user of the session can use (`isModuleAvailableForUser`), in the order they are loaded: to read their config
   // outside React (their `intents`...).
   modules: readonly ModuleWithSessionLifecycle[];
+
+  // The modules of the tab bar, for the level of the theme (`useTabModules`): with `modules`, where a module opens
+  // (`createModuleTarget`).
+  tabModules: readonly ModuleWithTab[];
 }
 
 /** What `sessionSetup` gives back: `onSuccess` writes what it loaded, once every setup succeeded and the session is created. */
@@ -314,9 +347,15 @@ export interface ConfigForSession {
 
 /**
  * What the framework needs to know of a loaded module to run the sessions: its callbacks, its rights (to give `sessionEffect` the
- * modules available for the user) and its intents (read by the ones that use these modules).
+ * modules available for the user), its intents (read by the ones that use these modules) and its entry in « Mes applis » (where it
+ * opens, see `getModuleTarget`).
  */
-export type ModuleWithSessionLifecycle = { name: string; intents?: ConfigForIntents } & ConfigForSession & ConfigForRights;
+export type ModuleWithSessionLifecycle = {
+  name: string;
+  intents?: ConfigForIntents;
+  entries?: Pick<ConfigForEntries<string>, 'myApps'>;
+} & ConfigForSession &
+  ConfigForRights;
 
 export interface ModuleConfig<
   Name extends string,

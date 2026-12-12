@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { useModules } from '~/app/module/loader';
+import { useModules, useTabModules } from '~/app/module/loader';
 import { AuthFlowsContext, createAuthFlows } from '~/modules/auth/flows';
 import { createSessionLifecycle } from '~/modules/auth/lifecycle';
 
@@ -12,6 +12,10 @@ import { createSessionLifecycle } from '~/modules/auth/lifecycle';
  */
 export const AuthFlowsProvider = ({ children }: React.PropsWithChildren) => {
   const modules = useModules();
-  const flows = React.useMemo(() => createAuthFlows({ lifecycle: createSessionLifecycle(modules) }), [modules]);
+  const tabModules = useTabModules();
+  const flows = React.useMemo(
+    () => createAuthFlows({ lifecycle: createSessionLifecycle(modules, tabModules) }),
+    [modules, tabModules],
+  );
   return <AuthFlowsContext value={flows}>{children}</AuthFlowsContext>;
 };

@@ -25,12 +25,15 @@ const resource: ResourceMedia = {
   src: '/blog/r1',
   type: MediaType.RESOURCE,
 };
-const openBlogResource = jest.fn(() => ['blog/list', { blogId: 'r1' }]);
+const openBlogResource = jest.fn(() => [{ name: 'blog/list', params: { blogId: 'r1' } }]);
 const declineBlogResource = jest.fn(() => undefined);
 const throwingBlogResource = jest.fn(() => {
   throw new Error('unexpected uri');
 });
-const moduleWithResourceIntent = (getRoutes: () => unknown) => ({ intents: { resource: [{ getRoutes, resourceType: 'blog' }] } });
+const moduleWithResourceIntent = (getRoutes: () => unknown) => ({
+  intents: { resource: [{ getRoutes, resourceType: 'blog' }] },
+  name: 'blog',
+});
 
 const setup = (modules = [moduleWithResourceIntent(openBlogResource)]) => {
   const navigation = { navigate: jest.fn(), push: jest.fn() };
@@ -73,7 +76,7 @@ describe('openMedias', () => {
   it('pushes the route given by an intent of its resource type', () => {
     const { navigation, openMedias } = setup();
     openMedias([resource], 0);
-    expect(openBlogResource).toHaveBeenCalledWith(resource);
+    expect(openBlogResource).toHaveBeenCalledWith(resource, 'navigate');
     expect(navigation.push).toHaveBeenCalledWith('blog/list', { blogId: 'r1' });
     expect(openUrl).not.toHaveBeenCalled();
   });

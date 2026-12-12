@@ -30,6 +30,7 @@ import { getTabScreenName, type TabScreenName } from './names';
 import styles from './styles';
 import { createTabStackNavigation } from './tab-stack';
 import { BarBackground } from '../components/bar-background';
+import { useUrlOpening } from '../hooks/open-module';
 import { commonScreenOptions } from '../screen/options';
 import { useConfirmChangeTab } from '../util/change-tab';
 import { useUserScreensReady } from '../util/user-screens-ready';
@@ -186,9 +187,13 @@ export const tabsOptions: BottomTabNavigatorProps['screenOptions'] = ({ theme: n
   ],
 });
 
-/** Around the tabs, the screens of the user: tells the app each time they are ready (`useUserScreensReady`). */
+/**
+ * Around the tabs, the screens of the user: tells the app each time they are ready (`useUserScreensReady`), and opens in the app the
+ * urls of the platform that a module takes (`useUrlOpening`).
+ */
 const TabsLayout = ({ Navigator }: { Navigator: React.ComponentType }) => {
   useUserScreensReady();
+  useUrlOpening();
   return <Navigator />;
 };
 

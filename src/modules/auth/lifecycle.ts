@@ -10,7 +10,7 @@
  */
 
 import { isModuleAvailableForUser } from '~/app/module/rights';
-import type { ModuleWithSessionLifecycle, SessionNavigation } from '~/app/module/types';
+import type { ModuleWithSessionLifecycle, ModuleWithTab, SessionNavigation } from '~/app/module/types';
 import type { AuthActiveAccount, AuthSavedLoggedInAccount } from '~/modules/auth/model';
 import { SessionSetupError } from '~/modules/auth/model/error';
 
@@ -106,7 +106,7 @@ export const runSetupOnSuccess = (onSuccessCallbacks: (() => void)[]) => {
  * Without waiting for them, their failure is only logged.
  * `sessionEffect` is given the navigation of the app: it is only called once the navigation shows the session (`attachNavigation`).
  */
-export const createSessionLifecycle = (modules: readonly ModuleWithSessionLifecycle[]) => {
+export const createSessionLifecycle = (modules: readonly ModuleWithSessionLifecycle[], tabModules: readonly ModuleWithTab[]) => {
   /** The session running. `pending`: the `sessionEffect` of the modules wait for the navigation to show it (`attachNavigation`). */
   let current: { controller: AbortController; pending: boolean; session: AuthActiveAccount; sessionId: string } | undefined;
   /**
@@ -124,9 +124,9 @@ export const createSessionLifecycle = (modules: readonly ModuleWithSessionLifecy
     for (const { name, sessionEffect } of modules) {
       if (!sessionEffect) continue;
       const label = `${name}.sessionEffect`;
-      runLifecycleMethod(label, signal, () => sessionEffect(session, { modules: available, navigation: nav, signal })).then(
-        cleanup => cleanupOnSessionEnd(label, signal, cleanup),
-      );
+      runLifecycleMethod(label, signal, () =>
+        sessionEffect(session, { modules: available, navigation: nav, signal, tabModules }),
+      ).then(cleanup => cleanupOnSessionEnd(label, signal, cleanup));
     }
   };
 

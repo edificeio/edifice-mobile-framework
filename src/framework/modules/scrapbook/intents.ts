@@ -15,14 +15,14 @@ export const intents: ConfigForIntents = {
         // ToDo(scrapbook-migration): check this form of the URI on a real notification (the legacy screen assumed it)
         const scrapbookId = scrapbookUriParser.parse(scrapbookNotif.resource.uri);
         if (!scrapbookId) return undefined;
-        return ['scrapbook/details', { scrapbookId }];
+        return [{ name: 'scrapbook/details', params: { scrapbookId } }];
       },
       type: 'SCRAPBOOK',
     }),
   ],
   resource: [
     {
-      getRoutes: resource => ['scrapbook/details', { scrapbookId: resource.resourceId }],
+      getRoutes: resource => [{ name: 'scrapbook/details', params: { scrapbookId: resource.resourceId } }],
       resourceType: 'scrapbook',
     },
   ],

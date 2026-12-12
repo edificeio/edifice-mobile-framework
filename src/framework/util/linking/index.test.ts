@@ -7,13 +7,10 @@ import { useAccountsStore } from '~/modules/auth/store/accounts';
 import { createActiveAccount } from '~/test-utils/auth-accounts';
 import '~/test-utils/app-conf';
 
-import { openUrl, openUrlAsync } from '.';
+import { openUrl, openUrlAsync, setUrlHandler } from '.';
 
 jest.mock('react-native', () => ({ Alert: { alert: jest.fn() }, Linking: { openURL: jest.fn() } }));
 jest.mock('~/util/i18n', () => ({ I18n: { get: (key: string) => key } }));
-jest.mock('~/app/navigation', () => ({ navigationRef: { dispatch: jest.fn() } }));
-jest.mock('~/framework/modules/nabook/navigation/', () => ({ nabookRouteNames: { home: 'nabook/home' } }));
-jest.mock('~/framework/util/notifications/routing', () => ({ handleNotificationNavigationAction: jest.fn() }));
 jest.mock('~/framework/components/toast', () => ({ __esModule: true, default: { showError: jest.fn() } }));
 jest.mock('~/modules/auth/flows/refresh-query-param-token', () => ({ refreshQueryParamToken: jest.fn() }));
 
@@ -123,6 +120,64 @@ describe('openUrlAsync', () => {
   it('rejects when the url cannot be open', async () => {
     jest.mocked(Linking.openURL).mockRejectedValue(new Error('unsupported'));
     await expect(openUrlAsync('unknown://scheme', { confirmation: false })).rejects.toThrow('unsupported');
+  });
+});
+
+describe('url handler', () => {
+  let removeHandler: (() => void) | undefined;
+  /** Sets an url handler that takes the urls whose path ends with `taken`. */
+  const setHandler = () => {
+    const handler = jest.fn((url: URL) => url.pathname.endsWith('taken'));
+    removeHandler = setUrlHandler(handler);
+    return handler;
+  };
+
+  afterEach(() => removeHandler?.());
+
+  it('opens in the app an url of the platform that the handler takes, without confirmation', async () => {
+    connect();
+    const handler = setHandler();
+    await expect(openUrlAsync('/app/taken')).resolves.toBe(true);
+    expect(handler).toHaveBeenCalledWith(new URL(`${PLATFORM}/app/taken`));
+    expect(Alert.alert).not.toHaveBeenCalled();
+    expect(refreshQueryParamToken).not.toHaveBeenCalled();
+    expect(Linking.openURL).not.toHaveBeenCalled();
+  });
+
+  it('opens in the browser an url of the platform that the handler does not take', async () => {
+    connect();
+    const handler = setHandler();
+    answer('default');
+    await expect(openUrlAsync(`${PLATFORM}/blog`)).resolves.toBe(true);
+    expect(handler).toHaveBeenCalled();
+    expect(Alert.alert).toHaveBeenCalled();
+    expect(Linking.openURL).toHaveBeenCalledWith(`${PLATFORM}/blog?queryparam_token=qpt`);
+  });
+
+  it('never gives an url of another origin to the handler', async () => {
+    connect();
+    const handler = setHandler();
+    await openUrlAsync('https://elsewhere.test/taken', { confirmation: false });
+    expect(handler).not.toHaveBeenCalled();
+    expect(Linking.openURL).toHaveBeenCalledWith('https://elsewhere.test/taken');
+  });
+
+  it('opens in the browser once the handler is removed', async () => {
+    connect();
+    const handler = setHandler();
+    removeHandler?.();
+    await openUrlAsync('/app/taken', { confirmation: false });
+    expect(handler).not.toHaveBeenCalled();
+    expect(Linking.openURL).toHaveBeenCalledWith(`${PLATFORM}/app/taken?queryparam_token=qpt`);
+  });
+
+  it('keeps the next handler when the previous one is removed', async () => {
+    connect();
+    const removePrevious = setUrlHandler(() => false);
+    const handler = setHandler();
+    removePrevious();
+    await expect(openUrlAsync('/app/taken')).resolves.toBe(true);
+    expect(handler).toHaveBeenCalled();
   });
 });
 

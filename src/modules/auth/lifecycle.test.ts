@@ -14,7 +14,7 @@ const registerModule = (name: string, callbacks: Omit<ModuleWithSessionLifecycle
 const fakeNavigation = (): SessionNavigation => ({}) as SessionNavigation;
 /** The lifecycle of the modules registered until now, with the navigation of the app already ready (unless `withoutNavigation`). */
 const sessionLifecycle = ({ withoutNavigation = false } = {}): SessionLifecycle => {
-  const lifecycle = createSessionLifecycle(loaded);
+  const lifecycle = createSessionLifecycle(loaded, []);
   if (!withoutNavigation) lifecycle.attachNavigation(fakeNavigation());
   return lifecycle;
 };
