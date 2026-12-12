@@ -1,8 +1,8 @@
 /**
  * Opening of the push notifications that the user touches, with the intents of the modules (`intents.notification`, see
- * `runNotificationIntents`). The intents navigate by a redirection: the screens that are open are left first, with a confirmation if
- * one of them asks it (see `redirect` of `useNavigation`). A notification that no intent opens is opened in the browser when it has a
- * resource.
+ * `runNotificationIntents`). The route they give is opened by a redirection: the screens that are open are left first, with a
+ * confirmation if one of them asks it, and the tab of the route is shown (see `redirect` of `useNavigation`). A notification that no
+ * intent opens is opened in the browser when it has a resource.
  *
  * When it is touched:
  * - the app is stopped: it is the notification that launches the app (`getInitialNotification`);
@@ -14,7 +14,7 @@
  */
 import type { RemoteMessage } from '@react-native-firebase/messaging';
 
-import { type IntentNavigation, runNotificationIntents, type SessionEffectOptions } from '~/app/module';
+import { runNotificationIntents, type SessionEffectOptions } from '~/app/module';
 import { createRedirect } from '~/app/navigation-new';
 import { openUrl } from '~/framework/util/linking';
 import {
@@ -42,9 +42,13 @@ const openNotification = (message: RemoteMessage, { modules, navigation }: PushO
   try {
     const notification = parseNotification(message);
     if (!notification) return;
-    // The intents navigate with `navigate`: here, it is a redirection. The navigation is the container: it has no `push`, `setParams`…
-    const intentNavigation: IntentNavigation = Object.assign(Object.create(navigation), { navigate: createRedirect(navigation) });
-    if (runNotificationIntents(modules, notification, intentNavigation)) return;
+    const route = runNotificationIntents(modules, notification);
+    if (route) {
+      // Typed like `redirect` of `useNavigation`: same arguments as `navigate` (`createRedirect` takes any navigation, untyped)
+      const redirect = createRedirect(navigation) as PushOpeningOptions['navigation']['navigate'];
+      redirect(...route);
+      return;
+    }
     const notificationWithUri = getAsResourceUriNotification(notification);
     if (notificationWithUri) openUrl(notificationWithUri.resource.uri);
   } catch (error) {

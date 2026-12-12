@@ -10,52 +10,39 @@ const PAGE_ID_REGEX = /\/page\/([a-f0-9-]+)/i;
 export const intents: ConfigForIntents = {
   notification: [
     notificationIntent({
-      callback: (notification, navigation) => {
-        try {
-          const wikiNotif = getAsResourceUriNotification(notification);
-          if (!wikiNotif) return false;
-
-          const wikiUri = wikiNotif?.resource.uri;
-          const wikiId = wikiUri?.match(WIKI_ID_REGEX)?.[1];
-          if (!wikiId) return false;
-          navigation.navigate('wiki/summary', { resourceId: wikiId });
-          return true;
-        } catch {
-          return false;
-        }
-      },
       eventType: ['SHARED', 'PAGE-DELETED'],
+      getRoutes: notification => {
+        const wikiNotif = getAsResourceUriNotification(notification);
+        if (!wikiNotif) return undefined;
+
+        const wikiUri = wikiNotif?.resource.uri;
+        const wikiId = wikiUri?.match(WIKI_ID_REGEX)?.[1];
+        if (!wikiId) return undefined;
+        return ['wiki/summary', { resourceId: wikiId }];
+      },
       type: 'WIKI',
     }),
     notificationIntent({
-      callback: (notification, navigation) => {
-        try {
-          const wikiNotif = getAsResourceUriNotification(notification);
-          if (!wikiNotif) return false;
-
-          const wikiUri = wikiNotif?.resource.uri;
-          const wikiId = wikiUri?.match(WIKI_ID_REGEX)?.[1];
-          if (!wikiId) return false;
-
-          const pageId = wikiUri?.match(PAGE_ID_REGEX)?.[1];
-          if (!pageId) return false;
-
-          navigation.navigate('wiki/reader', { pageId, resourceId: wikiId });
-          return true;
-        } catch {
-          return false;
-        }
-      },
       eventType: ['PAGE-UPDATED', 'PAGE-CREATED', 'PAGE-VISIBLE'],
+      getRoutes: notification => {
+        const wikiNotif = getAsResourceUriNotification(notification);
+        if (!wikiNotif) return undefined;
+
+        const wikiUri = wikiNotif?.resource.uri;
+        const wikiId = wikiUri?.match(WIKI_ID_REGEX)?.[1];
+        if (!wikiId) return undefined;
+
+        const pageId = wikiUri?.match(PAGE_ID_REGEX)?.[1];
+        if (!pageId) return undefined;
+
+        return ['wiki/reader', { pageId, resourceId: wikiId }];
+      },
       type: 'WIKI',
     }),
   ],
   resource: [
     {
-      callback: (resource, navigation) => {
-        navigation.push('wiki/summary', { resourceId: resource.resourceId });
-        return true;
-      },
+      getRoutes: resource => ['wiki/summary', { resourceId: resource.resourceId }],
       resourceType: 'wiki',
     },
   ],

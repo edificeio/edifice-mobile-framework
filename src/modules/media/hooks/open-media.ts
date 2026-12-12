@@ -14,8 +14,8 @@ import { toURISource } from '~/modules/media/util';
  * The functions that open medias, with the navigation of the screen that calls the hook:
  * - `openCarousel`: the carousel on the files given;
  * - `openPdf`: a pdf in the carousel, which is the reader of the app;
- * - `openResource`: a resource with the intents of the modules the user can use (`intents.resource` of its `resourceType`), until one
- *   gives `true`; else in the browser;
+ * - `openResource`: a resource with the intents of the modules the user can use (`intents.resource` of its `resourceType`): pushes the
+ *   route of the first one that gives one; else in the browser;
  * - `openMedias`: the one of the medias that was touched, the way its type needs: the files in the carousel (with the other files of the
  *   list, the touched one first), a resource with `openResource`, anything else in the browser;
  * - `openMedia`: the same for a single media.
@@ -44,7 +44,12 @@ export const useOpenMedia = () => {
     };
 
     const openResource = (media: ResourceMedia) => {
-      if (!runResourceIntents(modules, media, navigation)) openInBrowser(media);
+      const route = runResourceIntents(modules, media);
+      if (route) {
+        navigation.push(...route);
+      } else {
+        openInBrowser(media);
+      }
     };
 
     const openMedias = (medias: Media[], index = 0, opts?: { title?: string }) => {

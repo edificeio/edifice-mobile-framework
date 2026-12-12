@@ -163,22 +163,27 @@ export interface ConfigForEntries<Route extends PropertyKey> {
 }
 
 /**
- * The root navigation, given to the callbacks of the intents. An interface, not `RootNavigation` itself: a callback written inline in
- * the config of a module would then make its type depend on `RootNavigation`, which is computed from the types of all modules
- * (circular, every module type breaks). TypeScript only reads the members of an interface when they are used.
+ * The route an intent gives back: the arguments of `navigate` (`[name, params]`, `params` optional only when the screen accepts
+ * `undefined`). The caller opens it, with the verb its case needs: `navigation.redirect(...route)` for a push notification,
+ * `navigation.navigate(...route)` from the notifications of the timeline, `navigation.push(...route)` for a resource.
  */
-export interface IntentNavigation extends RootNavigation {}
+export type IntentRoute = {
+  [Name in keyof AllModulesNavigationParams]: undefined extends AllModulesNavigationParams[Name]
+    ? [name: Name, params?: AllModulesNavigationParams[Name]]
+    : [name: Name, params: AllModulesNavigationParams[Name]];
+}[keyof AllModulesNavigationParams];
 
 /**
  * Opens a resource (`ResourceMedia`, a link to a blog in a rich content...) whose `resourceType` is the one of the intent
- * (`useOpenMedia`). The callbacks are written as methods: see `NotificationIntent`.
+ * (`useOpenMedia`). `getRoutes` is written as a method: see `NotificationIntent`.
  */
 export interface ResourceIntent {
   // Technical name of the app of the resource (`'blog'`, `'wiki'`...), compared to `ResourceMedia.resourceType`.
   resourceType: string;
 
-  // Gives `true` when it opened the resource: the search stops. `false` lets the next compatible intent try, then the browser.
-  callback(resource: ResourceMedia, navigation: IntentNavigation): boolean;
+  // Gives the route that opens the resource: the search stops. `undefined` lets the next compatible intent try, then the browser.
+  // It only reads the resource: no navigation, no side effect (a throw counts as `undefined`).
+  getRoutes(resource: ResourceMedia): IntentRoute | undefined;
 }
 
 /** The notification given to a `NotificationIntent`: its `type` and `event-type` are the ones the intent declares. */
@@ -189,21 +194,23 @@ export type IntentNotification<Type extends string, EventType extends string> = 
 
 /**
  * Opens a notification of a `type` and one of the `eventType` (`notification['event-type']`). Read when a push notification is opened
- * (`runNotificationIntents`): there, `navigate` of the navigation given is a redirection (see `redirect` of `useNavigation`).
- * Declare it with `notificationIntent`, so that the notification given to `callback` has the `type` and `event-type` of the intent.
+ * (`runNotificationIntents`): the route is opened there by a redirection (see `redirect` of `useNavigation`); from the notifications
+ * of the timeline, it will be a plain `navigate`.
+ * Declare it with `notificationIntent`, so that the notification given to `getRoutes` has the `type` and `event-type` of the intent.
  */
 export interface NotificationIntent<Type extends string = string, EventType extends string = string> {
   type: Type;
   eventType: EventType | readonly EventType[];
 
-  // Gives `true` when it opened the notification: the search stops. `false` lets the next compatible intent try.
+  // Gives the route that opens the notification: the search stops. `undefined` lets the next compatible intent try.
+  // It only reads the notification: no navigation, no side effect (a throw counts as `undefined`).
   // A method, not a property: its parameters are then bivariant, so that an intent of a given type (`'WIKI'`) is a
-  // `NotificationIntent` (with a property, the parameter of a narrower callback would be refused).
-  callback(notification: IntentNotification<Type, EventType>, navigation: IntentNavigation): boolean;
+  // `NotificationIntent` (with a property, the parameter of a narrower `getRoutes` would be refused).
+  getRoutes(notification: IntentNotification<Type, EventType>): IntentRoute | undefined;
 }
 
 /**
- * What the module opens when it is asked from elsewhere: lists of callbacks, tried in order (see each intent). Unlike `entries`, they
+ * What the module opens when it is asked from elsewhere: lists of intents, tried in order (see each intent). Unlike `entries`, they
  * don't open a route of the module but take the hand on an object (a resource, a notification).
  */
 export interface ConfigForIntents {
@@ -227,7 +234,8 @@ export interface SessionHookOptions {
  * The navigation given to `sessionEffect`: the navigation container of the app (the root of every navigator), not the one of a
  * screen. So it only has what the container has: navigate, dispatch, reset, go back, read the state and listen to its changes
  * (`state` event). Its routes are the ones of the root stack (screens and modals of the modules). An interface, not a `Pick` of
- * `RootNavigation` used inline: see `IntentNavigation`.
+ * `RootNavigation` used inline: `RootNavigation` is computed from the types of all modules, and a module that uses it in its config
+ * would make them circular. TypeScript only reads the members of an interface when they are used.
  */
 export interface SessionNavigation extends Pick<
   RootNavigation,
@@ -332,7 +340,7 @@ export interface ModuleConfig<
   entries?: Entries & ConfigForEntries<EntryRoute<Screens>>;
 
   // What the module opens when it is asked from elsewhere: its resources, its notifications (see `ConfigForIntents`).
-  // Not generic on purpose: the type of the module doesn't hold the callbacks (see `IntentNavigation`).
+  // Not generic on purpose: the type of the module doesn't hold the intents (see `IntentRoute`).
   intents?: ConfigForIntents;
 
   // Screens and Modals, each one configured like with `createNativeStackScreen`.

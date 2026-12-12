@@ -25,12 +25,15 @@ const resource: ResourceMedia = {
   src: '/blog/r1',
   type: MediaType.RESOURCE,
 };
-const openBlogResource = jest.fn(() => true);
-const declineBlogResource = jest.fn(() => false);
-const moduleWithResourceIntent = (callback: () => boolean) => ({ intents: { resource: [{ callback, resourceType: 'blog' }] } });
+const openBlogResource = jest.fn(() => ['blog/list', { blogId: 'r1' }]);
+const declineBlogResource = jest.fn(() => undefined);
+const throwingBlogResource = jest.fn(() => {
+  throw new Error('unexpected uri');
+});
+const moduleWithResourceIntent = (getRoutes: () => unknown) => ({ intents: { resource: [{ getRoutes, resourceType: 'blog' }] } });
 
 const setup = (modules = [moduleWithResourceIntent(openBlogResource)]) => {
-  const navigation = { navigate: jest.fn() };
+  const navigation = { navigate: jest.fn(), push: jest.fn() };
   jest.mocked(useNavigation).mockReturnValue(navigation);
   jest.mocked(useUserAvailableModules).mockReturnValue(modules as unknown as ReturnType<typeof useUserAvailableModules>);
   return { navigation, ...renderHook(useOpenMedia).result.current };
@@ -67,22 +70,29 @@ describe('openMedias', () => {
     expect(navigation.navigate).not.toHaveBeenCalled();
   });
 
-  it('opens a resource with an intent of its resource type', () => {
+  it('pushes the route given by an intent of its resource type', () => {
     const { navigation, openMedias } = setup();
     openMedias([resource], 0);
-    expect(openBlogResource).toHaveBeenCalledWith(resource, navigation);
+    expect(openBlogResource).toHaveBeenCalledWith(resource);
+    expect(navigation.push).toHaveBeenCalledWith('blog/list', { blogId: 'r1' });
     expect(openUrl).not.toHaveBeenCalled();
   });
 
-  it('tries the next intent when one gives false', () => {
-    const { openMedias } = setup([moduleWithResourceIntent(declineBlogResource), moduleWithResourceIntent(openBlogResource)]);
+  it('tries the next intent when one gives no route or throws', () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    const { navigation, openMedias } = setup([
+      moduleWithResourceIntent(declineBlogResource),
+      moduleWithResourceIntent(throwingBlogResource),
+      moduleWithResourceIntent(openBlogResource),
+    ]);
     openMedias([resource], 0);
     expect(declineBlogResource).toHaveBeenCalled();
-    expect(openBlogResource).toHaveBeenCalled();
+    expect(throwingBlogResource).toHaveBeenCalled();
+    expect(navigation.push).toHaveBeenCalledWith('blog/list', { blogId: 'r1' });
     expect(openUrl).not.toHaveBeenCalled();
   });
 
-  it('opens a resource in the browser when no intent gives true', () => {
+  it('opens a resource in the browser when no intent gives a route', () => {
     const { openMedias } = setup([moduleWithResourceIntent(declineBlogResource)]);
     openMedias([resource], 0);
     expect(openUrl).toHaveBeenCalledWith('/blog/r1');

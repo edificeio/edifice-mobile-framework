@@ -8,44 +8,31 @@ import { getAsResourceUriNotification } from '~/framework/util/notifications';
 export const intents: ConfigForIntents = {
   notification: [
     notificationIntent({
-      callback: (notification, navigation) => {
-        try {
-          const blogNotif = getAsResourceUriNotification(notification);
-          if (!blogNotif) return false;
-          const { blogId, postId } = blogUriCaptureFunction(blogNotif.resource.uri);
-          if (!blogId || !postId) return false;
-          navigation.navigate('blog/blog-post-details', { blogId, postId });
-          return true;
-        } catch {
-          return false;
-        }
-      },
       eventType: ['PUBLISH-POST', 'SUBMIT-POST', 'PUBLISH-COMMENT'],
+      getRoutes: notification => {
+        const blogNotif = getAsResourceUriNotification(notification);
+        if (!blogNotif) return undefined;
+        const { blogId, postId } = blogUriCaptureFunction(blogNotif.resource.uri);
+        if (!blogId || !postId) return undefined;
+        return ['blog/blog-post-details', { blogId, postId }];
+      },
       type: 'BLOG',
     }),
     notificationIntent({
-      callback: (notification, navigation) => {
-        try {
-          const blogNotif = getAsResourceUriNotification(notification);
-          if (!blogNotif) return false;
-          const blogId = blogUriCaptureFunction(blogNotif.resource.uri).blogId;
-          if (!blogId) return false;
-          navigation.navigate('blog/list', { blogId });
-          return true;
-        } catch {
-          return false;
-        }
-      },
       eventType: 'SHARE',
+      getRoutes: notification => {
+        const blogNotif = getAsResourceUriNotification(notification);
+        if (!blogNotif) return undefined;
+        const blogId = blogUriCaptureFunction(blogNotif.resource.uri).blogId;
+        if (!blogId) return undefined;
+        return ['blog/list', { blogId }];
+      },
       type: 'BLOG',
     }),
   ],
   resource: [
     {
-      callback: (resource, navigation) => {
-        navigation.push('blog/list', { blogId: resource.resourceId });
-        return true;
-      },
+      getRoutes: resource => ['blog/list', { blogId: resource.resourceId }],
       resourceType: 'blog',
     },
   ],

@@ -8,29 +8,21 @@ import { getAsResourceUriNotification } from '~/framework/util/notifications';
 export const intents: ConfigForIntents = {
   notification: [
     notificationIntent({
-      callback: (notification, navigation) => {
-        try {
-          const scrapbookNotif = getAsResourceUriNotification(notification);
-          if (!scrapbookNotif) return false;
-          // ToDo(scrapbook-migration): check this form of the URI on a real notification (the legacy screen assumed it)
-          const scrapbookId = scrapbookUriParser.parse(scrapbookNotif.resource.uri);
-          if (!scrapbookId) return false;
-          navigation.navigate('scrapbook/details', { scrapbookId });
-          return true;
-        } catch {
-          return false;
-        }
-      },
       eventType: ['SHARE', 'MODIFIED'],
+      getRoutes: notification => {
+        const scrapbookNotif = getAsResourceUriNotification(notification);
+        if (!scrapbookNotif) return undefined;
+        // ToDo(scrapbook-migration): check this form of the URI on a real notification (the legacy screen assumed it)
+        const scrapbookId = scrapbookUriParser.parse(scrapbookNotif.resource.uri);
+        if (!scrapbookId) return undefined;
+        return ['scrapbook/details', { scrapbookId }];
+      },
       type: 'SCRAPBOOK',
     }),
   ],
   resource: [
     {
-      callback: (resource, navigation) => {
-        navigation.push('scrapbook/details', { scrapbookId: resource.resourceId });
-        return true;
-      },
+      getRoutes: resource => ['scrapbook/details', { scrapbookId: resource.resourceId }],
       resourceType: 'scrapbook',
     },
   ],
