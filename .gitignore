@@ -50,6 +50,9 @@ DerivedData
 ios/assets
 ios/appe/main.jsbundle
 
+# Maestro
+.maestro/
+
 # Yarn (without zero-install)
 .pnp.*
 .yarn/*
