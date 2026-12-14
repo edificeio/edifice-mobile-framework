@@ -12,6 +12,14 @@ Entrées les plus récentes **en tête**. Une entrée par session, même courte.
 
 ---
 
+## 2026-12-14 — État des lieux, `collaborativewall` hors migration (`feat/navigation`)
+
+- Fait : état des lieux au commit `1d7fdc661`. STATUS mis à jour : `nabook`, `scrapbook` et `schoolbook` commités ; push ouvertes par `intents.notification` (B1 levé à moitié, reste le fil) ; chantier intents / redirection noté fait ; nouveaux chantiers transverses `HtmlContentView` → `RichEditorViewer` et synchronisation avec `feat/rn86` ; prochaines étapes revues. SUIVI régénéré.
+- Décidé (développeur) : **`collaborativewall` hors migration**. Pas basculé, pas inclus dans l'app : code mort intentionnel en attendant que le client web soit compatible ; ses 2 erreurs `tsc` (depuis `WebResourceViewer`, décision 6 de [scrapbook.md](scrapbook.md), révisée) restent. Écrit dans INTENT §4 et STATUS. Le suivi calculé le compte toujours parmi les modules anciens, comme les `widgets/*`.
+- Constaté : 19 modules sur 45 passés ; 21 restent à basculer, plus `timeline` (hors `widgets/*`, `collaborativewall` et ancien `user`). `dev/comm` a 15 commits après `98236fb1f`, dont `c5dac5eee` (notifications ouvertes dans l'onglet de leur module). `feat/navigation` part de `feat/rn86` au 2026-11-27 ; `feat/rn86` a avancé depuis.
+- Vérifié : `migration-status` (aucun compteur remonté). Pas de code modifié : `tsc` et `lint-all` non relancés.
+- Prochaine étape : vague 1 (connecteurs), sur demande.
+
 ## 2026-12-12 — `openUrl` et redirection abandonnée (`feat/navigation`)
 
 - Constaté (revue) : une URL prise par le gestionnaire d'URL faisait résoudre `openUrlAsync` à `true` (et appeler `onSuccess`) dès que la redirection démarrait, même si elle s'arrêtait ensuite parce que l'utilisateur restait sur un écran à `useConfirmRemove`.

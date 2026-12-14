@@ -1,6 +1,6 @@
 # Suivi calculé de la migration
 
-> Généré par `yarn migration-status` le 2026-12-12, branche `feat/navigation`, commit `0715672d6`. **Ne pas modifier à la main** : relancer la commande. Le contexte et les décisions sont dans [STATUS.md](STATUS.md) ; le sens des colonnes est en bas de page.
+> Généré par `yarn migration-status` le 2026-12-14, branche `feat/navigation`, commit `1d7fdc661`. **Ne pas modifier à la main** : relancer la commande. Le contexte et les décisions sont dans [STATUS.md](STATUS.md) ; le sens des colonnes est en bas de page.
 
 ## En bref
 
@@ -21,7 +21,7 @@
 | `auth` | bascule incomplète | 171 | 10066 | 0 | 22 | 1 | 0 | — | — | 0 |
 | `debug` | basculé, sans test | 20 | 466 | 0 | 3 | 0 | 0 | — | — | 0 |
 | `editor` | basculé, sans test | 1 | 18 | 0 | 0 | 0 | 0 | — | — | 0 |
-| `media` | basculé, sans test | 76 | 4337 | 0 | 3 | 0 | 0 | — | — | 0 |
+| `media` | basculé, sans test | 76 | 4334 | 0 | 3 | 0 | 0 | — | — | 0 |
 | `myapps` | basculé, testable | 80 | 3576 | 0 | 6 | 0 | 0 | — | — | 6 |
 | `notifications` | basculé, sans test | 5 | 213 | 0 | 0 | 0 | 0 | — | — | 0 |
 | `splashads` | basculé, sans test | 11 | 351 | 0 | 1 | 0 | 0 | — | — | 0 |
@@ -30,7 +30,7 @@
 | `comments` | basculé, sans test | 23 | 1973 | 0 | 1 | 0 | 0 | — | — | 0 |
 | `explorer` | basculé, sans test | 13 | 515 | 0 | 0 | 0 | 0 | — | — | 0 |
 | `homework` | basculé, sans test | 34 | 2514 | 0 | 6 | 0 | 4 | — | oui | 0 |
-| `nabook` | basculé, sans test | 12 | 714 | 0 | 1 | 0 | 0 | — | — | 0 |
+| `nabook` | basculé, sans test | 12 | 719 | 0 | 1 | 0 | 0 | — | — | 0 |
 | `schoolbook` | basculé, sans test | 30 | 2493 | 0 | 5 | 0 | 3 | — | oui | 0 |
 | `scrapbook` | basculé, sans test | 6 | 166 | 0 | 2 | 0 | 0 | — | oui | 0 |
 | `support` | basculé, testable | 10 | 533 | 0 | 1 | 0 | 0 | — | — | 1 |

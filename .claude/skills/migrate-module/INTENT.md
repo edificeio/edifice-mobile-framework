@@ -75,6 +75,7 @@ Relever n'est pas corriger : pendant la bascule, on note, on ne touche pas.
 - Un changement d'API serveur.
 - La version suivante de react-navigation.
 - **Les widgets d'accueil** : faits à part par l'équipe, en dehors de la migration, car des développements sont en cours en parallèle.
+- **`collaborativewall`** (décidé le 2026-12-14) : pas basculé, pas inclus dans l'app. Son code est mort, intentionnellement, en attendant que le client web soit compatible ; ses erreurs de compilation restent.
 
 ### Ce que les deux étapes ne règlent pas
 
