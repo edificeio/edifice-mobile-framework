@@ -83,6 +83,15 @@ export interface EntAppTheme {
   icon: IntentIcon;
 }
 
+/**
+ * android picks a file by its name, so it takes the file prefix (`arimo_` + `bold`),
+ * ios picks a font by its family name (`Arimo`) and applies weight and style on top.
+ */
+export interface IFontFamily {
+  android: string;
+  ios: string;
+}
+
 export const THEME_LEVEL = {
   FIRST_DEGREE: '1D',
   SECOND_DEGREE: '2D',
@@ -97,6 +106,11 @@ export interface ITheme {
   level: ThemeLevel;
   is1D: boolean;
   displayName: string;
+  // font families of the titles and of the body text
+  fonts: {
+    heading: IFontFamily;
+    text: IFontFamily;
+  };
   // Color palette used globally
   palette: {
     primary: IShades;
@@ -301,6 +315,10 @@ const LEVEL_I18N_SUFFIX: Record<ThemeLevel, LevelI18nSuffix> = {
 
 export const defaultTheme: ThemeInitializer = {
   displayName: 'user-theme-displayname-2d',
+  fonts: {
+    heading: { android: 'urbanist_', ios: 'Urbanist' },
+    text: { android: 'arimo_', ios: 'Arimo' },
+  },
   init() {
     (this as Partial<ITheme>).is1D = this.level === THEME_LEVEL.FIRST_DEGREE;
     (this as Partial<ITheme>).moods = MOODS;
@@ -623,7 +641,8 @@ export const defaultTheme: ThemeInitializer = {
 
 // Compute once (Singleton)
 
-type CustomThemeOverride = DeepPartial<Pick<ITheme, 'color' | 'palette' | 'ui' | 'legacy'>> & Pick<ITheme, 'displayName' | 'level'>;
+type CustomThemeOverride = DeepPartial<Pick<ITheme, 'color' | 'fonts' | 'palette' | 'ui' | 'legacy'>> &
+  Pick<ITheme, 'displayName' | 'level'>;
 type AllThemesOverrides = { themes?: CustomThemeOverride[] };
 
 // themes come from the build-time override.
