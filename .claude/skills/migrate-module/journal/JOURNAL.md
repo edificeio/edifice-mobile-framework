@@ -12,6 +12,14 @@ Entrées les plus récentes **en tête**. Une entrée par session, même courte.
 
 ---
 
+## 2026-12-14 — Relevé des connecteurs, reporté (`feat/navigation`)
+
+- Fait : relevé des 10 connecteurs de `src/framework/modules/connectors/`, consigné dans [connectors.md](connectors.md) (code, historique git, déclarations natives). Rien n'est basculé ni modifié dans le code.
+- Constaté : depuis la v1.17.0, « Mes applis » charge les connecteurs depuis le backend et ouvre leur adresse (développeur) ; le carnet de bord de Pronote est dans le widget. 6 connecteurs (`creativeschool`, `element`, `myClasse77`, `myStage77`, `salvum`, `wekan`) n'ajoutent qu'une URL en dur. 4 font plus : `moodle` ouvre l'app native si elle est installée (schéma `moodlemobile` déclaré dans le manifeste Android et l'`Info.plist`), `peertube` remplace une adresse `/auth` par une URL OAuth2 en dur, encodée deux fois exprès (AMV2-423), `lvs` demande le lien final au serveur (`noRedirect=true`), `pronote` ajoute `mobile.html`, calcule le droit par `casType` et propose le choix de l'établissement (INTEG-1366). `moodle` et `peertube` sont propres à lyceeconnecte.
+- Décidé (développeur) : connecteurs **traités plus tard** ; ils sortent de la vague 1 (reste `homework-assistance`). STATUS, later.md et README à jour.
+- En suspens : fiche §4 (supprimer les 6 simples ? forme du portage des 4 autres ? `lvs` et `peertube` encore utiles ? rattacher `moodle` et `peertube` à leur marque ?).
+- Prochaine étape : `homework-assistance` ou la suite de la vague 3, sur demande.
+
 ## 2026-12-14 — État des lieux, `collaborativewall` hors migration (`feat/navigation`)
 
 - Fait : état des lieux au commit `1d7fdc661`. STATUS mis à jour : `nabook`, `scrapbook` et `schoolbook` commités ; push ouvertes par `intents.notification` (B1 levé à moitié, reste le fil) ; chantier intents / redirection noté fait ; nouveaux chantiers transverses `HtmlContentView` → `RichEditorViewer` et synchronisation avec `feat/rn86` ; prochaines étapes revues. SUIVI régénéré.

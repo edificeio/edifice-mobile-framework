@@ -37,6 +37,7 @@ Suivi, dans ce dossier :
 | [support.md](support.md) | Fiche de `support` : premier module passé par la bascule seule |
 | [blog.md](blog.md) | Fiche de `blog` : basculé et assaini, puis rebasé sur `feat/rn86` (décision 18) |
 | [comments.md](comments.md) | Fiche courte de `comments` : basculé pendant le rebase, pour les réponses de `blog` |
+| [connectors.md](connectors.md) | Relevé des 10 connecteurs (2026-12-14) : ce que 4 d'entre eux font de plus que « Mes applis », portage reporté |
 
 ## Protocole d'une session
 
