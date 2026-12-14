@@ -6,13 +6,13 @@ import { SmallBoldText } from '~/framework/components/text';
 import { Resource } from '~/framework/modules/homework-assistance/model';
 import { I18n } from '~/util/i18n';
 
-import ResourceListItem from './item';
+import HomeworkAssistanceResourceListItem from './item';
 import styles from './styles';
-import { ResourceListProps } from './types';
+import { HomeworkAssistanceResourceListProps } from './types';
 
-const ResourceList: React.FunctionComponent<ResourceListProps> = ({ resources }) => {
-  const renderResource = ({ item }: { item: Resource }) => <ResourceListItem resource={item} />;
+const renderResource = ({ item }: { item: Resource }) => <HomeworkAssistanceResourceListItem resource={item} />;
 
+const HomeworkAssistanceResourceList: React.FunctionComponent<HomeworkAssistanceResourceListProps> = ({ resources }) => {
   return (
     <View>
       <SmallBoldText style={styles.headingText}>{I18n.get('homeworkassistance-home-resourcelist-heading')}</SmallBoldText>
@@ -21,4 +21,4 @@ const ResourceList: React.FunctionComponent<ResourceListProps> = ({ resources })
   );
 };
 
-export default ResourceList;
+export default HomeworkAssistanceResourceList;

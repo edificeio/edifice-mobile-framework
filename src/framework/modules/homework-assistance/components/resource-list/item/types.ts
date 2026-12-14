@@ -1,5 +1,5 @@
 import { Resource } from '~/framework/modules/homework-assistance/model';
 
-export type ResourceListItemProps = {
+export type HomeworkAssistanceResourceListItemProps = {
   resource: Resource;
 };

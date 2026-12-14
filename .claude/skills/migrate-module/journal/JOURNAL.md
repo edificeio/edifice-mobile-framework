@@ -12,6 +12,27 @@ Entrées les plus récentes **en tête**. Une entrée par session, même courte.
 
 ---
 
+## 2026-12-15 — Relecture de `homework-assistance` (`feat/navigation`)
+
+- Fait : écrans en un seul fichier (`screens/home.tsx`, `screens/request.tsx`), règle ajoutée à CONVENTIONS « Dossier d'un écran » (écran sans `styles.ts` ni types à réexporter). `/code-review` sur le travail non commité : 5 constats, 4 corrigés (fiche, décisions 11 et 13) : statut de la réponse d'envoi refusé seulement s'il est explicitement autre que `OK` ; marge du bas sur iOS rétablie ; plantage sur une liste d'établissements vide ; chargement partiel de l'accueil relancé. Valeurs en dur des styles laissées (point 17).
+- Décidé (développeur) : rien ne peut être testé dans l'app, aucune plateforme accessible n'a l'app (décision 12) : on avance à l'aveugle.
+- Vérifié : `tsc` 639, identique fichier par fichier ; ESLint du dossier 0 ; 19 tests du module ; `migration-status --check` vert. **Pas testé dans l'app.**
+- En suspens : commit unique (bascule dans l'index ; une partie de l'assainissement y a été ajoutée par le développeur pendant sa relecture). Recette §3 dès qu'une plateforme sera disponible.
+- Prochaine étape : la bascule suivante (`mediacentre`, `form`).
+
+## 2026-12-14 — Bascule de `homework-assistance` (`feat/navigation`)
+
+- Fait : relevé et fiche [homework-assistance.md](homework-assistance.md), puis bascule. `EntModule` sur place (`entries.myApps`, scope `homework-assistance`, `hasRight` sur le droit `send`, `redux` gardé), `module-config.ts` et `navigation/` supprimés. Préfixe d'actions `HOMEWORK_ASSISTANCE_` et accès au state dans `actions/namespace.ts`, comme `homework`. Les deux écrans passent en `defineScreen` + `withSession(connect(…))` + `useNavigation()`. Imports d'`auth` vers `~/modules/auth`. Registre : `src/app/config/modules.ts`.
+- Décidé (développeur) : `matchEntcoreApp: 'Homework-assistance'`. L'ancienne valeur `'/homework-assistance'` était une adresse : dans le nouveau système, `matchEntcoreApp` et `hasRight` sont cumulés, donc le module aurait été indisponible. Route d'accueil `homework-assistance`. Recette manuelle au lieu de flows Maestro.
+- Vérifié : `tsc` 645 → 641, comparé fichier par fichier : aucune erreur nouvelle, les 4 TS1205 des `index.ts` des écrans sont parties. ESLint du dossier 37 → 32, `lint-all` 1 811 → 1 806, Jest 632 / 632 (échec connu de `media/source.test.ts`). `migration-status --check` vert, puis SUIVI : `basculé, sans test`, navigation ancienne 0. Aucun `testID` ni clé de stockage. **Pas testé dans l'app.**
+- En suspens : relecture, recette §3 dans l'app (parent avec enfants, élève, envoi réel), commit unique (fiche à ajouter avec `git add -f`). Backlog : 15 points (fiche §5), dont un bug (un `status` différent de `OK` passe pour un succès).
+- Assainissement (`/sanitize-module`, tous les sujets, même commit que la bascule : décision 4 de la fiche ; la bascule est dans l'index, l'assainissement hors de l'index) : `connect` (avec `try-action`), `structure` (service + transport, modèle + actions), `performance`, `styles`, `dette`, `erreurs`. Sans objet : `classes`, `api-publique`, `droits`, `ui` ; `temporal` reporté.
+- Décidé (développeur) pour l'assainissement : Redux gardé (`useSelector`, le store reste partagé par les deux écrans, les `Moment` y restent, noté) ; bug du `status` ≠ `OK` corrigé (toast d'erreur) ; `FeedbackMenu` laissé tel quel.
+- Vérifié après l'assainissement : `tsc` 641 → 639, aucune erreur nouvelle ; ESLint du dossier 32 → 0 ; `lint-all` 1 806 → 1 774 ; Jest 632 → 648 (16 tests du module) ; `migration-status --check` vert ; aucun `testID` touché. **Pas testé dans l'app.**
+- Relevé : `~/framework/util/date` charge React Native, une règle pure qui l'importe ne se teste pas ([later.md](later.md)). Incident : `git rm --cached` a sorti deux fichiers de l'index pendant l'assainissement ; leur version de bascule a été remise.
+- En suspens : relecture, recette §3 et §9 dans l'app (parent avec enfants, élève, envoi réel, marge du bas sur iOS), commit unique. Backlog restant : 5 points (fiche §5).
+- Prochaine étape : la bascule suivante (`mediacentre`, `form`).
+
 ## 2026-12-14 — Bascule et assainissement de `news` (`feat/navigation`)
 
 - Fait : relevé et fiche [news.md](news.md), puis bascule. `EntModule` sur place (`entries.myApps`, scope `actualites`, `redux` gardé), `module-config.ts`, `navigation/` et `notif-handler.ts` supprimés, `intents.ts` (`NEWS` × 4 événements → `news/details` par `infoId` ; `THREAD-SHARED` → `news`). Écrans en `defineScreen` + `withSession` ; menu « options » du détail en `headerMenu` (`testID` `news-details-options`, `news-details-delete`) ; `usePreventRemove` + helpers de l'ancienne navigation → `useConfirmRemove`. `thumbnail-thread` passe au nom `'news'`. Registre : `src/app/config/modules.ts`.

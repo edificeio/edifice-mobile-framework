@@ -1,178 +1,42 @@
-import moment, { Moment } from 'moment';
+/**
+ * API of « Aide aux devoirs ». It takes and gives types of the model (see `adapter.ts`).
+ * Every call is signed with the account given (`accountFetch`): the session of the screen.
+ */
+import type { HomeworkAssistanceRequest } from '~/framework/modules/homework-assistance/model';
+import { getModuleTransport } from '~/framework/util/transport';
+import type { AuthActiveAccount } from '~/modules/auth/model';
 
-import { AuthActiveAccount } from '~/framework/modules/auth/model';
-import { Exclusion, ModuleParameters, Resource, Service } from '~/framework/modules/homework-assistance/model';
-import { sessionFetch } from '~/framework/util/transport';
+import { isRequestAccepted, toCallbackBody, toParameters, toResource, toServices } from './adapter';
+import type { API } from './types';
 
-interface BackendExclusion {
-  start: string;
-  end: string;
-}
-
-type BackendParameters = {
-  messages: {
-    header: string;
-    body: string;
-    days: string;
-    time: string;
-    info: string;
-    title_link: string;
-    description_link: string;
-    link: string;
-  };
-  settings: {
-    exclusions: BackendExclusion[];
-    opening_days: {
-      monday: boolean;
-      tuesday: boolean;
-      wednesday: boolean;
-      thursday: boolean;
-      friday: boolean;
-      saturday: boolean;
-      sunday: boolean;
-    };
-    opening_time: {
-      start: {
-        hour: string;
-        minute: string;
-      };
-      end: {
-        hour: string;
-        minute: string;
-      };
-    };
-  };
-};
-
-type BackendResource = {
-  idRessource: string;
-  nomRessource: string;
-  urlVignette: string;
-  urlAccesRessource: string;
-  description: string;
-};
-
-type BackendServices = {
-  [key: string]: number;
-};
-
-const exclusionAdapter = (data: BackendExclusion): Exclusion => {
-  return {
-    end: moment(data.end, 'DD/MM/YYYY'),
-    start: moment(data.start, 'DD/MM/YYYY'),
-  };
-};
-
-const parametersAdapter = (data: BackendParameters): ModuleParameters => {
-  return {
-    messages: {
-      body: data.messages.body,
-      days: data.messages.days,
-      descriptionLink: data.messages.description_link,
-      header: data.messages.header,
-      info: data.messages.info,
-      link: data.messages.link,
-      time: data.messages.time,
-      titleLink: data.messages.title_link,
-    },
-    settings: {
-      exclusions: data.settings.exclusions.map(exclusionAdapter),
-      openingDays: {
-        friday: data.settings.opening_days.friday,
-        monday: data.settings.opening_days.monday,
-        saturday: data.settings.opening_days.saturday,
-        sunday: data.settings.opening_days.sunday,
-        thursday: data.settings.opening_days.thursday,
-        tuesday: data.settings.opening_days.tuesday,
-        wednesday: data.settings.opening_days.wednesday,
-      },
-      openingTime: {
-        end: moment(`${data.settings.opening_time.end.hour}:${data.settings.opening_time.end.minute}`, 'HH:mm'),
-        start: moment(`${data.settings.opening_time.start.hour}:${data.settings.opening_time.start.minute}`, 'HH:mm'),
-      },
-    },
-  };
-};
-
-const resourceAdapter = (data: BackendResource): Resource => {
-  return {
-    description: data.description,
-    id: data.idRessource,
-    name: data.nomRessource,
-    pictureUrl: data.urlVignette,
-    url: data.urlAccesRessource,
-  };
-};
-
-const servicesAdapter = (data: BackendServices): Service[] => {
-  return Object.entries(data).map(([key, value]) => ({
-    label: key,
-    value,
-  }));
-};
+// Typed with the scopes of the module (`getModuleTransport`): `/homework-assistance/...`
+const transport = getModuleTransport('homework-assistance');
 
 export const homeworkAssistanceService = {
   parameters: {
-    get: async (session: AuthActiveAccount) => {
-      const api = '/homework-assistance/parameters';
-      const parameters = await sessionFetch.json<BackendParameters>(api);
-
-      return parametersAdapter(parameters);
+    get: async (session: AuthActiveAccount) =>
+      toParameters(await transport.accountFetch.json<API.ParametersResponse>(session, '/homework-assistance/parameters')),
+  },
+  request: {
+    /**
+     * Asks the service to call back.
+     * @returns whether the server accepted the request.
+     */
+    post: async (session: AuthActiveAccount, request: HomeworkAssistanceRequest) => {
+      const response = await transport.accountFetch.json<API.CallbackResponse>(
+        session,
+        `/homework-assistance/services/${request.service.value}/callback`,
+        { body: JSON.stringify(toCallbackBody(request)), method: 'POST' },
+      );
+      return isRequestAccepted(response);
     },
   },
   resources: {
-    get: async (session: AuthActiveAccount) => {
-      const api = '/homework-assistance/resources';
-      const resources = await sessionFetch.json<BackendResource[]>(api);
-
-      return resources.map(resourceAdapter);
-    },
-  },
-  service: {
-    addRequest: async (
-      session: AuthActiveAccount,
-      service: Service,
-      phoneNumber: string,
-      date: Moment,
-      time: Moment,
-      firstName: string,
-      lastName: string,
-      structure: string,
-      className: string,
-      information: string,
-    ) => {
-      const api = `/homework-assistance/services/${service.value}/callback`;
-      const body = JSON.stringify({
-        callback_date: date.format(),
-        callback_time: {
-          hour: time.format('HH'),
-          minute: Number(time.format('mm')),
-        },
-        destination: phoneNumber,
-        informations_complementaires: information,
-        userdata: {
-          classe: className,
-          etablissement: structure,
-          matiere: service.label,
-          nom: lastName,
-          prenom: firstName,
-          service: service.value,
-        },
-      });
-      const response = await sessionFetch.json<{ status: string }>(api, {
-        body,
-        method: 'POST',
-      });
-
-      return response;
-    },
+    get: async (session: AuthActiveAccount) =>
+      (await transport.accountFetch.json<API.ResourceResponse[]>(session, '/homework-assistance/resources')).map(toResource),
   },
   services: {
-    get: async (session: AuthActiveAccount) => {
-      const api = '/homework-assistance/services/all';
-      const services = await sessionFetch.json<BackendServices>(api);
-
-      return servicesAdapter(services);
-    },
+    get: async (session: AuthActiveAccount) =>
+      toServices(await transport.accountFetch.json<API.ServicesResponse>(session, '/homework-assistance/services/all')),
   },
 };

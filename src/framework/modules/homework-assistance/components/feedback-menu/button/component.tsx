@@ -1,18 +1,22 @@
 import * as React from 'react';
 import { TouchableOpacity, ViewStyle } from 'react-native';
 
-import styles from './styles';
-
 import theme from '~/app/theme';
 import { Svg } from '~/framework/components/picture';
 
-export type FeedbackMenuButtonProps = {
+import styles from './styles';
+
+export type HomeworkAssistanceFeedbackMenuButtonProps = {
   isDisabled?: boolean;
   style?: ViewStyle;
   action?: () => void;
 };
 
-const FeedbackMenuButton: React.FunctionComponent<FeedbackMenuButtonProps> = ({ action, isDisabled = false, style }) => {
+const HomeworkAssistanceFeedbackMenuButton: React.FunctionComponent<HomeworkAssistanceFeedbackMenuButtonProps> = ({
+  action,
+  isDisabled = false,
+  style,
+}) => {
   return (
     <TouchableOpacity onPress={action} disabled={isDisabled} style={[styles.container, style]}>
       <Svg name="ui-comment-quote" width={24} height={24} fill={theme.palette.grey.white} />
@@ -20,4 +24,4 @@ const FeedbackMenuButton: React.FunctionComponent<FeedbackMenuButtonProps> = ({ 
   );
 };
 
-export default FeedbackMenuButton;
+export default HomeworkAssistanceFeedbackMenuButton;

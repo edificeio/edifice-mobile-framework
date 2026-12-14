@@ -13,6 +13,7 @@ export default [
   import('~/modules/editor'),
   import('~/framework/modules/explorer'),
   import('~/framework/modules/homework'),
+  import('~/framework/modules/homework-assistance'),
   import('~/modules/media'),
   import('~/modules/myapps'),
   import('~/framework/modules/nabook'),

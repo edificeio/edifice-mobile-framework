@@ -1,30 +1,22 @@
 import { StyleSheet } from 'react-native';
 
-import theme from '~/app/theme';
 import { UI_SIZES } from '~/framework/components/constants';
-import { pageGutterSize } from '~/framework/components/page';
 
 export default StyleSheet.create({
-  actionContainerDisabled: {
-    backgroundColor: theme.ui.text.light,
-    borderColor: theme.ui.text.light,
-    opacity: 0.5,
-  },
-  actionContainerEnabled: {
-    backgroundColor: theme.palette.secondary.regular,
-    borderColor: theme.palette.secondary.regular,
-    opacity: 1,
-  },
   container: {
     flexGrow: 1,
     justifyContent: 'space-between',
-    padding: pageGutterSize,
+    padding: UI_SIZES.spacing.medium,
   },
   dropdownContainer: {
     marginBottom: UI_SIZES.spacing.medium,
   },
   errorAlert: {
     marginBottom: UI_SIZES.spacing.medium,
+  },
+  // Below the open lists of the dropdowns
+  fields: {
+    zIndex: -2,
   },
   informationInput: {
     height: 100,
@@ -38,6 +30,10 @@ export default StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginBottom: UI_SIZES.spacing.medium,
+  },
+  // Below the open list of the dropdown of the children
+  serviceDropdown: {
+    zIndex: -1,
   },
   textMargin: {
     marginBottom: UI_SIZES.spacing.minor,

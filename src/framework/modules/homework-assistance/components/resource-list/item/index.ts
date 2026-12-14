@@ -1,3 +1,3 @@
-import ResourceListItem from './component';
+import HomeworkAssistanceResourceListItem from './component';
 
-export default ResourceListItem;
+export default HomeworkAssistanceResourceListItem;

@@ -1,7 +1,22 @@
-import config from './module-config';
-import getRoot from './navigation/navigator';
-import reducer from './reducer';
+import { EntModule } from '~/app/module';
 
-import { NavigableModule } from '~/framework/util/moduleTool';
+import { canSendHomeworkAssistanceRequest } from './model/business';
+import homeworkAssistanceHomeScreen from './screens/home';
+import homeworkAssistanceRequestScreen from './screens/request';
+import reducer from './store';
 
-module.exports = new NavigableModule({ config, getRoot, reducer });
+export default new EntModule({
+  entries: {
+    myApps: { route: 'homework-assistance' },
+  },
+  entTrackingName: 'HomeworkAssistance',
+  hasRight: session => canSendHomeworkAssistanceRequest(session.rights.authorizedActions),
+  matchEntcoreApp: 'Homework-assistance',
+  name: 'homework-assistance',
+  redux: { reducer },
+  scope: ['homework-assistance'],
+  screens: {
+    'homework-assistance': homeworkAssistanceHomeScreen,
+    'homework-assistance/request': homeworkAssistanceRequestScreen,
+  },
+});

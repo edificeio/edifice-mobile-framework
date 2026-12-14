@@ -1,9 +1,7 @@
 /**
- * Data model for the module homeworkAssistance
+ * Data model of « Aide aux devoirs »: what the service shows (parameters, resources, subjects) and the request of a callback.
  */
-import { Moment } from 'moment';
-
-import { getDayOfTheWeek } from '~/framework/util/date';
+import type { Moment } from 'moment';
 
 export interface Exclusion {
   start: Moment;
@@ -47,20 +45,28 @@ export interface Resource {
   description: string;
 }
 
+/** A subject of the service (« matière »): its label, and its id on the server. */
 export interface Service {
   label: string;
   value: number;
 }
 
-export const getIsDateValid = (parameters: ModuleParameters, date: Moment, time: Moment): boolean => {
-  const { exclusions, openingDays, openingTime } = parameters.settings;
-  const allowedWeekDays = Object.keys(openingDays).filter(day => openingDays[day]);
-  const weekday = getDayOfTheWeek(date.clone());
+/** Who the callback is for: the user, or the child chosen by a parent. */
+export interface RequestIdentity {
+  className: string;
+  firstName: string;
+  lastName: string;
+  structureName: string;
+}
 
-  if (!allowedWeekDays.includes(weekday)) return false;
-  for (const exclusion of exclusions) {
-    if (date.isSameOrAfter(exclusion.start, 'day') && date.isSameOrBefore(exclusion.end, 'day')) return false;
-  }
-  if (!time.isBetween(openingTime.start, openingTime.end, undefined, '[]')) return false;
-  return true;
-};
+/** The request of a callback, as the user fills it. */
+export interface RequestDraft {
+  date: Moment;
+  information: string;
+  phoneNumber: string;
+  service: Service;
+  time: Moment;
+}
+
+/** The request of a callback, as it is sent. */
+export type HomeworkAssistanceRequest = RequestDraft & RequestIdentity;

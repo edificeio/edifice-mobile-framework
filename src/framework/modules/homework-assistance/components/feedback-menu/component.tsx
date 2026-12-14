@@ -1,29 +1,28 @@
 import * as React from 'react';
 import { Pressable, View } from 'react-native';
 
-import FeedbackMenuButton from './button';
-import styles from './styles';
-
-import { I18n } from '~/util/i18n';
 import IconButton from '~/framework/components/buttons/icon';
 import SecondaryButton from '~/framework/components/buttons/secondary';
-import { UI_SIZES } from '~/framework/components/constants';
 import { SmallText } from '~/framework/components/text';
 import { openUrl } from '~/framework/util/linking';
+import { I18n } from '~/util/i18n';
 
-export type FeedbackMenuProps = {
+import HomeworkAssistanceFeedbackMenuButton from './button';
+import styles from './styles';
+
+export type HomeworkAssistanceFeedbackMenuProps = {
   description: string;
   link: string;
 };
 
-const FeedbackMenu: React.FunctionComponent<FeedbackMenuProps> = ({ description, link }) => {
+const HomeworkAssistanceFeedbackMenu: React.FunctionComponent<HomeworkAssistanceFeedbackMenuProps> = ({ description, link }) => {
   const [isOpen, setOpen] = React.useState(false);
 
-  const openMenu = () => setOpen(true);
+  const openMenu = React.useCallback(() => setOpen(true), []);
 
-  const closeMenu = () => setOpen(false);
+  const closeMenu = React.useCallback(() => setOpen(false), []);
 
-  const openForm = () => openUrl(link);
+  const openForm = React.useCallback(() => openUrl(link), [link]);
 
   if (!link) return null;
 
@@ -31,17 +30,17 @@ const FeedbackMenu: React.FunctionComponent<FeedbackMenuProps> = ({ description,
     <>
       <Pressable style={styles.backdropContainer} onPress={closeMenu} />
       <View style={styles.mainContainer}>
-        <FeedbackMenuButton isDisabled style={styles.buttonContainer} />
+        <HomeworkAssistanceFeedbackMenuButton isDisabled style={styles.buttonContainer} />
         <IconButton icon="ui-close" size={24} action={closeMenu} style={styles.closeButtonContainer} />
-        <SmallText numberOfLines={4} style={{ marginBottom: UI_SIZES.spacing.medium, textAlign: 'center' }}>
+        <SmallText numberOfLines={4} style={styles.description}>
           {description}
         </SmallText>
         <SecondaryButton text={I18n.get('homeworkassistance-home-feedbackmenu-action')} action={openForm} />
       </View>
     </>
   ) : (
-    <FeedbackMenuButton action={openMenu} style={styles.floatingButtonContainer} />
+    <HomeworkAssistanceFeedbackMenuButton action={openMenu} style={styles.floatingButtonContainer} />
   );
 };
 
-export default FeedbackMenu;
+export default HomeworkAssistanceFeedbackMenu;

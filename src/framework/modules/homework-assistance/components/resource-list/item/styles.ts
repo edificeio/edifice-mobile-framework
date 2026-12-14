@@ -10,12 +10,12 @@ export default StyleSheet.create({
     width: getScaleWidth(60),
   },
   mainContainer: {
+    columnGap: UI_SIZES.spacing.minor,
     flex: 1,
     flexDirection: 'row',
-    width: CARD_WIDTH,
     height: CARD_HEIGHT,
     padding: UI_SIZES.spacing.minor,
-    columnGap: UI_SIZES.spacing.minor,
+    width: CARD_WIDTH,
   },
   rightContainer: {
     flex: 1,

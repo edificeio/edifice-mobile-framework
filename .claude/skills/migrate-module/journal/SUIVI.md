@@ -1,17 +1,17 @@
 # Suivi calculé de la migration
 
-> Généré par `yarn migration-status` le 2026-12-14, branche `feat/navigation`, commit `7f54cd55e`. **Ne pas modifier à la main** : relancer la commande. Le contexte et les décisions sont dans [STATUS.md](STATUS.md) ; le sens des colonnes est en bas de page.
+> Généré par `yarn migration-status` le 2026-12-14, branche `feat/navigation`, commit `d092a109f`. **Ne pas modifier à la main** : relancer la commande. Le contexte et les décisions sont dans [STATUS.md](STATUS.md) ; le sens des colonnes est en bas de page.
 
 ## En bref
 
 | Indicateur | Valeur |
 | --- | ---: |
-| Modules sur la nouvelle génération | 20 / 45 |
-| Modules restant sur l'ancienne | 25 |
-| Lignes dans les modules anciens | 47787 |
-| Écrans anciens à porter (`<Stack.Screen>`) | 73 |
-| Fichiers sur l'ancienne navigation | 165 |
-| Fichiers avec `connect(` | 46 |
+| Modules sur la nouvelle génération | 21 / 45 |
+| Modules restant sur l'ancienne | 24 |
+| Lignes dans les modules anciens | 46464 |
+| Écrans anciens à porter (`<Stack.Screen>`) | 71 |
+| Fichiers sur l'ancienne navigation | 160 |
+| Fichiers avec `connect(` | 44 |
 
 ## Modules sur la nouvelle génération
 
@@ -30,8 +30,9 @@
 | `comments` | basculé, sans test | 23 | 1973 | 0 | 1 | 0 | 0 | — | — | 0 |
 | `explorer` | basculé, sans test | 13 | 515 | 0 | 0 | 0 | 0 | — | — | 0 |
 | `homework` | basculé, sans test | 34 | 2514 | 0 | 6 | 0 | 4 | — | oui | 0 |
+| `homework-assistance` | basculé, sans test | 39 | 1257 | 0 | 2 | 0 | 0 | — | — | 0 |
 | `nabook` | basculé, sans test | 12 | 719 | 0 | 1 | 0 | 0 | — | — | 0 |
-| `news` | basculé, sans test | 40 | 1756 | 0 | 2 | 0 | 0 | — | oui | 0 |
+| `news` | basculé, sans test | 42 | 1829 | 0 | 2 | 0 | 0 | — | oui | 0 |
 | `schoolbook` | basculé, sans test | 30 | 2493 | 0 | 5 | 0 | 3 | — | oui | 0 |
 | `scrapbook` | basculé, sans test | 6 | 166 | 0 | 2 | 0 | 0 | — | oui | 0 |
 | `support` | basculé, testable | 10 | 533 | 0 | 1 | 0 | 0 | — | — | 1 |
@@ -56,7 +57,6 @@
 | `widgets/cantine` | à faire | 14 | 963 | 1 | 0 | 3 | 0 | — | — | 0 |
 | `viescolaire/edt` | à faire | 18 | 1104 | 1 | 0 | 3 | 1 | `viescolaire/dashboard` | — | 0 |
 | `widgets/screen-time` | à faire | 19 | 1195 | 1 | 0 | 3 | 0 | — | — | 0 |
-| `homework-assistance` | à faire | 31 | 1323 | 2 | 0 | 5 | 2 | — | — | 0 |
 | `viescolaire/dashboard` | à faire | 22 | 1547 | 3 | 0 | 7 | 3 | `viescolaire/competences`, `viescolaire/diary`, `viescolaire/edt`, `viescolaire/presences` | — | 0 |
 | `widgets/carnet-de-board` | à faire | 17 | 1624 | 1 | 0 | 4 | 1 | — | oui | 0 |
 | `viescolaire/competences` | à faire | 31 | 1938 | 2 | 0 | 5 | 2 | `viescolaire/dashboard` | — | 0 |

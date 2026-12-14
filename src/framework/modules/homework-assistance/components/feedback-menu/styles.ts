@@ -7,36 +7,40 @@ import { BUTTON_WIDTH } from './button/styles';
 
 export default StyleSheet.create({
   backdropContainer: {
+    height: '100%',
     position: 'absolute',
     width: '100%',
-    height: '100%',
   },
   buttonContainer: {
-    position: 'absolute',
     left: UI_SIZES.spacing.medium,
+    position: 'absolute',
     top: -BUTTON_WIDTH / 2,
   },
   closeButtonContainer: {
+    padding: UI_SIZES.spacing.minor,
     position: 'absolute',
     right: 0,
     top: 0,
-    padding: UI_SIZES.spacing.minor,
+  },
+  description: {
+    marginBottom: UI_SIZES.spacing.medium,
+    textAlign: 'center',
   },
   floatingButtonContainer: {
-    position: 'absolute',
     bottom: UI_SIZES.spacing.medium,
+    position: 'absolute',
     right: UI_SIZES.spacing.medium,
   },
   mainContainer: {
-    position: 'absolute',
-    left: UI_SIZES.spacing.medium,
-    bottom: UI_SIZES.spacing.medium,
-    width: UI_SIZES.screen.width - 2 * UI_SIZES.spacing.medium,
-    padding: UI_SIZES.spacing.medium,
-    paddingTop: UI_SIZES.spacing.large,
     backgroundColor: theme.ui.background.card,
+    borderColor: theme.palette.grey.cloudy,
     borderRadius: UI_SIZES.radius.card,
     borderWidth: UI_SIZES.border.thin,
-    borderColor: theme.palette.grey.cloudy,
+    bottom: UI_SIZES.spacing.medium,
+    left: UI_SIZES.spacing.medium,
+    padding: UI_SIZES.spacing.medium,
+    paddingTop: UI_SIZES.spacing.large,
+    position: 'absolute',
+    width: UI_SIZES.screen.width - 2 * UI_SIZES.spacing.medium,
   },
 });

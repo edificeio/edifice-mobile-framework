@@ -1,3 +1,3 @@
-import FeedbackMenuButton from './component';
+import HomeworkAssistanceFeedbackMenuButton from './component';
 
-export default FeedbackMenuButton;
+export default HomeworkAssistanceFeedbackMenuButton;

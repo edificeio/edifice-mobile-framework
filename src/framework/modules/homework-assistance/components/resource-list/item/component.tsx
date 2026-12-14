@@ -1,17 +1,17 @@
 import React from 'react';
 import { View } from 'react-native';
 
-import styles from './styles';
-import { ResourceListItemProps } from './types';
-
 import { TouchCardWithoutPadding } from '~/framework/components/card/base';
 import { UI_STYLES } from '~/framework/components/constants';
 import { CaptionText, SmallActionText } from '~/framework/components/text';
 import { openUrl } from '~/framework/util/linking';
-import { Image } from '~/framework/util/media-deprecated';
+import { Image } from '~/modules/media/components';
 
-const ResourceListItem: React.FunctionComponent<ResourceListItemProps> = ({ resource }) => {
-  const handlePress = () => openUrl(resource.url);
+import styles from './styles';
+import { HomeworkAssistanceResourceListItemProps } from './types';
+
+const HomeworkAssistanceResourceListItem: React.FunctionComponent<HomeworkAssistanceResourceListItemProps> = ({ resource }) => {
+  const handlePress = React.useCallback(() => openUrl(resource.url), [resource.url]);
 
   return (
     <TouchCardWithoutPadding onPress={handlePress} style={styles.mainContainer}>
@@ -24,4 +24,4 @@ const ResourceListItem: React.FunctionComponent<ResourceListItemProps> = ({ reso
   );
 };
 
-export default ResourceListItem;
+export default HomeworkAssistanceResourceListItem;
