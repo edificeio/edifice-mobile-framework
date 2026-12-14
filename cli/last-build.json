@@ -1,8 +1,8 @@
 {
   "WARNING": "¡¡¡ USED AND UPDATED BY prepare-build.js - DO NOT EDIT MANUALLY !!!",
-  "last": "2026-12-09 10:18:36",
-  "notes": "Updated translations from Phrase (389)\nUpdated translations from Phrase (384)\nUpdated translations from Phrase (382)\nrelease: 1.17.10-rc.2(1171004)",
-  "version": "1.17.10-rc.3(1171005)",
+  "last": "2026-12-14 10:30:34",
+  "notes": "poc(screeb): finalization && sdk update\npoc(screeb): sanitize screeb scheme\nMerge branch 'dev/1.17.10' into poc/screeb\nrelease: 1.17.10-rc.3(1171005)",
+  "version": "1.17.10-alpha.1(1171006)",
   "track": "1.17.10",
-  "order": "rc.3"
+  "order": "alpha.1"
 }
