@@ -645,11 +645,21 @@ type CustomThemeOverride = DeepPartial<Pick<ITheme, 'color' | 'fonts' | 'palette
   Pick<ITheme, 'displayName' | 'level'>;
 type AllThemesOverrides = { themes?: CustomThemeOverride[] };
 
+// shared defaults for each theme level; overrides can still define their own values
+const THEME_LEVEL_DEFAULTS: Partial<Record<ThemeLevel, DeepPartial<Pick<ITheme, 'fonts'>>>> = {
+  [THEME_LEVEL.FIRST_DEGREE]: {
+    fonts: { heading: { android: 'arimo_', ios: 'Arimo' } },
+  },
+};
+
+const applyThemeLevelDefaults = (override: CustomThemeOverride): CustomThemeOverride =>
+  deepmerge<DeepPartial<Pick<ITheme, 'fonts'>>, CustomThemeOverride>(THEME_LEVEL_DEFAULTS[override.level] ?? {}, override);
+
 // themes come from the build-time override.
 // an override declaring none gets a single
 // theme built from defaultTheme.
 type AllThemes = ITheme[];
-const themeList = (themeOverrides as AllThemesOverrides).themes ?? [];
+const themeList = ((themeOverrides as AllThemesOverrides).themes ?? []).map(applyThemeLevelDefaults);
 export const themes: AllThemes = themeList.length
   ? themeList.map(override =>
       deepmerge<ITheme, CustomThemeOverride>(
