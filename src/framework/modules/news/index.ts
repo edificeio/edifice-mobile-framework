@@ -1,10 +1,20 @@
-import config from './module-config';
-import getRoot from './navigation/navigator';
-import setUpNotifHandlers from './notif-handler';
-import reducer from './reducer';
+import { EntModule } from '~/app/module';
 
-import { NavigableModule } from '~/framework/util/moduleTool';
+import { intents } from './intents';
+import newsDetailsScreen from './screens/details';
+import newsHomeScreen from './screens/home';
 
-module.exports = new NavigableModule({ config, getRoot, reducer });
-
-setUpNotifHandlers();
+export default new EntModule({
+  entries: {
+    myApps: { route: 'news' },
+  },
+  entTrackingName: 'Actualites',
+  intents,
+  matchEntcoreApp: 'Actualites',
+  name: 'news',
+  scope: ['actualites'],
+  screens: {
+    'news': newsHomeScreen,
+    'news/details': newsDetailsScreen,
+  },
+});

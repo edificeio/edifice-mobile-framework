@@ -13,7 +13,6 @@ import theme from '~/app/theme';
 import AlertCard from '~/framework/components/alert';
 import Feedback from '~/framework/util/feedback/feedback';
 import { withSession } from '~/modules/auth/hoc';
-import type { AuthActiveAccount } from '~/modules/auth/model';
 import { FavoriteReorderItem } from '~/modules/myapps/components/favorite-reorder-item';
 import type { ListedApp } from '~/modules/myapps/model';
 import { I18n } from '~/util/i18n';
@@ -47,7 +46,7 @@ const renderPlaceholder = ({ item }: { item: ListedApp }) => (
   </View>
 );
 
-function MyAppsFavoritesReorderScreen({ session }: StaticScreenProps<undefined> & { session: AuthActiveAccount }) {
+const MyAppsFavoritesReorderScreen = withSession<StaticScreenProps<undefined>>(function ({ session }) {
   const navigation = useNavigation();
   const { draftOrder, hasOrderChanged, onDragEnd, reorderCount } = useFavoritesOrder();
   const { isSaving, save } = useSaveFavoritesOrder(session, draftOrder, hasOrderChanged);
@@ -90,7 +89,8 @@ function MyAppsFavoritesReorderScreen({ session }: StaticScreenProps<undefined> 
       />
     </View>
   );
-}
+});
+MyAppsFavoritesReorderScreen.displayName = 'MyAppsFavoritesReorderScreen';
 
 export default defineModal({
   options: () => ({
@@ -100,5 +100,5 @@ export default defineModal({
     statusBarStyle: 'dark',
     title: I18n.get('myapp-reorderfavorites-title'),
   }),
-  screen: withSession<StaticScreenProps<undefined>>(MyAppsFavoritesReorderScreen),
+  screen: MyAppsFavoritesReorderScreen,
 });

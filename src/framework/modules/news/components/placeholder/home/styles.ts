@@ -9,7 +9,7 @@ export default StyleSheet.create({
     backgroundColor: theme.palette.grey.white,
     borderColor: theme.palette.grey.pearl,
     borderRadius: UI_SIZES.radius.medium,
-    borderWidth: 1,
+    borderWidth: UI_SIZES.border.thin,
     marginBottom: UI_SIZES.spacing.big,
     padding: UI_SIZES.spacing.small,
   },

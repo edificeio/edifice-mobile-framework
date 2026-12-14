@@ -1,17 +1,17 @@
 # Suivi calculé de la migration
 
-> Généré par `yarn migration-status` le 2026-12-14, branche `feat/navigation`, commit `1d7fdc661`. **Ne pas modifier à la main** : relancer la commande. Le contexte et les décisions sont dans [STATUS.md](STATUS.md) ; le sens des colonnes est en bas de page.
+> Généré par `yarn migration-status` le 2026-12-14, branche `feat/navigation`, commit `7f54cd55e`. **Ne pas modifier à la main** : relancer la commande. Le contexte et les décisions sont dans [STATUS.md](STATUS.md) ; le sens des colonnes est en bas de page.
 
 ## En bref
 
 | Indicateur | Valeur |
 | --- | ---: |
-| Modules sur la nouvelle génération | 19 / 45 |
-| Modules restant sur l'ancienne | 26 |
-| Lignes dans les modules anciens | 49861 |
-| Écrans anciens à porter (`<Stack.Screen>`) | 75 |
-| Fichiers sur l'ancienne navigation | 170 |
-| Fichiers avec `connect(` | 48 |
+| Modules sur la nouvelle génération | 20 / 45 |
+| Modules restant sur l'ancienne | 25 |
+| Lignes dans les modules anciens | 47787 |
+| Écrans anciens à porter (`<Stack.Screen>`) | 73 |
+| Fichiers sur l'ancienne navigation | 165 |
+| Fichiers avec `connect(` | 46 |
 
 ## Modules sur la nouvelle génération
 
@@ -31,6 +31,7 @@
 | `explorer` | basculé, sans test | 13 | 515 | 0 | 0 | 0 | 0 | — | — | 0 |
 | `homework` | basculé, sans test | 34 | 2514 | 0 | 6 | 0 | 4 | — | oui | 0 |
 | `nabook` | basculé, sans test | 12 | 719 | 0 | 1 | 0 | 0 | — | — | 0 |
+| `news` | basculé, sans test | 40 | 1756 | 0 | 2 | 0 | 0 | — | oui | 0 |
 | `schoolbook` | basculé, sans test | 30 | 2493 | 0 | 5 | 0 | 3 | — | oui | 0 |
 | `scrapbook` | basculé, sans test | 6 | 166 | 0 | 2 | 0 | 0 | — | oui | 0 |
 | `support` | basculé, testable | 10 | 533 | 0 | 1 | 0 | 0 | — | — | 1 |
@@ -60,7 +61,6 @@
 | `widgets/carnet-de-board` | à faire | 17 | 1624 | 1 | 0 | 4 | 1 | — | oui | 0 |
 | `viescolaire/competences` | à faire | 31 | 1938 | 2 | 0 | 5 | 2 | `viescolaire/dashboard` | — | 0 |
 | `mediacentre` | à faire | 46 | 1993 | 3 | 0 | 7 | 3 | — | oui | 0 |
-| `news` | à faire | 44 | 2074 | 2 | 0 | 5 | 2 | — | oui | 0 |
 | `viescolaire/diary` | à faire | 35 | 2238 | 4 | 0 | 10 | 2 | `viescolaire/dashboard`, `viescolaire/edt` | — | 0 |
 | `form` | à faire | 47 | 4271 | 2 | 0 | 5 | 2 | — | oui | 0 |
 | `user` | à faire | 74 | 4410 | 15 | 0 | 28 | 6 | `mails` | oui | 0 |

@@ -1,79 +1,66 @@
-import {
-  newsCommentItemAdapter,
-  newsItemAdapter,
-  newsItemDetailsAdapter,
-  newsThreadItemAdapter,
-} from '~/framework/modules/news/service/adapters';
-import {
-  BackendNewsCommentItem,
-  BackendNewsItem,
-  BackendNewsItemDetails,
-  BackendNewsThreadItem,
-} from '~/framework/modules/news/service/types';
-import { sessionFetch } from '~/framework/util/transport';
+/**
+ * API of « Actualités ». It takes and gives types of the model (see `adapter.ts`).
+ * Every call is signed with the account given (`accountFetch`): the session of the screen.
+ */
+import { getModuleTransport } from '~/framework/util/transport';
+import type { AuthActiveAccount } from '~/modules/auth/model';
 
-const apiLevel = '/actualites/api/v1';
+import { toCommentBody, toInfosQuery, toNewsCommentItem, toNewsItem, toNewsItemDetails, toNewsThreadItem } from './adapter';
+import type { API } from './types';
+
+// Typed with the scopes of the module (`getModuleTransport`): `/actualites/...`
+const { accountFetch } = getModuleTransport('news');
+
 export const newsService = {
   comments: {
-    delete: async (infoId: number, commentId: number) => {
-      const api = `${apiLevel}/infos/${infoId}/comments/${commentId}`;
-
-      return sessionFetch(api, { method: 'DELETE' });
+    delete: async (session: AuthActiveAccount, infoId: number, commentId: number) => {
+      await accountFetch(session, `/actualites/api/v1/infos/${infoId}/comments/${commentId}`, { method: 'DELETE' });
     },
-    get: async newsId => {
-      const api = `${apiLevel}/infos/${newsId}/comments`;
-      const backendComments = await sessionFetch.json<BackendNewsCommentItem[]>(api);
-
-      return backendComments.map(newsCommentItemAdapter);
+    get: async (session: AuthActiveAccount, infoId: number) => {
+      const comments = await accountFetch.json<API.Comment[]>(session, `/actualites/api/v1/infos/${infoId}/comments`);
+      return comments.map(toNewsCommentItem);
     },
-    post: async (infoId: number, comment: string) => {
-      const api = `${apiLevel}/infos/${infoId}/comments`;
-
-      const body = JSON.stringify({ comment, info_id: infoId });
-      return sessionFetch.json(api, { body, method: 'POST' });
+    post: async (session: AuthActiveAccount, infoId: number, comment: string) => {
+      await accountFetch.json(session, `/actualites/api/v1/infos/${infoId}/comments`, {
+        body: JSON.stringify(toCommentBody(infoId, comment)),
+        method: 'POST',
+      });
     },
-    update: async (infoId: number, comment: string, commentId: number) => {
-      const api = `${apiLevel}/infos/${infoId}/comments/${commentId}`;
-
-      const body = JSON.stringify({ comment, info_id: infoId });
-      return sessionFetch.json(api, { body, method: 'PUT' });
+    update: async (session: AuthActiveAccount, infoId: number, comment: string, commentId: number) => {
+      await accountFetch.json(session, `/actualites/api/v1/infos/${infoId}/comments/${commentId}`, {
+        body: JSON.stringify(toCommentBody(infoId, comment)),
+        method: 'PUT',
+      });
     },
   },
   info: {
-    delete: async (infoId: number) => {
-      const api = `${apiLevel}/infos/${infoId}`;
-
-      return sessionFetch(api, { method: 'DELETE' });
+    delete: async (session: AuthActiveAccount, infoId: number) => {
+      await accountFetch(session, `/actualites/api/v1/infos/${infoId}`, { method: 'DELETE' });
     },
-    get: async infoId => {
-      const api = `${apiLevel}/infos/${infoId}`;
-      const backendInfo = await sessionFetch.json<BackendNewsItemDetails>(api);
-
-      return newsItemDetailsAdapter(backendInfo);
+    get: async (session: AuthActiveAccount, infoId: number) => {
+      const info = await accountFetch.json<API.InfoDetails>(session, `/actualites/api/v1/infos/${infoId}`);
+      return toNewsItemDetails(info);
     },
   },
   infos: {
-    get: async (page, threadId?, isRefresh?) => {
-      const PAGE_SIZE = 20;
-      const api = isRefresh
-        ? `${apiLevel}/infos?page=0&pageSize=${(page + 1) * PAGE_SIZE}${threadId ? '&threadIds=' + threadId : ''}`
-        : `${apiLevel}/infos?page=${page}&pageSize=${PAGE_SIZE}${threadId ? '&threadIds=' + threadId : ''}`;
-      const backendNews = await sessionFetch.json<BackendNewsItem[]>(api);
-
-      return backendNews.map(newsItemAdapter);
+    get: async (session: AuthActiveAccount, page: number, threadId?: number, isRefresh?: boolean) => {
+      const infos = await accountFetch.json<API.Info[]>(
+        session,
+        `/actualites/api/v1/infos?${toInfosQuery(page, threadId, isRefresh)}`,
+      );
+      return infos.map(toNewsItem);
     },
   },
   threads: {
-    get: async () => {
-      const api = `${apiLevel}/threads`;
-      const backendThreads = await sessionFetch.json<BackendNewsThreadItem[]>(api);
-
-      return backendThreads.map(newsThreadItemAdapter);
+    get: async (session: AuthActiveAccount) => {
+      const threads = await accountFetch.json<API.Thread[]>(session, '/actualites/api/v1/threads');
+      return threads.map(toNewsThreadItem);
     },
   },
 };
 
-export const newsUriCaptureFunction = url => {
+/** Id of the news in the URI of a resource (`/actualites…/info/<id>`), or `undefined`. */
+export const newsUriCaptureFunction = (url: string) => {
   const newsInfoRegex = /^\/actualites.+\/info\/(\d+)/;
   return url.match(newsInfoRegex)?.[1];
 };

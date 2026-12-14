@@ -2,8 +2,6 @@ import { ImageSourcePropType } from 'react-native';
 
 import { Moment } from 'moment';
 
-import { NewsThreadItemReduce } from '~/framework/modules/news/screens/home';
-
 export interface NewsOwner {
   id: string;
   displayName: string;
@@ -52,6 +50,14 @@ export interface NewsItem {
   title: string;
   headline: boolean;
   sharedRights: NewsItemRights[];
+}
+
+/** What the cards and the details of a news show of its thread. */
+export interface NewsThreadItemReduce {
+  icon: ImageSourcePropType | null;
+  title: string;
+  sharedRights: NewsThreadItemRights[];
+  ownerId: string;
 }
 
 export interface NewsItemDetails {

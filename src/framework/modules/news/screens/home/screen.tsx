@@ -1,56 +1,20 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { RefreshControl } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { useIsFocused } from '@react-navigation/native';
-import type { NativeStackNavigationOptions, NativeStackScreenProps } from '@react-navigation/native-stack';
-import { connect } from 'react-redux';
-import { ThunkDispatch } from 'redux-thunk';
+import { type StaticScreenProps, useIsFocused } from '@react-navigation/native';
 
-import { I18n } from '~/util/i18n';
-import { IGlobalState } from '~/app/store';
-import { EmptyConnectionScreen } from '~/framework/components/empty-screens';
-import FlatList from '~/framework/components/list/flat-list';
-import { PageView } from '~/framework/components/page';
-import ScrollView from '~/framework/components/scrollView';
-import { getSession } from '~/framework/modules/auth/redux/reducer';
-import { getNewsItemsAction, getNewsThreadsAction } from '~/framework/modules/news/actions';
-import NoNewsScreen from '~/framework/modules/news/components/empty-screen';
-import NewsCard from '~/framework/modules/news/components/news-card';
+import { defineScreen, useNavigation } from '~/app/navigation-new';
+import { getNewsItems, getNewsThreads } from '~/framework/modules/news/actions';
+import NewsHomeList from '~/framework/modules/news/components/home-list';
 import NewsPlaceholderHome from '~/framework/modules/news/components/placeholder/home';
-import ThreadsSelector from '~/framework/modules/news/components/threads-selector';
-import { NewsItem, NewsThreadItem } from '~/framework/modules/news/model';
-import { NewsNavigationParams, newsRouteNames } from '~/framework/modules/news/navigation';
-import { getNewsRights } from '~/framework/modules/news/rights';
-import { navBarOptions } from '~/framework/navigation/navBar';
+import { NewsItem, NewsThreadItem, NewsThreadItemReduce } from '~/framework/modules/news/model';
+import { canCreateThreads, canPublishInThread, getThreadsById } from '~/framework/modules/news/model/business';
 import { isEmpty } from '~/framework/util/object';
 import { AsyncPagedLoadingState } from '~/framework/util/redux/asyncPaged';
+import { withSession } from '~/modules/auth/hoc';
+import { I18n } from '~/util/i18n';
 
-import styles from './styles';
-import { NewsHomeScreenDataProps, NewsHomeScreenEventProps, NewsHomeScreenProps, NewsThreadItemReduce } from './types';
-
-const convertArrayToObject = (array: NewsThreadItem[], key) => {
-  const initialValue = {};
-  return array.reduce((obj, item) => {
-    return {
-      ...obj,
-      [item[key]]: { icon: item.icon, ownerId: item.owner.id, sharedRights: item.sharedRights, title: item.title },
-    };
-  }, initialValue);
-};
-
-export const computeNavBar = ({
-  navigation,
-  route,
-}: NativeStackScreenProps<NewsNavigationParams, typeof newsRouteNames.home>): NativeStackNavigationOptions => ({
-  ...navBarOptions({
-    navigation,
-    route,
-    title: I18n.get('news-home-appname'),
-  }),
-});
-
-const NewsHomeScreen = (props: NewsHomeScreenProps) => {
-  const { handleGetNewsItems, handleGetNewsThreads, navigation, route, session } = props;
+const NewsHomeScreen = withSession<StaticScreenProps<undefined>>(function ({ session }) {
+  const navigation = useNavigation();
 
   const [threads, setThreads] = useState<NewsThreadItem[]>([]);
   const [news, setNews] = useState<NewsItem[]>([]);
@@ -59,176 +23,154 @@ const NewsHomeScreen = (props: NewsHomeScreenProps) => {
   const [loadingState, setLoadingState] = useState<AsyncPagedLoadingState>(AsyncPagedLoadingState.PRISTINE);
   const [page, setPage] = useState<number>(0);
   const [isFiltering, setIsFiltering] = useState<boolean>(false);
+  // Pulled to refresh: shows the indicator until the reload ends (whether its response is used or not)
+  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
 
-  const threadsInfosReduce = useMemo(() => convertArrayToObject(threads, 'id'), [threads]);
-  const wf = useMemo(() => getNewsRights(session!), [session]);
+  const threadsById = useMemo(() => getThreadsById(threads), [threads]);
+  const canCreateThread = useMemo(() => canCreateThreads(session.rights.authorizedActions), [session]);
   const canCreateNewsForSelectedThread: boolean = React.useMemo(
-    () =>
-      idThreadSelected
-        ? !isEmpty(threadsInfosReduce[idThreadSelected].sharedRights) ||
-          threadsInfosReduce[idThreadSelected].ownerId === session?.user.id
-        : false,
-    [idThreadSelected, threadsInfosReduce, session],
+    () => (idThreadSelected ? canPublishInThread(threadsById[idThreadSelected], session.user.id) : false),
+    [idThreadSelected, threadsById, session],
   );
   const canCreateNewsForOneThread: boolean = React.useMemo(
-    () => threads?.some(thread => !isEmpty(thread.sharedRights) || thread.owner.id === session?.user.id),
-    [threads, session],
+    () => threads.some(thread => canPublishInThread(threadsById[thread.id], session.user.id)),
+    [threads, threadsById, session],
   );
 
   const isFocused = useIsFocused();
 
   const onOpenNewsItem = useCallback(
     (item: NewsItem, thread: NewsThreadItemReduce) => {
-      navigation.navigate(newsRouteNames.details, {
+      navigation.navigate('news/details', {
         news: item,
-        page,
         thread,
       });
     },
-    [navigation, page],
+    [navigation],
   );
+
+  // Each load of the list (focus, refresh, thread picked) replaces the previous ones: a response that arrives after a newer load
+  // started is ignored, so a slow one can't show the news of another thread
+  const listRequestRef = useRef(0);
 
   const onFilter = useCallback(
     async (idThread: number | undefined) => {
+      const request = ++listRequestRef.current;
+      setIsFiltering(true);
+      setPage(0);
+      setIdThreadSelected(idThread);
       try {
-        setIsFiltering(true);
-        setPage(0);
-        setIdThreadSelected(idThread);
-
-        await handleGetNewsItems(0, idThread).then(data => {
-          setNews(data);
-        });
+        const data = await getNewsItems(session, 0, idThread);
+        if (request === listRequestRef.current) setNews(data);
       } catch {
-        setLoadingState(AsyncPagedLoadingState.REFRESH_FAILED);
-        throw new Error();
+        if (request === listRequestRef.current) setLoadingState(AsyncPagedLoadingState.REFRESH_FAILED);
       } finally {
-        setIsFiltering(false);
+        if (request === listRequestRef.current) setIsFiltering(false);
       }
     },
-    [handleGetNewsItems],
+    [session],
   );
 
-  const init = useCallback(async () => {
-    try {
-      const data = await Promise.all([
-        handleGetNewsThreads(),
-        route.params.page ? handleGetNewsItems(page, idThreadSelected, true) : handleGetNewsItems(0, idThreadSelected),
-      ]);
-      if (threads !== data[0]) setThreads(data[0]);
-      if (news !== data[1]) setNews(data[1]);
-      setShowPlaceholder(false);
-      setLoadingState(AsyncPagedLoadingState.DONE);
-    } catch {
-      setShowPlaceholder(false);
-      setLoadingState(AsyncPagedLoadingState.INIT_FAILED);
-    }
-  }, [handleGetNewsItems, handleGetNewsThreads, idThreadSelected]);
+  /** Loads the threads and the news: the pages from 0 to `lastPage` (the pages already seen), in one request. */
+  const init = useCallback(
+    async (lastPage: number) => {
+      const request = ++listRequestRef.current;
+      try {
+        const [newThreads, newNews] = await Promise.all([
+          getNewsThreads(session),
+          lastPage ? getNewsItems(session, lastPage, idThreadSelected, true) : getNewsItems(session, 0, idThreadSelected),
+        ]);
+        setThreads(newThreads);
+        // A thread picked meanwhile loads its own news
+        if (request !== listRequestRef.current) return;
+        setNews(newNews);
+        setIsFiltering(false);
+        setShowPlaceholder(false);
+        setLoadingState(AsyncPagedLoadingState.DONE);
+      } catch {
+        if (request !== listRequestRef.current) return;
+        setIsFiltering(false);
+        setShowPlaceholder(false);
+        setLoadingState(AsyncPagedLoadingState.INIT_FAILED);
+      }
+    },
+    [idThreadSelected, session],
+  );
 
+  // Reloaded each time the screen is focused (back from a news: the pages already seen), and only then: not when a thread is picked
+  // (`onFilter` loads it) or when the session object changes (refreshed tokens)
+  const loadOnFocus = React.useEffectEvent(() => init(page));
   useEffect(() => {
-    if (isFocused) {
-      init();
-    }
-  }, [init, isFocused]);
+    if (isFocused) loadOnFocus();
+  }, [isFocused]);
 
-  const renderError = useCallback(() => {
-    return (
-      <ScrollView
-        refreshControl={<RefreshControl refreshing={loadingState === AsyncPagedLoadingState.REFRESH} onRefresh={() => init()} />}>
-        <EmptyConnectionScreen />
-      </ScrollView>
-    );
-  }, [init, loadingState]);
+  const refresh = useCallback(
+    async (lastPage: number) => {
+      setIsRefreshing(true);
+      try {
+        await init(lastPage);
+      } finally {
+        setIsRefreshing(false);
+      }
+    },
+    [init],
+  );
+  const onRetry = useCallback(() => refresh(page), [page, refresh]);
+  const onRefresh = useCallback(() => {
+    setPage(0);
+    refresh(0);
+  }, [refresh]);
 
+  // `onEndReached` can fire again before the next page answers: it would be loaded, and appended, twice
+  const isLoadingNextPageRef = useRef(false);
   const fetchNextPage = useCallback(
     async (threadIdSelected: number | undefined) => {
+      // While a thread is picked, the list is empty and `page` is being reset: its first page comes from `onFilter`
+      if (isLoadingNextPageRef.current || isFiltering) return;
+      isLoadingNextPageRef.current = true;
+      const request = listRequestRef.current;
       try {
-        const data = await handleGetNewsItems(page + 1, threadIdSelected);
+        const data = await getNewsItems(session, page + 1, threadIdSelected);
+        // The list was reloaded meanwhile (another thread, refresh): this page belongs to the previous one
+        if (request !== listRequestRef.current) return;
         if (!isEmpty(data)) setPage(page + 1);
-        setNews(news.concat(data));
+        setNews(previous => previous.concat(data));
       } catch {
-        setLoadingState(AsyncPagedLoadingState.REFRESH_FAILED);
-        throw new Error();
+        if (request === listRequestRef.current) setLoadingState(AsyncPagedLoadingState.REFRESH_FAILED);
+      } finally {
+        isLoadingNextPageRef.current = false;
       }
     },
-    [handleGetNewsItems, news, page],
+    [isFiltering, page, session],
   );
 
-  const renderPage = useCallback(() => {
-    if (loadingState === (AsyncPagedLoadingState.INIT_FAILED || AsyncPagedLoadingState.REFRESH_FAILED)) return renderError();
-    // empty screen with create threads button when no threads, news && can create threads
-    if (isEmpty(threads) && isEmpty(news) && wf.threads.create) return <NoNewsScreen createThreads />;
-    // empty screen with create news button when only one thread && no news && can create news on this thread
-    if (threads.length === 1 && isEmpty(news) && (!isEmpty(threads[0].sharedRights) || threads[0].owner.id === session?.user.id))
-      return <NoNewsScreen createNews />;
-    // empty screen with no button when only one thread && no news or no threads && no news
-    if ((threads.length === 1 && isEmpty(news)) || (isEmpty(threads) && isEmpty(news))) return <NoNewsScreen />;
+  const onEndReached = useCallback(() => fetchNextPage(idThreadSelected), [fetchNextPage, idThreadSelected]);
 
-    return (
-      <FlatList
-        style={[styles.flatlist, threads.length <= 1 ? styles.flatlistNoThreadSelector : null]}
-        data={isFiltering ? [] : news}
-        renderItem={({ item }: { item: NewsItem }) => {
-          const newsThread: NewsThreadItemReduce = threadsInfosReduce[`${item.threadId}`];
-          return <NewsCard news={item} thread={newsThread} onPress={() => onOpenNewsItem(item, newsThread)} />;
-        }}
-        keyExtractor={item => item.id.toString()}
-        ListHeaderComponent={threads.length > 1 ? <ThreadsSelector threads={threads} onSelect={id => onFilter(id)} /> : undefined}
-        ListEmptyComponent={
-          isFiltering ? (
-            <NewsPlaceholderHome withoutThreads />
-          ) : (
-            <NoNewsScreen createNews={idThreadSelected ? canCreateNewsForSelectedThread : canCreateNewsForOneThread} />
-          )
-        }
-        refreshControl={
-          <RefreshControl
-            refreshing={loadingState === AsyncPagedLoadingState.REFRESH}
-            onRefresh={() => {
-              setPage(0);
-              init();
-            }}
-          />
-        }
-        onEndReached={() => fetchNextPage(idThreadSelected)}
-        onEndReachedThreshold={0.5}
-      />
-    );
-  }, [
-    loadingState,
-    renderError,
-    threads,
-    news,
-    wf.threads.create,
-    session,
-    isFiltering,
-    idThreadSelected,
-    canCreateNewsForSelectedThread,
-    canCreateNewsForOneThread,
-    threadsInfosReduce,
-    onOpenNewsItem,
-    onFilter,
-    init,
-    fetchNextPage,
-  ]);
-
-  return <PageView>{showPlaceholder ? <NewsPlaceholderHome /> : renderPage()}</PageView>;
-};
-
-const mapStateToProps: (s: IGlobalState) => NewsHomeScreenDataProps = s => ({
-  session: getSession(),
+  return showPlaceholder ? (
+    <NewsPlaceholderHome />
+  ) : (
+    <NewsHomeList
+      canCreateNewsForOneThread={canCreateNewsForOneThread}
+      canCreateNewsForSelectedThread={canCreateNewsForSelectedThread}
+      canCreateThread={canCreateThread}
+      idThreadSelected={idThreadSelected}
+      isFiltering={isFiltering}
+      isRefreshing={isRefreshing}
+      loadingState={loadingState}
+      news={news}
+      onEndReached={onEndReached}
+      onFilter={onFilter}
+      onOpenNewsItem={onOpenNewsItem}
+      onRefresh={onRefresh}
+      onRetry={onRetry}
+      threads={threads}
+      threadsById={threadsById}
+    />
+  );
 });
+NewsHomeScreen.displayName = 'NewsHomeScreen';
 
-const mapDispatchToProps: (dispatch: ThunkDispatch<any, any, any>, getState: () => IGlobalState) => NewsHomeScreenEventProps = (
-  dispatch,
-  getState,
-) => ({
-  handleGetNewsItems: async (page: number, threadId?: number, isRefresh?: boolean) => {
-    return (await dispatch(getNewsItemsAction(page, threadId, isRefresh))) as NewsItem[];
-  },
-  handleGetNewsThreads: async () => {
-    return (await dispatch(getNewsThreadsAction())) as NewsThreadItem[];
-  },
+export default defineScreen({
+  options: () => ({ title: I18n.get('news-home-appname') }),
+  screen: NewsHomeScreen,
 });
-
-const NewsHomeScreenConnected = connect(mapStateToProps, mapDispatchToProps)(NewsHomeScreen);
-export default NewsHomeScreenConnected;

@@ -1,15 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Keyboard, Platform, RefreshControl, View } from 'react-native';
 
-import { HeaderBackButton } from '@react-navigation/elements';
-import { usePreventRemove } from '@react-navigation/native';
-import type { NativeStackNavigationOptions, NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { StaticScreenProps } from '@react-navigation/native';
 import moment from 'moment';
-import { connect } from 'react-redux';
-import { ThunkDispatch } from 'redux-thunk';
 
-import { I18n } from '~/util/i18n';
-import { IGlobalState } from '~/app/store';
+import { defineScreen, headerMenu, headerRightActions, menuAction, useConfirmRemove, useNavigation } from '~/app/navigation-new';
 import theme from '~/app/theme';
 import BottomEditorSheet from '~/framework/components/BottomEditorSheet';
 import { ResourceView } from '~/framework/components/card';
@@ -18,52 +13,33 @@ import CardTopContent from '~/framework/components/card/top-content';
 import CommentField, { InfoCommentField } from '~/framework/components/commentField';
 import { UI_SIZES } from '~/framework/components/constants';
 import { EmptyContentScreen } from '~/framework/components/empty-screens';
+import { KeyboardAvoidingView } from '~/framework/components/keyboard';
 import FlatList from '~/framework/components/list/flat-list';
-import { deleteAction } from '~/framework/components/menus/actions';
-import PopupMenu from '~/framework/components/menus/popup';
-import { NavBarAction } from '~/framework/components/navigation';
-import { KeyboardPageView } from '~/framework/components/page';
 import ScrollView from '~/framework/components/scrollView';
 import { CaptionItalicText, HeadingSText } from '~/framework/components/text';
 import { TextAvatar } from '~/framework/components/textAvatar';
-import { AudienceViews } from '~/framework/modules/audience/types';
-import { getSession } from '~/framework/modules/auth/redux/reducer';
 import {
-  deleteCommentNewsItemAction,
-  deleteNewsItemAction,
-  editCommentNewsItemAction,
-  getNewsItemAction,
-  getNewsItemCommentsAction,
-  newsCountViewsAction,
-  publishCommentNewsItemAction,
+  deleteNewsComment,
+  deleteNewsItem,
+  editNewsComment,
+  getNewsComments,
+  getNewsItem,
+  markNewsViewed,
+  publishNewsComment,
 } from '~/framework/modules/news/actions';
 import NewsPlaceholderDetails from '~/framework/modules/news/components/placeholder/details';
 import ThumbnailThread from '~/framework/modules/news/components/thumbnail-thread';
-import { NewsCommentItem, NewsItem, NewsItemDetails, NewsItemRights, NewsThreadItemRights } from '~/framework/modules/news/model';
-import { NewsNavigationParams, newsRouteNames } from '~/framework/modules/news/navigation';
-import { NewsThreadItemReduce } from '~/framework/modules/news/screens/home';
-import { newsUriCaptureFunction } from '~/framework/modules/news/service';
-import { clearConfirmNavigationEvent, handleRemoveConfirmNavigationEvent } from '~/framework/navigation/helper';
-import { navBarOptions } from '~/framework/navigation/navBar';
+import { NewsCommentItem, NewsItem, NewsThreadItemReduce } from '~/framework/modules/news/model';
+import { canCommentNews, canDeleteNews, isThreadManager } from '~/framework/modules/news/model/business';
 import { displayDate, today } from '~/framework/util/date';
-import { isEmpty } from '~/framework/util/object';
 import { AsyncPagedLoadingState } from '~/framework/util/redux/asyncPaged';
 import { commentsString } from '~/framework/util/string';
+import { withSession } from '~/modules/auth/hoc';
 import HtmlContentView from '~/ui/HtmlContentView';
+import { I18n } from '~/util/i18n';
 
 import styles from './styles';
-import { NewsDetailsHeaderProps, NewsDetailsScreenDataProps, NewsDetailsScreenEventProps, NewsDetailsScreenProps } from './types';
-
-export const computeNavBar = ({
-  navigation,
-  route,
-}: NativeStackScreenProps<NewsNavigationParams, typeof newsRouteNames.details>): NativeStackNavigationOptions => ({
-  ...navBarOptions({
-    navigation,
-    route,
-    title: I18n.get('news-details-appname'),
-  }),
-});
+import { NewsDetailsHeaderProps, NewsDetailsScreenNavParams } from './types';
 
 const NewsDetailsHeader = React.memo(({ commentsCount, news, thread }: NewsDetailsHeaderProps) => {
   return (
@@ -97,20 +73,8 @@ const NewsDetailsHeader = React.memo(({ commentsCount, news, thread }: NewsDetai
   );
 });
 
-const NewsDetailsScreen = (props: NewsDetailsScreenProps) => {
-  const {
-    handleDeleteComment,
-    handleDeleteInfo,
-    handleEditComment,
-    handleGetNewsItem,
-    handleGetNewsItemComments,
-    handlePublishComment,
-    handleViewsCount,
-    navigation,
-    route,
-    session,
-  } = props;
-  const notif = route.params.notification;
+const NewsDetailsScreen = withSession<StaticScreenProps<NewsDetailsScreenNavParams>>(function ({ route, session }) {
+  const navigation = useNavigation();
 
   const [news, setNews] = useState<NewsItem>();
   const [thread, setThread] = useState<NewsThreadItemReduce>();
@@ -121,21 +85,11 @@ const NewsDetailsScreen = (props: NewsDetailsScreenProps) => {
   const [infoComment, setInfoComment] = useState<InfoCommentField>({ changed: false, isPublication: false, type: '', value: '' });
   const [indexEditingComment, setIndexEditingComment] = useState<number | undefined>(undefined);
   const [listHeight, setListHeight] = useState<number>(0);
-  const [_audienceViews, setAudienceViews] = useState<AudienceViews | undefined>(undefined);
   const hasCountedViewRef = useRef<boolean>(false);
 
-  const isThreadManager = useMemo(
-    () => thread?.sharedRights.includes(NewsThreadItemRights.MANAGER) || session!.user.id === thread?.ownerId,
-    [thread, session],
-  );
-
-  const hasPermissionDelete = useMemo(() => {
-    return session!.user.id === news?.owner.id || isThreadManager;
-  }, [news, session, isThreadManager]);
-
-  const hasPermissionComment = useMemo(() => {
-    return news?.sharedRights.includes(NewsItemRights.COMMENT) || session!.user.id === news?.owner.id;
-  }, [news, session]);
+  const isManager = useMemo(() => isThreadManager(thread, session.user.id), [thread, session]);
+  const hasPermissionDelete = useMemo(() => canDeleteNews(news, thread, session.user.id), [news, thread, session]);
+  const hasPermissionComment = useMemo(() => canCommentNews(news, session.user.id), [news, session]);
 
   const flatListRef: { current: any } = useRef<typeof FlatList>(null);
 
@@ -143,27 +97,28 @@ const NewsDetailsScreen = (props: NewsDetailsScreenProps) => {
 
   const getComments = useCallback(
     async (newsInfo: NewsItem) => {
-      const newsItemComments = await handleGetNewsItemComments(newsInfo.id);
+      const newsItemComments = await getNewsComments(session, newsInfo.id);
       setComments(newsItemComments);
 
       setCommentsCount(newsItemComments?.length ?? 0);
     },
-    [handleGetNewsItemComments],
+    [session],
   );
 
   const onRefresh = useCallback(
     async (infoId: number) => {
       try {
-        const data = await handleGetNewsItem(infoId);
+        const data = await getNewsItem(session, infoId);
         setNews(data.news);
         setThread(data.thread);
         await getComments(data.news);
       } catch {
         setLoadingState(AsyncPagedLoadingState.REFRESH_FAILED);
+        // For `init`, which shows the error screen
         throw new Error();
       }
     },
-    [getComments, handleGetNewsItem],
+    [getComments, session],
   );
 
   const init = useCallback(async () => {
@@ -172,16 +127,9 @@ const NewsDetailsScreen = (props: NewsDetailsScreenProps) => {
         setNews(route.params.news);
         setThread(route.params.thread);
         await getComments(route.params.news);
-      } else if (notif) {
-        // Priority to resource.idÒ, fallback to regex for retrocompatibility
-        const infoId = notif.resource?.id ?? newsUriCaptureFunction(notif.resource?.uri);
-        if (!infoId) {
-          console.error('[NewsDetailsScreen] No ID found in Notification', notif);
-          setLoadingState(AsyncPagedLoadingState.INIT_FAILED);
-          setShowPlaceholder(false);
-          return;
-        }
-        await onRefresh(Number(infoId));
+      } else if (route.params.infoId !== undefined && !Number.isNaN(route.params.infoId)) {
+        // Opened from a notification (see `intents.ts`)
+        await onRefresh(route.params.infoId);
       } else {
         setLoadingState(AsyncPagedLoadingState.INIT_FAILED);
         throw new Error();
@@ -193,49 +141,49 @@ const NewsDetailsScreen = (props: NewsDetailsScreenProps) => {
       setShowPlaceholder(false);
       setLoadingState(AsyncPagedLoadingState.INIT_FAILED);
     }
-  }, [getComments, notif, onRefresh, route.params.news, route.params.thread]);
+  }, [getComments, onRefresh, route.params.infoId, route.params.news, route.params.thread]);
 
   const showAlertError = useCallback(() => {
     Alert.alert(I18n.get('news-details-error-title'), I18n.get('news-details-error-text'));
   }, []);
 
-  const onNewInfoDelete = React.useCallback(() => {
-    if (news?.id) {
-      handleDeleteInfo(news.id).then(() => navigation.goBack());
-    }
-  }, [handleDeleteInfo, navigation, news]);
-
-  const doDeleteNews = useCallback(() => {
+  const onNewInfoDelete = React.useCallback(async () => {
+    if (!news?.id) return;
     try {
-      Alert.alert(I18n.get('news-details-deletion-title'), I18n.get('news-details-deletion-text'), [
-        {
-          style: 'default',
-          text: I18n.get('common-cancel'),
-        },
-        {
-          onPress: onNewInfoDelete,
-          style: 'destructive',
-          text: I18n.get('common-delete'),
-        },
-      ]);
+      await deleteNewsItem(session, news.id);
+      navigation.goBack();
     } catch {
       showAlertError();
     }
-  }, [onNewInfoDelete, showAlertError]);
+  }, [navigation, news, session, showAlertError]);
+
+  const doDeleteNews = useCallback(() => {
+    Alert.alert(I18n.get('news-details-deletion-title'), I18n.get('news-details-deletion-text'), [
+      {
+        style: 'default',
+        text: I18n.get('common-cancel'),
+      },
+      {
+        onPress: onNewInfoDelete,
+        style: 'destructive',
+        text: I18n.get('common-delete'),
+      },
+    ]);
+  }, [onNewInfoDelete]);
 
   const onDeleteComment = React.useCallback(
     commentId => async () => {
       try {
         if (news) {
-          if (indexEditingComment) setIndexEditingComment(undefined);
-          await handleDeleteComment(news?.id, commentId);
+          if (indexEditingComment !== undefined) setIndexEditingComment(undefined);
+          await deleteNewsComment(session, news?.id, commentId);
           await getComments(news);
         }
       } catch {
         showAlertError();
       }
     },
-    [news, indexEditingComment, handleDeleteComment, getComments, showAlertError],
+    [news, indexEditingComment, getComments, session, showAlertError],
   );
 
   const doDeleteComment = useCallback(
@@ -258,7 +206,7 @@ const NewsDetailsScreen = (props: NewsDetailsScreenProps) => {
   const doPublishComment = useCallback(
     newsItem => async (comment: string) => {
       try {
-        await handlePublishComment(newsItem?.id, comment);
+        await publishNewsComment(session, newsItem?.id, comment);
         await getComments(newsItem);
 
         setTimeout(() => {
@@ -270,20 +218,20 @@ const NewsDetailsScreen = (props: NewsDetailsScreenProps) => {
         showAlertError();
       }
     },
-    [getComments, handlePublishComment, listHeight, showAlertError],
+    [getComments, listHeight, session, showAlertError],
   );
 
   const doEditComment = useCallback(
     async (newsItem, comment, commentId) => {
       try {
-        await handleEditComment(newsItem?.id, comment, commentId);
+        await editNewsComment(session, newsItem?.id, comment, commentId);
         await getComments(newsItem);
         setIndexEditingComment(undefined);
       } catch {
         showAlertError();
       }
     },
-    [getComments, handleEditComment, showAlertError],
+    [getComments, session, showAlertError],
   );
 
   const onInitRefresh = React.useCallback(() => {
@@ -320,7 +268,7 @@ const NewsDetailsScreen = (props: NewsDetailsScreenProps) => {
   }, [onInitRefresh, loadingState]);
 
   const renderFooter = useCallback(() => {
-    return hasPermissionComment && isEmpty(indexEditingComment) ? (
+    return hasPermissionComment && indexEditingComment === undefined ? (
       <BottomEditorSheet
         onPublishComment={doPublishComment(news)}
         isPublishingComment={false}
@@ -375,23 +323,17 @@ const NewsDetailsScreen = (props: NewsDetailsScreenProps) => {
           commentAuthorId={item.owner}
           commentAuthor={item.username}
           commentDate={item.created}
-          isManager={isThreadManager}
+          isManager={isManager}
         />
       );
     },
-    [
-      doDeleteComment,
-      handleChangeInfoComment,
-      handleCommentFieldRef,
-      handleEditComments,
-      handlePublishEditComment,
-      isThreadManager,
-    ],
+    [doDeleteComment, handleChangeInfoComment, handleCommentFieldRef, handleEditComments, handlePublishEditComment, isManager],
   );
 
   const handleRefresh = React.useCallback(() => {
     if (news?.id === undefined) return;
-    onRefresh(news.id);
+    // A failure is already shown by `onRefresh` (error screen)
+    onRefresh(news.id).catch(() => undefined);
   }, [news, onRefresh]);
 
   const renderPage = useCallback(() => {
@@ -422,52 +364,43 @@ const NewsDetailsScreen = (props: NewsDetailsScreenProps) => {
     );
   }, [comments, onExtractKey, handleRefresh, renderComment, loadingState, news, renderError, renderFooter, renderNewsDetails]);
 
-  const renderRightHeader = React.useCallback(
-    () => (
-      <PopupMenu actions={[deleteAction({ action: doDeleteNews })]}>
-        <NavBarAction icon="ui-options" />
-      </PopupMenu>
-    ),
-    [doDeleteNews],
-  );
-
-  const onNavigateHome = React.useCallback(
-    () => navigation.navigate(newsRouteNames.home, { page: route.params.page }),
-    [navigation, route],
-  );
-
-  const renderLeftHeader = React.useCallback(
-    () => (
-      <HeaderBackButton
-        labelVisible={false}
-        tintColor={theme.ui.navigation.navBar.tint?.toString()}
-        onPress={onNavigateHome}
-        pressColor="transparent"
-      />
-    ),
-    [onNavigateHome],
-  );
-
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (hasPermissionDelete) {
-      navigation.setOptions({
-        headerRight: renderRightHeader,
-      });
+      navigation.setOptions(
+        headerRightActions(
+          headerMenu({
+            icon: { android: 'ui-options', ios: { name: 'ellipsis', type: 'sfSymbol' } },
+            items: [
+              menuAction({
+                destructive: true,
+                icon: { android: 'ic_delete_item', ios: { name: 'trash', type: 'sfSymbol' } },
+                label: I18n.get('common-delete'),
+                onPress: doDeleteNews,
+                testID: 'news-details-delete',
+              }),
+            ],
+            // ToDo(news-migration): a translation of « options » for screen readers (none in the app yet)
+            label: I18n.get('common-edit'),
+            testID: 'news-details-options',
+          }),
+        ),
+      );
     }
-  }, [renderRightHeader, hasPermissionDelete, navigation]);
+  }, [doDeleteNews, hasPermissionDelete, navigation]);
 
-  useEffect(() => {
+  // Loaded when the screen opens, and again if its params point to another news (a notification opened from a news…); not when the
+  // session object changes (refreshed tokens)
+  const loadNews = React.useEffectEvent(() => {
+    hasCountedViewRef.current = false;
     init();
-    if (route.params.page) {
-      navigation.setOptions({
-        headerLeft: renderLeftHeader,
-      });
-    }
-  }, []);
+  });
+  useEffect(() => {
+    loadNews();
+  }, [route.params.infoId, route.params.news]);
 
   useEffect(() => {
     if (Platform.OS === 'ios') {
-      const keyboardSubscription = Keyboard.addListener('keyboardDidShow', _event => {
+      const keyboardSubscription = Keyboard.addListener('keyboardDidShow', () => {
         setTimeout(() => {
           if (indexEditingComment !== undefined && indexEditingComment > -1) {
             flatListRef.current?.scrollToIndex({
@@ -491,77 +424,25 @@ const NewsDetailsScreen = (props: NewsDetailsScreenProps) => {
     if (hasCountedViewRef.current) return;
     hasCountedViewRef.current = true;
 
-    handleViewsCount({ module: 'actualites', resourceId: String(news.id) })
-      .then(setAudienceViews)
-      .catch(error => {
-        //for now donno what to put here
-        console.error('[Audience] View count failed', error);
-      });
-  }, [news, loadingState, handleViewsCount]);
+    markNewsViewed(news.id);
+  }, [news, loadingState]);
 
-  const handlePreventRemove = React.useCallback(
-    ({ data }) => {
-      Alert.alert(
-        I18n.get(
-          infoComment.isPublication
-            ? 'news-details-confirmation-unsaved-publication'
-            : 'news-details-confirmation-unsaved-modification',
-        ),
-        I18n.get(
-          `news-details-${infoComment.type}-confirmation-unsaved-${infoComment.isPublication ? 'publication' : 'modification'}`,
-        ),
-        [
-          {
-            onPress: () => handleRemoveConfirmNavigationEvent(data.action, navigation),
-            style: 'destructive',
-            text: I18n.get('common-quit'),
-          },
-          {
-            onPress: clearConfirmNavigationEvent,
-            style: 'default',
-            text: I18n.get('common-continue'),
-          },
-        ],
-      );
-    },
-    [navigation, infoComment],
-  );
+  useConfirmRemove(infoComment.changed, {
+    text: I18n.get(
+      `news-details-${infoComment.type}-confirmation-unsaved-${infoComment.isPublication ? 'publication' : 'modification'}`,
+    ),
+    title: I18n.get(
+      infoComment.isPublication
+        ? 'news-details-confirmation-unsaved-publication'
+        : 'news-details-confirmation-unsaved-modification',
+    ),
+  });
 
-  usePreventRemove(infoComment.changed, handlePreventRemove);
-
-  return <KeyboardPageView safeArea={false}>{showPlaceholder ? <NewsPlaceholderDetails /> : renderPage()}</KeyboardPageView>;
-};
-
-const mapStateToProps: (_s: IGlobalState) => NewsDetailsScreenDataProps = _s => ({
-  session: getSession(),
+  return <KeyboardAvoidingView>{showPlaceholder ? <NewsPlaceholderDetails /> : renderPage()}</KeyboardAvoidingView>;
 });
+NewsDetailsScreen.displayName = 'NewsDetailsScreen';
 
-const mapDispatchToProps: (dispatch: ThunkDispatch<any, any, any>, getState: () => IGlobalState) => NewsDetailsScreenEventProps = (
-  dispatch,
-  _getState,
-) => ({
-  handleDeleteComment: async (infoId, commentId) => {
-    return (await dispatch(deleteCommentNewsItemAction(infoId, commentId))) as unknown as number | undefined;
-  },
-  handleDeleteInfo: async infoId => {
-    return (await dispatch(deleteNewsItemAction(infoId))) as unknown as number | undefined;
-  },
-  handleEditComment: async (infoId: number, comment: string, commentId: number) => {
-    return (await dispatch(editCommentNewsItemAction(infoId, comment, commentId))) as unknown as number | undefined;
-  },
-  handleGetNewsItem: async (infoId: number) => {
-    return (await dispatch(getNewsItemAction(infoId))) as NewsItemDetails;
-  },
-  handleGetNewsItemComments: async (newsItemId: number) => {
-    return (await dispatch(getNewsItemCommentsAction(newsItemId))) as NewsCommentItem[];
-  },
-  handlePublishComment: async (infoId: number, comment: string) => {
-    return (await dispatch(publishCommentNewsItemAction(infoId, comment))) as unknown as number | undefined;
-  },
-  handleViewsCount: async ({ module, resourceId }) => {
-    return (await dispatch(newsCountViewsAction({ module, resourceId }))) as AudienceViews;
-  },
+export default defineScreen({
+  options: () => ({ title: I18n.get('news-details-appname') }),
+  screen: NewsDetailsScreen,
 });
-
-const NewsDetailsScreenConnected = connect(mapStateToProps, mapDispatchToProps)(NewsDetailsScreen);
-export default NewsDetailsScreenConnected;

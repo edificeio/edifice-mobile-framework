@@ -6,7 +6,6 @@ import { Grayscale } from 'react-native-color-matrix-image-filters';
 import { getScaleHeight } from '~/framework/components/constants';
 import { Svg } from '~/framework/components/picture';
 import { ThreadItemStatus } from '~/framework/modules/news/components/thread-item';
-import moduleConfig from '~/framework/modules/news/module-config';
 import { Image } from '~/framework/util/media-deprecated';
 import { useModuleAppDisplay } from '~/modules/myapps/hooks';
 
@@ -23,7 +22,7 @@ const Selected = ({ borderColor }: SelectedProps) => <View style={[styles.thumbn
 
 export default function ThumbnailThread({ status = ThreadItemStatus.DEFAULT, ...props }: ThumbnailThreadProps) {
   const { icon, square } = props;
-  const appTheme = useModuleAppDisplay(moduleConfig.name);
+  const appTheme = useModuleAppDisplay('news');
 
   const [error, setError] = React.useState(false);
 

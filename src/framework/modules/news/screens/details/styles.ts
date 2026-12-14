@@ -20,6 +20,6 @@ export default StyleSheet.create({
   ressourceView: {
     backgroundColor: theme.palette.grey.white,
     borderBottomColor: theme.palette.grey.pearl,
-    borderBottomWidth: 1,
+    borderBottomWidth: UI_SIZES.border.thin,
   },
 });

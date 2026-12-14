@@ -16,6 +16,7 @@ export default [
   import('~/modules/media'),
   import('~/modules/myapps'),
   import('~/framework/modules/nabook'),
+  import('~/framework/modules/news'),
   import('~/modules/notifications'),
   import('~/modules/splashads'),
   import('~/framework/modules/schoolbook'),

@@ -1,19 +1,19 @@
 import * as React from 'react';
 
-import styles from './styles';
-import { ThreadsSelectorProps } from './types';
-
 import HorizontalList from '~/framework/components/list/horizontal';
 import ThreadItem, { ThreadItemStatus } from '~/framework/modules/news/components/thread-item';
 import { NewsThreadItem } from '~/framework/modules/news/model';
 
-export default function ThreadsSelector(props: ThreadsSelectorProps) {
-  const [selectedId, setSelectedId] = React.useState(null);
+import styles from './styles';
+import { ThreadsSelectorProps } from './types';
 
-  const onSelect = id => {
+export default function ThreadsSelector(props: ThreadsSelectorProps) {
+  const [selectedId, setSelectedId] = React.useState<number | undefined>(undefined);
+
+  const onSelect = (id: number) => {
     if (id === selectedId) {
-      props.onSelect(null);
-      setSelectedId(null);
+      props.onSelect(undefined);
+      setSelectedId(undefined);
       return;
     }
     props.onSelect(id);

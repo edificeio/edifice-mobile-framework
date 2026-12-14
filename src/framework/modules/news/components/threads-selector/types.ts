@@ -2,5 +2,6 @@ import { NewsThreadItem } from '~/framework/modules/news/model';
 
 export interface ThreadsSelectorProps {
   threads: NewsThreadItem[];
-  onSelect: (id: number | null) => void;
+  /** The thread picked, or `undefined` when the one picked is picked again (all the threads). */
+  onSelect: (id: number | undefined) => void;
 }

@@ -1,6 +1,4 @@
-import NewsDetailsScreen, { computeNavBar } from './screen';
 import { NewsDetailsScreenNavParams } from './types';
 
-export { computeNavBar };
+export { default } from './screen';
 export type { NewsDetailsScreenNavParams };
-export default NewsDetailsScreen;

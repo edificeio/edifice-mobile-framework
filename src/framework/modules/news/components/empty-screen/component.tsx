@@ -1,8 +1,8 @@
 import * as React from 'react';
 
-import { I18n } from '~/util/i18n';
 import theme from '~/app/theme';
 import { EmptyScreen } from '~/framework/components/empty-screens';
+import { I18n } from '~/util/i18n';
 
 export const NoNewsScreen = (props: { createNews?: boolean; createThreads?: boolean }) => {
   if (props.createNews)
