@@ -19,7 +19,8 @@ export const getMediaSource = (item: FileMedia | FileMedia['src']): CarouselSour
   if (typeof src === 'string') return { uri: src };
   if (src instanceof URL) return { uri: src.toString() };
   if (type === MediaType.VIDEO || type === MediaType.AUDIO)
-    return { uri: typeof src === 'string' ? src : src.uri } as ReactVideoSourceProperties;
+    // Since react-native-video 6.20, a source can also be a `require()` number, which has no uri.
+    return { uri: typeof src === 'object' ? src.uri : undefined } as ReactVideoSourceProperties;
   if (isFullMedia && type === MediaType.ATTACHMENT && isPdfContent(item as FileMedia)) return src as Source;
   return src as ImageURISource;
 };
