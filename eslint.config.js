@@ -167,9 +167,6 @@ module.exports = [
       'prettier/prettier': ['error', {
         arrowParens: 'avoid',
         bracketSpacing: true,
-        importOrder: ['^[~/]', '^[./]'],
-        importOrderSeparation: true,
-        importOrderSortSpecifiers: true,
         jsxBracketSameLine: true,
         printWidth: 132,
         quoteProps: 'consistent',

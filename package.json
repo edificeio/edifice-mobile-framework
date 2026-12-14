@@ -211,7 +211,6 @@
     "@react-native/eslint-config": "0.88.2",
     "@react-native/metro-config": "0.88.2",
     "@react-native/typescript-config": "0.88.2",
-    "@trivago/prettier-plugin-sort-imports": "6.1.2",
     "@types/html-to-text": "9.0.4",
     "@types/jest": "30.0.0",
     "@types/mime": "4.0.0",
