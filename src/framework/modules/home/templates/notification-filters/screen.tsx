@@ -17,7 +17,7 @@ import styles from './styles';
 import { NotificationFilterItem, NotificationFilterRowProps, NotificationFiltersTemplateProps } from './types';
 
 const SaveAction = ({ disabled, onPress }: Readonly<{ disabled: boolean; onPress?: () => void }>) => (
-  <NavBarAction icon="ui-check" disabled={disabled} onPress={onPress} testID="notification-filters-save" />
+  <NavBarAction highlighted icon="ui-check" disabled={disabled} onPress={onPress} testID="notification-filters-save" />
 );
 
 export const saveFiltersAction = (disabled: boolean, onPress?: () => void) => () => (
