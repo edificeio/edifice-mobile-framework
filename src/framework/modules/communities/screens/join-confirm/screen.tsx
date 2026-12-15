@@ -106,8 +106,6 @@ export default sessionScreen<Readonly<CommunitiesJoinConfirmScreen.AllProps>>(fu
     [headerHeight, insets.bottom],
   );
 
-  console.log('joinconfirrmmmmm');
-
   const navTheme = useTheme();
   const edges = React.useMemo(() => ['right', 'left', 'bottom'] as const, []);
 
