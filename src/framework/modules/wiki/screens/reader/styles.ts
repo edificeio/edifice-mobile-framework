@@ -51,9 +51,7 @@ export default StyleSheet.create({
   loader: {
     backgroundColor: theme.ui.background.card,
     flex: 1,
-  },
-  page: {
-    backgroundColor: theme.ui.background.card,
+    marginTop: UI_SIZES.border.thin,
   },
   scrollContent: {
     flexGrow: 1,
@@ -75,10 +73,5 @@ export default StyleSheet.create({
   topNavigation: {
     alignItems: 'stretch',
     paddingHorizontal: UI_SIZES.spacing.big,
-  },
-  webViewPlaceholder: {
-    height: '100%',
-    position: 'absolute',
-    width: '100%',
   },
 });

@@ -9,15 +9,17 @@ import { flatten, unflatten } from 'flat';
 import i18n, { TOptions } from 'i18next';
 import resourcesToBackend from 'i18next-resources-to-backend';
 import moment from 'moment';
+import 'moment/locale/de';
 import 'moment/locale/es';
 import 'moment/locale/fr';
 import 'moment/locale/it';
+import 'moment/locale/pt';
 import { initReactI18next } from 'react-i18next';
-import DeviceInfo from 'react-native-device-info';
 import * as RNLocalize from 'react-native-localize';
 import Phrase from 'react-native-phrase-sdk';
 import RNRestart from 'react-native-restart';
 
+import AppInfo from '~/framework/util/app-info';
 import appConf from '~/framework/util/appConf';
 import { isEmpty } from '~/framework/util/object';
 import { OldStorageFunctions } from '~/framework/util/storage';
@@ -66,34 +68,40 @@ export namespace I18n {
   export const fallbackLng = 'en';
 
   // Supported locales
-  const supportedLanguages = ['co', 'en', 'es', 'fr', 'fr-MQ', 'it'] as const;
+  const supportedLanguages = ['co', 'de', 'en', 'es', 'fr', 'fr-MQ', 'it', 'pt'] as const;
   export type SupportedLocales = (typeof supportedLanguages)[number];
+  // Primary languages only (no regional variants like fr-MQ), used for device language detection
+  const primaryLanguages = supportedLanguages.filter(lang => !lang.includes('-'));
 
   // Transform translations for all embeded locales
   const localResources = {
     'co': { translation: getOverridenTranslations(require('ASSETS/i18n/co.json')) },
+    'de': { translation: getOverridenTranslations(require('ASSETS/i18n/de.json')) },
     'en': { translation: getOverridenTranslations(require('ASSETS/i18n/en.json')) },
     'es': { translation: getOverridenTranslations(require('ASSETS/i18n/es.json')) },
     'fr': { translation: getOverridenTranslations(require('ASSETS/i18n/fr.json')) },
     'fr-MQ': { translation: getOverridenTranslations(require('ASSETS/i18n/fr-MQ.json')) },
     'it': { translation: getOverridenTranslations(require('ASSETS/i18n/it.json')) },
+    'pt': { translation: getOverridenTranslations(require('ASSETS/i18n/pt.json')) },
   };
 
   const momentLocales = {
     'co': 'fr',
+    'de': 'de',
     'default': fallbackLng,
     'en': 'en',
     'es': 'es',
     'fr': 'fr',
     'fr-MQ': 'fr',
     'it': 'it',
+    'pt': 'pt',
   };
 
   // Phrase stuff
   const phraseId = phraseSecrets?.distributionId;
   const phraseSecret = appConf.isDevOrAlpha ? phraseSecrets?.devSecret : phraseSecrets?.prodSecret;
 
-  const phrase = new Phrase(phraseId, phraseSecret, DeviceInfo.getVersion(), 'i18next');
+  const phrase = new Phrase(phraseId, phraseSecret, AppInfo.app.version, 'i18next');
 
   const backendPhrase = resourcesToBackend((language, _namespace, callback) => {
     phrase
@@ -131,7 +139,7 @@ export namespace I18n {
 
   // Set language to device one
   export async function setLanguage() {
-    const bestAvailableLanguage = RNLocalize.findBestLanguageTag(supportedLanguages) as {
+    const bestAvailableLanguage = RNLocalize.findBestLanguageTag(primaryLanguages) as {
       languageTag: string;
       isRTL: boolean;
     };
@@ -172,11 +180,13 @@ export namespace I18n {
       Object.fromEntries(
         Object.entries({
           'co': 'user-lang-dropdownvalue-co',
+          'de': 'user-lang-dropdownvalue-de',
           'en': 'user-lang-dropdownvalue-en',
           'es': 'user-lang-dropdownvalue-es',
           'fr': 'user-lang-dropdownvalue-fr',
           'fr-MQ': 'user-lang-dropdownvalue-fr-mq',
           'it': 'user-lang-dropdownvalue-it',
+          'pt': 'user-lang-dropdownvalue-pt',
         }).map(([lng, i18nKey]) => [lng, get(i18nKey, { fallbackLng, lng })]),
       ),
     );
@@ -209,7 +219,6 @@ export namespace I18n {
         });
     } else {*/
     await i18n.use(initReactI18next).init({
-      compatibilityJSON: 'v3',
       fallbackLng,
       interpolation: {
         escapeValue: false,

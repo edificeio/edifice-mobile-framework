@@ -15,12 +15,12 @@ import SecondaryButton from '~/framework/components/buttons/secondary';
 import TertiaryButton from '~/framework/components/buttons/tertiary';
 import { UI_SIZES } from '~/framework/components/constants';
 import { EmptyConnectionScreen, EmptyContentScreen, EmptyScreen } from '~/framework/components/empty-screens';
-import { RichEditorViewer } from '~/framework/components/inputs/rich-text';
 import PopupMenu from '~/framework/components/menus/popup';
 import BottomSheetModal, { BottomSheetModalMethods } from '~/framework/components/modals/bottom-sheet';
 import { NavBarAction, NavBarActionsGroup } from '~/framework/components/navigation';
 import { PageView } from '~/framework/components/page';
 import { Svg } from '~/framework/components/picture';
+import { RichTextViewer } from '~/framework/components/rich-text-viewer';
 import ScrollView from '~/framework/components/scrollView';
 import Separator from '~/framework/components/separator';
 import { BodyText, HeadingXSText, NestedActionText, SmallBoldText, SmallItalicText, SmallText } from '~/framework/components/text';
@@ -539,7 +539,7 @@ const MailsDetailsScreen = (props: MailsDetailsScreenPrivateProps) => {
 
   const renderContentViewer = React.useCallback(async () => {
     if (isContentEmpty) return;
-    return <RichEditorViewer content={mailContent} />;
+    return <RichTextViewer content={mailContent} />;
   }, [id, isContentEmpty, mail?.folder_id, mailContent]);
 
   const renderRecipients = React.useCallback(() => {

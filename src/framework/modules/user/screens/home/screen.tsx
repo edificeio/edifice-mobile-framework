@@ -3,7 +3,6 @@ import { Alert, TouchableOpacity, View } from 'react-native';
 
 import { useHeaderHeight } from '@react-navigation/elements';
 import { CommonActions, NavigationProp, useFocusEffect, useIsFocused, useNavigation } from '@react-navigation/native';
-import DeviceInfo from 'react-native-device-info';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 
@@ -53,8 +52,8 @@ import ChangeAccountButton from '~/framework/modules/user/components/buttons/cha
 import { UserNavigationParams, userRouteNames } from '~/framework/modules/user/navigation';
 import { UserPreferences, userService } from '~/framework/modules/user/service';
 import { ModalsRouteNames } from '~/framework/navigation/modals';
+import { versionDetails as appVersionDetails } from '~/framework/util/app-info';
 import appConf from '~/framework/util/appConf';
-import BuildInfo from '~/framework/util/build-info';
 import { handleAction, tryAction } from '~/framework/util/redux/actions';
 import { platformURISource } from '~/framework/util/transport';
 import { useZendesk } from '~/framework/util/zendesk';
@@ -232,7 +231,6 @@ function useAccountMenuFeature(session: UserHomeScreenPrivateProps['session'], f
     ],
   );
 
-  const canEditPersonalInfo = session?.user.type !== AccountType.Student;
   const isFederated = session?.method === InitialAuthenticationMethod.WAYF_SAML;
   const showWhoAreWe = appConf.whoAreWeEnabled;
 
@@ -312,26 +310,22 @@ function useAccountMenuFeature(session: UserHomeScreenPrivateProps['session'], f
                 testID="account-change-password"
               />
             ) : null}
-            {canEditPersonalInfo ? (
-              <>
-                <LineButton
-                  loading={currentLoadingMenu === ModificationType.EMAIL}
-                  disabled={!!currentLoadingMenu}
-                  title={I18n.get('user-page-editemail')}
-                  onPress={() => editUserInformation(ModificationType.EMAIL)}
-                  icon="ui-mail"
-                  testID="account-change-email"
-                />
-                <LineButton
-                  loading={currentLoadingMenu === ModificationType.MOBILE}
-                  disabled={!!currentLoadingMenu}
-                  title={I18n.get('user-page-editmobile')}
-                  onPress={() => editUserInformation(ModificationType.MOBILE)}
-                  icon="ui-smartphone"
-                  testID="account-change-phone"
-                />
-              </>
-            ) : null}
+            <LineButton
+              loading={currentLoadingMenu === ModificationType.EMAIL}
+              disabled={!!currentLoadingMenu}
+              title={I18n.get('user-page-editemail')}
+              onPress={() => editUserInformation(ModificationType.EMAIL)}
+              icon="ui-mail"
+              testID="account-change-email"
+            />
+            <LineButton
+              loading={currentLoadingMenu === ModificationType.MOBILE}
+              disabled={!!currentLoadingMenu}
+              title={I18n.get('user-page-editmobile')}
+              onPress={() => editUserInformation(ModificationType.MOBILE)}
+              icon="ui-smartphone"
+              testID="account-change-phone"
+            />
             <LineButton
               disabled={!!currentLoadingMenu}
               title={I18n.get('user-page-editlang')}
@@ -392,7 +386,6 @@ function useAccountMenuFeature(session: UserHomeScreenPrivateProps['session'], f
     [
       isFederated,
       currentLoadingMenu,
-      canEditPersonalInfo,
       showHelpCenter,
       showWhoAreWe,
       session,
@@ -559,7 +552,7 @@ function useVersionDetailsFeature(session: UserHomeScreenPrivateProps['session']
             <DebugOptions />
           ) : (
             <SmallBoldText style={styles.version}>
-              {`${useVersionDetailsFeature.versionType} (${useVersionDetailsFeature.buildNumber}) – ${useVersionDetailsFeature.versionOverride} – ${currentPlatform} - ${useVersionDetailsFeature.os} ${useVersionDetailsFeature.osVersion} - ${useVersionDetailsFeature.deviceModel}`}
+              {`${appVersionDetails.buildType} (${appVersionDetails.buildNumber}) – ${appVersionDetails.override} – ${currentPlatform} - ${appVersionDetails.os} ${appVersionDetails.osVersion} - ${appVersionDetails.deviceModel}`}
             </SmallBoldText>
           )}
         </>
@@ -587,21 +580,12 @@ function useVersionFeature(setDebugVisible, scrollViewRef) {
     return (
       <TouchableOpacity onLongPress={toggleVersionDetails}>
         <SmallBoldText style={styles.version} testID="account-version-number">
-          {I18n.get('user-page-versionnumber')} {useVersionFeature.versionNumber}
+          {I18n.get('user-page-versionnumber')} {appVersionDetails.version}
         </SmallBoldText>
       </TouchableOpacity>
     );
   }, [toggleVersionDetails]);
 }
-
-// All these values are compile-time constants. So we decalre them as function statics.
-useVersionDetailsFeature.buildNumber = DeviceInfo.getBuildNumber();
-useVersionDetailsFeature.deviceModel = DeviceInfo.getModel();
-useVersionDetailsFeature.os = DeviceInfo.getSystemName();
-useVersionDetailsFeature.osVersion = DeviceInfo.getSystemVersion();
-useVersionDetailsFeature.versionType = BuildInfo.BundleVersionType;
-useVersionDetailsFeature.versionOverride = BuildInfo.BundleVersionOverride;
-useVersionFeature.versionNumber = DeviceInfo.getVersion();
 
 /**
  * UserHomeScreen component
