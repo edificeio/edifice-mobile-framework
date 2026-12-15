@@ -91,7 +91,7 @@ const UserEditMoodMottoScreen = (props: UserEditMoodMottoScreenProps) => {
       <TouchableOpacity
         style={[styles.mood, { width: widthMood }, moodValue === mood ? styles.moodActive : null]}
         onPress={() => setMood(moodValue)}>
-        <Image source={renderMoodPicture[theme.level][moodValue]} style={styles.moodPicture} />
+        <Image source={renderMoodPicture[moodValue]} style={styles.moodPicture} />
         <CaptionText>{I18n.get(theme.moods[moodValue].label).toLowerCase()}</CaptionText>
       </TouchableOpacity>
     );

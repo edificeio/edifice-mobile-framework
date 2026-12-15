@@ -104,7 +104,6 @@ export type MoodName = 'angry' | 'default' | 'dreamy' | 'happy' | 'joker' | 'lov
 export interface ITheme {
   // Theme identity, declared by the override
   level: ThemeLevel;
-  is1D: boolean;
   displayName: string;
   // font families of the titles and of the body text
   fonts: {
@@ -282,7 +281,7 @@ export interface ITheme {
   };
 }
 
-type ThemeInitializer = Omit<ITheme, 'ui' | 'color' | 'media' | 'moods' | 'is1D' | 'palette'> & {
+type ThemeInitializer = Omit<ITheme, 'ui' | 'color' | 'media' | 'moods' | 'palette'> & {
   palette: Omit<ITheme['palette'], 'accent' | 'apps'> & { accent?: IShades; apps?: ITheme['palette']['apps'] };
   init(): ITheme;
 };
@@ -306,13 +305,6 @@ const MOODS: ITheme['moods'] = {
   worried: moodI18nKeys('worried'),
 };
 
-type LevelI18nSuffix = '1d' | '2d';
-
-const LEVEL_I18N_SUFFIX: Record<ThemeLevel, LevelI18nSuffix> = {
-  [THEME_LEVEL.FIRST_DEGREE]: '1d',
-  [THEME_LEVEL.SECOND_DEGREE]: '2d',
-};
-
 export const defaultTheme: ThemeInitializer = {
   displayName: 'user-theme-displayname-2d',
   fonts: {
@@ -320,7 +312,6 @@ export const defaultTheme: ThemeInitializer = {
     text: { android: 'arimo_', ios: 'Arimo' },
   },
   init() {
-    (this as Partial<ITheme>).is1D = this.level === THEME_LEVEL.FIRST_DEGREE;
     (this as Partial<ITheme>).moods = MOODS;
     // primary when the override declares no accent
     this.palette.accent ??= this.palette.primary;
@@ -679,8 +670,11 @@ function readInitialThemeIndex(): number {
 const currentIndex = readInitialThemeIndex();
 const currentTheme = themes[currentIndex];
 
-export const getThemes = (): { displayName: string; level: ThemeLevel }[] =>
-  themes.map(t => ({ displayName: t.displayName, level: t.level }));
+export const is1D = currentTheme.level === THEME_LEVEL.FIRST_DEGREE;
+
+export const getCurrentThemeIndex = () => currentIndex;
+
+export const getThemes = (): { displayName: string }[] => themes.map(t => ({ displayName: t.displayName }));
 
 export function setTheme(index: number): void {
   if (!isValidThemeIndex(index) || index === currentIndex) return;
@@ -708,7 +702,7 @@ export function setThemeAfterLogin(structuresLevels?: number[]) {
   setTheme(isValidThemeIndex(levelIndex) ? levelIndex : currentIndex);
 }
 
-export const getThemeLevelI18nSuffix = () => LEVEL_I18N_SUFFIX[currentTheme.level];
+export const getThemeLevelI18nSuffix = () => (is1D ? '1d' : '2d');
 
 export const navBarActionColor = (
   currentTheme.ui.navigation.navBar.actionTint ?? currentTheme.ui.navigation.navBar.tint

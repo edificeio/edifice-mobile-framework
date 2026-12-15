@@ -3,7 +3,7 @@ import React from 'react';
 import { Action } from 'redux';
 
 import { EntModule } from '~/app/module';
-import theme, { THEME_LEVEL } from '~/app/theme';
+import { is1D } from '~/app/theme';
 
 import reducer, { type TimelineState } from './reducer';
 import { HomeScreen, HomeScreenOptions } from './screens/home';
@@ -21,7 +21,7 @@ export default new EntModule<
 >(
   {
     entTrackingName: 'Timeline',
-    hasRight: () => theme.level === THEME_LEVEL.SECOND_DEGREE,
+    hasRight: () => !is1D,
     matchEntcoreApp: 'Timeline',
     name: 'home',
     preferences,

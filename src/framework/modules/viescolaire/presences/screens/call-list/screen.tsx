@@ -8,7 +8,7 @@ import { bindActionCreators } from 'redux';
 
 import { I18n } from '~/app/i18n';
 import { IGlobalState } from '~/app/store';
-import theme from '~/app/theme';
+import { is1D } from '~/app/theme';
 import PrimaryButton from '~/framework/components/buttons/primary';
 import { UI_STYLES } from '~/framework/components/constants';
 import { EmptyContentScreen, EmptyScreen } from '~/framework/components/empty-screens';
@@ -241,7 +241,7 @@ const PresencesCallListScreen = (props: PresencesCallListScreenPrivateProps) => 
           keyExtractor={item => item.callId?.toString() ?? item.id + item.startDate.format()}
           refreshControl={<RefreshControl refreshing={loadingState === AsyncPagedLoadingState.REFRESH} onRefresh={refresh} />}
           ListHeaderComponent={
-            !theme.is1D && courses.length ? <BodyBoldText>{I18n.get('presences-calllist-heading')}</BodyBoldText> : null
+            !is1D && courses.length ? <BodyBoldText>{I18n.get('presences-calllist-heading')}</BodyBoldText> : null
           }
           ListEmptyComponent={
             loadingState === AsyncPagedLoadingState.FETCH_NEXT ? (

@@ -1,12 +1,12 @@
 import { NavigationProp, ParamListBase } from '@react-navigation/native';
 
-import theme, { THEME_LEVEL } from '~/app/theme';
+import { is1D } from '~/app/theme';
 import homeModuleConfig from '~/framework/modules/home/module-config.ts';
 import timelineModuleConfig from '~/framework/modules/timeline/module-config.ts';
 
 import { computeTabRouteName } from './tabModules';
 
-const getHomeModuleName = () => (theme.level === THEME_LEVEL.SECOND_DEGREE ? homeModuleConfig.name : timelineModuleConfig.name);
+const getHomeModuleName = () => (is1D ? timelineModuleConfig.name : homeModuleConfig.name);
 
 const getHomeTabRouteName = () => computeTabRouteName(getHomeModuleName());
 
