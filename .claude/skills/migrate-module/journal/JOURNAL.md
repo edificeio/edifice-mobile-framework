@@ -12,6 +12,15 @@ Entrées les plus récentes **en tête**. Une entrée par session, même courte.
 
 ---
 
+## 2026-12-15 — Relevé de `mails`, arrêté sur `user` (`feat/navigation`)
+
+- Fait : relevé du module et fiche [mails.md](mails.md) (statut `à faire`, relevé). Onglet (`tabbar-mails`), écrans `mails` et `mails/details`, modales `mails/edit`, `mails/signature`, `mails/details/original-content`, plus la modale globale `attachments-import` (un écran du module, déclaré par `~/framework/navigation/modals`). Notifications `MESSAGERIE.SEND-MESSAGE`, visibles rechargés à la connexion, Carbonio. Backlog : 21 points, dont 2 bugs (« Retirer du dossier » proposé pour un mail ouvert par notification ; `session!` du droit de rappel). Base mesurée : `tsc` 639 (38 dans le module), ESLint du dossier 79, `lint-all` 1 774 (par `npx eslint .` : `yarn lint-all` répond « command not found: eslint »), Jest 651 / 651.
+- Relevé : le retour d'une modale vers un écran d'onglet par `navigate(…, { pop: true })` peut ouvrir l'écran dans un autre onglet (`blog` aussi) ; `getModuleTarget` ignore un module sans `entries.myApps` ; deuxième convertisseur de menus après `workspace` ([later.md](later.md)).
+- Décidé (développeur) : basculer **`user` d'abord** (le détail ouvre le profil de l'ancien `user`) ; retour de l'édition vers la liste par `navigation.redirect` + `getModuleTarget`, et plus généralement les changements d'écran après une création ; **changement de comportement** : en mode sélection, la barre d'onglets reste visible, et quitter l'écran ramène au mode normal (décision 2 de la fiche).
+- Règle ajoutée à [CONVENTIONS.md](../CONVENTIONS.md) (« UI », à la demande du développeur) : changer d'écran après une création par `navigation.redirect` + `getModuleTarget`, jamais par `navigate(…, { pop: true })`.
+- En suspens : questions 1 (route d'accueil), 2 (modale d'import ; comparée à `media/file-import` à la demande du développeur), 4 (onglet à la place de `bmodule`), 7 (`fromFolder` d'un mail ouvert par notification). Aucun code touché. Fiche à ajouter avec `git add -f`.
+- Prochaine étape : la bascule de `user` (spécifiée, [user.md](user.md)), puis reprendre `mails` avec `/migrate-module src/framework/modules/mails`.
+
 ## 2026-12-15 — Relecture de `homework-assistance` (`feat/navigation`)
 
 - Fait : écrans en un seul fichier (`screens/home.tsx`, `screens/request.tsx`), règle ajoutée à CONVENTIONS « Dossier d'un écran » (écran sans `styles.ts` ni types à réexporter). `/code-review` sur le travail non commité : 5 constats, 4 corrigés (fiche, décisions 11 et 13) : statut de la réponse d'envoi refusé seulement s'il est explicitement autre que `OK` ; marge du bas sur iOS rétablie ; plantage sur une liste d'établissements vide ; chargement partiel de l'accueil relancé. Valeurs en dur des styles laissées (point 17).
