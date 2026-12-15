@@ -2,7 +2,6 @@ import * as React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 
 import { I18n } from '~/app/i18n';
-import theme from '~/app/theme';
 import TertiaryButton from '~/framework/components/buttons/tertiary';
 import { UI_STYLES } from '~/framework/components/constants';
 import { SmallItalicText, SmallText } from '~/framework/components/text';
@@ -25,7 +24,7 @@ export function TimelineNotification(props: ITimelineNotificationProps) {
         <View style={styles.flex1}>
           <NotificationTopInfo notification={notification} />
         </View>
-        <Image source={renderMoodPicture[theme.level][notification.backupData.params.moodImg]} style={styles.moodPicture} />
+        <Image source={renderMoodPicture[notification.backupData.params.moodImg]} style={styles.moodPicture} />
       </View>
     );
     // Since notifications are immutable, we can memoize them only by id safely.

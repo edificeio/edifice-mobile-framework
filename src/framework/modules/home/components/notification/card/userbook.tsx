@@ -36,7 +36,7 @@ export const UserbookNotificationCard = React.memo(({ notification, onPress }: N
         </View>
         {isMood ? (
           <View style={styles.mood}>
-            <Image source={renderMoodPicture[theme.level][params.moodImg as MoodName]} style={styles.moodImage} />
+            <Image source={renderMoodPicture[params.moodImg as MoodName]} style={styles.moodImage} />
           </View>
         ) : null}
       </View>

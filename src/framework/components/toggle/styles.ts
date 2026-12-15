@@ -1,12 +1,12 @@
 import { PixelRatio, StyleSheet } from 'react-native';
 
-import theme from '~/app/theme';
+import { is1D } from '~/app/theme';
 import { UI_SIZES } from '~/framework/components/constants';
 
 const { height: scaledHeight, thumb: scaledThumb, thumbOff, width: scaledWidth } = UI_SIZES.elements.toggle;
 
 // the smaller off thumb is the 2D design, 1D keeps a single size
-const scaledThumbOff = theme.is1D ? scaledThumb : thumbOff;
+const scaledThumbOff = is1D ? scaledThumb : thumbOff;
 
 // rounds to physical pixels to keep the thumb centered on Android.
 const TRACK_BORDER_WIDTH = PixelRatio.roundToNearestPixel(UI_SIZES.border.thin);

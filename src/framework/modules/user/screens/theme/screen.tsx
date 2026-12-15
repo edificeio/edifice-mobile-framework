@@ -3,7 +3,7 @@ import { Alert } from 'react-native';
 
 import { I18n } from '~/app/i18n';
 import { screenOptions } from '~/app/navigation/util';
-import theme, { getThemes, setTheme } from '~/app/theme';
+import { getCurrentThemeIndex, getThemes, setTheme } from '~/app/theme';
 import DropdownPicker from '~/framework/components/pickers/dropdown';
 import { sessionScreen } from '~/framework/components/screen';
 import ScrollView from '~/framework/components/scrollView';
@@ -17,7 +17,7 @@ export const computeNavBar = screenOptions(() => ({ title: I18n.get('user-theme-
 export default sessionScreen<UserThemeScreenPrivateProps>(function UserThemeScreen() {
   const themes = getThemes();
   const [isDropdownOpen, setIsDropdownOpen] = React.useState<boolean>(false);
-  const [selected, setSelected] = React.useState<number>(themes.findIndex(t => t.level === theme.level));
+  const [selected, setSelected] = React.useState<number>(getCurrentThemeIndex());
 
   const values: IThemeSelectItem[] = themes.map((t, index) => ({ label: I18n.get(t.displayName), value: index }));
 

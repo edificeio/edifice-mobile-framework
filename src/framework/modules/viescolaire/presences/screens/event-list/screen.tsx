@@ -5,7 +5,7 @@ import type { NativeStackNavigationOptions, NativeStackScreenProps } from '@reac
 import moment, { Moment } from 'moment';
 
 import { I18n } from '~/app/i18n';
-import theme from '~/app/theme';
+import theme, { is1D } from '~/app/theme';
 import { EmptyScreen } from '~/framework/components/empty-screens';
 import { PageView } from '~/framework/components/page';
 import { NestedBoldText, SmallText } from '~/framework/components/text';
@@ -36,7 +36,7 @@ export const computeNavBar = ({
 });
 
 const getEventTimeLabel = (startDate: Moment, endDate: Moment): string => {
-  if (theme.is1D) {
+  if (is1D) {
     return I18n.get(startDate.get('hour') < 12 ? 'presences-statistics-card-morning' : 'presences-statistics-card-afternoon');
   }
   return startDate.format('H[h]mm') + ' - ' + endDate.format('H[h]mm');

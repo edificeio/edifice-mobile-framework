@@ -1,7 +1,7 @@
 /**
  * Presences workflow
  */
-import theme from '~/app/theme';
+import { is1D } from '~/app/theme';
 import { AuthActiveAccount } from '~/framework/modules/auth/model';
 
 export const createAbsenceStatementsRight = 'fr.openent.presences.controller.FakeRight|AbsenceStatementsCreate';
@@ -14,5 +14,5 @@ export const getPresencesWorkflowInformation = (session: AuthActiveAccount) => (
   managePresences: session.rights.authorizedActions.some(a => a.name === managePresencesRight),
   presences1d: session.rights.authorizedActions.some(a => a.name === presences1dRight),
   //presences2d: session.authorizedActions.some(a => a.name === presences2dRight),
-  presences2d: !theme.is1D, // temporary checking theme level until presences2d right is created and assigned
+  presences2d: !is1D, // temporary checking theme level until presences2d right is created and assigned
 });
