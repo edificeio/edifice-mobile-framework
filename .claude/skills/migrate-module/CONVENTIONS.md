@@ -15,6 +15,14 @@ Règles valables **pour toute la durée de la migration**, pour tous les modules
 - **Images** : composants ponts de `src/modules/media` (`Image`, `FastImage`, `Video`, `Pdf`), jamais les paquets natifs directement (règle ESLint). `framework/util/media-deprecated` est à supprimer.
 - **Accès aux modules** : par les hooks (`useModules()`, `useModulesOfType()`…), jamais par le registre statique `AllModules()`. Un module par son nom : `useModule(name)` (O(1), typé pour un nom connu du code), ou l'objet `useModulesRecord()` (`.myapps`, typé) avec `getModuleByName(byName, name)` dans un callback pour un nom venu des données ; pas de `modules.find(…)`.
 
+## Dépendances entre modules
+
+Décidé le 2026-12-15 (développeur, relevé de `user`, [user.md](journal/user.md) §6). « Dépendre » : importer du code d'un module (service, hook, composant, types), naviguer vers ses routes, lire son state.
+
+- Un **`EntModule` peut dépendre d'un `CoreModule`** (`auth`, `media`, `notifications`, `splashads`, `debug`…), de préférence de façon indirecte (un intent, ses `entries`), sinon par son API publique.
+- Un **`EntModule` ne dépend pas d'un autre `EntModule`**. Quand c'est le cas, on **inverse le sens de la dépendance** : le module qui répond déclare ce qu'il sait faire (un intent dans son `intents.ts`, une entrée dans ses `entries`), et l'appelant lit ces déclarations sur les modules disponibles (`run…Intents`, hooks de `~/app/module`) sans savoir qui répond. S'il n'existe pas encore d'intent ou d'entrée qui convienne, l'évolution du framework part avant, à part. Modèles : l'intent `user` (« Envoyer un message » du profil, déclaré par `mails`), `entries.userMenu` (liens de « Mon compte »).
+- Pendant la bascule, une dépendance d'un `EntModule` vers un autre est une **condition d'arrêt** ([BASCULE.md](BASCULE.md)) : on décide de l'inversion avec le développeur. Les dépendances de ce type déjà présentes dans les modules basculés se relèvent dans [later.md](journal/later.md).
+
 ## UI : conversions vers react-navigation
 
 **Quand** (décidé le 2026-11-19) : la conversion des en-têtes (dernière ligne du tableau, contenu ancien de `navigation.setOptions`) et `usePreventBack` vers `useConfirmRemove` se font **pendant la bascule** (gestes de [BASCULE.md](BASCULE.md)). Les conversions de bottom sheets et de modales se font **en assainissement** (`/sanitize-module`), sauf si le composant ne marche pas dans la nouvelle navigation (condition d'arrêt de la bascule).

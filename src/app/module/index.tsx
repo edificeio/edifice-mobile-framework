@@ -9,12 +9,11 @@ import type { Action } from 'redux';
 import type { ScreenComponent } from '~/app/navigation-new';
 
 import {
-  ConfigForEntries,
   ConfigForIntents,
   CoreModuleConfig,
   EntModuleConfig,
-  EntryRoute,
   ModuleConfig,
+  ModuleConfigForEntries,
   ModuleScreensConfig,
   ModuleStaticScreens,
   StrictModuleScreens,
@@ -35,13 +34,14 @@ export abstract class Module<
   Modals extends Record<string, ScreenComponent> & StrictModuleScreens<Name, Modals> = {},
   ReduxState = undefined,
   ReduxAction extends Action = never,
-  Entries extends ConfigForEntries<EntryRoute<Screens>> = {},
+  Entries extends ModuleConfigForEntries<Screens, Modals> = {},
   Scope extends string = never,
 > {
   name: ModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction, Entries, Scope>['name'];
+  entTrackingName: ModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction, Entries, Scope>['entTrackingName'];
   scope: ModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction, Entries, Scope>['scope'];
   /** The entries given to the module, `{}` without any. */
-  entries: ConfigForEntries<EntryRoute<Screens>> & Entries;
+  entries: ModuleConfigForEntries<Screens, Modals> & Entries;
   /** The intents given to the module, `{}` without any. */
   intents: ConfigForIntents;
   redux: ModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction, Entries, Scope>['redux'];
@@ -57,6 +57,7 @@ export abstract class Module<
 
   constructor(opts: ModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction, Entries, Scope>) {
     this.name = opts.name;
+    this.entTrackingName = opts.entTrackingName;
     this.scope = opts.scope;
     this.entries = opts.entries ?? ({} as Entries);
     this.intents = opts.intents ?? {};
@@ -102,7 +103,7 @@ export class CoreModule<
   Modals extends Record<string, ScreenComponent> & StrictModuleScreens<Name, Modals> = {},
   ReduxState = undefined,
   ReduxAction extends Action = never,
-  Entries extends ConfigForEntries<EntryRoute<Screens>> = {},
+  Entries extends ModuleConfigForEntries<Screens, Modals> = {},
   Scope extends string = never,
 >
   extends Module<Name, Screens, Modals, ReduxState, ReduxAction, Entries, Scope>
@@ -114,7 +115,7 @@ export class EntModule<
   Modals extends Record<string, ScreenComponent> & StrictModuleScreens<Name, Modals> = {},
   ReduxState = undefined,
   ReduxAction extends Action = never,
-  Entries extends ConfigForEntries<EntryRoute<Screens>> = {},
+  Entries extends ModuleConfigForEntries<Screens, Modals> = {},
   Scope extends string = never,
 >
   extends Module<Name, Screens, Modals, ReduxState, ReduxAction, Entries, Scope>
@@ -123,13 +124,11 @@ export class EntModule<
   matchEntcoreApp: EntModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction, Entries, Scope>['matchEntcoreApp'];
   matchEntcoreWidget: EntModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction, Entries, Scope>['matchEntcoreWidget'];
   hasRight: EntModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction, Entries, Scope>['hasRight'];
-  entTrackingName: EntModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction, Entries, Scope>['entTrackingName'];
 
   constructor(config: EntModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction, Entries, Scope>) {
     super(config);
     this.matchEntcoreApp = config.matchEntcoreApp;
     this.matchEntcoreWidget = config.matchEntcoreWidget;
     this.hasRight = config.hasRight;
-    this.entTrackingName = config.entTrackingName;
   }
 }

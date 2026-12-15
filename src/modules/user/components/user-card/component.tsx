@@ -1,0 +1,103 @@
+import * as React from 'react';
+import { TouchableOpacity, View } from 'react-native';
+
+import theme from '~/app/theme';
+import TertiaryButton from '~/framework/components/buttons/tertiary';
+import { cameraActionFm, galleryActionFm } from '~/framework/components/menus/actions';
+import { MenuPickerActionFmProps } from '~/framework/components/menus/actions/types';
+import BottomMenu from '~/framework/components/menus/bottom';
+import { HeadingXSText, SmallBoldText } from '~/framework/components/text';
+import Toast from '~/framework/components/toast';
+import { LocalFile } from '~/framework/util/fileHandler/models';
+import { i18nAccountTypes } from '~/modules/auth/components';
+import Avatar, { Size } from '~/ui/avatars/Avatar';
+import { IconButton } from '~/ui/IconButton';
+import { Loading } from '~/ui/Loading';
+import { I18n } from '~/util/i18n';
+
+import styles from './styles';
+import { IUserCardProps } from './types';
+
+export const UserCard = ({
+  canEdit = false,
+  displayName,
+  hasAvatar,
+  id,
+  onChangeAvatar,
+  onDeleteAvatar,
+  onPressInlineButton,
+  type,
+  updatingAvatar,
+}: IUserCardProps) => {
+  const fns = [cameraActionFm, galleryActionFm];
+  // `fileManager.avatar` of the module `user` (its `index.ts`, not imported here: it imports this component)
+  const moduleName = 'user';
+
+  const renderActions = (avatar: boolean, changeAvatar?: (image: LocalFile) => void, deleteAvatar?: () => void) => {
+    const attachOpts: MenuPickerActionFmProps = {
+      callback: (file: LocalFile | LocalFile[]) => {
+        if (updatingAvatar) return;
+
+        const selectedFile = Array.isArray(file) ? file[0] : file;
+        if (!selectedFile) return;
+
+        changeAvatar?.(selectedFile);
+      },
+      configOverride: {
+        camera: { useFrontCamera: true },
+      },
+      onError: _error => Toast.showError(I18n.get('user-profile-changeavatar-error-upload')),
+    };
+
+    return (
+      <View style={styles.buttonsActionAvatar}>
+        {avatar ? (
+          <>
+            <BottomMenu
+              title={I18n.get('user-usercard-bottommenu-changeavatar')}
+              actions={fns.map(fn => fn(moduleName, 'avatar', attachOpts))}>
+              <IconButton disabled={updatingAvatar} iconName="pencil" iconColor={theme.ui.text.inverse} iconSize={15} />
+            </BottomMenu>
+            <TouchableOpacity
+              disallowInterruption
+              onPress={() => (updatingAvatar ? null : deleteAvatar?.())}
+              activeOpacity={updatingAvatar ? 1 : 0}>
+              <IconButton disabled={updatingAvatar} iconName="trash" iconColor={theme.ui.text.inverse} />
+            </TouchableOpacity>
+          </>
+        ) : (
+          <>
+            <View style={styles.viewNoAvatar} />
+            <BottomMenu
+              title={I18n.get('user-usercard-bottommenu-changeavatar')}
+              actions={fns.map(fn => fn(moduleName, 'avatar', attachOpts))}>
+              <IconButton disabled={updatingAvatar} iconName="camera-on" iconColor={theme.ui.text.inverse} iconSize={15} />
+            </BottomMenu>
+          </>
+        )}
+      </View>
+    );
+  };
+
+  return (
+    <View style={styles.main}>
+      <View style={[styles.boxAvatar, { ...(canEdit ? styles.boxAvatarEdit : {}) }]}>
+        <Avatar sourceOrId={id} size={Size.xxl} id="" />
+        {canEdit ? renderActions(hasAvatar, onChangeAvatar, onDeleteAvatar) : null}
+        {updatingAvatar ? <Loading customColor={theme.palette.grey.white} customStyle={styles.loaderAvatar} /> : null}
+      </View>
+      <View style={styles.boxTexts}>
+        <HeadingXSText style={styles.name}>{displayName}</HeadingXSText>
+        <SmallBoldText style={{ color: theme.color.profileTypes[type] }}>{I18n.get(i18nAccountTypes[type])}</SmallBoldText>
+        {!canEdit && onPressInlineButton ? (
+          <TertiaryButton
+            style={styles.sendMessage}
+            iconLeft="ui-mail"
+            text={I18n.get('user-profile-sendMessage')}
+            action={onPressInlineButton}
+          />
+        ) : null}
+      </View>
+    </View>
+  );
+};

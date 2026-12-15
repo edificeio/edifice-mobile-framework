@@ -13,15 +13,19 @@ import { openUrl } from '~/framework/util/linking';
 import { platformURISource } from '~/framework/util/transport';
 import { withSession } from '~/modules/auth/hoc';
 import { toURISource } from '~/modules/media/util';
+import { getCurrentSplashadsUrl } from '~/modules/splashads/actions';
 
 import styles from './styles';
-import type { SplashadsScreenNavParams } from './types';
 
 /** Without a loaded page after this time, the modal shows an empty screen. */
 const LOADING_TIMEOUT_MS = 20000;
 
-const SplashadsScreen = withSession<StaticScreenProps<SplashadsScreenNavParams>>(function ({ route, session }) {
-  const source = route.params.resourceUri;
+/**
+ * The page of the day, for the profile of the session in the language of the app (`getCurrentSplashadsUrl`). No params: opened by
+ * `checkAndShowSplashAds` and by « Mon compte ». Without a page (no splashads, no page in this language), an empty screen.
+ */
+const SplashadsScreen = withSession<StaticScreenProps<undefined>>(function ({ session }) {
+  const source = getCurrentSplashadsUrl(session.platform, session.user.type);
 
   const [isTimeout, setIsTimeout] = React.useState(false);
   const [isLoaded, setIsLoaded] = React.useState(false);
@@ -59,11 +63,11 @@ const SplashadsScreen = withSession<StaticScreenProps<SplashadsScreenNavParams>>
   }, []);
 
   const webViewSource = React.useMemo(
-    () => platformURISource(session.platform, toURISource<WebViewSourceUri>(source)),
+    () => (source ? platformURISource(session.platform, toURISource<WebViewSourceUri>(source)) : undefined),
     [session.platform, source],
   );
 
-  return isTimeout ? (
+  return isTimeout || !webViewSource ? (
     <EmptyContentScreen />
   ) : (
     <WebView

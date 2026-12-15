@@ -7,9 +7,22 @@ import type { ImageStyle, PlatformOSType } from 'react-native';
 import AppConfValues from '~/app/appconf';
 import type { PictureProps } from '~/framework/components/picture';
 import type { AccountType } from '~/framework/modules/auth/model';
-import { WhoAreWellustrationType, WhoAreWeQuoteType } from '~/framework/modules/user/screens/who-are-we';
 import AppInfo from '~/framework/util/app-info';
 import { I18n } from '~/util/i18n';
+
+// Who are we ======================================================================================
+
+// Defined here, not in the module `user` that shows them: the config of the app doesn't load the screen « Qui sommes-nous ».
+
+export enum WhoAreWellustrationType {
+  Animation = 'Animation',
+  Image = 'Image',
+}
+
+export enum WhoAreWeQuoteType {
+  HeadingXSText = 'HeadingXSText',
+  BodyBoldText = 'BodyBoldText',
+}
 
 // Platforms ======================================================================================
 

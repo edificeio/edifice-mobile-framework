@@ -44,7 +44,7 @@ Pas de flow Maestro réaliste : il faut une plateforme dont l'URL `splashads` re
 
 `testID` : `splash-ads-view` (WebView) inchangé. `splash-ads-close` (bouton retour de l'ancien en-tête) devient `BackButton`, le bouton de fermeture des modales du framework (exception connue de [BASCULE.md](../BASCULE.md), « Vérifier » 3).
 
-Stockage : `Storage.device` namespace `splashads`, clé `splashads` (`{ [platformName]: { date, url } }`), sans migration : inchangé.
+Stockage : `Storage.device` namespace `splashads`, clé `splashads` (`{ [platformName]: { date, url } }`), sans migration : inchangé à la bascule. **Changé le 2026-12-15** (commit 1 de la bascule de `user`) : `{ [platformName]: { date, available } }`, voir §6.
 
 ## 4. Dans la bascule
 
@@ -89,6 +89,7 @@ Vide : tout traité par l'assainissement du 2026-12-05 (§9).
 - 2026-12-05 (développeur) : API publique = un hook dans `hooks.ts`, qui donne à « Mon compte » l'annonce du jour (URL et ouverture).
 - 2026-12-05 (développeur) : rien n'est commité pendant l'assainissement ; découpage en commits à la relecture.
 - 2026-12-05 (recommandation annoncée) : délai de 2 s avant l'ouverture et test `status === 200` gardés ; `styles` sans objet (`bottomStyle` dépend des marges de l'écran, `headerStyle` est un style de navigation).
+- 2026-12-15 (développeur, bascule de `user`, [user.md](user.md) décision 2) : la modale n'a plus de params, elle recalcule l'URL (`getCurrentSplashadsUrl` : fonction pure, jamais stockée). Le stockage garde le résultat de la dernière vérification, `{ date, available }` : écrit à l'affichage (`true`) ou quand la page n'existe pas (4xx : `false`, `page.exists` ne lève plus ; sauf 408, 425, 429, qui demandent de réessayer : erreur, rien d'écrit), rien sur une erreur réseau. **Changement de comportement** : sans page, plus de nouvelle vérification avant le lendemain (avant : à chaque session). Pas de migration (`available ?? true`). « Annonce du jour » est un lien `entries.userMenu` du module (`if: hasTodaySplashads`) ; `hooks.ts` supprimé. Défaut relevé dans [later.md](later.md) : une entrée par plateforme, pas par compte.
 
 ### Questions ouvertes
 

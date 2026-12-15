@@ -41,12 +41,15 @@ const isBeforeToday = (date: string, now: Temporal.ZonedDateTime) => {
 };
 
 /**
- * Whether the page of the day must be asked for: the splashads were never shown on the platform, or before today.
+ * Whether the page of the day must be asked for: it was never checked on the platform, or before today.
  * A platform whose `splashads` contains `test` asks at each session, to test the page.
  */
 export const shouldFetchSplashads = (baseUrl: string, entry: SplashadsEntry | undefined, now: Temporal.ZonedDateTime) =>
   !entry || isBeforeToday(entry.date, now) || baseUrl.includes('test');
 
-/** Whether the splashads were shown on the day of `now` (« Mon compte » offers to show them again). */
-export const isShownToday = (entry: SplashadsEntry | undefined, now: Temporal.ZonedDateTime) =>
-  entry !== undefined && entry.date === toSplashadsDate(now);
+/**
+ * Whether the page was found (and shown) on the day of `now`: « Mon compte » offers to show it again. An entry without `available`
+ * was written by a former version, only when the page was shown (see `SplashadsEntry`).
+ */
+export const isAvailableToday = (entry: SplashadsEntry | undefined, now: Temporal.ZonedDateTime) =>
+  entry !== undefined && entry.date === toSplashadsDate(now) && (entry.available ?? true);

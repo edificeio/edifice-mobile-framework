@@ -4,7 +4,7 @@
 import type { IAbstractNotification } from '~/framework/util/notifications';
 import type { ResourceMedia } from '~/modules/media/types';
 
-import type { ConfigForIntents, IntentMode, IntentRoutes, NotificationIntent } from './types';
+import type { ConfigForIntents, IntentMode, IntentRoutes, IntentUser, NotificationIntent, UserIntentAction } from './types';
 
 /** What the `run…Intents` read of a module: its name (the one of the module whose intent gives the routes) and its intents. */
 type ModuleWithIntents = { name: string; intents?: ConfigForIntents };
@@ -94,6 +94,37 @@ export const runUrlIntents = (modules: readonly ModuleWithIntents[], url: URL, m
     modules,
     intents => intents.url ?? [],
     intent => intent.getRoutes(url, mode),
+  );
+
+/** The intents of a module that do the action with users (`intents.user`). */
+const getUserIntents = (intents: ConfigForIntents, action: UserIntentAction) =>
+  (intents.user ?? []).filter(intent => intent.action === action);
+
+/**
+ * Whether one of the modules does the action with users (`intents.user`), whoever the users are: to show what does it (a button)
+ * only then.
+ * @param modules the modules available for the user.
+ */
+export const hasUserIntent = (modules: readonly ModuleWithIntents[], action: UserIntentAction): boolean =>
+  modules.some(module => module.intents !== undefined && getUserIntents(module.intents, action).length > 0);
+
+/**
+ * The screens that do an action with users (write them a message...), given by the intents of the modules (`intents.user`) of the
+ * action: they are tried in the order of the modules, then of their lists, until one gives screens. The caller opens them
+ * (`useUserIntent`: pushed in the current tab, mode `'navigate'`).
+ * @param modules the modules available for the user.
+ * @returns the screens and their module, `undefined` if no intent of the action gives any.
+ */
+export const runUserIntents = (
+  modules: readonly ModuleWithIntents[],
+  action: UserIntentAction,
+  users: readonly IntentUser[],
+  mode: IntentMode,
+): IntentResult | undefined =>
+  findRoutes(
+    modules,
+    intents => getUserIntents(intents, action),
+    intent => intent.getRoutes(users, mode),
   );
 
 /**

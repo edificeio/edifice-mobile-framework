@@ -9,7 +9,7 @@ import type { SvgIconName } from '~/framework/components/picture';
 import type { IModuleFileManagerConfig } from '~/framework/util/fileHandler/types';
 import type { IAbstractNotification } from '~/framework/util/notifications';
 import type { StorageHandler } from '~/framework/util/storage/storage-handler';
-import type { AuthActiveAccount, AuthLoggedAccount } from '~/modules/auth/model';
+import type { AccountType, AuthActiveAccount, AuthLoggedAccount } from '~/modules/auth/model';
 import type { ResourceMedia } from '~/modules/media/types';
 
 import { Module } from '.';
@@ -125,9 +125,11 @@ export interface ConfigForTabEntry<Route extends PropertyKey> {
 /** Section of the home of the module `user` where a link of `entries.userMenu` is shown. */
 export type UserMenuSection = 'configuration' | 'others';
 
-/** A link that a module adds to the home of the module `user` (« Mon compte »), which knows nothing of the module. */
+/**
+ * A link that a module adds to the home of the module `user` (« Mon compte »), which knows nothing of the module.
+ */
 export interface ConfigForUserMenuEntry<Route extends PropertyKey> {
-  // Route that the link opens: one of the screens of the module, that needs no params.
+  // Route that the link opens: one of the screens or modals of the module, that needs no params.
   route: Route;
 
   // Key (i18n) of the label of the link.
@@ -142,16 +144,22 @@ export interface ConfigForUserMenuEntry<Route extends PropertyKey> {
   // Section of the home where the link is shown.
   section: UserMenuSection;
 
-  // Order of the link in its section, among the links of all modules (ascending; links without one come last, in the order of the
-  // modules). They are all shown before the own links of `user`.
+  // Order of the link in its section, among the links of all modules, `user` included (ascending; links without one come last, in the
+  // order of the modules).
   order?: number;
+
+  // Whether the link is shown, for the session (without it, it is). Synchronous, called on each render of the home of `user` (and
+  // when it gets the focus back): it reads what is already known. What depends on a request is written beforehand (by a
+  // `sessionEffect`, in a store or a storage) and read here.
+  if?: (session: AuthActiveAccount) => boolean;
 }
 
 /**
  * Places where a module can be opened from. Each entry has a `route`: one of the screens of the module that needs no params
- * (`EntryRoute`). A module without any can only be reached by the navigation of other screens.
+ * (`EntryRoute`); a link of `userMenu` can also open a modal that needs no params. A module without any can only be reached by the
+ * navigation of other screens.
  */
-export interface ConfigForEntries<Route extends PropertyKey> {
+export interface ConfigForEntries<Route extends PropertyKey, MenuRoute extends PropertyKey = Route> {
   // « Mes applis » (and `getModuleTarget`, `useOpenModule`: notifications, redirections after a creation, links...).
   myApps?: ConfigForMyAppsEntry<Route>;
 
@@ -159,8 +167,17 @@ export interface ConfigForEntries<Route extends PropertyKey> {
   tab?: ConfigForTabEntry<Route>;
 
   // Links in the home of the module `user` (« Mon compte »).
-  userMenu?: readonly ConfigForUserMenuEntry<Route>[];
+  userMenu?: readonly ConfigForUserMenuEntry<MenuRoute>[];
 }
+
+/**
+ * The entries a module can declare, from its screens and its modals. `NoInfer`: in the config of a module, the screens and modals
+ * are inferred from `screens` and `modals` only, not from the routes of `userMenu`.
+ */
+export type ModuleConfigForEntries<Screens, Modals> = ConfigForEntries<
+  EntryRoute<Screens>,
+  EntryRoute<NoInfer<Screens> & NoInfer<Modals>>
+>;
 
 /**
  * How the caller opens the routes of an intent, given to `getRoutes`:
@@ -227,9 +244,34 @@ export interface UrlIntent {
   getRoutes(url: URL, mode: IntentMode): IntentRoutes | undefined;
 }
 
+/** A user given to a `UserIntent`. */
+export interface IntentUser {
+  id: string;
+  displayName: string;
+  type: AccountType;
+}
+
+/** What can be done with users, from elsewhere than their module (`UserIntent`). */
+export type UserIntentAction =
+  // Write a message to the users.
+  'message';
+
+/**
+ * Does an `action` with users (write them a message...), for a module that doesn't know the one that does it (the profile of
+ * `user`). Read by `runUserIntents` (`useUserIntent`). `getRoutes` is written as a method: see `NotificationIntent`.
+ */
+export interface UserIntent {
+  action: UserIntentAction;
+
+  // Gives the screens that do the action with the users (never empty), for the mode (see `IntentMode`; `'navigate'` from
+  // `useUserIntent`): the search stops. `undefined` lets the next intent of the action try. It only reads the users: no navigation,
+  // no side effect (a throw counts as `undefined`).
+  getRoutes(users: readonly IntentUser[], mode: IntentMode): IntentRoutes | undefined;
+}
+
 /**
  * What the module opens when it is asked from elsewhere: lists of intents, tried in order (see each intent). Unlike `entries`, they
- * don't open a route of the module but take the hand on an object (a resource, a notification).
+ * don't open a route of the module but take the hand on an object (a resource, a notification, users).
  */
 export interface ConfigForIntents {
   // The resources of the module (`useOpenMedia`). A resource without a compatible intent that gives routes opens in the browser.
@@ -240,6 +282,9 @@ export interface ConfigForIntents {
 
   // The urls of the platform the module opens in the app (`runUrlIntents`: `openUrl`). Any other url opens in the browser.
   url?: readonly UrlIntent[];
+
+  // The actions the module does with users (`useUserIntent`: « Envoyer un message » of a profile).
+  user?: readonly UserIntent[];
 }
 
 interface ConfigForRedux<State = undefined, ActionType extends Action = never> {
@@ -364,11 +409,14 @@ export interface ModuleConfig<
   Modals extends Record<string, ScreenComponent> & StrictModuleScreens<Name, Modals> = {},
   ReduxState = undefined,
   ReduxAction extends Action = never,
-  Entries extends ConfigForEntries<EntryRoute<Screens>> = {},
+  Entries extends ModuleConfigForEntries<Screens, Modals> = {},
   Scope extends string = never,
 > extends ConfigForSession {
   // Technical name of this module. Needs to be the same as its folder name.
   name: Name;
+
+  // Name of the module in the reports of the ENT tracker (the access of the user to the module): without it, no report.
+  entTrackingName?: string;
 
   // Scopes of the OAuth2 token that the APIs of this module need (`timeline`, `userbook`...): the token asks for those of every module.
   // A scope is most often the first segment of the paths it covers (`/timeline/...`): `getModuleTransport` relies on it.
@@ -377,7 +425,7 @@ export interface ModuleConfig<
   // Where the module can be opened from: « Mes applis » (`myApps`), the tab bar (`tab`), the home of `user` (`userMenu`). Without
   // `myApps`, the module can't be opened from elsewhere (`useOpenModule`: « Mes applis », notifications...).
   // `& ConfigForEntries`: the keys of the object complete from the config itself (the inferred `Entries` doesn't give them).
-  entries?: Entries & ConfigForEntries<EntryRoute<Screens>>;
+  entries?: Entries & ModuleConfigForEntries<Screens, Modals>;
 
   // What the module opens when it is asked from elsewhere: its resources, its notifications (see `ConfigForIntents`).
   // Not generic on purpose: the type of the module doesn't hold the intents (see `IntentRoute`).
@@ -404,7 +452,7 @@ export interface CoreModuleConfig<
   Modals extends Record<string, ScreenComponent> & StrictModuleScreens<Name, Modals> = {},
   ReduxState = undefined,
   ReduxAction extends Action = never,
-  Entries extends ConfigForEntries<EntryRoute<Screens>> = {},
+  Entries extends ModuleConfigForEntries<Screens, Modals> = {},
   Scope extends string = never,
 > extends ModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction, Entries, Scope> {}
 
@@ -414,12 +462,10 @@ export interface EntModuleConfig<
   Modals extends Record<string, ScreenComponent> & StrictModuleScreens<Name, Modals> = {},
   ReduxState = undefined,
   ReduxAction extends Action = never,
-  Entries extends ConfigForEntries<EntryRoute<Screens>> = {},
+  Entries extends ModuleConfigForEntries<Screens, Modals> = {},
   Scope extends string = never,
 >
-  extends ModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction, Entries, Scope>, ConfigForRights {
-  entTrackingName?: string;
-}
+  extends ModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction, Entries, Scope>, ConfigForRights {}
 
 export type TabModule<
   Name extends string,
@@ -427,7 +473,7 @@ export type TabModule<
   Modals extends Record<string, ScreenComponent> & StrictModuleScreens<Name, Modals> = {},
   ReduxState = undefined,
   ReduxAction extends Action = never,
-  Entries extends ConfigForEntries<EntryRoute<Screens>> = {},
+  Entries extends ModuleConfigForEntries<Screens, Modals> = {},
   Scope extends string = never,
 > = Omit<Module<Name, Screens, Modals, ReduxState, ReduxAction, Entries, Scope>, 'entries'> & {
   entries: Module<Name, Screens, Modals, ReduxState, ReduxAction, Entries, Scope>['entries'] & {

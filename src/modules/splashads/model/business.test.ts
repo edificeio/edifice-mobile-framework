@@ -4,7 +4,7 @@ import moment from 'moment';
 import { AccountType } from '~/modules/auth/model';
 import { I18n } from '~/util/i18n';
 
-import { getSplashadsLanguage, getSplashadsUrl, isShownToday, shouldFetchSplashads, toSplashadsDate } from './business';
+import { getSplashadsLanguage, getSplashadsUrl, isAvailableToday, shouldFetchSplashads, toSplashadsDate } from './business';
 
 // `~/util/i18n` cannot load in Jest (ESM dependency): only its fallback language is read
 jest.mock('~/util/i18n', () => ({ I18n: { fallbackLng: 'en' } }));
@@ -54,36 +54,45 @@ describe('toSplashadsDate', () => {
 describe('shouldFetchSplashads', () => {
   const now = at('2026-12-05T15:42:10');
 
-  it('fetches when the splashads were never shown on the platform', () => {
+  it('fetches when the page was never checked on the platform', () => {
     expect(shouldFetchSplashads(BASE_URL, undefined, now)).toBe(true);
   });
 
-  it('fetches when they were shown before today', () => {
-    expect(shouldFetchSplashads(BASE_URL, { date: '2026-12-03T23:00:00.000Z', url: 'u' }, now)).toBe(true);
+  it('fetches when it was checked before today', () => {
+    expect(shouldFetchSplashads(BASE_URL, { available: true, date: '2026-12-03T23:00:00.000Z' }, now)).toBe(true);
   });
 
-  it('does not fetch when they were shown today', () => {
-    expect(shouldFetchSplashads(BASE_URL, { date: '2026-12-04T23:00:00.000Z', url: 'u' }, now)).toBe(false);
+  it('does not fetch when it was checked today, found or not', () => {
+    expect(shouldFetchSplashads(BASE_URL, { available: true, date: '2026-12-04T23:00:00.000Z' }, now)).toBe(false);
+    expect(shouldFetchSplashads(BASE_URL, { available: false, date: '2026-12-04T23:00:00.000Z' }, now)).toBe(false);
   });
 
   it('fetches at each session on a test address', () => {
-    expect(shouldFetchSplashads(`${BASE_URL}/test`, { date: '2026-12-04T23:00:00.000Z', url: 'u' }, now)).toBe(true);
+    expect(shouldFetchSplashads(`${BASE_URL}/test`, { available: true, date: '2026-12-04T23:00:00.000Z' }, now)).toBe(true);
   });
 
   it('does not fetch when the stored date cannot be read, as before', () => {
-    expect(shouldFetchSplashads(BASE_URL, { date: 'not a date', url: 'u' }, now)).toBe(false);
+    expect(shouldFetchSplashads(BASE_URL, { available: true, date: 'not a date' }, now)).toBe(false);
   });
 });
 
-describe('isShownToday', () => {
+describe('isAvailableToday', () => {
   const now = at('2026-12-05T08:00:00');
 
-  it('is true when the splashads were shown today', () => {
-    expect(isShownToday({ date: '2026-12-04T23:00:00.000Z', url: 'u' }, now)).toBe(true);
+  it('is true when the page was found today', () => {
+    expect(isAvailableToday({ available: true, date: '2026-12-04T23:00:00.000Z' }, now)).toBe(true);
   });
 
-  it('is false when they were shown another day, or never', () => {
-    expect(isShownToday({ date: '2026-12-03T23:00:00.000Z', url: 'u' }, now)).toBe(false);
-    expect(isShownToday(undefined, now)).toBe(false);
+  it('is false when no page was found today', () => {
+    expect(isAvailableToday({ available: false, date: '2026-12-04T23:00:00.000Z' }, now)).toBe(false);
+  });
+
+  it('is false when the page was checked another day, or never', () => {
+    expect(isAvailableToday({ available: true, date: '2026-12-03T23:00:00.000Z' }, now)).toBe(false);
+    expect(isAvailableToday(undefined, now)).toBe(false);
+  });
+
+  it('is true for an entry of a former version shown today (`{ date, url }`, without `available`)', () => {
+    expect(isAvailableToday({ date: '2026-12-04T23:00:00.000Z', url: 'u' } as never, now)).toBe(true);
   });
 });

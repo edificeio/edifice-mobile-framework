@@ -6,10 +6,24 @@
  */
 import { CoreModule } from '~/app/module';
 
-import { checkAndShowSplashAds } from './actions';
+import { checkAndShowSplashAds, hasTodaySplashads } from './actions';
 import splashadsModal from './screens/splashads';
 
 export default new CoreModule({
+  entries: {
+    // « Annonce du jour » in « Mon compte »: shown on the day the splashads were found
+    userMenu: [
+      {
+        icon: 'ui-megaphone',
+        if: hasTodaySplashads,
+        labelI18n: 'user-page-splashads',
+        order: 30,
+        route: 'splashads',
+        section: 'others',
+        testID: 'account-splashads',
+      },
+    ],
+  },
   modals: {
     splashads: splashadsModal,
   },

@@ -1,245 +1,229 @@
-# Migration : `user`
+# Bascule : `user`
 
-> Statut : **reporté** (plan en attente de validation ; phase 0 faite à part) — mis à jour le 2026-11-17
+> Statut : **basculé** (pas testé dans l'app ; commit 1 commité `8cba17041`, commit 2 non commité) — mis à jour le 2026-12-15
+>
+> Fiche du module : sa bascule (étape 1), puis son assainissement (étape 2, §9). Le pourquoi de la migration, les règles et la définition de « terminé » sont dans [INTENT.md](../INTENT.md) et ne se répètent pas ici ; le patron est dans [BASCULE.md](../BASCULE.md). Une page : ce qui est propre à ce module.
+>
+> Cette fiche remplace le plan de réécriture du 2026-11-17 (ancienne méthode, statut `reporté`), lisible dans l'historique git. Ses décisions encore valables sont reprises en §6 ; ses corrections de conception passent au backlog (§5).
 
-Les règles communes à toute la migration sont dans [CONVENTIONS.md](../CONVENTIONS.md) et ne sont pas répétées ici.
+## 1. Ce que fait le module
 
-## 1. Périmètre
+« Mon compte » : l'accueil du compte (avatar, nom, type de profil, liens de configuration et d'aide, comptes, déconnexion, version), la fiche de profil (la sienne ou celle d'un autre utilisateur), son édition (description, humeur / devise, centres d'intérêt, avatar), le changement de mot de passe, d'email, de mobile et de langue, les mentions légales et « Qui sommes-nous ».
 
-« Mon compte » : l'accueil du compte (avatar, profil, configuration, aide, mentions légales, version, déconnexion), la fiche de profil (la sienne ou celle d'un autre utilisateur), son édition (description, humeur / devise, centres d'intérêt, avatar), et les écrans de modification du mot de passe, de l'email, du mobile et de la langue.
+On y entre par l'avatar du header (`navigation.navigate('user')`, `src/framework/modules/timeline/screens/timeline-screen.tsx`, `src/app/test/amodule.tsx`). Le profil d'un autre utilisateur s'ouvre depuis `timeline` et `mails` (`user/profile`, `{ userId }`). Pas d'onglet, pas d'entrée dans « Mes applis ».
 
-`src/framework/modules/user` (~4 300 lignes, `NavigableModule`, non chargé) → `src/modules/user` (déjà déclaré en `EntModule`, seulement un accueil provisoire : comptes + déconnexion), décidé le 2026-11-17.
+Deux dossiers : l'ancien `src/framework/modules/user` (`NavigableModule`, non chargé) et le nouveau `src/modules/user` (`EntModule` chargé, qui devient un **`CoreModule`** à la bascule, décision 10 : accueil provisoire avec le thème, l'annonce du jour, les comptes et la déconnexion ; écran `user/theme`). La bascule se fait dans `src/modules/user` (CONVENTIONS « Portage », dossier existant).
 
-**Dans le périmètre**
+## 2. Taille et dépendances
 
-- Accueil `user` : tout le contenu de `screens/home/screen.tsx`.
-- Profil `user/profile` (le sien ou celui de `userId`), `user/profile/structures`, les trois écrans d'édition.
-- Mot de passe, email, mobile (avec MFA préalable si la plateforme l'exige) : sur les **templates** de `src/modules/auth/templates/` (`change-password`, `verify-email`, `verify-mobile`, `mfa`), faits pour ça (voir [auth.md](auth.md)).
-- Langue, mentions légales, « Qui sommes-nous ».
-- **Un point d'extension** : un autre module ajoute un lien dans l'accueil (demande du 2026-11-16). Premier usage prévu : le futur écran de gestion des notifications push, déclaré par le module `notifications`. Forme : `entries.userMenu` (§5.3).
+Repris de [SUIVI.md](SUIVI.md) au 2026-12-15.
 
-**Hors périmètre**
+| Fichiers | Lignes | Écrans | Modales | `connect(` | Notifications |
+| ---: | ---: | ---: | ---: | ---: | :---: |
+| 74 (+ 6 du nouveau) | 4 410 (+ 187) | 15 anciens (8 écrans, 7 modales) | voir §4 | 6 | `notif-handler` vide |
 
-- **Écrans des notifications push** (demande du 2026-11-16) : `PushNotifsTopicsListScreen`, `PushNotifsItemsListScreen` (routes `user/notifPrefs`, `user/notifPrefs/details`) et le brouillon `screens/notif-prefs/`. Ils seront refaits dans le module `notifications`, qui ajoutera son lien par le point d'extension. Supprimés au nettoyage (décision du 2026-11-17 : le code reste dans git).
-- Le lien « Notifications » de l'accueil n'est donc pas porté en dur : il reviendra par le point d'extension.
+**Modules anciens importés** (classés selon [framework.md](../framework.md)) :
 
-**Fonctionnalités faciles à oublier** (détail en §3)
+| Module | Import | Nature | Geste |
+| --- | --- | --- | --- |
+| `mails` | « Envoyer un message » du profil : `mailsRouteNames.edit` (navigation), `MailsVisibleType`, `MailsDefaultFolders` (`screens/profile/screen.tsx`) ; `mailsService.visibles.get` + `isServiceMethodAvailable` pour afficher le bouton (`components/user-card`) | **navigation** vers un module non chargé | décision 1 : intent `user`, `mails` le déclare à sa bascule |
+| `timeline` | écrans des notifications push `PushNotifsTopicsListScreen` / `PushNotifsItemsListScreen` : reducer, actions et `module-config` de `timeline` | **state** d'un module non chargé | hors périmètre, supprimés (décisions du 2026-11-16 et 2026-11-17) ; le lien reviendra par `entries.userMenu` de `notifications` |
+| `workspace` | upload de l'avatar : `uploadWorkspaceFile` (`screens/profile/screen.tsx`) | code seul, mais d'un `EntModule` (CONVENTIONS « Dépendances entre modules ») | gardé, `ToDo(user-migration)` ; chantier transverse dans [later.md](later.md) (décision 11) |
+| `auth` (ancien) | anciens écrans `framework/modules/auth/screens/change-email`, `change-mobile`, `mfa` déclarés dans le navigator de `user` (ancienne navigation) ; façades redux (`getSession`, `assertSession`, `getPlatform`, `getPlatformLegalUrls`, `loadPlatformLegalUrlsAction`, `logoutAction`, `platformConfig`, `requirements`, `mfaValidation`, `authActions.profileUpdate`) ; ancien template `change-password` | écrans sur l'ancienne navigation ; façades | geste 14 ; écrans : décision 8 |
+| `debug` | `DebugOptions` (façade `@deprecated` « gardée pour l'ancien `user` seulement ») | module migré, façade | `~/modules/debug/components` ; décisions 2 et 3 |
+| `splashads` | `showSplashadsOnUserScreen`, `readSplashadsData` (façades) + `ModalsRouteNames.SplashAds` (modale globale) | module migré, façade ; modale globale remplacée | `useOpenTodaySplashads` (déjà dans l'accueil provisoire) ; décisions 2 et 3 |
+| `media` | `toURISource` (façade `@deprecated`) | façade | gardé (assainissement) |
 
-- Accueil : décor SVG courbe sous le header (`userpage-header`) qui défile avec la page ; détails de version au **appui long** sur le numéro de version (et options de debug si `appConf.isDebugEnabled`) ; alerte « heures calmes » des notifications (`/userbook/api/preferences`) ; centre d'aide Zendesk initialisé à l'ouverture ; lien « splashads » seulement le jour où une pub a été montrée ; mot de passe masqué pour une connexion fédérée (`WAYF_SAML`).
-- Email / mobile : le contexte d'auth de la plateforme est chargé une fois, la MFA passe avant si `needMfa` ; le bouton tapé montre un chargement et désactive les autres ; on ne navigue que si l'écran a encore le focus.
-- Profil : membres de la famille dédoublonnés par nom normalisé ; règles d'affichage selon le type du lecteur et du profil ; résumé « Établissement + n structures » ; appel direct sur iOS, par une sheet sur Android ; humeur avant la famille en 1ᵈ, après « À propos » en 2ᵈ ; humeur / devise soumise au droit `userBookMottoMood` sur son propre profil.
+**Importeurs** (hors du dossier) :
 
-## 2. Existant
-
-### 2.1 Module ancien (`src/framework/modules/user`)
-
-| Fichier / dossier                                    | Contenu                                                                                                                                                                                                                          |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `module-config.ts`                                   | `HIDDEN_MODULE`, `entcoreScope: []`, `entcoreTrackingName: 'MyAccount'`, `hasRight: () => true`, `matchEntcoreApp: 'Directory'`, `testID: 'tabbar-account'`, `fileManager.avatar` (image, une seule, caméra / galerie).          |
-| `index.ts`, `notif-handler.ts`                       | `NavigableModule` ; `registerNotifHandlers([])` (vide).                                                                                                                                                                          |
-| `navigation/`                                        | `userRouteNames` (non kebab : `profile/editDescription`…) ; références à des routes qui n'existent plus (`accountOnboarding`, `space`) : ne compile pas.                                                                         |
-| `reducer/`, `storage.ts`, `model/rights.ts`          | Vides (gabarits du scaffolder).                                                                                                                                                                                                  |
-| `actions/index.ts`                                   | `profileUpdateAction` : filtre les clés, `PUT /directory/user/{id}` (ou `/directory/userbook/{id}` + `picture` pour l'avatar), met à jour la session (`authActions.profileUpdate`), rafraîchit l'avatar. Avale les erreurs.      |
-| `service/index.ts`                                   | `userService.person` : `get` (`/userbook/api/person[?id=]`), `put` (`/directory/userbook/{id}`), `editHealthVisibility`, `getUserPreferences` (`/userbook/api/preferences`) ; `infoPersonAdapter` (ordre des hobbies, `moment`). |
-| `model/index.ts`, `rights.ts`                        | `InfoPerson`, `HobbieItem`, `HobbieVisibility` ; droit `userBookMottoMood`.                                                                                                                                                      |
-| `screens/home/`                                      | Accueil (604 lignes, `connect`, 7 hooks `use*Feature`). `types.ts` : `ModificationType` (importé par l'ancienne auth).                                                                                                           |
-| `screens/profile/`                                   | Profil (609 lignes, `connect`, `ContentLoader`, `CustomBottomSheetModal`) ; `index.ts` : `hobbiesItems`, `renderEmoji`. Sous-dossiers `structures`, `edit-description`, `edit-hobbies`, `edit-moodmotto` (`renderMoodPicture`).  |
-| `screens/change-password.tsx`                        | Sur l'**ancien** template `framework/modules/auth/templates/change-password` + flow `changePassword` du nouveau.                                                                                                                 |
-| `screens/lang`, `legal-notice`, `who-are-we`         | Langue (`OldStorageFunctions`), mentions légales (ancienne auth redux ; PDF par `useOpenMedia().openPdf` depuis le 2026-12-07), « Qui sommes-nous » (Lottie, `react-native-rate`, `media-deprecated`).                                                                  |
-| `screens/space`, `account-onboarding`, `notif-prefs` | **Orphelins** : hors du navigator, aucun importeur.                                                                                                                                                                              |
-| `components/`                                        | `UserCard` (avatar + `BottomMenu` caméra / galerie, bouton « Envoyer un message »), `UserPlaceholderProfile` (skeleton), `BottomRoundDecoration`.                                                                                |
-
-Le navigator déclare aussi les **anciens écrans d'auth** `framework/modules/auth/screens/change-email`, `change-mobile`, `mfa` (routes `user/change-email`, `user/change-mobile`, `auth/mfa-modal`).
-
-### 2.2 Module nouveau (`src/modules/user`)
-
-`index.ts` : `EntModule` `user`, écran `user` seul. `screens/home.tsx` : `AccountsButton` + bouton de déconnexion (`useAuthFlows().confirmLogout`), libellé en dur « Se déconnecter ». Chargé (`src/app/config/modules.ts`). On y arrive par l'avatar du header (`navigation.navigate('user')`, `src/app/test/amodule.tsx`).
-
-### 2.3 Consommateurs externes
-
-| Consommateur                                                                      | Importe                                        | Cible                                                                                                            |
-| --------------------------------------------------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `framework/modules/timeline/screens/timeline-screen.tsx`, `mails/screens/details` | `userRouteNames.profile` (`{ userId }`)        | Anciens, non chargés : façade `@deprecated` (route `user/profile` inchangée).                                    |
-| `framework/modules/timeline/components/notification`                              | `renderMoodPicture`                            | Ancien, non chargé : façade.                                                                                     |
-| `framework/util/appConf.ts`                                                       | `WhoAreWellustrationType`, `WhoAreWeQuoteType` | **Chargé** : chemin inchangé ou façade.                                                                          |
-| `framework/modules/auth/screens/change-email`, `change-mobile`, `mfa`             | `ModificationType`, `profileUpdateAction`      | Anciens écrans, remplacés ici par les templates : morts après la migration (retrait de l'ancienne auth, STATUS). |
-| `src/app/override/modules.ts`, `__overrides__/*/modules.ts` (11)                  | `require('~/framework/modules/user')`          | Ancien registre, plus importé. Voir phase 8.                                                                     |
-
-### 2.4 Dépendances transverses
-
-| Dépendance                                                                                                                             | État                                                            | Piste                                                                                                                                                                                                                             |
-| -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `~/framework/modules/auth/*` (session, `logoutAction`, `platformConfig`, `requirements`, `mfaValidation`, legal urls, `profileUpdate`) | Façades `@deprecated`                                           | Nouvelle API : `useSession`, `useAuthFlows` (`confirmLogout`, `changePassword`), `usePlatformContext`, `usePlatformLegalUrls`, `service` de `~/modules/auth`, `useAccountsStore().updateProfile`. `logoutAction` lève une erreur. |
-| Templates `src/modules/auth/templates/*`                                                                                               | Migré                                                           | Écrans email / mobile / MFA / mot de passe.                                                                                                                                                                                       |
-| `~/app/navigation`, `navBarOptions`, `NavBarAction`, `usePreventBack`                                                                  | Ancien                                                          | `defineScreen` / `defineModal`, `headerRightActions`, `useConfirmRemove`.                                                                                                                                                         |
-| `CustomBottomSheetModal`, `BottomMenu`                                                                                                 | Conversion imposée                                              | Écrans `formSheet` (un par contenu).                                                                                                                                                                                              |
-| `~/framework/util/media-deprecated` (`Image`, `formatSource`)                                                                          | Interdit                                                        | `Image` de `~/modules/media/components`.                                                                                                                                                                                          |
-| `openPDFReader`                                                                                                                        | Ancien                                                          | `useOpenMedia().openPdf` (fait le 2026-12-07 dans `legal-notice`, `PDFReader` supprimé).                                                                                                                                                                                                         |
-| `fileManager` de la config (`cameraActionFm` / `galleryActionFm`)                                                                      | **Absent** du nouveau système                                   | Clé `fileManager` de `ModuleConfig` (phase 0).                                                                                                                                                                                    |
-| `workspaceService.file.uploadFile` (upload de l'avatar)                                                                                | Ancien (`workspace` à faire)                                    | Utilisé tel quel, `ToDo(user-migration)`.                                                                                                                                                                                         |
-| `mails` (« Envoyer un message » : route `mails/edit`, `mailsService`)                                                                  | Ancien, non chargé                                              | Bouton masqué, sheet non portée (`ToDo` + later.md).                                                                                                                                                                              |
-| `DebugOptions`, `ModalsRouteNames.SplashAds` (`debug`, `splashads`)                                                                    | Anciennes modales, absentes                                     | **Préalables** : `debug` et `splashads` migrés avant l'accueil (phase 0 bis).                                                                                                                                                     |
-| `~/ui/avatars/Avatar` (+ `refreshSelfAvatarUniqueKey`)                                                                                 | Ancien composant partagé (6 importeurs, sur `media-deprecated`) | Gardé tel quel (§4 n° 9).                                                                                                                                                                                                         |
-| `useZendesk`, `appConf`, `ContentLoader`, `DropdownPicker`, `OldStorageFunctions` (clés i18n)                                          | Utilitaires du framework                                        | Tels quels.                                                                                                                                                                                                                       |
-| `moment` (`birthdate`)                                                                                                                 | —                                                               | `Temporal.PlainDate` (`@js-temporal/polyfill`, comme `media`).                                                                                                                                                                    |
-| Point d'extension « lien dans l'accueil »                                                                                              | **Absent**                                                      | `entries.userMenu` (phase 0, §5.3).                                                                                                                                                                                               |
+| Importeur | Importe | Suite |
+| --- | --- | --- |
+| `framework/modules/mails/screens/details/screen.tsx`, `framework/modules/timeline/screens/timeline-screen.tsx` | `userRouteNames.profile` | anciens, non chargés : façade `navigation/index.ts` (route inchangée `user/profile`). Permis par la règle : `user` est un `CoreModule` (décision 10) |
+| `framework/modules/timeline/components/notification/component.tsx` | `renderMoodPicture` | façade `screens/profile/edit-moodmotto` |
+| `framework/util/appConf.ts` (**chargé**) | `WhoAreWellustrationType`, `WhoAreWeQuoteType` | dépendance inversée (framework → module) : décision 4 |
+| `framework/modules/auth/screens/change-email`, `change-mobile`, `mfa` (anciens) | `ModificationType`, `profileUpdateAction` | cycle `auth` ↔ `user` ; écrans morts après la bascule : façades le temps du retrait de l'ancienne auth |
+| `src/app/override/modules.ts` (fichier **overridé**, ancien registre, plus importé : `src/app/modules.ts` l'a en commentaire) | `require('~/framework/modules/user')` | non touché, comme pour `blog` et `homework` |
+| `src/util/i18n.tsx` | commentaire qui cite l'ancien chemin | corrigé à la bascule |
 
 ## 3. Comportements à conserver
 
-**Accueil (`user`)**
+Pas de flow Maestro pour `user` aujourd'hui. Proposés (recommandés, pas bloquants), sinon recette manuelle.
 
-- Avatar (taille `xxl`, URL de la session + `uti=logTimestamp`), nom, type de profil coloré (`theme.color.profileTypes`), bouton « Ma fiche » → profil.
-- Alerte « heures calmes » si `quietHours.enabled` (`/userbook/api/preferences`, rechargée quand la session change, erreur = pas d'alerte).
-- Section « Configuration » : mot de passe (pas si `WAYF_SAML`), email, mobile, langue. Section « Autres » : aide (si `zendeskHelpCenterEnabled`), « Qui sommes-nous » (si `whoAreWeEnabled`, icône `whoAreWe.icon`), splashads (si montrée aujourd'hui), mentions légales.
-- Email / mobile / mot de passe : contexte d'auth chargé une fois (mis en cache), état MFA (`requirements.getState` → `needMfa` → `mfaValidation.getValidationState`) pour email et mobile ; MFA d'abord si besoin, puis l'écran de modification ; chargement sur la ligne tapée, autres lignes désactivées ; navigation seulement si l'écran a le focus ; toast `user-page-error-text` en cas d'échec.
-- Après email / mobile modifiés : profil de la session mis à jour, retour à l'accueil, toast `auth-change-email-edit-toast` / `auth-change-mobile-edit-toast`.
-- Zendesk : health check, thème, identité anonyme, locale `fr` à l'ouverture ; ouverture du centre d'aide sur `appConf.zendeskSections`.
-- Comptes (`AccountsButton`), déconnexion avec confirmation.
-- Version : appui long → détails (type, build, override, plateforme, OS, modèle) ou `DebugOptions` si debug ; défilement en bas après l'affichage.
+| # | Comportement | Flow ou recette | Passe sur l'ancienne | Passe après |
+| --- | --- | --- | :---: | :---: |
+| 1 | Accueil : avatar (`uti=logTimestamp`), nom, type coloré, « Ma fiche » → profil ; sections « Configuration » (mot de passe sauf `WAYF_SAML`, email, mobile, langue, thème si le droit et plusieurs thèmes) et « Autres » (aide si `zendeskHelpCenterEnabled`, « Qui sommes-nous » si `whoAreWeEnabled`, annonce du jour si montrée aujourd'hui, mentions légales) ; comptes ; déconnexion confirmée | `user-01-accueil.yaml` (testIDs `account-*`) | | |
+| 2 | Version : appui long → détails (type, build, override, plateforme, OS, modèle), ou `DebugOptions` si `appConf.isDebugEnabled` ; défilement en bas | `user-02-version.yaml` | | |
+| 3 | Alerte « heures calmes » si `quietHours.enabled` (`/userbook/api/preferences`, erreur = pas d'alerte) | recette : compte avec heures calmes actives | | |
+| 4 | Profil : le sien ou celui d'un autre (titre `user-profile-appname` / `-externe`) ; skeleton puis contenu, erreur → `EmptyConnectionScreen` ; famille dédoublonnée et règles d'affichage par type ; « Établissement + n » → structures ; infos perso (copier l'email, appeler) ; humeur avant la famille en 1ᵈ, après « À propos » en 2ᵈ ; humeur / devise soumise au droit `userBookMottoMood` | `user-03-profil.yaml` + recette (parent, élève, enseignant) | | |
+| 5 | Édition (description, humeur / devise, centres d'intérêt) : ✓ dans le header, confirmation en quittant avec des modifications, toast, le profil montre la nouvelle valeur au retour | `user-04-edition.yaml` | | |
+| 6 | Avatar : changer (caméra frontale ou galerie, upload Espace documentaire), supprimer, chargement, toast d'erreur | recette (appareil réel pour la caméra) | | |
+| 7 | Email / mobile : MFA d'abord si la plateforme l'exige, code, profil de la session mis à jour, retour à l'accueil avec toast ; mot de passe (template) | recette (plateforme avec MFA) | | |
+| 8 | Langue (« auto », langues triées, « clés » si `I18n.canShowKeys`, confirmation, redémarrage) ; mentions légales (4 PDF, URLs rechargées) ; « Qui sommes-nous » (illustration, citation, noter l'app) | `user-05-langue-mentions.yaml` (testIDs `legal-*`) | | |
 
-**Profil (`user/profile`)**
+`testID` existants (aucun ajouté) : `account-user-image`, `account-username`, `account-profil-type`, `account-see-profil`, `account-configuration`, `account-notifications` (part avec les écrans des notifications push), `account-change-password`, `account-change-email`, `account-change-phone`, `account-change-language`, `account-change-theme`, `account-splashads`, `account-others`, `account-help`, `account-who-are-we`, `account-legal`, `account-add-account`, `account-logout`, `account-version-number`, `account-push-notifications-alert` ; `legal-back` (devient `BackButton`, exception connue), `legal-title`, `legal-user-charter`, `legal-user-cgu`, `legal-user-data-protection`, `legal-cookies`. Les templates d'`auth` gardent les testIDs des anciens écrans email / mobile (`email-*`, `phone-*`).
 
-- Le sien (pas de `userId`, ou le sien) ou celui d'un autre ; titre `user-profile-appname` / `user-profile-appname-externe`.
-- Chargement avec skeleton (`UserPlaceholderProfile`), erreur → `EmptyConnectionScreen`.
-- Famille : dédoublonnée (nom normalisé, sinon id) ; affichée pour un élève ou un parent, pas pour un élève qui regarde un autre élève ou un parent ; membre cliquable (→ son profil) pour un enseignant / personnel sur le profil d'un autre, ou un parent sur le sien.
-- Structures et classes : première + « + n structures / classes » ; tap → `user/profile/structures` s'il y en a plusieurs.
-- Infos personnelles (seulement sur le sien, ou si l'autre en a) : anniversaire (`D MMMM Y`), email (copie par sheet), téléphone / mobile (appel direct iOS, sheet Android).
-- « À propos » (`health`, visibilité `SHOW_HEALTH`), humeur / devise (images 1ᵈ / 2ᵈ, droit sur son profil), centres d'intérêt (ordre fixe `animals, books, cinema, music, places, sport`, emojis, ligne « non renseigné »).
-- Avatar (sien) : changer (caméra frontale ou galerie, upload workspace puis `PUT /directory/userbook/{id}` `picture`), supprimer ; chargement pendant l'opération ; toast `user-profile-changeavatar-error-upload`.
-- Envoyer un message (profil d'un autre, si `mailsService.visibles.get` est disponible) : choix élève / parents / les deux quand le profil est un élève avec famille et que le lecteur n'est pas élève.
+Après la bascule : `account-notifications` retiré (décision 5) ; `legal-back` → `BackButton` et `legal-title` → `header-title` (header du framework) ; `account-notification-message` (toast après un changement d'email ou de mobile) passe de l'ancien écran MFA d'`auth` à `user` ; **ajoutés** : `user-edit-description-save`, `user-edit-hobbies-save`, `user-edit-moodmotto-save` (bouton ✓ des éditions, `headerAction` exige un `testID`). `tabbar-account` (ancienne config, module caché) n'existe plus : `user` n'a pas d'onglet.
 
-**Édition** : bouton ✓ dans le header ; confirmation en quittant avec des modifications (`user-profile-preventremove-*`) ; toast de succès / erreur ; le profil montre la nouvelle valeur au retour. Description : visibilité publique / privée (`edit-user-info-visibility`). Humeur / devise : 11 humeurs, devise ≤ 75 caractères, alerte au premier focus de la devise. Centres d'intérêt : 6 champs, visibilité par champ, défilement vers le champ au clavier.
+## 4. Dans la bascule
 
-**Langue** : « auto » + langues triées (+ « clés » si `I18n.canShowKeys`), valeur lue dans les clés i18n du storage, confirmation, `I18n.changeLanguage` (redémarre) ou `toggleShowKeys`.
+**Emplacement** : les fichiers passent de `src/framework/modules/user` à `src/modules/user` (`git mv`), chemins conservés sous `screens/`, `components/`, `model/`, `service/`, `actions/`. L'accueil provisoire `src/modules/user/screens/home.tsx` est remplacé par l'accueil porté, qui garde ses liens thème et annonce du jour. Restent à l'ancien chemin les seules façades.
 
-**Mentions légales** : URLs rechargées à chaque ouverture ; 4 documents ouverts dans le lecteur PDF.
+**Routes** (ancienne → nouvelle ; geste 5) :
 
-**Qui sommes-nous** : illustration (animation / image), citation (2 styles), noter l'app (`react-native-rate`, `appleId`), bouton ENT web, bouton « découvrir ».
+| Ancienne | Nouvelle | Déclaration |
+| --- | --- | --- |
+| `user` | `user` (décision 6) | écran |
+| `user/profile` | `user/profile` (`{ userId? }`) | écran |
+| `user/profile/structures` | `user/profile/structures` | modale (`modal`) |
+| `user/profile/editDescription` | `user/profile/edit-description` | modale (`fullScreenModal`) |
+| `user/profile/editHobbies` | `user/profile/edit-hobbies` | modale (`fullScreenModal`) |
+| `user/profile/editMoodMotto` | `user/profile/edit-moodmotto` | modale (`fullScreenModal`) |
+| `user/who-are-we` | `user/who-are-we` | modale (`modal`) |
+| `user/legal-notice` | `user/legal-notice` | écran |
+| `user/lang` | `user/lang` | écran |
+| `user/change-password` | `user/change-password` | modale (`fullScreenModal`), template `change-password` d'`auth` |
+| `user/change-email`, `user/change-mobile`, `auth/mfa-modal` | décision 8 | templates `verify-email`, `verify-mobile`, `mfa` d'`auth` |
+| `user/notifPrefs`, `user/notifPrefs/details` | supprimées | hors périmètre |
+| `user/theme` | inchangée | déjà nouvelle |
 
-**testID** (E2E) : `account-user-image`, `account-username`, `account-profil-type`, `account-see-profil`, `account-configuration`, `account-notifications` (lien qui part dans `notifications`), `account-change-password`, `account-change-email`, `account-change-phone`, `account-change-language`, `account-others`, `account-help`, `account-who-are-we`, `account-legal`, `account-add-account`, `account-logout`, `account-version-number`, `account-push-notifications-alert` ; `legal-back`, `legal-title`, `legal-user-charter`, `legal-user-cgu`, `legal-user-data-protection`, `legal-cookies`.
+Télémétrie (`trackView` découpe la route sur `/`) : `editDescription` → `edit-description`, `editHobbies` → `edit-hobbies`, `editMoodMotto` → `edit-moodmotto` ; `auth/mfa-modal` change de module.
 
-**i18n** : clés `user-*` inchangées. Tracking : `entTrackingName: 'MyAccount'`.
+**Gestes** :
 
-## 4. Ancienneté de conception à corriger au passage
+- 1, 2 : `module-config.ts` et `index.ts` anciens supprimés ; `src/modules/user/index.ts` passe de `EntModule` à **`CoreModule`** (décision 10) : `entTrackingName: 'MyAccount'` (clé déplacée dans la config commune, commit 1), `fileManager.avatar` (image, une seule, caméra / galerie), `screens`, `modals`. Pas de droits (`matchEntcoreApp`, `hasRight`) : un `CoreModule` est toujours disponible. `scope` : rien (les appels passent par `sessionFetch`, pas par `getModuleTransport`). `storageName` disparaît ; `storage.ts` (namespace `user`, vide, sans migration) gardé, non déclaré. Reducer vide (`reducer/index.ts`) : pas de `redux` (aucun lecteur).
+- 4 : `navigation/navigator.tsx` supprimé (avec `setModalModeForRoutes`) ; `navigation/index.ts` devient une façade (`userRouteNames` pour `mails` et `timeline`).
+- 6 : `computeNavBar` / `navBarOptions` / `screenOptions` → `defineScreen` / `defineModal` avec `options` ; `NativeStackScreenProps` → `StaticScreenProps` ; `useNavigation()`. `legal-notice` : `backButtonTestID` / `titleTestID` de `navBarOptions` à reporter (bouton retour natif : `BackButton`).
+- 8 : titre du profil par `setOptions` dans un effet → `options` d'après `route.params.userId` ; bouton ✓ des trois éditions (`NavBarAction` dans `setOptions`) → `useLayoutEffect` + `headerRightActions(headerAction({ icon: 'ui-check', … }))` (dépend de l'état).
+- 10 : `usePreventBack` des trois éditions → `useConfirmRemove`.
+- Retour des éditions vers le profil : `navigate(profile, { new* }, { pop: true })` depuis une modale peut ouvrir le profil dans un autre onglet ([later.md](later.md)) : décision 7.
+- 14 : imports de `~/framework/modules/auth` → `~/modules/auth/hooks`, `store/accounts`, `model`, `service`, `flows` (`confirmLogout`, `changePassword`), `usePlatformLegalUrls` / `usePlatformContext` si ils couvrent les mentions légales et le contexte de la plateforme (à vérifier au geste ; sinon arrêt).
+- 16 : `uploadWorkspaceFile` gardé, `ToDo(user-migration)`.
+- 18 : `withSession` sur l'accueil, le profil, la langue (rien), mentions légales, « Qui sommes-nous » (`getPlatform`), mot de passe ; sur `connect(` : `withSession(connect(…))`.
+- 19 : `notif-handler.ts` vide (`registerNotifHandlers([])`) : supprimé, pas d'`intents.ts`.
+- 21 : fichiers morts et cassés supprimés : `screens/space/` (TS2322, TS2339, 2 × TS1205), `screens/account-onboarding/` (TS2339), `screens/notif-prefs/` (TS2345) : aucun importeur (`grep -rn "screens/space\|account-onboarding\|notif-prefs" src`). `PushNotifs*Screen.tsx` (3 erreurs) : supprimés par décision (hors périmètre), plus importés une fois le navigator parti. `model/rights.ts` (gabarit vide du scaffolder) : orphelin qui compile, au backlog.
+- Modales globales : `ModalsRouteNames.SplashAds` → le lien `userMenu` de `splashads`, lu par `useUserMenuEntries('others')` (décision 2) ; `DebugOptions` → `~/modules/debug/components`.
+- 15 : façades `@deprecated` à l'ancien chemin : `navigation/index.ts` (`userRouteNames.profile`), `screens/profile/edit-moodmotto/index.ts` (`renderMoodPicture`), `screens/home/types.ts` (`ModificationType`) et `actions/index.ts` (`profileUpdateAction`) pour les anciens écrans d'`auth`. Plus de façade pour « Qui sommes-nous » : `appConf` a ses enums (décision 4, commit 1).
 
-| #   | Constat                                                                                                                                       | Correction proposée                                                                                                                              | Statut             |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------ |
-| 1   | Sheets du profil (`CustomBottomSheetModal` : copier l'email, appeler, envoyer un message) et de `UserCard` (`BottomMenu` : caméra / galerie). | Un écran `formSheet` par contenu (`defineModal`), comme `myapps`.                                                                                | à faire au portage |
-| 2   | Bouton ✓ par `navigation.setOptions` dans un effet ; `usePreventBack`.                                                                        | `headerRightActions` (`headerCustom` s'il lit l'état) ; `useConfirmRemove` (couvre aussi le geste de fermeture).                                 | à faire au portage |
-| 3   | Titre du profil par `setOptions` dans un effet.                                                                                               | `options` de l'écran, d'après `route.params.userId`.                                                                                             | à faire au portage |
-| 4   | Les écrans d'édition renvoient **toutes** les valeurs au profil par `navigate(profile, { new* }, { pop: true })`.                             | Store **zustand** des profils par id (`createSessionStore`) : l'édition écrit, le profil lit ; les éditions deviennent des modales (2026-11-17). | réglé par la cible |
-| 5   | Routes non kebab (`user/profile/editDescription`, `user/notifPrefs`…).                                                                        | `user/profile/edit-description`, `edit-hobbies`, `edit-mood-motto` (CONVENTIONS). Les noms de la télémétrie changent.                            | à faire au portage |
-| 6   | Écrans d'édition : sans modification, `goBack()` **puis** enregistre quand même (pas de `return`).                                            | Ajouter le `return`.                                                                                                                             | à valider          |
-| 7   | Accueil : l'avatar n'est cliquable (→ profil) que s'il n'y a **pas** de photo (condition inversée ?).                                         | Toujours cliquable.                                                                                                                              | à valider          |
-| 8   | `profileUpdateAction` avale les erreurs : le profil ne voit jamais l'échec de l'avatar.                                                       | L'action lève ; l'écran montre le toast.                                                                                                         | à valider          |
-| 9   | `~/ui/avatars/Avatar` repose sur `media-deprecated` ; `SelfAvatar` du framework lit l'ancienne redux.                                         | Garder `Avatar` tel quel (chantier transverse « supprimer `media-deprecated` »).                                                                 | noté               |
-| 10  | `hobbiesItems` vient d'un écran et est importé par le service (cycle).                                                                        | Dans `model/`.                                                                                                                                   | réglé par la cible |
-| 11  | Variable `degre`, `moods` recréés à chaque rendu, `any`, `.bind(this)`.                                                                       | Rien (porter tel quel).                                                                                                                          | noté               |
-| 12  | `setTimeout` pour défiler après l'affichage des détails de version / l'alerte de la devise.                                                   | Rien (pas de navigation en jeu).                                                                                                                 | noté               |
+**Fichiers touchés hors du module** :
 
-## 5. Cible
+- commit 1, évolution du framework (avant, à part ; décisions 1 à 4 et 10), **fait le 2026-12-15, commité** (`8cba17041`) :
+  - `entTrackingName` dans `ModuleConfig` (`src/app/module/types.ts`), propriété de `Module` (`index.tsx`) ; le tracker le lit pour tout module (`src/framework/util/tracker/index.ts`, sans `instanceof EntModule`) ;
+  - intent `user` : `UserIntentAction` (`'message'`), `IntentUser` (`{ id, displayName, type: AccountType }`), `UserIntent`, `ConfigForIntents.user` ; `hasUserIntent` et `runUserIntents` (`src/app/module/intents.ts`, test `intents.test.ts`) ; `useUserIntent(action)` dans `src/modules/user/hooks.ts` (API publique de `user`, comme `useOpenMedia` dans `media` ; d'abord mis dans `open-module.ts` de `navigation-new`, déplacé à la demande du développeur : ce fichier ouvre un module dans son onglet, par `getModuleTarget` et `redirect` ; et `src/app/module/hooks.tsx` importerait `navigation-new` à l'exécution, risque de cycle) : la fonction qui pousse les routes dans l'onglet courant (toast d'erreur sans routes), `undefined` si aucun module disponible ne déclare l'action ;
+  - liens `userMenu` (décision 2 revue) : route d'un écran **ou d'une modale** du module, sans params obligatoires ; `if?: (session) => boolean`. `ModuleConfigForEntries<Screens, Modals>` remplace `ConfigForEntries<EntryRoute<Screens>>` dans les génériques (avec `NoInfer`, pour que les écrans et modales ne s'infèrent que de `screens` et `modals`). `getUserMenuEntries(modules, section, session)` filtre par `if` ; `useUserMenuEntries(section)` le calcule à chaque rendu, sans mémo ; l'accueil appelle `useIsFocused()` pour se rendre à nouveau quand il reprend le focus. Commentaire de `order` : les liens de `user` sont triés avec les autres ;
+  - `splashads` : modale **sans params** (`getCurrentSplashadsUrl(platform, userType)`, écran vide sans page) ; stockage `{ date, available }` (plus d'`url`), écrit à l'affichage (`true`) ou quand la page n'existe pas (`false`), rien sur une erreur réseau ; `page.exists` rend `false` sur une 4xx (au lieu de lever `HTTPError`), sauf 408, 425, 429 (réessayer : erreur, rien d'écrit) ; `isAvailableToday` (remplace `isShownToday`, `available ?? true` pour les anciennes entrées) ; `hasTodaySplashads(session)` ; lien `userMenu` (`route: 'splashads'`, section `others`, ordre 30, `account-splashads`, `user-page-splashads`, `ui-megaphone`, `if: hasTodaySplashads`). `hooks.ts` (`useOpenTodaySplashads`) supprimé : l'accueil provisoire de `src/modules/user` affiche déjà les liens « Autres » par `useUserMenuEntries('others')`. Façades de l'ancien chemin : `showSplashadsOnUserScreen` sur `hasTodaySplashads`, `SplashadsScreenNavParams` vaut `undefined`, `storage.ts` (`readSplashadsData`) supprimé ; l'ancien accueil de `user` ouvre la modale sans params ;
+  - `src/framework/util/appConf.ts` : les deux enums de « Qui sommes-nous » ; l'écran ancien les importe de là (`types.ts` et `index.ts` de l'écran ne les exportent plus) ;
+  - doc ARCHITECTURE §2.3 (`entTrackingName`, `userMenu`, `intents.user`) ;
+- commit 2, bascule : `src/framework/modules/debug/index.ts` et `src/framework/modules/splashads/` (façades « gardées pour l'ancien `user` seulement » : supprimées si plus importées), `src/app/config/modules.ts` (rien : `user` y est déjà). Les fichiers de `src/framework/modules/user` restent dans le module (façades).
 
-Décisions de §7 appliquées.
+**Fait (commit 2, 2026-12-15, non commité)** : la bascule complète. Choix pris pendant les gestes, **à relire** :
 
-### 5.1 Config
+- Fichiers déplacés (`git mv`) ; `reducer/index.ts` supprimé (aucun lecteur, importait l'ancien `module-config`) ; `storage.ts` gardé, non déclaré ; `types.ts` des écrans supprimés (types de navigation seulement), sauf `ModificationType` (`home/types.ts`) et `ObjectHobbies` (visibilité typée `HobbieVisibility`, pour rendre les `HobbieItem[]` sans cast).
+- Routes : 9 écrans (`user`, `user/profile`, `user/lang`, `user/legal-notice`, `user/theme`, `user/change-email`, `user/change-email-code`, `user/change-mobile`, `user/change-mobile-code`), 7 modales (`user/who-are-we`, `user/profile/structures`, `user/change-password`, `user/mfa` et les trois éditions en `fullScreenModal`).
+- **Email / mobile / MFA (décision 8)** : quatre écrans de la pile de l'onglet et une modale. `user/mfa` (template `mfa`, kind `mfa`, `fullScreenModal` comme avant) est ouverte par `navigateAsync` depuis l'accueil et rend `true` une fois l'identité confirmée (`undefined` si l'utilisateur la quitte) ; l'accueil ouvre ensuite `user/change-email` ou `user/change-mobile` (décision 12). Elle remplace l'ancien `mfaRedirectionRoute` (la MFA se remplaçait par l'écran du changement) : une modale (pile racine) ne peut pas se remplacer par un écran d'onglet. Code correct : profil de la session mis à jour (`profileUpdateAction`), `popTo('user')`, toast (`account-notification-message`). Mobile sans vérification (`needRevalidateMobile` absent) : enregistré tout de suite, retour, toast. Titres : `user-page-editemail`, `user-page-editmobile`, `auth-mfa-title`. Plus de bouton « refuser » (pas d'`onRefuse`), confirmation en quittant (`confirmLeaveWhenEdited`).
+- Éditions (décision 7) : params réduits à ce que chaque édition lit (`userId` + ses valeurs) ; résultat par `resolve`, gardé par le profil dans son état (`edited`). **« Pas de changement » : `return navigation.goBack()`** : `resolve` fait aussi un `goBack`, l'ancien `goBack()` sans `return` aurait fait un double retour. Conséquence : plus d'enregistrement inutile ni de toast quand rien n'a changé (backlog 11 en partie réglé). Bouton ✓ : `headerAction` (icône `ui-check` / `checkmark`, libellé `common-save`, `testID` ajoutés) dans un `useLayoutEffect`, la fonction d'enregistrement en `useCallback`. **Second appui sur ✓ ignoré** pendant l'enregistrement (`isSendingRef`, mis tout de suite, au contraire de l'état `isSending`, lu par le bouton seulement au rendu suivant) : sans lui, deux PUT, deux toasts et deux `resolve`, donc deux `goBack` (l'ancien `navigate(…, { pop: true })` absorbait le second ; relevé par `/code-review`, corrigé à la demande du développeur, 2026-12-15).
+- Profil : titre dans `options` (`isOwnProfile`, session lue par `getSession()` du store des comptes) ; profil d'un proche par `StackActions.push` (la navigation globale n'a pas `push`) ; `withSession(connect(undefined, …))` (plus de `mapStateToProps` : il ne lisait que la session). « Envoyer un message » : `useUserIntent('message')`, la sheet élève / parents / les deux passe des `IntentUser` ; **un proche sans `relatedId` est omis** (un `IntentUser` exige un id). `UserCard` montre le bouton si `onPressInlineButton` est donné (plus de service de `mails`), et nomme son module `'user'` en dur pour `fileManager` (importer l'`index` du module ferait un cycle).
+- Accueil : l'ancien accueil porté remplace l'accueil provisoire. Lien du thème dans « Configuration », après la langue ; liens `userMenu` des autres modules : à la fin de « Configuration », triés avec ceux de `user` dans « Autres » (décision 3 ; `sortOtherLinks`, même tri que `getUserMenuEntries`). Déconnexion : `logout` d'`useAuthFlows` dans la confirmation existante (chargement et toast d'erreur gardés ; `track.logout` abandonné, règle des trackers). Lien « Notifications » retiré (décision 5). Navigation globale (`useNavigation()`), qui connaît les modales.
+- Mentions légales : `usePlatformLegalUrls`, rechargées à chaque visite (`service.platformConfig.authI18n`, écrites dans le store d'`auth`) ; erreur de rechargement loguée. `EmptyConnectionScreen` sans plateforme retiré : `withSession` la garantit.
+- `profileUpdateAction` : `authActions.profileUpdate` (façade redux) → `useAccountsStore.getState().updateProfile` (aucun reducer n'écoute `PROFILE_UPDATE`) ; le thunk ne lit plus `dispatch` ni `getState`. Les écrans de code et du mobile le lancent par `useDispatch`.
+- Façades `@deprecated` (4 fichiers à l'ancien chemin) : `navigation/index.ts` (`userRouteNames.profile = 'user/profile'`), `screens/profile/edit-moodmotto/index.ts`, `screens/home/types.ts`, `actions/index.ts`. Supprimés : `framework/modules/debug/index.ts`, `framework/modules/splashads/` (plus d'importeur) et l'enum `ModalsRouteNames.SplashAds` (son `ToDo(user-migration)`).
 
-```ts
-export default new EntModule({
-  name: 'user',
-  scope: ['userbook', 'directory'], // /userbook/api/…, /directory/user…  (déjà demandés par auth, ToDo dans auth)
-  entries: { myApps: { route: 'user' } }, // ouvert par l'avatar du header et `useOpenModule` ; pas d'onglet
-  entTrackingName: 'MyAccount',
-  screens: { user, 'user/profile', 'user/change-email', 'user/change-mobile', 'user/lang', 'user/legal-notice', … },
-  modals:  { 'user/profile/edit-*', 'user/profile/structures', 'user/who-are-we', 'user/change-password', sheets… },
-  fileManager: { avatar: { allow: ['image'], multiple: false, sources: ['camera', 'gallery'] } }, // nouvelle clé (phase 0)
-});
-```
+## 5. Hors de la bascule
 
-Pas de clé `redux` : le store des profils est un store zustand vidé en fin de session (`createSessionStore`, §5.2), sans déclaration dans la config.
+### Backlog
 
-Pas de droits (`hasRight: () => true` de l'ancien = toujours disponible ; un `EntModule` sans condition l'est aussi). Pas d'onglet. Pas de hook de session (rien à charger à la connexion). `storage.ts` (namespace `user`, vide, sans migration) : gardé, non déclaré.
+| # | Point | Sujet |
+| --- | --- | --- |
+| 1 | `connect(` : accueil, profil, mentions légales (et `mapStateToProps` qui lit `getSession()`) | `connect` |
+| 2 | `handleAction(logoutAction, { track })` de l'accueil : l'accueil provisoire utilise déjà `confirmLogout` ; à unifier (une seule déconnexion) | `try-action` |
+| 3 | Bottom sheets : profil (`CustomBottomSheetModal` : copier l'email, appeler sur Android, choix des destinataires d'un message) et `UserCard` (`BottomMenu` caméra / galerie) → `formSheet`, un écran par contenu | `ui` |
+| 4 | Retour des éditions par params (`new*`) → store des profils par id (décidé le 2026-11-17 : **zustand**, `createSessionStore`, exception assumée) ; les éditions écrivent, le profil lit | `structure` |
+| 5 | Structure du module : `model/` (types + règles : ordre des centres d'intérêt, famille dédoublonnée, qui voit quoi, résumés structures / classes), `service/` (`types.ts`, `adapter.ts`, `getModuleTransport('user')` : `/userbook/…`, `/directory/…`), `actions.ts` ; `hobbiesItems` et `renderEmoji` hors de l'écran (cycle service → écran) | `structure` |
+| 6 | `moment` (`birthdate`, `D MMMM Y`) → `Temporal.PlainDate` (décidé le 2026-11-17, comme `media`), format à reproduire avec la locale de l'app | `temporal` |
+| 7 | `media-deprecated` (`Image`, `formatSource`) dans le profil et « Qui sommes-nous » → `Image` de `~/modules/media/components` ; `toURISource` de la façade `media` | `dette` |
+| 8 | `PageView`, `KeyboardPageView` → fragment / `KeyboardAvoidingView` | `dette` |
+| 9 | Styles en ligne (`{ color: theme.color.profileTypes[…] }`, `{ width: widthMood }`…) | `styles` |
+| 10 | `useCallback` / `useMemo` manquants ou faux (`moods` recréé à chaque rendu, effets sans dépendances qui appellent `setOptions`), `.bind(this)` dans un composant fonction, `any`, variable `degre` | `performance`, `dette` |
+| 11 | Bug : éditions sans modification : `goBack()` **puis** enregistrement quand même (pas de `return`). **`return` ajouté à la bascule** (sinon double retour avec `resolve`) ; reste à valider le comportement voulu (fermer sans toast) | `bugs` (à valider) |
+| 12 | Bug ? accueil : l'avatar n'est cliquable (→ profil) que s'il n'y a **pas** de photo (condition inversée) | `bugs` (à valider) |
+| 13 | Bug : `profileUpdateAction` avale les erreurs ; le profil ne voit jamais l'échec de l'avatar | `bugs` (à valider) |
+| 14 | Bug : édition des centres d'intérêt : `initialHobbies === hobbies` compare des références, et `handleChangeText` modifie l'objet partagé (`newHobbies[category].values = text` sur une copie superficielle) : la confirmation de sortie et « pas de changement » sont faux | `bugs` (à valider) |
+| 15 | `setTimeout` pour défiler (détails de version, alerte de la devise, focus des centres d'intérêt) | `ui` (à valider) |
+| 16 | `model/rights.ts` (gabarit vide), `storage.ts` vide : à supprimer (`reducer/` supprimé à la bascule) | `dette` |
+| 17 | ~~`UserCard` lit le service de `mails`~~ : fait à la bascule (décision 1). Reste : `UserCard` nomme son module `'user'` en dur (`fileManager`) | `structure` |
+| 18 | Erreurs `tsc` existantes du module (40, dont 9 TS2322 dans le profil) et ESLint (41) | `erreurs` |
+| 19 | ~~Commentaire de `src/util/i18n.tsx`~~ : corrigé à la bascule | `dette` |
+| 20 | Zendesk initialisé dans un effet sans dépendances, erreurs montrées en toast technique (« Zendesk health check error… ») | `dette` (à valider) |
+| 21 | `useDispatch` dans les écrans de code et du mobile, pour `profileUpdateAction` (un thunk qui ne dispatche plus rien) : à remplacer par une fonction, avec le point 1 | `connect` |
+| 22 | « Envoyer un message » : un proche sans `relatedId` est omis de la sheet (avant : envoyé sans id) | `bugs` (à valider) |
+| 23 | Cycle `profile/index.ts` ↔ `profile/screen.tsx` (`hobbiesItems`, `renderEmoji`) et `service` → écran du profil (voir 5) ; `renderMoodPicture` dans l'`index` de l'édition | `structure` |
+| 24 | Bug : `change-mobile` sans vérification : `goBack()` après l'enregistrement alors que la confirmation de sortie du template (`useConfirmRemove`) est active : l'alerte « quitter sans enregistrer ? » s'affiche après un succès (déjà le cas avant, `usePreventBack` → `useConfirmRemove`) | `bugs` (à valider) |
+| 25 | Bug : mot de passe changé mais reconnexion en échec (`ECHANGEPWD_SIGNIN`) : toast d'erreur générique, la modale reste ouverte ; voir le `@todo` de `~/modules/auth/flows/change-password.ts` | `bugs` (à valider) |
+| 26 | Bug : avatar : `uploadAvatarError()` rend `undefined`, `dispatch(undefined)` lève l'erreur de Redux ; `sc.url` sur un upload sans résultat | `bugs` (à valider) |
+| 27 | Bug : mentions légales : chargement sans fin si `authI18n` échoue et que rien n'est en cache (erreur seulement dans la console) | `bugs` (à valider) |
+| 28 | Bug : édition de la description : la confirmation de sortie ignore un changement de visibilité seul | `bugs` (à valider) |
+| 29 | « Envoyer un message » : la sheet propose « parents » et « parents et élève » même quand aucun proche n'a d'id (`sendMessage([])`) ; invisible tant que `mails` ne déclare pas l'intent | `bugs` (à valider) |
+| 30 | `src/app/override/modules.ts` (overridé, non chargé) `require` encore `~/framework/modules/user`, supprimé : à retirer avec l'override levé | `dette` |
 
-### 5.2 Structure
+### Noté, non traité
 
-Celle de `myapps` (CONVENTIONS « Structure d'un module ») :
+- `~/ui/avatars/Avatar` (et `refreshSelfAvatarUniqueKey`) repose sur `media-deprecated` ; 6 importeurs : chantier transverse « supprimer `media-deprecated` ».
+- Commit `902f3e978` de dev/comm (`fix(user)`, IMPULS-6242 : barre d'onglets masquée sur l'écran des notifications envoyées) : **sans objet** ici, le module `home` et sa route `sentNotifications` n'existent pas sur `feat/navigation`. À noter dans [inventaire-dev-comm.md](inventaire-dev-comm.md).
+- L'override `neo/test` est actif (développeur) : `src/app/override/modules.ts` n'est pas touché.
 
-- `model/` : `index.ts` (`InfoPerson`, `HobbieItem`… ; `birthdate` en `Temporal.PlainDate`), `profile.ts` (règles : ordre des hobbies, famille dédoublonnée, qui voit quoi, résumés structures / classes), `rights.ts` (humeur / devise).
-- `service/` : `types.ts` (`namespace API`), `adapter.ts`, `index.ts` (`getModuleTransport('user')`).
-- `store/` : store **zustand** `createSessionStore` (`~/modules/auth/store/session`, vidé à la fin de chaque session), profils par id, comme les stores de `auth` (`State` / `Action`, hook sélecteur + getter non React).
-- `actions.ts` : charger un profil, enregistrer description / humeur / hobbies, changer / supprimer l'avatar, mettre à jour email / mobile dans la session.
-- `screens/` : chemins actuels gardés autant que possible ; écrans email / mobile / MFA nouveaux (sur les templates).
-- `components/` : `UserCard`, `UserPlaceholderProfile`, `BottomRoundDecoration`, liens de l'accueil.
+## 6. Décisions
 
-### 5.3 Points d'entrée : `entries` (phase 0)
+Reprises du plan du 2026-11-17 (toujours valables) :
 
-Décidé le 2026-11-17 (§7). `ModuleConfig.entry` et `ModuleConfig.tab` sont remplacés par un objet facultatif `entries` :
+- 2026-11-16 : les écrans des notifications push (`PushNotifs*`, routes `user/notifPrefs*`) ne sont pas portés ; `notifications` les refera et ajoutera son lien par `entries.userMenu` (`user` ne connaît pas `notifications`). Lien « Notifications » de l'accueil retiré en attendant.
+- 2026-11-17 : `entries` (dont `userMenu`) et la clé `fileManager` : faits (phase 0).
+- 2026-11-17 : emplacement `src/modules/user`.
+- 2026-11-17 : alerte « heures calmes » portée dans `user`.
+- 2026-11-17 : au nettoyage, tout supprimer : `PushNotifs*`, `notif-prefs`, `space`, `account-onboarding` (le code reste dans git).
+- 2026-11-17 : store des profils en zustand, `Temporal` pour `birthdate` : **passés à l'assainissement** (backlog 4 et 6) par la méthode de bascule du 2026-11-19.
+- 2026-11-16 (règle) : email / mobile / MFA / mot de passe sur les templates de `src/modules/auth/templates/`.
+- 2026-11-17 : « Envoyer un message » masqué tant que `mails` n'est pas migré : **remplacé** le 2026-12-15 (décision 1 ci-dessous).
 
-```ts
-entries?: {
-  myApps?: { route };                                                    // ex-`entry` : « Mes applis », `useOpenModule`
-  tab?: { route; iconActive; iconInactive; order?; testId; labelI18n? }; // ex-`tab`
-  userMenu?: {                                                           // liens dans l'accueil de `user`
-    route; labelI18n; icon: SvgIconName; testID; section: 'configuration' | 'others'; order?;
-  }[];
-  // create : prévue, ajoutée quand elle aura un consommateur
-};
-```
+Prises au relevé de la bascule (2026-12-15, développeur) : **inverser le sens des dépendances** vers les autres modules.
 
-- `route` est **obligatoire** dans chaque entrée (et chaque lien de `userMenu`) et typée `EntryRoute<Screens>` : un écran du module sans params obligatoires. Plus d'héritage `tab.route` ← `entry` : `myapps` écrit sa route deux fois.
-- `useOpenModule` / `useCanOpenModule` / `AllModulesWithEntryNames` : un module s'ouvre s'il a `entries.myApps` (onglet s'il en a un, sinon `myApps.route`), comme aujourd'hui avec `entry`.
-- `user` lit les `userMenu` des **modules disponibles** (`useUserAvailableModules()`), les range dans leur section, triés par `order`, avant ses propres lignes. Le module qui déclare un lien ne dépend pas de `user`, et `user` ne connaît pas `notifications`.
-- Exemple (plus tard, module `notifications`) : `userMenu: [{ route: 'notifications/push-settings', labelI18n: 'user-pushnotifssettings-title', icon: 'ui-notif', testID: 'account-notifications', section: 'configuration' }]`.
-- Touché en phase 0 : `src/app/module/types.ts` et `index.tsx` (`Module`, paramètre de type `Entry` → les routes d'`entries`), `loader.tsx` (`useTabModules`), `src/app/navigation-new/tabs.tsx`, `open-module.ts`, `src/modules/myapps/index.ts` et `hooks/apps.ts`, modules de test `src/app/test/*`, ancien `src/app/navigation/main-navigation.tsx` (type `TabModule`) ; doc ARCHITECTURE §2.3 et §3.2, [myapps.md](myapps.md), STATUS (décision du 2026-11-04 « route d'entrée = clé `entry` » remplacée).
+1. **« Envoyer un message » : intent `user`**, à verbe connu. `ConfigForIntents.user?: readonly UserIntent[]`, `UserIntent = { action: 'message'; getRoutes(users: readonly IntentUser[], mode) }`, `IntentUser = { id, displayName, type }` ; `runUserIntents(modules, action, users, mode)` et un hook `useUserIntent(action)` (la fonction qui ouvre les routes, `undefined` si aucun module disponible ne déclare l'action). Le profil affiche son propre bouton (`user-profile-sendMessage`) si l'action existe ; la sheet « élève / parents / les deux » reste dans `user`, portée telle quelle, et passe les utilisateurs choisis à l'intent. `mails` le déclare à sa bascule (son `getRoutes` construit les destinataires). Raison : `user` ne connaît plus `mails` ; comme les autres intents, l'appelant ne sait pas qui répond. Évolution du framework **avant** la bascule, commit à part. En attendant `mails`, pas de bouton, pas de `ToDo` dans `user`.
+2. **Annonce du jour : lien `entries.userMenu` déclaré par `splashads`**, forme « route + visibilité » : un lien garde sa `route` (écran **ou modale**, sans params obligatoires) et peut avoir un **`if?: (session) => boolean` synchrone** ; `user` navigue lui-même (`navigation.navigate(link.route)`). Raison : `user` ne connaît plus `splashads`. `DebugOptions` reste importé de `debug` (`~/modules/debug/components`).
+   - **Revu le 2026-12-15, pendant le commit 1 (développeur)** : la première forme (hooks `useVisible` et `useParams`, `useParams` qui rend `undefined` pour masquer le lien) est abandonnée : mélange des params et de l'affichage, hooks dans la config (un composant par lien). La modale `splashads` n'a plus de params : elle **recalcule** l'URL (fonction pure : `splashads` de la plateforme + type de compte + langue, `getCurrentSplashadsUrl`), jamais stockée. Le stockage garde le **résultat de la dernière vérification** par plateforme, `{ date, available }` (trouvée et montrée, ou absente : 4xx, sauf 408, 425, 429 ; une erreur réseau n'écrit rien), aussi pour les plateformes « test » (sinon le lien n'y apparaîtrait jamais). Le `if` lit ce résultat, synchrone. Pas de migration : une ancienne entrée `{ date, url }` n'était écrite qu'à l'affichage, elle se lit `available ?? true`. Règle générale (ARCHITECTURE) : ce qui dépend d'une requête est écrit avant dans un store ou un stockage, et lu par le `if`. L'accueil se rend à nouveau quand il reprend le focus (`useIsFocused` dans l'écran, pas dans `useUserMenuEntries`, qui n'est pas mémoïsé : demande du développeur). Le défaut « annonce par plateforme, pas par compte » (second compte, changement de langue) est relevé dans [later.md](later.md), pas corrigé.
+3. **Ordre des liens** : les liens propres de `user` ont aussi un `order` et sont triés avec ceux des modules (« Autres » : aide 10, « Qui sommes-nous » 20, annonce du jour 30 par `splashads`, mentions légales 40) : l'ordre actuel est gardé. Le commentaire de `order` change dans le framework (les liens des modules ne passent plus forcément avant).
+4. **`appConf`** : `WhoAreWellustrationType` et `WhoAreWeQuoteType` sont définis dans `src/framework/util/appConf.ts` ; l'écran « Qui sommes-nous » les importe de là. Raison : le framework ne dépend plus du module, et `appConf` (chargé au démarrage) ne charge plus l'écran, qui appellera `defineModal` (risque de cycle, framework.md « `export *` »). Configs de marque inchangées (chaînes). Pas de façade.
+5. **Notifications push** : décision du 2026-11-16 gardée (écrans supprimés, lien par `entries.userMenu` de `notifications` plus tard ; alerte « heures calmes » dans `user`).
+6. **Route d'accueil `user`**, inchangée (avatar du header, anciens écrans qui naviguent vers `'user'`).
+7. **Retour des éditions par `navigateAsync`** : le profil ouvre chaque édition par `navigation.navigateAsync`, l'édition rend ses nouvelles valeurs par `useScreenPromise(route).resolve`, le profil les garde dans son état (à la place de `route.params.new*`). Raison : `navigate(…, { pop: true })` depuis une modale peut ouvrir le profil dans un autre onglet, et `redirect` + `getModuleTarget` ne marche pas sans `entries.myApps`. Modèle : `src/modules/media/screens/file-import/`. Le store des profils reste au backlog (point 4).
+8. **Email, mobile, MFA, mot de passe dans le même lot que la bascule** : écrans de `user` sur les templates d'`auth`. Deux commits en tout : l'évolution du framework (décisions 1 à 4), puis la bascule complète.
+9. ~~`matchEntcoreApp: 'Directory'` repris~~ (tout utilisateur a l'app `Directory`) : **caduque** par la décision 10.
+10. **`user` devient un `CoreModule`**, et **`entTrackingName` passe dans la config commune** (`ModuleConfig`) : le tracker le lit pour tout module. Raison : règle « Dépendances entre modules » (décidée le même jour, CONVENTIONS) : `mails` et `timeline` (`EntModule`) ouvrent le profil et importent `renderMoodPicture` ; un `EntModule` peut dépendre d'un `CoreModule`, pas d'un autre `EntModule`. `user` est disponible pour tous (tout le monde a `Directory`), et garde sa télémétrie `MyAccount`. Pas d'intent `profile` : `mails` et `timeline` naviguent vers `user/profile` et importent l'API publique de `user` à leur bascule.
+11. **Upload de l'avatar** : `uploadWorkspaceFile` de `workspace` (`EntModule`) gardé avec `ToDo(user-migration)` ; chantier transverse dans [later.md](later.md) : sortir l'envoi vers l'Espace documentaire de `workspace` (vers `media` ou le framework), pour tous ses utilisateurs.
 
-### 5.4 Façades `@deprecated`
+12. **MFA en modale par `navigateAsync`** (2026-12-15, à la relecture de la bascule, développeur) : `user/mfa` redevient une `fullScreenModal`, ouverte par `navigateAsync`, qui rend `true` quand l'identité est confirmée ; l'accueil enchaîne sur l'écran du changement. Raison : la MFA ne sait plus où aller (plus de param `next`, réutilisable avant une autre action sensible), et retrouve sa présentation d'avant. Écartés : `redirect` depuis la MFA (elle garderait `next`) et tout le parcours en modales (`popTo('user')` impossible depuis la pile racine). Différence visible : la modale se ferme, puis l'écran du changement est poussé (avant : remplacé sur place).
 
-Aux anciens chemins encore importés : `navigation/index.ts` (`userRouteNames`), `screens/profile/edit-moodmotto` (`renderMoodPicture`), `screens/who-are-we` (types de `appConf`, ou `appConf` passe au nouveau chemin), `screens/home/types` (`ModificationType`) et `actions` (`profileUpdateAction`) tant que les anciens écrans d'auth existent.
+### Questions ouvertes
 
-## 6. Plan par phases
+Aucune (toutes tranchées le 2026-12-15, voir plus haut).
 
-| #     | Phase                              | Contenu                                                                                                                                                                                                                                                                                                                    | Vérification                                             |
-| ----- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| 0     | Préalables du framework (**fait**) | `entries` (§5.3) : types, `Module`, onglets, `useOpenModule`, `myapps`, modules de test ; clé `fileManager` remplie par le chargement des modules. Doc ARCHITECTURE §2.3, §3.2.                                                                                                                                            | tsc, eslint, tests (filtre / tri des liens)              |
-| 0 bis | Préalables : `debug`, `splashads`  | Migrer `debug` (modales Infos / Log / Network, `DebugOptions`) et `splashads` (modale SplashAds, affichage à la connexion) : chacun sa fiche (`/migrate-module`), dans cette session ou une autre. Bloque seulement les lignes debug / splashads de l'accueil (phase 5).                                                   | selon leurs fiches                                       |
-| 1     | Déplacements                       | `git mv` de `framework/modules/user/{screens,components,model,service,rights.ts,storage.ts}` vers `src/modules/user/` (sauf écrans de notifications et orphelins), chemins d'import ajustés à l'identique. L'accueil provisoire `screens/home.tsx` reste jusqu'à la phase 5. À committer seul.                             | tsc : même nombre d'erreurs                              |
-| 2     | Données                            | `model/` (types + règles), `service/` (`types.ts`, `adapter.ts`, `getModuleTransport('user')`), `store/`, `actions.ts`. Tests Jest des règles et de l'adapter.                                                                                                                                                               | tsc, eslint, `yarn test`                                 |
-| 3     | Déclaration                        | `index.ts` : `scope`, `entries`, `entTrackingName`, `fileManager`.                                                                                                                                                                                                                                                         | tsc ; l'accueil provisoire s'ouvre toujours (dans l'app) |
-| 4     | Façades                            | Façades `@deprecated` (§5.4), `appConf` sur le nouveau chemin.                                                                                                                                                                                                                                                             | tsc, aucun import cassé                                  |
-| 5     | Écrans                             | `defineScreen` : accueil (remplace `home.tsx`, liens `entries.userMenu`, `confirmLogout`, alerte « heures calmes », debug / splashads des modules migrés en 0 bis), profil, langue, mentions légales (`usePlatformLegalUrls`, `openPdf`), email / mobile / MFA (templates `auth`). Header par options, `testID` conservés. | parcours dans l'app                                      |
-| 6     | Modales                            | `defineModal` : édition (×3, `useConfirmRemove`, ✓ dans le header), structures, « Qui sommes-nous », mot de passe (template), sheets `formSheet` (email, appel Android, avatar).                                                                                                                                           | parcours dans l'app                                      |
-| 7     | Points reportés                    | `ToDo(user-migration)` + [later.md](later.md) : envoyer un message (mails), upload par `workspace`, lien des notifications (par `entries.userMenu` du module `notifications`).                                                                                                                                             | `grep -rn "ToDo(user-migration)" src`                    |
-| 8     | Nettoyage                          | Suppression de l'ancien `module-config.ts`, `index.ts`, `navigation/`, `reducer/`, `actions/` (si plus importé), `notif-handler.ts`, des écrans de notifications et des orphelins (tous supprimés), des façades sans importeur. Les listes `__overrides__/*/modules.ts` (fichiers overridés) : à décider à ce moment.      | `grep -rn "framework/modules/user"`                      |
+## 7. Vérification
 
-## 7. Décisions
+| Contrôle | Avant (2026-12-15) | Après |
+| --- | --- | --- |
+| `tsc` total (comparé fichier par fichier) | 639, dont 40 dans `framework/modules/user`, 0 dans `src/modules/user` | commit 1 : 639, aucune erreur nouvelle par fichier ; typage des liens contrôlé par un fichier temporaire. Commit 2 : **612**, 14 dans `src/modules/user` (anciennes, même fichier relatif, aucune nouvelle), aucune nouvelle hors du module |
+| ESLint sur les deux dossiers | 41 erreurs | commit 1 : fichiers touchés sans erreur nouvelle (19 anciennes : `tracker/index.ts` 18, `who-are-we/screen.tsx` 1). Commit 2 : 6, toutes anciennes (lignes inchangées : `_error` de `UserCard`, `session` de `model/rights.ts`, 3 `exhaustive-deps`, `Image` de `react-native` dans l'humeur) |
+| `lint-all` (`npx eslint .`) | 1 774 (1 702 erreurs, 72 warnings) | commit 1 : 1 772 (1 700 erreurs, 72 warnings). Commit 2 : 1 738 (1 666 erreurs, 72 warnings) |
+| Jest | 651 / 651 (suite `media/source.test.ts` en échec connu) | commit 1 : 658 / 658 (`intents.test.ts`, `if` des liens, `isAvailableToday`), même suite en échec. Commit 2 : 658 / 658, même suite en échec |
+| Compteurs de [SUIVI.md](SUIVI.md) | ancien `user` : à faire, 15 écrans anciens, navigation ancienne 28, `connect(` 6, importe `mails` | `user` : basculé, sans test, 16 écrans nouveaux, navigation ancienne 0, `connect(` 1 ; ancien chemin : 4 fichiers (façades), 0 écran. `migration-status --check` : aucune hausse |
+| Flows Maestro ou recette manuelle | aucun flow | |
+| Parcours joué dans l'app (iOS, Android) | | |
 
-- 2026-11-16 (utilisateur) : les écrans des notifications push ne sont pas migrés ici ; `user` offre un point d'extension pour qu'un autre module ajoute un lien dans son accueil (premier usage : le futur écran de gestion des push, déclaré par `notifications`).
-- 2026-11-17 (utilisateur) : **clé de config**. Les points d'entrée d'un module sont regroupés dans un objet facultatif `entries` de `ModuleConfig`, aux clés facultatives `myApps` (remplace `entry`), `tab` (remplace `tab`), `userMenu` (nouveau : liens dans l'accueil de `user`) et `create` (futur). Chaque entrée a au moins une `route`, plus ses champs propres, fortement typés. Raison : les points d'entrée se multiplient, il faut les rassembler. Fait en phase 0 (touche `myapps` et les modules de test). Détail en §5.3.
-- 2026-11-17 (utilisateur) : la `route` de chaque entrée est **obligatoire** (plus d'héritage `tab.route` ← `entry`) et typée **sans params obligatoires** (`EntryRoute<Screens>`), pour toutes les entrées. Raison : explicite, et toute entrée s'ouvre sans params.
-- 2026-11-17 (utilisateur) : `create` n'est pas déclarée en phase 0 ; elle sera ajoutée avec son premier consommateur.
-- 2026-11-17 (utilisateur) : `userMenu` est un **tableau** de liens (un module peut en ajouter plusieurs). Champs de chaque lien (`route`, `labelI18n`, `icon`, `testID`, `section`, `order?`) : proposition de §5.3, à confirmer à la relecture de la phase 0.
-- 2026-11-17 (utilisateur) : **emplacement `src/modules/user`** (déjà commencé là), fichiers déplacés par `git mv` dans une phase à part.
-- 2026-11-17 (utilisateur) : **store des profils** (par id) ; les écrans d'édition l'écrivent et deviennent des modales. Raison : plus de valeurs renvoyées par params.
-- 2026-11-17 (utilisateur, à la relecture) : ce store est **zustand** (`createSessionStore`), pas Redux. Raison : ancienneté de conception corrigée au passage. Exception assumée à `modules-de-reference.md` (« imiter `auth` pas pour zustand, sauf décision ») ; l'ancien reducer de `user` n'a aucun importeur externe, rien à garder côté Redux.
-- 2026-11-17 (utilisateur) : **clé `fileManager`** dans `ModuleConfig`, enregistrée au chargement des modules (phase 0). Raison : servira aux autres modules (`workspace`, `blog`, `mails`…).
-- 2026-11-17 (utilisateur) : alerte « heures calmes » **portée dans `user`**.
-- 2026-11-17 (utilisateur) : « Envoyer un message » **masqué, non porté** tant que `mails` n'est pas migré (`ToDo` + later.md).
-- 2026-11-17 (utilisateur) : **`debug` et `splashads` migrés d'abord** (préalables, phase 0 bis), plutôt que masqués. Ensuite (règle « Modules préalables » du skill) : gardés en **phase 0 bis** de ce plan, sans arrêter la migration (deux petits modules).
-- 2026-11-17 (utilisateur) : `birthdate` en **`Temporal`** (`Temporal.PlainDate`), comme `media`. Le format affiché (`D MMMM Y` avec `moment`) est à reproduire avec la locale de l'app.
-- 2026-11-17 (utilisateur) : au nettoyage, **tout supprimer** : écrans des notifications push (`PushNotifs*`, `notif-prefs`) et orphelins (`space`, `account-onboarding`). Le code reste dans git pour `notifications`.
-- 2026-11-16 (règle) : email / mobile / MFA / mot de passe sur les templates de `src/modules/auth/templates/` (un module migré n'utilise pas les façades, et ces templates ont été faits pour `user`).
+Ce qui ne peut pas encore être joué dans l'app : « Envoyer un message » (attend `mails`), le lien des notifications push (attend `notifications`).
 
-## 8. Questions ouvertes
+## 8. Mesure
 
-Aucune (toutes tranchées le 2026-11-17, voir §7). À confirmer à la relecture de la phase 0 : les champs d'un lien `userMenu` (§5.3).
+Relevé le 2026-12-15. Questions posées : voir §6.
 
-## 9. Avancement
+## 9. Assainissement
 
-- 2026-11-17 : **migration de `user` reportée** (utilisateur) ; les évolutions du framework du plan sont faites tout de suite (phase 0) :
-  - `entries` (§5.3) dans `src/app/module/types.ts` : `ConfigForEntries` (`myApps`, `tab`, `userMenu`), `ConfigForMyAppsEntry`, `ConfigForTabEntry` (ex-`ConfigForTab`), `ConfigForUserMenuEntry`, `UserMenuSection`. Paramètre de type `Entries` de `Module` / `CoreModule` / `EntModule` (ex-`Entry`) ; `module.entries` = l'objet donné (`{}` sans entrée). `ModuleTab` et la route héritée (`createTab`) supprimés. `ModuleEntries<T>`, `AllModulesWithMyAppsEntryNames` (ex-`AllModulesWithEntryNames`).
-  - `userMenu` : `getUserMenuEntries(modules, section)` (`src/app/module/entries.ts`, testé) et `useUserMenuEntries(section)` (`hooks.tsx`) sur les modules disponibles ; type `UserMenuEntry` (le lien + `module`), `never` tant qu'aucun module n'en déclare. Champs proposés au §5.3, gardés tels quels.
-  - Consommateurs : `useTabModules`, `tabs.tsx` (`getTabLabel(tab, appDisplay)`), `open-module.ts`, `myapps` (`index.ts`, `hooks/apps.ts`), modules de test (leurs écrans d'accueil n'ont plus de params, inutilisés ; `cmodule` / `emodule` : composants d'accueil et de modale remis à leur route), ancien `main-navigation.tsx` et brouillon `framework/modules/timeline/index.tsx` (déjà en erreur).
-  - `fileManager` : clé de `ModuleConfig` (`IModuleFileManagerConfig`), enregistrée par `ModuleLoader` dans le registre de `FileManager.pick` (que plus rien ne remplissait depuis l'arrêt de `moduleTool.loadModules`).
-  - Doc : ARCHITECTURE §2, §2.3, §3.2, §6 ; [myapps.md](myapps.md) §5 ; signaux du skill (`framework.md`).
-  - Vérifié : tsc 776 (inchangé), eslint 2 090 erreurs / 88 warnings (inchangé), `yarn test` 431/431 (+3). Types vérifiés par un fichier de sonde (retiré) : route inconnue ou absente refusée, `amodule` non ouvrable, `UserMenuEntry` = `never`. **Pas testé dans l'app** (onglets, ouverture de « Mes applis »).
-- 2026-11-17 : questions tranchées, `entries` décidé (§5.3), statut `en cours` ; plan en attente de validation.
-- 2026-11-16 : analyse et plan (statut `spec`). Aucun code modifié. Base de vérification : tsc 776 erreurs (dont 39 dans `modules/user`), eslint 2 090 erreurs / 88 warnings, 428 tests (39 suites).
+| Sujet | Statut | Décisions | Recette à jouer dans l'app | PR / commit |
+| --- | --- | --- | --- | --- |
+| | | | | |

@@ -1,7 +1,6 @@
 import CookieManager from '@preeternal/react-native-cookie-manager';
 import { getCrashlytics, log, recordError, setAttribute, setAttributes, setUserId } from '@react-native-firebase/crashlytics';
 
-import { EntModule } from '~/app/module';
 import { AllModules } from '~/app/module/loader';
 import AllModulesLegacy from '~/app/modules';
 import { getSession } from '~/framework/modules/auth/redux/reducer';
@@ -231,7 +230,7 @@ export class ConcreteEntcoreTracker extends AbstractTracker<undefined> {
         }
       });
     AllModules.forEach(module => {
-      if (module instanceof EntModule && module.entTrackingName) {
+      if (module.entTrackingName) {
         ConcreteEntcoreTracker.moduleAccessMap[module.name] = module.entTrackingName;
       }
     });

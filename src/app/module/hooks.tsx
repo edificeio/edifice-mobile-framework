@@ -107,10 +107,13 @@ export const useUserAvailableModules = (): AllModulesArray => {
 };
 
 /**
- * The links that the modules available for the user add to a section of the home of `user` (`entries.userMenu`), sorted (see
- * `getUserMenuEntries`).
+ * The links that the modules available for the user add to a section of the home of `user` (`entries.userMenu`) and that are shown
+ * for the session (their `if`), sorted (see `getUserMenuEntries`). None without a session.
+ * Not memoized: the `if` are called on each render of the caller, which renders again when the links may have changed (the home of
+ * `user` when it gets the focus back).
  */
 export const useUserMenuEntries = (section: UserMenuSection): UserMenuEntry[] => {
   const modules = useUserAvailableModules();
-  return React.useMemo(() => getUserMenuEntries(modules, section), [modules, section]);
+  const session = useSession();
+  return session === undefined ? [] : getUserMenuEntries(modules, section, session);
 };

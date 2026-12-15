@@ -62,7 +62,7 @@ export namespace I18n {
   };
 
   // i18n Keys toggling management (dev && alpha only)
-  // Toggle button available in UserHomeScreen (src/framework/modules/user/screens/home/screen.tsx)
+  // Toggle button available in UserHomeScreen (src/modules/user/screens/home/screen.tsx)
   let showKeys = false;
   export const I18N_SHOW_KEYS_KEY = 'showKeys';
   export const canShowKeys = appConf.isDebugEnabled;
@@ -167,7 +167,7 @@ export namespace I18n {
   };
 
   // Toggle i18n Keys (dev && alpha only)
-  // Toggle button available in UserHomeScreen (src/framework/modules/user/screens/home/screen.tsx)
+  // Toggle button available in UserHomeScreen (src/modules/user/screens/home/screen.tsx)
   export const toggleShowKeys = async () => {
     if (canShowKeys) {
       showKeys = !showKeys;
