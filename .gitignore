@@ -16,6 +16,10 @@ buck-out/
 *.keystore
 !debug.keystore
 
+# Claude Code
+.claude/
+CLAUDE.md
+
 # Fastlane
 **/fastlane/report.xml
 **/fastlane/Preview.html
