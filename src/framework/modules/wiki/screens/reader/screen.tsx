@@ -14,6 +14,7 @@ import { getStore, IGlobalState } from '~/app/store';
 import { SingleAvatar } from '~/framework/components/avatar';
 import { AvatarSizes } from '~/framework/components/avatar/styles';
 import GhostButton from '~/framework/components/buttons/ghost';
+import type { H5PHost } from '~/framework/components/media/h5p-viewer/util';
 import { BottomSheetModalMethods } from '~/framework/components/modals/bottom-sheet';
 import { RichTextViewer } from '~/framework/components/rich-text/viewer';
 import { BodyBoldText, HeadingMText, SmallText, TextSizeStyle } from '~/framework/components/text';
@@ -154,10 +155,11 @@ const WikiPageNavigationWrapper = ({
 };
 
 const WikiReaderContent = ({
+  activitySurface,
   onGoToPage,
   pageId,
   resourceId,
-}: Pick<WikiReaderScreen.NavParams, 'pageId' | 'resourceId'> & {
+}: Pick<WikiReaderScreen.NavParams, 'activitySurface' | 'pageId' | 'resourceId'> & {
   onGoToPage: (id: WikiPage['id'], reverse?: boolean) => void;
 }) => {
   const wiki = useSelector(selectors.wiki(resourceId))!;
@@ -169,11 +171,12 @@ const WikiReaderContent = ({
     () => (pageIndex !== -1 ? wiki.pages.at(pageIndex + 1)?.id : undefined),
     [pageIndex, wiki.pages],
   );
+  const activityHost = React.useMemo<H5PHost>(() => ({ application: 'wiki', resourceId: wiki.assetId }), [wiki.assetId]);
 
   return (
     <WikiPageNavigationWrapper wiki={wiki} page={page} onGoToPage={onGoToPage}>
       <View style={styles.content} testID="page-content">
-        <RichTextViewer content={page.content} />
+        <RichTextViewer activityHost={activityHost} activitySurface={activitySurface} content={page.content} />
       </View>
       <View style={styles.bottomNavigation}>
         <GhostButton
@@ -207,7 +210,7 @@ export function WikiReaderScreenLoaded({
   refreshControl,
   route,
   route: {
-    params: { pageId, resourceId },
+    params: { activitySurface, pageId, resourceId },
   },
 }: WikiReaderScreen.AllProps & { refreshControl: FlashListProps<any>['refreshControl'] }) {
   const wiki = useSelector(selectors.wiki(resourceId));
@@ -215,9 +218,9 @@ export function WikiReaderScreenLoaded({
 
   const switchToPage = React.useCallback(
     (id: WikiPage['id'], reverse?: boolean) => {
-      navigation.replace(wikiRouteNames.reader, { pageId: id, resourceId, reverseAnimation: reverse });
+      navigation.replace(wikiRouteNames.reader, { activitySurface, pageId: id, resourceId, reverseAnimation: reverse });
     },
-    [navigation, resourceId],
+    [activitySurface, navigation, resourceId],
   );
   const dispatch = useDispatch<ThunkDispatch<IGlobalState, any, WikiAction | WikiPageAction>>();
 
@@ -266,7 +269,9 @@ export function WikiReaderScreenLoaded({
       onDelete={onDelete}
       focusItem={autoScrollItem}
       refreshControl={refreshControl}
-      ListHeaderComponent={<WikiReaderContent onGoToPage={switchToPage} pageId={pageId} resourceId={resourceId} />}
+      ListHeaderComponent={
+        <WikiReaderContent activitySurface={activitySurface} onGoToPage={switchToPage} pageId={pageId} resourceId={resourceId} />
+      }
     />
   );
 }
