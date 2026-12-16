@@ -14,7 +14,7 @@ import { deleteAction } from '~/framework/components/menus/actions';
 import PopupMenu from '~/framework/components/menus/popup';
 import NavBarAction from '~/framework/components/navigation/navbar-action';
 import { Svg } from '~/framework/components/picture';
-import { RichTextViewer } from '~/framework/components/rich-text-viewer';
+import { RichTextViewer } from '~/framework/components/rich-text/viewer';
 import { HeadingSText, TextSizeStyle } from '~/framework/components/text';
 import Toast from '~/framework/components/toast';
 import { AuthActiveAccount } from '~/framework/modules/auth/model';

@@ -1,14 +1,14 @@
 import * as React from 'react';
 import { View } from 'react-native';
 
-import styles from './styles';
-import { MailsHistoryButtonProps } from './types';
-
 import { I18n } from '~/app/i18n';
 import theme from '~/app/theme';
 import DefaultButton from '~/framework/components/buttons/default';
-import { RichTextViewer } from '~/framework/components/rich-text-viewer';
+import { RichTextViewer } from '~/framework/components/rich-text/viewer';
 import Separator from '~/framework/components/separator';
+
+import styles from './styles';
+import { MailsHistoryButtonProps } from './types';
 
 export const MailsHistoryButton = (props: MailsHistoryButtonProps) => {
   const [isOpen, setIsOpen] = React.useState(false);

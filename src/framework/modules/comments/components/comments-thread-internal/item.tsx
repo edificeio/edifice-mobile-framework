@@ -6,7 +6,7 @@ import { useSelector } from 'react-redux';
 import { I18n } from '~/app/i18n';
 import { SingleAvatar } from '~/framework/components/avatar';
 import { GhostButton, TerciaryButton } from '~/framework/components/button';
-import { RichTextViewer } from '~/framework/components/rich-text-viewer';
+import { RichTextViewer } from '~/framework/components/rich-text/viewer';
 import { CaptionItalicText, SmallBoldText, SmallItalicText, SmallText } from '~/framework/components/text';
 import { AccountTypeText } from '~/framework/modules/auth/components/account-type-text';
 import { selectors } from '~/framework/modules/auth/redux/reducer';

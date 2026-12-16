@@ -5,8 +5,8 @@ import { NativeStackHeaderItemCustom, NativeStackHeaderItemProps } from '@react-
 
 import { I18n } from '~/app/i18n';
 import { headerAction, modalScreenOptions } from '~/app/navigation/util';
-import { RichEditorForm } from '~/framework/components/inputs/rich-text';
 import { LoadingIndicator } from '~/framework/components/loading';
+import { RichEditorForm } from '~/framework/components/rich-text/editor';
 import toast from '~/framework/components/toast';
 import { withSession } from '~/framework/modules/auth/util';
 import { communitiesRouteNames } from '~/framework/modules/communities/navigation';

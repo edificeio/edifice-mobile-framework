@@ -21,7 +21,7 @@ import BottomSheetModal, { BottomSheetModalMethods } from '~/framework/component
 import { NavBarAction, NavBarActionsGroup } from '~/framework/components/navigation';
 import { PageView } from '~/framework/components/page';
 import { Svg } from '~/framework/components/picture';
-import { RichTextViewer } from '~/framework/components/rich-text-viewer';
+import { RichTextViewer } from '~/framework/components/rich-text/viewer';
 import ScrollView from '~/framework/components/scrollView';
 import Separator from '~/framework/components/separator';
 import { BodyText, HeadingXSText, NestedActionText, SmallBoldText, SmallItalicText, SmallText } from '~/framework/components/text';

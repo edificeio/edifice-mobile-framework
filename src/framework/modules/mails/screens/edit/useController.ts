@@ -5,8 +5,8 @@ import { CommonActions, NavigationProp, ParamListBase } from '@react-navigation/
 import moment from 'moment';
 
 import { I18n } from '~/app/i18n';
-import { RichEditor } from '~/framework/components/inputs/rich-text';
 import { deleteAction } from '~/framework/components/menus/actions';
+import { RichEditor } from '~/framework/components/rich-text/editor';
 import toast from '~/framework/components/toast';
 import { AccountType, AuthActiveAccount } from '~/framework/modules/auth/model';
 import {
