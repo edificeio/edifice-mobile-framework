@@ -38,7 +38,7 @@ import * as React from 'react';
 import {
   Animated,
   ColorValue,
-  FlatListProps,
+  FlatList,
   GestureResponderEvent,
   ListRenderItemInfo,
   StyleProp,
@@ -50,7 +50,14 @@ import {
 } from 'react-native';
 
 import { useScrollToTop } from '@react-navigation/native';
-import { IPropsSwipeListView, IPropsSwipeRow, RowMap, SwipeListView, SwipeRow } from 'react-native-swipe-list-view';
+import {
+  type RowMap,
+  type RowSwipeValueChangeData,
+  SwipeListView,
+  type SwipeListViewFlatListProps,
+  type SwipeListViewRef,
+  SwipeRow,
+} from 'react-native-swipe-list-view';
 
 import theme from '~/app/theme';
 
@@ -177,8 +184,10 @@ const SwipeAction = <ItemT extends { key: string }>(
   );
 };
 
-export interface SwipeableListProps<ItemT extends { key: string }> extends Partial<
-  Omit<IPropsSwipeListView<ItemT>, 'renderHiddenItem'>
+// The hidden row is rendered from `itemSwipeActionProps`; the list is always a FlatList
+export interface SwipeableListProps<ItemT extends { key: string }> extends Omit<
+  SwipeListViewFlatListProps<ItemT>,
+  'renderHiddenItem' | 'useSectionList'
 > {
   bottomInset?: boolean;
   hiddenRowStyle?: ViewStyle;
@@ -188,11 +197,12 @@ export interface SwipeableListProps<ItemT extends { key: string }> extends Parti
   onOpenRowsChange?: (hasOpenRows: boolean) => void;
 }
 
-export const ScrollToTopHandler = ({ listRef }: { listRef: React.RefObject<SwipeListView<unknown>> }) => {
+// The ref of `SwipeListView` (v4) only has `closeAllOpenRows` and `manuallyOpenAllRows`: the list scrolls by its FlatList (`listViewRef`)
+export const ScrollToTopHandler = ({ listRef }: { listRef: React.RefObject<FlatList<unknown> | null> }) => {
   useScrollToTop(
     React.useRef({
       scrollToTop: () => {
-        listRef?.current?.scrollToTop();
+        listRef.current?.scrollToOffset({ offset: 0 });
       },
     }),
   );
@@ -200,17 +210,15 @@ export const ScrollToTopHandler = ({ listRef }: { listRef: React.RefObject<Swipe
 };
 
 type SwipeableListType = <ItemT extends { key: string }>(
-  props: SwipeableListProps<ItemT> & FlatListProps<ItemT> & { ref?: React.Ref<SwipeListView<ItemT> | null> },
+  props: SwipeableListProps<ItemT> & { ref?: React.Ref<SwipeListViewRef> },
 ) => React.ReactElement | null;
 
-type SwipeRowWithChildrenProps<ItemT extends { key: string }> = Partial<IPropsSwipeRow<ItemT>> & {
-  children?: React.ReactNode;
-};
+type RowViewInstance = React.ComponentRef<typeof View>;
 
 const SwipeableList = React.forwardRef(
   <ItemT extends { key: string }>( // need to write "extends" because we're in a tsx file
-    props: SwipeableListProps<ItemT> & FlatListProps<ItemT>,
-    ref: React.Ref<SwipeListView<ItemT> | null>,
+    props: SwipeableListProps<ItemT>,
+    ref: React.ForwardedRef<SwipeListViewRef>,
   ) => {
     const {
       bottomInset,
@@ -219,6 +227,7 @@ const SwipeableList = React.forwardRef(
       hiddenRowStyle,
       itemSwipeActionProps,
       ListFooterComponent,
+      listViewRef,
       onOpenRowsChange,
       onScrollBeginDrag,
       renderItem,
@@ -230,20 +239,31 @@ const SwipeableList = React.forwardRef(
     const preventTouchRefs = React.useRef<{ [key: string]: boolean }>({});
     const openRowKey = React.useRef<string | null>(null);
     const rowMapRef = React.useRef<RowMap<ItemT> | undefined>(undefined);
-    const rowTouchableViewRefs = React.useRef<{ [key: string]: View | null }>({});
-    const innerSwipeListRef = React.useRef<SwipeListView<ItemT> | null>(null);
+    const rowTouchableViewRefs = React.useRef<{ [key: string]: RowViewInstance | null }>({});
+    const innerSwipeListRef = React.useRef<SwipeListViewRef | null>(null);
+    const innerFlatListRef = React.useRef<FlatList<ItemT> | null>(null);
     const previousItemSwipeActionProps = React.useRef(itemSwipeActionProps);
 
     const setInnerSwipeListRef = React.useCallback(
-      (node: SwipeListView<ItemT> | null) => {
+      (node: SwipeListViewRef | null) => {
         innerSwipeListRef.current = node;
         if (typeof ref === 'function') {
           ref(node);
-        } else if (ref && typeof ref !== 'function') {
-          (ref as React.RefObject<SwipeListView<ItemT> | null>).current = node;
+        } else if (ref) {
+          ref.current = node;
         }
       },
       [ref],
+    );
+
+    // The FlatList, kept for the scroll to top, and given to the caller (`listViewRef`) to scroll it
+    const setInnerFlatListRef = React.useCallback(
+      (node: FlatList<ItemT> | null) => {
+        innerFlatListRef.current = node;
+        if (typeof listViewRef === 'function') listViewRef(node);
+        else if (listViewRef) listViewRef.current = node;
+      },
+      [listViewRef],
     );
 
     const closeAllOpenRows = React.useCallback(() => {
@@ -272,7 +292,8 @@ const SwipeableList = React.forwardRef(
       const getFooter = () => {
         if (!footer) return null;
         if (React.isValidElement(footer)) return footer;
-        return React.createElement(footer);
+        // `isValidElement` doesn't narrow the union of FlatList (`ReactElement | ComponentType`): what is left is the component
+        return React.createElement(footer as React.ComponentType);
       };
 
       const renderedFooter = getFooter();
@@ -382,7 +403,7 @@ const SwipeableList = React.forwardRef(
         const actionWidth = swipeActionWidth ?? defaultSwipeActionWidth;
         const leftActionsWidth = (actions?.left?.length ?? 0) * actionWidth;
         const rightActionsWidth = (actions?.right?.length ?? 0) * actionWidth;
-        const onSwipeValueChange = (swipeData: { key: string; value: number; direction: 'left' | 'right'; isOpen: boolean }) => {
+        const onSwipeValueChange = (swipeData: RowSwipeValueChangeData) => {
           animatedRefs.current?.[info.item.key]?.setValue(swipeData.value);
         };
 
@@ -408,12 +429,11 @@ const SwipeableList = React.forwardRef(
         const translateX = getTranslateX();
 
         const translateStyle = [animatedValue ? { transform: [{ translateX }] } : {}];
-        const setRowViewRef = (rowref: View) => {
+        const setRowViewRef = (rowref: RowViewInstance | null) => {
           if (rowTouchableViewRefs.current) rowTouchableViewRefs.current[info.item.key] = rowref;
         };
-        const SwipeRowComponent = SwipeRow as React.ComponentType<SwipeRowWithChildrenProps<ItemT>>;
         const row = (
-          <SwipeRowComponent
+          <SwipeRow<ItemT>
             disableRightSwipe={(actions?.left?.length ?? 0) === 0}
             disableLeftSwipe={(actions?.right?.length ?? 0) === 0}
             rightOpenValue={(actions?.right?.length ?? 0) * -actionWidth}
@@ -429,7 +449,7 @@ const SwipeableList = React.forwardRef(
               </TouchableWithoutFeedback>
               {renderItem(info, rowMap)}
             </View>
-          </SwipeRowComponent>
+          </SwipeRow>
         );
         return row;
       },
@@ -454,11 +474,12 @@ const SwipeableList = React.forwardRef(
           renderItem={realRenderItem}
           onRowOpen={onRowOpen}
           onRowClose={onRowClose}
-          ListFooterComponent={realListFooterComponent}
+          listViewRef={setInnerFlatListRef}
+          ListFooterComponent={realListFooterComponent ?? undefined}
           scrollIndicatorInsets={scrollIndicatorInsets ?? { right: 0.001 }} // 🍎 Hack to guarantee the scrollbar sticks to the right edge of the screen.
           onScrollBeginDrag={setIsScrollingWhileTouchSwipeAction}
         />
-        <ScrollToTopHandler listRef={innerSwipeListRef as React.RefObject<SwipeListView<unknown>>} />
+        <ScrollToTopHandler listRef={innerFlatListRef as React.RefObject<FlatList<unknown> | null>} />
       </>
     );
   },

@@ -4,11 +4,10 @@ import { Alert, ListRenderItemInfo, RefreshControl, StyleSheet, View } from 'rea
 import { HeaderButton } from '@react-navigation/elements';
 import { NavigationProp, ParamListBase } from '@react-navigation/native';
 import { NativeStackHeaderItem } from '@react-navigation/native-stack';
-import { SwipeListView } from 'react-native-swipe-list-view';
+import type { SwipeListViewRef } from 'react-native-swipe-list-view';
 import { connect } from 'react-redux';
 import { ThunkDispatch } from 'redux-thunk';
 
-import { I18n } from '~/util/i18n';
 import { ModuleScreenProps } from '~/app/navigation/types';
 import { headerAction, screenOptions } from '~/app/navigation/util';
 import type { IGlobalState } from '~/app/store';
@@ -54,6 +53,7 @@ import {
   handleNotificationAction,
   NotifHandlerThunkAction,
 } from '~/framework/util/notifications/routing';
+import { I18n } from '~/util/i18n';
 
 // TYPES ==========================================================================================
 
@@ -313,7 +313,7 @@ export class TimelineScreen extends React.PureComponent<ITimelineScreenProps, IT
     );
   }
 
-  listRef = React.createRef<SwipeListView<ITimelineItem & { key: string }>>();
+  listRef = React.createRef<SwipeListViewRef>();
 
   renderList() {
     const items = getTimelineItems(this.props.flashMessages, this.props.notifications);
