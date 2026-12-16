@@ -1,11 +1,14 @@
 import * as React from 'react';
 import { View } from 'react-native';
 
+import { NavigationProp, useNavigation } from '@react-navigation/native';
+
 import { I18n } from '~/app/i18n';
 import theme from '~/app/theme';
 import DefaultButton from '~/framework/components/buttons/default';
 import { Svg } from '~/framework/components/picture';
 import { BodyBoldText, SmallBoldText } from '~/framework/components/text';
+import { IModalsNavigationParams, ModalsRouteNames } from '~/framework/navigation/modals';
 
 import { ACTIVITY_TYPE_I18N_KEYS, DEFAULT_ACTIVITY_TYPE_I18N_KEY } from './constants';
 import ActivityPreviewLoader from './loader';
@@ -16,7 +19,8 @@ import { Activity, ActivityPreviewProps } from './types';
 const getActivityTypeI18nKey = (mainLibrary?: string): string =>
   (mainLibrary && ACTIVITY_TYPE_I18N_KEYS[mainLibrary]) || DEFAULT_ACTIVITY_TYPE_I18N_KEY;
 
-const ActivityPreview = ({ activityId }: Readonly<ActivityPreviewProps>) => {
+const ActivityPreview = ({ activityId, host, surface }: Readonly<ActivityPreviewProps>) => {
+  const navigation = useNavigation<NavigationProp<IModalsNavigationParams>>();
   const [activity, setActivity] = React.useState<Activity>();
   const [loading, setLoading] = React.useState(true);
 
@@ -37,8 +41,10 @@ const ActivityPreview = ({ activityId }: Readonly<ActivityPreviewProps>) => {
     };
   }, [activityId]);
 
-  // TODO: open the player (`ModalsRouteNames.H5PViewer` with `activityId`, `host`, `surface`) once its route is registered
-  const onPress = React.useCallback(() => {}, []);
+  const onPress = React.useCallback(
+    () => navigation.navigate(ModalsRouteNames.H5PViewer, { activityId, host, surface }),
+    [activityId, host, navigation, surface],
+  );
 
   return (
     <View style={styles.container} testID="rich-content-activity">

@@ -21,6 +21,16 @@ export default StyleSheet.create({
     flex: 1,
     marginTop: UI_SIZES.screen.topInset + UI_SIZES.elements.navbarHeight,
   },
+  // The screen has its own header: no room to keep for the floating close button
+  errorWithHeader: {
+    flex: 1,
+  },
+  loading: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    backgroundColor: theme.palette.grey.fog,
+    justifyContent: 'center',
+  },
   page: { backgroundColor: theme.ui.background.page },
   webview: { flex: 1 },
 });

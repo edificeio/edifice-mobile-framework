@@ -12,6 +12,8 @@ import Orientation, {
   OrientationType,
   PORTRAIT,
 } from 'react-native-orientation-locker';
+import { EdgeInsets } from 'react-native-safe-area-context';
+import type { WebView as RNWebView } from 'react-native-webview';
 import { OnShouldStartLoadWithRequest } from 'react-native-webview/lib/WebViewTypes';
 import { useDispatch, useSelector } from 'react-redux';
 import { Action } from 'redux';
@@ -34,6 +36,7 @@ import { openUrl } from '~/framework/util/linking';
 
 import styles from './styles';
 import { WebResourceViewerPrivateProps } from './types';
+import { isAllowedInViewer, isPlatformUrl, withQueryParamToken } from './util';
 
 export const computeNavBar = ({ navigation, route }: NativeStackScreenProps<ParamListBase>): NativeStackNavigationOptions => ({
   ...navBarOptions({
@@ -44,7 +47,18 @@ export const computeNavBar = ({ navigation, route }: NativeStackScreenProps<Para
   presentation: 'fullScreenModal',
 });
 
-const renderLoading = () => <LoadingIndicator />;
+const renderLoading = () => <LoadingIndicator customStyle={styles.loading} />;
+
+const contentInsetsScript = ({ bottom, left, right, top }: EdgeInsets) => `(function () {
+  var style = document.getElementById('edifice-content-insets');
+  if (!style) {
+    style = document.createElement('style');
+    style.id = 'edifice-content-insets';
+    (document.head || document.documentElement).appendChild(style);
+  }
+  style.textContent = 'body { padding: ${top}px ${right}px ${bottom}px ${left}px !important; box-sizing: border-box; }';
+})();
+true;`;
 
 const useScreenUnlockOrientation = () => {
   const [orientation, setOrientation] = React.useState<OrientationLockerProps['orientation']>(PORTRAIT);
@@ -81,16 +95,22 @@ const useScreenUnlockOrientation = () => {
   return [orientationElement, orientation, toggleOrientation] as const;
 };
 
-export default function WebviewResourceViewer({ fetchResource, navigation, source: _source }: WebResourceViewerPrivateProps) {
+export default function WebviewResourceViewer({
+  contentInsets,
+  fetchResource,
+  navigation,
+  showCloseButton = true,
+  source: _source,
+}: Readonly<WebResourceViewerPrivateProps>) {
   const session = useSelector(selectors.session);
-  const sourceOrigin = new URL(_source.uri).origin;
+  const platformUrl = session?.platform.url;
   const dispatch = useDispatch<ThunkDispatch<IGlobalState, never, Action>>();
-  const isUrlInternal = session && sourceOrigin === session.platform.url;
-  const source = React.useMemo(() => {
-    const url = new URL(_source.uri);
-    if (isUrlInternal && session.tokens.queryParam) url.searchParams.append('queryparam_token', session.tokens.queryParam.value);
-    return { ..._source, uri: url.href };
-  }, [_source, isUrlInternal, session?.tokens.queryParam]);
+  const isUrlInternal = session && isPlatformUrl(_source.uri, platformUrl);
+  const queryParamToken = session?.tokens.queryParam?.value;
+  const source = React.useMemo(
+    () => ({ ..._source, uri: withQueryParamToken(_source.uri, platformUrl, queryParamToken) }),
+    [_source, platformUrl, queryParamToken],
+  );
 
   const checkResourceAvailability = React.useCallback(async () => {
     if (isUrlInternal) {
@@ -104,30 +124,29 @@ export default function WebviewResourceViewer({ fetchResource, navigation, sourc
   const [webviewError, setWebviewError] = React.useState(false);
   const onError = React.useCallback(() => setWebviewError(true), []);
 
+  const webviewRef = React.useRef<RNWebView>(null);
+  // Initial padding before the page renders, then updates through injectJavaScript
+  const [initialContentInsetsScript] = React.useState(() => (contentInsets ? contentInsetsScript(contentInsets) : undefined));
+  const injectContentInsets = React.useCallback(() => {
+    if (contentInsets) webviewRef.current?.injectJavaScript(contentInsetsScript(contentInsets));
+  }, [contentInsets]);
+  React.useEffect(() => {
+    injectContentInsets();
+  }, [injectContentInsets]);
+
   const firstLoadRef = React.useRef(true);
   const onLoad = React.useCallback(() => {
     firstLoadRef.current = false;
-  }, []);
+    injectContentInsets();
+  }, [injectContentInsets]);
 
   const onShouldStartLoadWithRequest: OnShouldStartLoadWithRequest = React.useCallback(
     request => {
-      if (firstLoadRef.current) return true;
-      const reqUrl = request.url;
-
-      if (
-        !(session && reqUrl.startsWith(session.platform.url)) &&
-        !reqUrl.includes('embed') &&
-        !reqUrl.includes('imasdk.googleapis.com') &&
-        !reqUrl.includes('player.vimeo.com') &&
-        !reqUrl.includes('learningapps.org') &&
-        reqUrl !== 'about:blank'
-      ) {
-        openUrl(reqUrl);
-        return false;
-      }
-      return true;
+      if (firstLoadRef.current || isAllowedInViewer(request, platformUrl)) return true;
+      openUrl(request.url).catch(e => console.error('Error while opening a url outside of the web resource viewer', e));
+      return false;
     },
-    [session],
+    [platformUrl],
   );
 
   useConstructor(() => {
@@ -137,6 +156,8 @@ export default function WebviewResourceViewer({ fetchResource, navigation, sourc
   const webviewElement = React.useMemo(
     () => (
       <WebView
+        ref={webviewRef}
+        injectedJavaScriptBeforeContentLoaded={initialContentInsetsScript}
         javaScriptEnabled
         renderLoading={renderLoading}
         scalesPageToFit
@@ -152,7 +173,7 @@ export default function WebviewResourceViewer({ fetchResource, navigation, sourc
         onShouldStartLoadWithRequest={onShouldStartLoadWithRequest}
       />
     ),
-    [onError, onLoad, onShouldStartLoadWithRequest, source],
+    [initialContentInsetsScript, onError, onLoad, onShouldStartLoadWithRequest, source],
   );
 
   const closeButton = React.useMemo(
@@ -180,21 +201,23 @@ export default function WebviewResourceViewer({ fetchResource, navigation, sourc
           color={theme.palette.grey.black}
           size={UI_SIZES.elements.icon.small}
         />
-        {orientation === OrientationType.PORTRAIT ? closeButton : null}
+        {showCloseButton && orientation === OrientationType.PORTRAIT ? closeButton : null}
       </PageView>
     ),
-    [closeButton, orientation, orientationElement, toggleOrientation, webviewElement],
+    [closeButton, orientation, orientationElement, showCloseButton, toggleOrientation, webviewElement],
   );
 
   const renderEmpty = React.useCallback(
     () => (
       <PageView style={styles.page}>
         <OrientationLocker orientation={OrientationType.PORTRAIT} />
-        <View style={styles.error}>{webviewError ? <EmptyConnectionScreen /> : <EmptyContentScreen />}</View>
-        {closeButton}
+        <View style={showCloseButton ? styles.error : styles.errorWithHeader}>
+          {webviewError ? <EmptyConnectionScreen /> : <EmptyContentScreen />}
+        </View>
+        {showCloseButton ? closeButton : null}
       </PageView>
     ),
-    [webviewError, closeButton],
+    [closeButton, showCloseButton, webviewError],
   );
 
   return (
