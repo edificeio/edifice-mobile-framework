@@ -4,10 +4,10 @@ import CarouselScreen from '~/framework/components/carousel';
 import MultimediaCarousel, { CarouselMultimediaNavBar } from '~/framework/components/carousel-multimedia/';
 // eslint-disable-next-line import/order
 import { computeNavBar as CarouselNavBar } from '~/framework/components/carousel/screen';
-import FileImportScreen, { computeNavBar as FileAddNavBar } from '~/framework/components/inputs/rich-text/file-import';
 import MediaPlayer from '~/framework/components/media/player';
 import DownloadModal from '~/framework/components/modals/download/component';
 import { computeNavBar as PDFNavBar, PDFReader } from '~/framework/components/pdf/pdf-reader';
+import FileImportScreen, { computeNavBar as FileAddNavBar } from '~/framework/components/rich-text/editor/file-import';
 import AudienceReactionsScreen, { computeNavBar as audienceReactionsNavBar } from '~/framework/modules/audience/screens/reactions';
 import AudienceViewsScreen, { computeNavBar as audienceViewsNavBar } from '~/framework/modules/audience/screens/views';
 import { infosNavBar, InfosScreen, logNavBar, LogScreen, networkNavBar, NetworkScreen } from '~/framework/modules/debug';
