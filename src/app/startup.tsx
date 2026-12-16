@@ -5,7 +5,7 @@ import BootSplash from 'react-native-bootsplash';
 import { useDispatch, useSelector } from 'react-redux';
 import { ThunkDispatch } from 'redux-thunk';
 
-import { initEditor } from '~/framework/components/inputs/rich-text/editor/editor';
+import { initEditor } from '~/framework/components/rich-text/editor/editor/editor';
 import { useConstructor } from '~/framework/hooks/constructor';
 import { accountIsLoggable } from '~/framework/modules/auth/model';
 import { authInitAction, restoreAccountAction } from '~/framework/modules/auth/thunks';
