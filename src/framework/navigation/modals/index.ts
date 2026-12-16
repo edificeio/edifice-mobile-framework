@@ -6,6 +6,7 @@ import { ParamListBase } from '@react-navigation/native';
 import { MultimediaCarouselNavParams } from '~/framework/components/carousel-multimedia/openCarousel';
 
 // import type { ICarouselNavParams } from '~/framework/components/carousel/screen';
+import type { H5PViewerNavParams } from '~/framework/components/media/h5p-viewer/types';
 import type { MediaPlayerParams } from '~/framework/components/media/player/types';
 import type { DownloadModalNavParams } from '~/framework/components/modals/download/types';
 import type { FileImportScreenProps } from '~/framework/components/rich-text/editor/file-import';
@@ -23,6 +24,7 @@ export enum ModalsRouteNames {
   CarouselMultimedia = 'carousel-multimedia',
   Download = 'download',
   FileImport = 'file-import',
+  H5PViewer = 'h5p-viewer',
   Infos = 'infos',
   Log = 'log',
   MediaPlayer = 'media-player',
@@ -44,6 +46,7 @@ export interface IModalsNavigationParams extends ParamListBase {
   [ModalsRouteNames.AudienceReactions]: AudienceReactionsScreenNavParams;
   [ModalsRouteNames.AudienceViews]: AudienceViewsScreenNavParams;
   [ModalsRouteNames.FileImport]: FileImportScreenProps.NavParams;
+  [ModalsRouteNames.H5PViewer]: H5PViewerNavParams;
   [ModalsRouteNames.AttachmentsImport]: AttachmentsImportScreenProps.NavParams;
   [ModalsRouteNames.RichTextEditor]: RichEditorFormReduxNavParams;
   [ModalsRouteNames.SplashAds]: SplashadsScreenNavParams;
