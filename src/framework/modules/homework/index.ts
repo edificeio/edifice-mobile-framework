@@ -14,9 +14,11 @@ import homeworkTaskListScreen from './screens/HomeworkTaskListScreen';
 
 export default new EntModule({
   entries: {
-    myApps: { route: 'homework' },
-    // Shown in the tab bar by the list of the tabs of the level of the theme (`~/app/config/tabs`)
-    tab: { iconActive: 'diary-fill', iconInactive: 'diary-outline', route: 'homework', testId: 'tabbar-homework' },
+    home: {
+      route: 'homework',
+      // Shown in the tab bar by the list of the tabs of the level of the theme (`~/app/config/tabs`)
+      tab: { iconActive: 'diary-fill', iconInactive: 'diary-outline', testId: 'tabbar-homework' },
+    },
   },
   entTrackingName: 'Homeworks',
   fileManager: {

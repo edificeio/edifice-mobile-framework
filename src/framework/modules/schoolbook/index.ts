@@ -9,7 +9,7 @@ import schoolbookWordReportScreen from './screens/word-report';
 
 export default new EntModule({
   entries: {
-    myApps: { route: 'schoolbook' },
+    home: { route: 'schoolbook' },
   },
   entTrackingName: 'SchoolBook',
   intents,

@@ -28,7 +28,7 @@ import type { RedirectRoute, RedirectRoutes, RedirectScreenRoute, RedirectTabPar
 /** The module whose tab opens the modules that have no tab of their own (« Mes applis »). It is in the tabs of every level. */
 const MY_APPS_MODULE_NAME = 'myapps';
 
-/** What `getModuleTarget` reads: the modules (their entry in « Mes applis », their rights), the ones of the tab bar, the session. */
+/** What `getModuleTarget` reads: the modules (their home, their rights), the ones of the tab bar, the session. */
 export interface ModuleTargetContext {
   modules: readonly ModuleWithSessionLifecycle[];
   session: AuthActiveAccount;
@@ -56,10 +56,10 @@ const repeatsPrevious = (route: RedirectRoute, previous: RedirectRoute | undefin
   previous?.name === route.name && Object.keys(route.params ?? {}).length === 0;
 
 /**
- * Where the module opens, if it can be opened: it is loaded, it has an entry in « Mes applis » (`entries.myApps`), and the user can
- * use it (`isModuleAvailableForUser`). Then:
- * - a module whose tab is in the tab bar (`tabModules`): its tab, with the stack `[first screen of its tab, ...routes]`;
- * - another one: the tab of « Mes applis », with the stack `[first screen of « Mes applis », entries.myApps.route, ...routes]`.
+ * Where the module opens, if it can be opened: it is loaded, the user can use it (`isModuleAvailableForUser`), and it has a home
+ * (`entries.home`; without one, a warning in dev). Then:
+ * - a module whose tab is in the tab bar (`tabModules`): its tab, with the stack `[its home, ...routes]`;
+ * - another one: the tab of « Mes applis », with the stack `[first screen of « Mes applis », its home, ...routes]`.
  * A route that only repeats the previous one (same name, without params: `routes` that start by the home of the module) is not
  * stacked again.
  * A modal that ends `routes` stays last: `redirect` opens it above the tab, once the tab shows its stack.
@@ -76,8 +76,12 @@ export const getModuleTarget = <Name extends string>(
   routes: ModuleRoutes<NoInfer<Name>> = [],
 ): ModuleTarget | undefined => {
   const module = modules.find(m => m.name === name);
-  const myAppsRoute = module?.entries?.myApps?.route;
-  if (module === undefined || myAppsRoute === undefined || !isModuleAvailableForUser(module, session)) return undefined;
+  if (module === undefined || !isModuleAvailableForUser(module, session)) return undefined;
+  const homeRoute = module.entries?.home?.route;
+  if (homeRoute === undefined) {
+    if (__DEV__) console.warn(`[Navigation] The module ${name} can't be opened: it has no home (\`entries.home\`).`);
+    return undefined;
+  }
   const ownTab = tabModules.find(tab => tab.name === name);
   const tab = ownTab ?? tabModules.find(m => m.name === MY_APPS_MODULE_NAME);
   if (tab === undefined) {
@@ -85,10 +89,10 @@ export const getModuleTarget = <Name extends string>(
       console.warn(`[Navigation] The module ${name} can't be opened: the tab of « Mes applis » is missing from the tabs.`);
     return undefined;
   }
-  // The entries of the modules are screens of theirs that need no params
-  const tabHome = { name: tab.entries.tab.route } as RedirectScreenRoute;
-  const myAppsHome = { name: myAppsRoute } as RedirectScreenRoute;
-  const stack: readonly RedirectRoute[] = [tabHome, ...(ownTab === undefined ? [myAppsHome] : []), ...routes].filter(
+  // The homes of the modules are screens of theirs that open without params
+  const tabHome = { name: tab.entries.home.route } as RedirectScreenRoute;
+  const moduleHome = { name: homeRoute } as RedirectScreenRoute;
+  const stack: readonly RedirectRoute[] = [tabHome, ...(ownTab === undefined ? [moduleHome] : []), ...routes].filter(
     (route, index, all) => !repeatsPrevious(route, all[index - 1]),
   );
   // Screens, then `routes` in order: a modal, if any, is still the last one (it never repeats a screen)

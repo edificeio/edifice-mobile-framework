@@ -21,12 +21,12 @@ import type { MyAppsDispatch } from './types';
 /** Any module of the app: only an `EntModule` may have an app (`matchEntcoreApp`). */
 interface ModuleLike {
   name: AllModulesNames;
-  entries: { myApps?: unknown };
+  entries: { home?: unknown };
 }
 
 /** What the rules need to know of a module. */
 const toModuleData = (module: ModuleLike) => ({
-  hasEntry: module.entries.myApps !== undefined,
+  hasEntry: module.entries.home !== undefined,
   matchEntcoreApp: 'matchEntcoreApp' in module && typeof module.matchEntcoreApp === 'string' ? module.matchEntcoreApp : undefined,
   name: module.name,
 });

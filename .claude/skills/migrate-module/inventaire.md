@@ -41,7 +41,7 @@ Pour chaque importeur :
 - il importe `module-config.ts` ou `navigation/` : **façade** au même chemin (geste 15), avec les routes renommées ;
 - il est lui-même ancien et non chargé : le noter, ne pas le migrer.
 
-Navigation entrante : les modules qui naviguent vers les routes du module (noms de routes en dur, `<module>RouteNames`), l'ouverture par `myapps` (`entries.myApps`, `matchEntcoreApp`), les liens d'autres modules (`entries.userMenu`), les liens profonds, l'ouverture de ses ressources (`intents.resource`, par `useOpenMedia`) et de ses URL de la plateforme (cas particulier d'`openUrl` : `intents.url`, geste 22).
+Navigation entrante : les modules qui naviguent vers les routes du module (noms de routes en dur, `<module>RouteNames`), l'ouverture par `myapps` (`entries.home`, `matchEntcoreApp`), les liens d'autres modules (`entries.userMenu`), les liens profonds, l'ouverture de ses ressources (`intents.resource`, par `useOpenMedia`) et de ses URL de la plateforme (cas particulier d'`openUrl` : `intents.url`, geste 22).
 
 ### 3. Comportements à conserver
 

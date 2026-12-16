@@ -38,7 +38,7 @@ function BModuleModalScreen({}: StaticScreenProps<{
 
 export default new EntModule({
   entries: {
-    tab: { iconActive: 'ui-mails-fill', iconInactive: 'ui-mails', route: 'bmodule/home', testId: 'tabbar-mails' },
+    home: { route: 'bmodule/home', tab: { iconActive: 'ui-mails-fill', iconInactive: 'ui-mails', testId: 'tabbar-mails' } },
   },
   modals: {
     'bmodule/modal': { screen: BModuleModalScreen },

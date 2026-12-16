@@ -95,19 +95,11 @@ export interface ConfigForRights {
   hasRight?: (session: AuthActiveAccount) => boolean;
 }
 
-/** Entry of a module in « Mes applis »: the module can be opened from elsewhere (`useOpenModule`). */
-export interface ConfigForMyAppsEntry<Route extends PropertyKey> {
-  // Route that opens the module: one of its screens, that needs no params.
-  route: Route;
-}
-
 /**
- * Entry of a module in the tab bar: how its tab looks. Whether it is shown, and where, is chosen by the app (`~/app/config/tabs`).
+ * How the tab of a module looks in the tab bar. Whether it is shown, and where, is chosen by the app (`~/app/config/tabs`); it opens
+ * on the home of the module (`entries.home.route`).
  */
-export interface ConfigForTabEntry<Route extends PropertyKey> {
-  // Route of the home of the tab: one of the screens of the module, that needs no params.
-  route: Route;
-
+export interface ConfigForTab {
   // Visible icon when the tab is not active
   iconInactive: SvgIconName;
 
@@ -155,16 +147,27 @@ export interface ConfigForUserMenuEntry<Route extends PropertyKey> {
 }
 
 /**
- * Places where a module can be opened from. Each entry has a `route`: one of the screens of the module that needs no params
- * (`EntryRoute`); a link of `userMenu` can also open a modal that needs no params. A module without any can only be reached by the
- * navigation of other screens.
+ * Home of a module: the screen that opens it from everywhere. « Mes applis » opens it for the app of the module
+ * (`matchEntcoreApp`), its tab shows it first, `getModuleTarget` (`useOpenModule`: notifications, redirections after a creation,
+ * links...) stacks the screens of the module above it.
+ */
+export interface ConfigForHomeEntry<Route extends PropertyKey> {
+  // Route of the home: one of the screens of the module, that opens without params (optional ones are allowed, see `EntryRoute`).
+  route: Route;
+
+  // Its tab in the tab bar, if it has one: how the tab looks. Opening the module (`getModuleTarget`) shows its tab when the tab bar
+  // has it, else the tab of « Mes applis ».
+  tab?: ConfigForTab;
+}
+
+/**
+ * Places where a module can be opened from. Each entry has a `route`: one of the screens of the module that opens without params
+ * (`EntryRoute`); a link of `userMenu` can also open a modal that opens without params. A module without any can only be reached by
+ * the navigation of other screens (and by its intents that push screens in the current tab).
  */
 export interface ConfigForEntries<Route extends PropertyKey, MenuRoute extends PropertyKey = Route> {
-  // « Mes applis » (and `getModuleTarget`, `useOpenModule`: notifications, redirections after a creation, links...).
-  myApps?: ConfigForMyAppsEntry<Route>;
-
-  // The tab bar. Opening the module (`getModuleTarget`) shows its tab when it has one, else the tab of « Mes applis ».
-  tab?: ConfigForTabEntry<Route>;
+  // The home of the module: « Mes applis », the tab bar, `getModuleTarget`.
+  home?: ConfigForHomeEntry<Route>;
 
   // Links in the home of the module `user` (« Mon compte »).
   userMenu?: readonly ConfigForUserMenuEntry<MenuRoute>[];
@@ -315,12 +318,12 @@ export interface SessionNavigation extends Pick<
 }
 
 /**
- * A module of the tab bar, as the framework gives it outside React: its name and its tab (`entries.tab`). Not `AnyTabModule`:
- * computed from the types of all modules, it would make them circular (see `SessionNavigation`).
+ * A module of the tab bar, as the framework gives it outside React: its name and its home, with its tab (`entries.home.tab`). Not
+ * `AnyTabModule`: computed from the types of all modules, it would make them circular (see `SessionNavigation`).
  */
 export interface ModuleWithTab {
   name: string;
-  entries: Required<Pick<ConfigForEntries<string>, 'tab'>>;
+  entries: { home: Required<ConfigForHomeEntry<string>> };
 }
 
 export interface SessionEffectOptions extends SessionHookOptions {
@@ -393,13 +396,13 @@ export interface ConfigForSession {
 
 /**
  * What the framework needs to know of a loaded module to run the sessions: its callbacks, its rights (to give `sessionEffect` the
- * modules available for the user), its intents (read by the ones that use these modules) and its entry in « Mes applis » (where it
- * opens, see `getModuleTarget`).
+ * modules available for the user), its intents (read by the ones that use these modules) and its home (where it opens, see
+ * `getModuleTarget`).
  */
 export type ModuleWithSessionLifecycle = {
   name: string;
   intents?: ConfigForIntents;
-  entries?: Pick<ConfigForEntries<string>, 'myApps'>;
+  entries?: Pick<ConfigForEntries<string>, 'home'>;
 } & ConfigForSession &
   ConfigForRights;
 
@@ -422,8 +425,8 @@ export interface ModuleConfig<
   // A scope is most often the first segment of the paths it covers (`/timeline/...`): `getModuleTransport` relies on it.
   scope?: readonly Scope[];
 
-  // Where the module can be opened from: « Mes applis » (`myApps`), the tab bar (`tab`), the home of `user` (`userMenu`). Without
-  // `myApps`, the module can't be opened from elsewhere (`useOpenModule`: « Mes applis », notifications...).
+  // Where the module can be opened from: its home (`home`: « Mes applis », its tab, `getModuleTarget`), the home of `user`
+  // (`userMenu`). Without `home`, the module can't be opened from elsewhere (`useOpenModule`: « Mes applis », notifications...).
   // `& ConfigForEntries`: the keys of the object complete from the config itself (the inferred `Entries` doesn't give them).
   entries?: Entries & ModuleConfigForEntries<Screens, Modals>;
 
@@ -477,7 +480,7 @@ export type TabModule<
   Scope extends string = never,
 > = Omit<Module<Name, Screens, Modals, ReduxState, ReduxAction, Entries, Scope>, 'entries'> & {
   entries: Module<Name, Screens, Modals, ReduxState, ReduxAction, Entries, Scope>['entries'] & {
-    tab: NonNullable<Module<Name, Screens, Modals, ReduxState, ReduxAction, Entries, Scope>['entries']['tab']>;
+    home: Required<NonNullable<Module<Name, Screens, Modals, ReduxState, ReduxAction, Entries, Scope>['entries']['home']>>;
   };
 };
 

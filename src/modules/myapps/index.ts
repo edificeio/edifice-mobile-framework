@@ -18,12 +18,13 @@ const { sessionEffect, sessionSetup } = createMyAppsSessionHooks({
 
 export default new EntModule({
   entries: {
-    myApps: { route: 'myapps/home' },
-    tab: {
-      iconActive: 'ui-applications-fill',
-      iconInactive: 'ui-applications',
+    home: {
       route: 'myapps/home',
-      testId: 'tabbar-myapps',
+      tab: {
+        iconActive: 'ui-applications-fill',
+        iconInactive: 'ui-applications',
+        testId: 'tabbar-myapps',
+      },
     },
   },
   entTrackingName: 'Portal',

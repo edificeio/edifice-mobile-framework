@@ -36,11 +36,13 @@ function CModuleModalScreen({}: StaticScreenProps<{
 
 export default new EntModule({
   entries: {
-    tab: {
-      iconActive: 'communities-fill',
-      iconInactive: 'communities-outline',
+    home: {
       route: 'cmodule/home',
-      testId: 'tabbar-communities',
+      tab: {
+        iconActive: 'communities-fill',
+        iconInactive: 'communities-outline',
+        testId: 'tabbar-communities',
+      },
     },
   },
   modals: {

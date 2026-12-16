@@ -37,7 +37,7 @@ import { useUserScreensReady } from '../util/user-screens-ready';
 
 /**
  * Label of the tab of a module: an arbitrary rule, kept here. In order:
- * 1. the translation of `entries.tab.labelI18n`, when the module gives one (and the key has a translation);
+ * 1. the translation of `entries.home.tab.labelI18n`, when the module gives one (and the key has a translation);
  * 2. else the label of the app of the module (`useModuleAppDisplay`: `appName` translated by the server, loaded by `myapps`, else the
  *    name of the module, always defined).
  */
@@ -47,13 +47,13 @@ export const getTabLabel = (tab: { labelI18n?: string } | undefined, appDisplay:
   return translated && translated !== key ? translated : appDisplay.label;
 };
 
-/** Label of a tab: the translation of `entries.tab.labelI18n`, else the label of the app of the module, else its name (see `getTabLabel`). */
+/** Label of a tab: the translation of `entries.home.tab.labelI18n`, else the label of the app of the module, else its name (see `getTabLabel`). */
 function TabLabel({
   color,
   focused,
   module,
 }: { module: AnyTabModule } & Parameters<Extract<BottomTabNavigationOptions['tabBarLabel'], Function>>[0]) {
-  const label = getTabLabel(module.entries.tab, useModuleAppDisplay(module.name));
+  const label = getTabLabel(module.entries.home.tab, useModuleAppDisplay(module.name));
   const style = React.useMemo(() => [styles.tabLabel, { color }], [color]);
   // Legacy theme: the label of the active tab is not bold
   const LabelText = focused && !isLegacyTheme ? CaptionBoldText : CaptionText;
@@ -71,7 +71,7 @@ function TabIcon({
   focused,
   iconActive,
   iconInactive,
-}: Readonly<AnyTabModule['entries']['tab'] & Parameters<Extract<BottomTabNavigationOptions['tabBarIcon'], Function>>[0]>) {
+}: Readonly<AnyTabModule['entries']['home']['tab'] & Parameters<Extract<BottomTabNavigationOptions['tabBarIcon'], Function>>[0]>) {
   const icon = <Svg width={tabBarIconSize} height={tabBarIconSize} name={focused ? iconActive : iconInactive} fill={color} />;
   return <View style={focused ? [styles.tabIcon, styles.activeTabIcon] : styles.tabIcon}>{icon}</View>;
 }
@@ -87,7 +87,7 @@ const useIsTabAvailable = (module: AnyTabModule) => {
 };
 
 const createTabRoute = (screens: AllModulesStaticScreens, module: AnyTabModule) => {
-  const tabConfig = module.entries.tab;
+  const { route, tab: tabConfig } = module.entries.home;
   const useIsAvailable = () => useIsTabAvailable(module);
   return createBottomTabScreen({
     if: useIsAvailable,
@@ -101,7 +101,7 @@ const createTabRoute = (screens: AllModulesStaticScreens, module: AnyTabModule) 
       },
       tabBarLabel: props => <TabLabel {...props} module={module} />,
     },
-    screen: createTabStackNavigation(screens, tabConfig.route),
+    screen: createTabStackNavigation(screens, route),
   });
 };
 

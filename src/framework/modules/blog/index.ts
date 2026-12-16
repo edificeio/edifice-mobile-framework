@@ -14,7 +14,7 @@ import reducer from './store';
 
 export default new EntModule({
   entries: {
-    myApps: { route: 'blog/explorer' },
+    home: { route: 'blog/explorer' },
   },
   entTrackingName: 'Blog',
   intents,

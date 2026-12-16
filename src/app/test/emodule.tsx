@@ -36,11 +36,13 @@ function EModuleModalScreen({}: StaticScreenProps<{
 
 export default new EntModule({
   entries: {
-    tab: {
-      iconActive: 'ui-applications-fill',
-      iconInactive: 'ui-applications',
+    home: {
       route: 'emodule/home',
-      testId: 'tabbar-myapps',
+      tab: {
+        iconActive: 'ui-applications-fill',
+        iconInactive: 'ui-applications',
+        testId: 'tabbar-myapps',
+      },
     },
   },
   modals: {

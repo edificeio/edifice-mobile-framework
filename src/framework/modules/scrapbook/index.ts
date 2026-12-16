@@ -6,7 +6,7 @@ import scrapbookExplorerScreen from './screens/explorer';
 
 export default new EntModule({
   entries: {
-    myApps: { route: 'scrapbook' },
+    home: { route: 'scrapbook' },
   },
   entTrackingName: 'Scrapbook',
   intents,

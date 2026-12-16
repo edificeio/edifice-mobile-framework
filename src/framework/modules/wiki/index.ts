@@ -9,7 +9,7 @@ import reducer from './store';
 
 export default new EntModule({
   entries: {
-    myApps: { route: 'wiki/explorer' },
+    home: { route: 'wiki/explorer' },
   },
   entTrackingName: 'Wiki',
   intents,

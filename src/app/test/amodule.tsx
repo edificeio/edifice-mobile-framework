@@ -292,7 +292,7 @@ const AModuleModalScreenDeclaration = defineModal({
 
 export default new EntModule({
   entries: {
-    tab: { iconActive: 'home-fill', iconInactive: 'home-outline', route: 'amodule/home', testId: 'tabbar-timeline' },
+    home: { route: 'amodule/home', tab: { iconActive: 'home-fill', iconInactive: 'home-outline', testId: 'tabbar-timeline' } },
   },
   modals: {
     'amodule/modal': AModuleModalScreenDeclaration,

@@ -9,7 +9,7 @@ import reducer from './store';
 
 export default new EntModule({
   entries: {
-    myApps: { route: 'workspace' },
+    home: { route: 'workspace' },
   },
   entTrackingName: 'Workspace',
   fileManager: {

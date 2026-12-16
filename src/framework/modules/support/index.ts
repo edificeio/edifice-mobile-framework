@@ -4,7 +4,7 @@ import supportCreateTicketScreen from './screens/create-ticket';
 
 export default new EntModule({
   entries: {
-    myApps: { route: 'support/create-ticket' },
+    home: { route: 'support/create-ticket' },
   },
   entTrackingName: 'Support',
   fileManager: {

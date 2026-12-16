@@ -75,13 +75,13 @@ export const getModuleByName = (record: Readonly<AllModulesRecord>, name: string
 
 /**
  * The modules of the tab bar, in the order of the list (`~/app/config/tabs`, for the level of the theme). A name of the list whose
- * module is not loaded or has no `entries.tab` is skipped, with a warning: its tab is not shown.
+ * module is not loaded or has no tab (`entries.home.tab`) is skipped, with a warning: its tab is not shown.
  */
 const getTabModules = (record: Readonly<AllModulesRecord>, names: readonly string[]): AnyTabModule[] =>
   names.flatMap(name => {
     const module = getModuleByName(record, name);
-    if (module?.entries.tab === undefined) {
-      console.warn(`[Modules] The tab "${name}" is not shown: its module is not loaded or has no \`entries.tab\`.`);
+    if (module?.entries.home?.tab === undefined) {
+      console.warn(`[Modules] The tab "${name}" is not shown: its module is not loaded or has no \`entries.home.tab\`.`);
       return [];
     }
     return [module as unknown as AnyTabModule];
@@ -109,7 +109,7 @@ export const useModulesOfType = <T extends typeof Module>(type: T): InstanceType
 };
 
 /**
- * The modules shown in the tab bar, in their order: the ones of the list of the level of the theme (`~/app/config/tabs`) that have an
- * `entries.tab`. Whether the session can use them is checked apart (`isModuleAvailableForUser`).
+ * The modules shown in the tab bar, in their order: the ones of the list of the level of the theme (`~/app/config/tabs`) that have a
+ * tab (`entries.home.tab`). Whether the session can use them is checked apart (`isModuleAvailableForUser`).
  */
 export const useTabModules = (): readonly AnyTabModule[] => useLoadedModules().tabModules;

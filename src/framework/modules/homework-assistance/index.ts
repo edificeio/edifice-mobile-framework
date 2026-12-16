@@ -7,7 +7,7 @@ import reducer from './store';
 
 export default new EntModule({
   entries: {
-    myApps: { route: 'homework-assistance' },
+    home: { route: 'homework-assistance' },
   },
   entTrackingName: 'HomeworkAssistance',
   hasRight: session => canSendHomeworkAssistanceRequest(session.rights.authorizedActions),

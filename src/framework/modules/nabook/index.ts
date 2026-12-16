@@ -5,7 +5,7 @@ import nabookHomeScreen from './screens/home';
 
 export default new EntModule({
   entries: {
-    myApps: { route: 'nabook' },
+    home: { route: 'nabook' },
   },
   entTrackingName: 'Nabook',
   intents,

@@ -20,11 +20,13 @@ export default new EntModule<
 >(
   {
     entries: {
-      tab: {
-        iconActive: 'home-fill',
-        iconInactive: 'home-outline',
+      home: {
         route: 'timeline',
-        testId: 'tabbar-timeline',
+        tab: {
+          iconActive: 'home-fill',
+          iconInactive: 'home-outline',
+          testId: 'tabbar-timeline',
+        },
       },
     },
     entTrackingName: 'Timeline',

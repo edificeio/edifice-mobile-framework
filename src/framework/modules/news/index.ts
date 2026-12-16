@@ -6,7 +6,7 @@ import newsHomeScreen from './screens/home';
 
 export default new EntModule({
   entries: {
-    myApps: { route: 'news' },
+    home: { route: 'news' },
   },
   entTrackingName: 'Actualites',
   intents,

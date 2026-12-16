@@ -54,7 +54,7 @@ export const MainNavigation = React.memo(function MainNavigation() {
   const tabModulesOptions = React.useMemo(
     () =>
       availableTabModules.map<BottomTabNavigationOptions>(m => ({
-        tabBarButtonTestID: m.entries.tab.testId,
+        tabBarButtonTestID: m.entries.home.tab.testId,
         tabBarIcon: ({ color, focused }) => <TabIcon module={m} focused={focused} size={tabBarIconSize} color={color} />,
         tabBarLabel: ({ color }) => (
           // negative marginHorizontal is necessary to prevent text wrapping
@@ -71,7 +71,7 @@ export const MainNavigation = React.memo(function MainNavigation() {
     () =>
       availableTabModules.map(tabModule => {
         return () => (
-          <LeafStack.Navigator key={tabModule.name} initialRouteName={tabModule.entries.tab.route}>
+          <LeafStack.Navigator key={tabModule.name} initialRouteName={tabModule.entries.home.route}>
             {
               // New Modules screens here
               availableModules.map(module => (
@@ -204,7 +204,12 @@ export const MainNavigationOptions: NativeStackNavigationOptions = { headerShown
 
 function TabIcon({ color, focused, module, size }: { module: TabModule<string>; focused: boolean; color: string; size: number }) {
   return (
-    <Svg width={size} height={size} name={focused ? module.entries.tab.iconActive : module.entries.tab.iconInactive} fill={color} />
+    <Svg
+      width={size}
+      height={size}
+      name={focused ? module.entries.home.tab.iconActive : module.entries.home.tab.iconInactive}
+      fill={color}
+    />
   );
 }
 
