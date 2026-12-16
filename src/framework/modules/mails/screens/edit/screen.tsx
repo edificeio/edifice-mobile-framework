@@ -2,14 +2,16 @@ import * as React from 'react';
 import { ActivityIndicator, Modal, View } from 'react-native';
 
 import type { NativeStackNavigationOptions, NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { connect } from 'react-redux';
 
 import { I18n } from '~/app/i18n';
 import theme from '~/app/theme';
+import { UI_SIZES } from '~/framework/components/constants';
 import { EmptyConnectionScreen } from '~/framework/components/empty-screens';
-import { RichEditorForm } from '~/framework/components/inputs/rich-text';
 import PopupMenu from '~/framework/components/menus/popup';
 import { NavBarAction, NavBarActionsGroup } from '~/framework/components/navigation';
+import { RichEditorForm } from '~/framework/components/rich-text/editor';
 import { ContentLoader } from '~/framework/hooks/loader';
 import { getSession } from '~/framework/modules/auth/redux/reducer';
 import Attachments from '~/framework/modules/mails/components/attachments';
@@ -22,14 +24,12 @@ import { MailsNavigationParams, mailsRouteNames } from '~/framework/modules/mail
 import { getMailCarbonioRight, getNoReplyRight } from '~/framework/modules/mails/rights';
 import { mailsService } from '~/framework/modules/mails/service';
 import { isServiceMethodAvailable } from '~/framework/modules/mails/util';
-import { LocalFile } from '~/framework/util/fileHandler/models';
 import { navBarOptions } from '~/framework/navigation/navBar';
+import { LocalFile } from '~/framework/util/fileHandler/models';
 
 import styles from './styles';
 import { type MailsEditScreenPrivateProps } from './types';
 import { useMailsEditController } from './useController';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { UI_SIZES } from '~/framework/components/constants';
 
 export const computeNavBar = ({
   navigation,
@@ -96,7 +96,11 @@ const MailsEditScreen = (props: MailsEditScreenPrivateProps) => {
       headerRight: () => (
         <NavBarActionsGroup
           elements={[
-            <NavBarAction icon="ui-send" disabled={isCarbonioSending || !hasRecipients || !hasContentToSend} onPress={onCheckSend} />,
+            <NavBarAction
+              icon="ui-send"
+              disabled={isCarbonioSending || !hasRecipients || !hasContentToSend}
+              onPress={onCheckSend}
+            />,
             <PopupMenu
               disabled={isCarbonioSending || (!shouldSaveDraft && !(props.session && getNoReplyRight(props.session)))}
               actions={
@@ -213,9 +217,7 @@ const MailsEditScreen = (props: MailsEditScreenPrivateProps) => {
   }, [carbonioInlineUpload, draftIdSaved]);
   // For Carbonio, disable the image picker until the draft is created so the upload
   // has a valid draftId. For Entcore, the upload goes through workspace independently.
-  const allowMultimediaUpload = carbonioInlineUpload
-    ? !!draftIdSaved
-    : (mailsService.attachments.allowMultimediaUpload ?? true);
+  const allowMultimediaUpload = carbonioInlineUpload ? !!draftIdSaved : (mailsService.attachments.allowMultimediaUpload ?? true);
 
   const renderContent = React.useCallback(() => {
     return (

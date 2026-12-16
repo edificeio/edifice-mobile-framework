@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { I18n } from '~/app/i18n';
 import { ContentCardHeader, ContentCardIcon } from '~/framework/components/card';
-import { RichTextViewer } from '~/framework/components/rich-text-viewer';
+import { RichTextViewer } from '~/framework/components/rich-text/viewer';
 import { HeadingSText, SmallBoldText } from '~/framework/components/text';
 import Audience from '~/framework/modules/audience/components';
 import { AuthActiveAccount } from '~/framework/modules/auth/model';

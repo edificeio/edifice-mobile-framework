@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { useNavigation } from '@react-navigation/native';
 
-import { RichTextViewer } from '~/framework/components/rich-text-viewer';
+import { RichTextViewer } from '~/framework/components/rich-text/viewer';
 import Audience from '~/framework/modules/audience/components';
 import { ANNOUNCEMENT_AUDIENCE_REFERER } from '~/framework/modules/communities/service/announcements';
 import { MediaGrid } from '~/framework/modules/media/components/grid';
