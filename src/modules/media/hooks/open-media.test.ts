@@ -9,6 +9,8 @@ import { useOpenMedia } from './open-media';
 
 jest.mock('~/modules/media/mime', () => ({ mimeCompare: jest.fn() }));
 jest.mock('~/app/module', () => ({
+  // The class loads the navigation (not read by Jest): only its symbol of the home is read (by `runResourceIntents`)
+  Module: { HomeRoute: Symbol('HomeRoute') },
   runResourceIntents: jest.requireActual('~/app/module/intents').runResourceIntents,
   useUserAvailableModules: jest.fn(),
 }));

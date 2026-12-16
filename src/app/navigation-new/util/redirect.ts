@@ -107,6 +107,13 @@ const matchesRoute = (route: { name: string; params?: object }, target: { name: 
     ([key, value]) => (route.params as Record<string, unknown> | undefined)?.[key] === value,
   );
 
+/** Whether two routes have the same params: the same keys, each with the same value (`===`). No params is the same as `{}`. */
+const hasSameParams = (params: object | undefined, other: object | undefined) => {
+  const entries = Object.entries(params ?? {});
+  const otherParams = (other ?? {}) as Record<string, unknown>;
+  return entries.length === Object.keys(otherParams).length && entries.every(([key, value]) => otherParams[key] === value);
+};
+
 /** The root stack leaves its modals: its `popToTop`, if a modal is open. */
 const getLeaveModalsAction = (rootState: NavigationState | undefined): TargetedAction | undefined =>
   rootState?.type === 'stack' && getShownIndex(rootState) > 0 ? { ...StackActions.popToTop(), target: rootState.key } : undefined;
@@ -251,9 +258,10 @@ const redirectToScreen = (root: RedirectNavigation, name: string, params?: objec
 /**
  * A tab, with the stack to show in it (`params.state.routes`, from its first screen), or on its first screen without one. A modal
  * that ends the routes is not a screen of the stack: it is opened last, above the tab, in the root stack. The modals are left. Then:
- * - the current tab: the part of its stack that is the same as the given one, from the first screen (see `matchesRoute`), is kept,
- *   the rest is replaced by the given screens. In one `reset` of the stack, dispatched: the screens kept stay mounted, the ones
- *   removed may ask the user (`useConfirmRemove`).
+ * - the current tab: the part of its stack that is the same as the given one, from the first screen, is kept, the rest is replaced
+ *   by the given screens. The first screen is the same by its name only: it is kept, with the params given (the home of a module,
+ *   whose params change with the redirection: `Module.HomeRoute`). The next ones by `matchesRoute`. In one `reset` of the stack,
+ *   dispatched: the screens kept stay mounted, the ones removed may ask the user (`useConfirmRemove`).
  * - another tab: the screens of the current tab are left, then the tab is shown with the given stack (`params.state` of react-
  *   navigation, `merge: false`: no former `state` is kept in the params of the tab). It is on its first screen (`popToTopOnBlur`), or
  *   not mounted yet (`lazy`): nothing is lost.
@@ -283,14 +291,17 @@ const redirectToTab = (root: RedirectNavigation, tabName: string, params?: Redir
       if (tab?.name !== tabName || routes === undefined) {
         return getShownIndex(stack) > 0 ? { ...StackActions.popToTop(), target: stack.key } : undefined;
       }
+      const isSame = (index: number) =>
+        index === 0 ? stack.routes[0].name === routes[0].name : matchesRoute(stack.routes[index], routes[index]);
       let common = 0;
-      while (common < stack.routes.length && common < routes.length && matchesRoute(stack.routes[common], routes[common])) common++;
-      if (common === stack.routes.length && common === routes.length) return undefined;
-      // The screens added have no key: the router gives them one (`stale: false` state)
-      const nextRoutes = [
-        ...stack.routes.slice(0, common),
-        ...routes.slice(common).map(({ name, params: routeParams }) => ({ name, params: routeParams })),
-      ];
+      while (common < stack.routes.length && common < routes.length && isSame(common)) common++;
+      const keepsFirstParams = common === 0 || hasSameParams(stack.routes[0].params, routes[0].params);
+      if (common === stack.routes.length && common === routes.length && keepsFirstParams) return undefined;
+      // The first screen kept takes the params given. The screens added have no key: the router gives them one (`stale: false` state)
+      const kept = stack.routes
+        .slice(0, common)
+        .map((route, index) => (index === 0 ? { ...route, params: routes[0].params } : route));
+      const nextRoutes = [...kept, ...routes.slice(common).map(({ name, params: routeParams }) => ({ name, params: routeParams }))];
       return {
         ...CommonActions.reset({ ...stack, index: nextRoutes.length - 1, routes: nextRoutes } as NavigationState),
         target: stack.key,

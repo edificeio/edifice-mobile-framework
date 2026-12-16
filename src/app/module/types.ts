@@ -4,7 +4,14 @@ import type { createNativeStackScreen } from '@react-navigation/native-stack';
 import type { Action, Reducer } from 'redux';
 
 import type importModules from '~/app/config/modules';
-import type { RedirectRoutes, RootNavigation, ScreenComponent, ScreenTelemetryConfig } from '~/app/navigation-new';
+import type {
+  RedirectRoute,
+  RedirectRoutes,
+  RedirectScreenRoute,
+  RootNavigation,
+  ScreenComponent,
+  ScreenTelemetryConfig,
+} from '~/app/navigation-new';
 import type { SvgIconName } from '~/framework/components/picture';
 import type { IModuleFileManagerConfig } from '~/framework/util/fileHandler/types';
 import type { IAbstractNotification } from '~/framework/util/notifications';
@@ -12,7 +19,7 @@ import type { StorageHandler } from '~/framework/util/storage/storage-handler';
 import type { AccountType, AuthActiveAccount, AuthLoggedAccount } from '~/modules/auth/model';
 import type { ResourceMedia } from '~/modules/media/types';
 
-import { Module } from '.';
+import type { Module } from '.';
 
 /**
  * Entcore data
@@ -193,11 +200,19 @@ export type ModuleConfigForEntries<Screens, Modals> = ConfigForEntries<
 export type IntentMode = 'navigate' | 'redirect';
 
 /**
+ * Routes that start with the home of a module (`Module.HomeRoute`, with the params of its home): then screens, the last one may be
+ * a modal (see `RedirectRoutes`).
+ */
+export type RoutesFromHome<Home, Screen, Route> = readonly [Home] | readonly [Home, ...Screen[], Route];
+
+/**
  * The screens an intent gives back, in order, never empty: routes of a stack (`{ name, params }`, `params` optional only when the
  * screen accepts `undefined`), the ones `redirect` and `getModuleTarget` take. Only the last one may be a modal (see
- * `RedirectRoutes`).
+ * `RedirectRoutes`). The first one may be the home of the module (`{ name: Module.HomeRoute, params? }`): `getModuleTarget` (mode
+ * `'redirect'`) or the `run…Intents` (mode `'navigate'`) give it the name of the screen of the home. Its params are the ones of the
+ * home of any module: the intents are not typed by their module.
  */
-export type IntentRoutes = RedirectRoutes;
+export type IntentRoutes = RedirectRoutes | RoutesFromHome<AnyModuleHomeRoute, RedirectScreenRoute, RedirectRoute>;
 
 /**
  * Opens a resource (`ResourceMedia`, a link to a blog in a rich content...) whose `resourceType` is the one of the intent
@@ -265,6 +280,10 @@ export type UserIntentAction =
  */
 export interface UserIntent {
   action: UserIntentAction;
+
+  // Whether the intent can be used by the session (a messaging of the platform that has no screens in the app...). Without it, it
+  // can. Read before `getRoutes`, and by `hasUserIntent`: an intent not available is skipped. Written as a method: see `getRoutes`.
+  isAvailable?(session: AuthActiveAccount): boolean;
 
   // Gives the screens that do the action with the users (never empty), for the mode (see `IntentMode`; `'navigate'` from
   // `useUserIntent`): the search stops. `undefined` lets the next intent of the action try. It only reads the users: no navigation,
@@ -513,6 +532,22 @@ type AllModulesImports = Awaited<ArrayElement<typeof importModules>>[];
 export type AllModulesArray = ArrayElement<AllModulesImports>['default'][];
 export type AnyModule = ArrayElement<AllModulesArray>;
 export type AllModulesNames = AnyModule['name'];
+
+/**
+ * `{ name: Module.HomeRoute, params? }` of a module: the params are the ones of its home (`entries.home.route`). `never` for a
+ * module without home.
+ */
+type HomeRouteOfModule<M> = M extends { entries: { home: { route: infer Route extends keyof AllModulesScreensParams } } }
+  ? { name: typeof Module.HomeRoute; params?: Exclude<AllModulesScreensParams[Route], undefined> }
+  : never;
+
+/** The home of any module of the app, as a route (`Module.HomeRoute`): the params of the home of one of them. */
+export type AnyModuleHomeRoute = HomeRouteOfModule<AnyModule>;
+
+/** The home of the module `Name`, as a route (`Module.HomeRoute`); for a name that is not one of the app, the one of any module. */
+export type ModuleHomeRoute<Name extends string> = Name extends AllModulesNames
+  ? HomeRouteOfModule<AllModulesRecord[Name]>
+  : AnyModuleHomeRoute;
 
 // Modules of the collection, typed as modules that have a tab (a module that has no tab is filtered at runtime).
 export type AnyTabModule = AnyModule extends infer M

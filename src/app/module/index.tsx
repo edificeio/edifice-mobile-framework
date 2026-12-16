@@ -37,6 +37,14 @@ export abstract class Module<
   Entries extends ModuleConfigForEntries<Screens, Modals> = {},
   Scope extends string = never,
 > {
+  /**
+   * The home of a module, as the first of its routes, with optional params: `{ name: Module.HomeRoute, params }`. Given to
+   * `getModuleTarget` (`getTarget('mails', [{ name: Module.HomeRoute, params: { from } }])`) or by an intent, it is replaced by the
+   * screen of the home (`entries.home.route`): the caller doesn't need to know its name. Without it, `getModuleTarget` adds the home
+   * without params. Only the first route.
+   */
+  static readonly HomeRoute: unique symbol = Symbol('Module.HomeRoute');
+
   name: ModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction, Entries, Scope>['name'];
   entTrackingName: ModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction, Entries, Scope>['entTrackingName'];
   scope: ModuleConfig<Name, Screens, Modals, ReduxState, ReduxAction, Entries, Scope>['scope'];

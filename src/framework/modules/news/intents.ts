@@ -1,7 +1,7 @@
 /**
  * What `news` opens when it is asked from elsewhere (`intents` of its config): its notifications.
  */
-import { type ConfigForIntents, notificationIntent } from '~/app/module';
+import { type ConfigForIntents, Module, notificationIntent } from '~/app/module';
 import { newsUriCaptureFunction } from '~/framework/modules/news/service';
 import { getAsResourceUriNotification } from '~/framework/util/notifications';
 
@@ -21,7 +21,7 @@ export const intents: ConfigForIntents = {
     }),
     notificationIntent({
       eventType: 'THREAD-SHARED',
-      getRoutes: () => [{ name: 'news' }],
+      getRoutes: () => [{ name: Module.HomeRoute }],
       type: 'NEWS',
     }),
   ],
