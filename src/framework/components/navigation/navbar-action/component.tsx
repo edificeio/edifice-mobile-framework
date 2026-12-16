@@ -1,12 +1,14 @@
 import * as React from 'react';
-import { ColorValue, StyleProp, TextStyle, TouchableOpacity, View, ViewStyle } from 'react-native';
+import { ColorValue, StyleProp, TextStyle, View, ViewStyle } from 'react-native';
 
-import styles from './styles';
+import { Pressable, PressableStateCallbackType } from 'react-native-gesture-handler';
 
-import theme from '~/app/theme';
+import { navBarActionColor } from '~/app/theme';
 import { genericHitSlop, UI_SIZES } from '~/framework/components/constants';
 import { Svg } from '~/framework/components/picture';
-import { SmallInverseText } from '~/framework/components/text';
+import { SmallText } from '~/framework/components/text';
+
+import styles from './styles';
 
 export default function NavBarAction(
   props: Readonly<{
@@ -15,6 +17,7 @@ export default function NavBarAction(
     titleStyle?: TextStyle;
     disabled?: boolean;
     color?: ColorValue;
+    highlighted?: boolean;
     testID?: string;
     onPress?: () => void;
     style?: StyleProp<ViewStyle>;
@@ -25,12 +28,21 @@ export default function NavBarAction(
     () => (props.disabled ? [styles.navBarActionText, styles.navBarActionDisabled] : styles.navBarActionText),
     [props.disabled],
   );
-
-  const Component = props.onPress ? TouchableOpacity : View;
+  const Component = props.onPress ? Pressable : View;
 
   const buttonStyle = React.useMemo(
-    () => [styles.navBarActionWrapper, { ...(props.icon ? styles.navBarActionWrapperIcon : {}) }, props.style],
-    [props.icon, props.style],
+    () => [
+      styles.navBarActionWrapper,
+      { ...(props.icon ? styles.navBarActionWrapperIcon : {}) },
+      props.highlighted ? styles.navBarActionHighlighted : undefined,
+      props.style,
+    ],
+    [props.highlighted, props.icon, props.style],
+  );
+
+  const pressableStyle = React.useCallback(
+    ({ pressed }: PressableStateCallbackType) => [buttonStyle, pressed ? styles.navBarActionPressed : undefined],
+    [buttonStyle],
   );
 
   return (
@@ -38,18 +50,20 @@ export default function NavBarAction(
       {...(props.onPress ? { onPress: props.onPress } : {})}
       hitSlop={genericHitSlop}
       disabled={props.disabled}
-      style={buttonStyle}
+      style={props.onPress ? pressableStyle : buttonStyle}
       {...(props.testID ? { testID: props.testID } : {})}>
       {props.icon ? (
         <Svg
           name={props.icon}
-          fill={props.color ?? theme.ui.text.inverse}
+          fill={props.color ?? navBarActionColor}
           width={UI_SIZES.elements.navbarIconSize}
           height={UI_SIZES.elements.navbarIconSize}
           style={[opacityIconStyle, styles.navBarActionIcon]}
         />
       ) : null}
-      {props.title ? <SmallInverseText style={[props.titleStyle, opacityTextStyle]}>{props.title}</SmallInverseText> : null}
+      {props.title ? (
+        <SmallText style={[styles.navBarActionTitle, props.titleStyle, opacityTextStyle]}>{props.title}</SmallText>
+      ) : null}
     </Component>
   );
 }

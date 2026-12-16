@@ -1,42 +1,60 @@
-import { Platform, StyleSheet } from 'react-native';
+import { PixelRatio, StyleSheet } from 'react-native';
 
-import theme from '~/app/theme';
-import { getScaleWidth, UI_SIZES } from '~/framework/components/constants';
+import { is1D } from '~/app/theme';
+import { UI_SIZES } from '~/framework/components/constants';
+
+const { height: scaledHeight, thumb: scaledThumb, thumbOff, width: scaledWidth } = UI_SIZES.elements.toggle;
+
+// the smaller off thumb is the 2D design, 1D keeps a single size
+const scaledThumbOff = is1D ? scaledThumb : thumbOff;
+
+// rounds to physical pixels to keep the thumb centered on Android.
+const TRACK_BORDER_WIDTH = PixelRatio.roundToNearestPixel(UI_SIZES.border.thin);
+
+const thumb = PixelRatio.roundToNearestPixel(scaledThumb);
+
+const INNER_SPACING = PixelRatio.roundToNearestPixel((scaledHeight - 2 * TRACK_BORDER_WIDTH - thumb) / 2);
+
+const height = thumb + 2 * (TRACK_BORDER_WIDTH + INNER_SPACING);
+
+const width = PixelRatio.roundToNearestPixel(scaledWidth);
+
+const INNER_HEIGHT = height - 2 * TRACK_BORDER_WIDTH;
+
+const INNER_WIDTH = width - 2 * TRACK_BORDER_WIDTH;
+
+// rounds the smaller off thumb's spacing to keep it pixel-centered.
+const OFF_SPACING = PixelRatio.roundToNearestPixel((INNER_HEIGHT - scaledThumbOff) / 2);
+
+const HALO_SPACING = UI_SIZES.spacing.tiny;
+
+const HALO_RADIUS = (height + 2 * HALO_SPACING) / 2;
+
+export const THUMB_SIZE_ON = thumb;
+export const THUMB_SIZE_OFF = INNER_HEIGHT - 2 * OFF_SPACING;
+
+// resting positions [off, on]
+export const THUMB_X = {
+  left: [OFF_SPACING, INNER_WIDTH - INNER_SPACING - THUMB_SIZE_ON],
+  right: [INNER_WIDTH - OFF_SPACING - THUMB_SIZE_OFF, INNER_SPACING],
+};
 
 export const styles = StyleSheet.create({
-  container: {
-    backgroundColor: theme.palette.grey.white,
-    borderColor: theme.palette.grey.grey,
-    borderRadius: UI_SIZES.radius.newCard,
-    borderWidth: 1,
-    height: UI_SIZES.spacing.big,
+  halo: {
+    alignItems: 'center',
+    borderRadius: HALO_RADIUS,
     justifyContent: 'center',
-    width: getScaleWidth(34),
+    overflow: 'hidden',
+    padding: HALO_SPACING,
   },
-  containerChecked: {
-    backgroundColor: theme.palette.primary.regular,
-    borderColor: theme.palette.primary.regular,
+  pressable: {
+    alignSelf: 'flex-start',
   },
-  disabledThumb: {
-    backgroundColor: Platform.select({ android: theme.palette.primary.light, ios: theme.palette.primary.regular }),
-  },
-  thumb: {
-    backgroundColor: theme.palette.grey.stone,
-    borderRadius: getScaleWidth(UI_SIZES.dimensions.width.smallPlus) / 2,
-    height: getScaleWidth(UI_SIZES.dimensions.height.smallPlus),
-    width: getScaleWidth(UI_SIZES.dimensions.width.smallPlus),
-  },
-  thumbChecked: {
-    backgroundColor: theme.palette.grey.white,
+  track: {
+    borderRadius: height / 2,
+    borderWidth: TRACK_BORDER_WIDTH,
+    height,
+    justifyContent: 'center',
+    width,
   },
 });
-
-const CONTAINER_WIDTH = getScaleWidth(34);
-const CONTAINER_BORDER = 1;
-
-const INNER_SPACING = 2;
-
-const THUMB_SIZE = getScaleWidth(UI_SIZES.dimensions.width.smallPlus);
-
-export const TRANSLATE_X_OFF = INNER_SPACING;
-export const TRANSLATE_X_ON = CONTAINER_WIDTH - THUMB_SIZE - INNER_SPACING - CONTAINER_BORDER * 2;

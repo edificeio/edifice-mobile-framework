@@ -4,6 +4,12 @@ import AuthChangeEmailScreen from '~/framework/modules/auth/screens/change-email
 import { requirementChangeEmailScreenOptions } from '~/framework/modules/auth/screens/change-email/screen';
 import AuthChangeMobileScreen from '~/framework/modules/auth/screens/change-mobile';
 import AuthMFAScreen, { computeNavBarModal as mfaNavBar } from '~/framework/modules/auth/screens/mfa';
+import HomeSentNotificationFiltersScreen, {
+  HomeSentNotificationFiltersScreenOptions,
+} from '~/framework/modules/home/screens/sent-notification-filters';
+import HomeSentNotificationsScreen, {
+  HomeSentNotificationsScreenOptions,
+} from '~/framework/modules/home/screens/sent-notifications';
 import moduleConfig from '~/framework/modules/user/module-config';
 import UserHomeScreen, { computeNavBar as homeNavBar } from '~/framework/modules/user/screens/home';
 import UserLangScreen, { computeNavBar as langNavBar } from '~/framework/modules/user/screens/lang';
@@ -23,6 +29,7 @@ import PushNotifsItemsListScreen, {
 import PushNotifsTopicsListScreen, {
   computeNavBar as pushNotifsTopicsListNavBar,
 } from '~/framework/modules/user/screens/PushNotifsTopicsListScreen';
+import UserThemeScreen, { computeNavBar as themeNavBar } from '~/framework/modules/user/screens/theme';
 import UserWhoAreWeScreen, { computeNavBar as whoAreWeNavBar } from '~/framework/modules/user/screens/who-are-we';
 import { setModalModeForRoutes } from '~/framework/navigation/hideTabBarAndroid';
 import { createModuleNavigator } from '~/framework/navigation/moduleScreens';
@@ -43,12 +50,19 @@ export default () =>
         initialParams={{}}
       />
       <Stack.Screen
+        name={userRouteNames.sentNotifications}
+        component={HomeSentNotificationsScreen}
+        options={HomeSentNotificationsScreenOptions}
+        initialParams={{ tabBarVisible: false }}
+      />
+      <Stack.Screen
         name={userRouteNames.legalNotice}
         component={UserLegalNoticeScreen}
         options={legalNoticeNavBar}
         initialParams={{}}
       />
       <Stack.Screen name={userRouteNames.lang} component={UserLangScreen} options={langNavBar} initialParams={{}} />
+      <Stack.Screen name={userRouteNames.theme} component={UserThemeScreen} options={themeNavBar} initialParams={{}} />
       <Stack.Group screenOptions={{ presentation: 'modal' }}>
         <Stack.Screen
           name={userRouteNames.notifPrefsDetails}
@@ -83,6 +97,12 @@ export default () =>
           options={editMoodMottoNavBar}
           initialParams={{}}
         />
+        <Stack.Screen
+          name={userRouteNames.sentNotificationsFilters}
+          component={HomeSentNotificationFiltersScreen}
+          options={HomeSentNotificationFiltersScreenOptions}
+          initialParams={{}}
+        />
       </Stack.Group>
       <Stack.Screen name={'user/change-password'} component={UserChangePasswordScreen} options={UserChangePasswordScreenOptions} />
       <Stack.Screen name={'user/change-email'} component={AuthChangeEmailScreen} options={requirementChangeEmailScreenOptions} />
@@ -99,5 +119,6 @@ setModalModeForRoutes([
   userRouteNames.editHobbies,
   userRouteNames.editDescription,
   userRouteNames.editMoodMotto,
+  userRouteNames.sentNotificationsFilters,
   userRouteNames.space,
 ]);

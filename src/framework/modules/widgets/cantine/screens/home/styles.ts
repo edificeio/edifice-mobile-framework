@@ -1,47 +1,29 @@
 import { StyleSheet } from 'react-native';
 
-import theme from '~/app/theme';
 import { UI_SIZES } from '~/framework/components/constants';
 
 export default StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  contentContainer: {
-    padding: UI_SIZES.spacing.medium,
-  },
-  contentHeader: {
-    zIndex: 10,
+  dayPicker: {
+    paddingHorizontal: 0,
   },
   dropdownContainer: {
     marginBottom: UI_SIZES.spacing.small,
   },
-  mealSwitcher: {
-    borderColor: theme.palette.primary.pale,
-    borderRadius: UI_SIZES.radius.input,
-    borderWidth: UI_SIZES.border.thin,
-    flexDirection: 'row',
+  header: {
     marginBottom: UI_SIZES.spacing.medium,
-    padding: UI_SIZES.spacing.tiny,
+    zIndex: 10,
   },
-  mealSwitcherItem: {
-    alignItems: 'center',
-    borderRadius: UI_SIZES.radius.medium,
-    flex: 1,
-    paddingHorizontal: UI_SIZES.spacing.small,
-    paddingVertical: UI_SIZES.spacing.minor,
+  headerContent: {
+    paddingTop: UI_SIZES.spacing.medium,
   },
-  mealSwitcherItemActive: {
-    backgroundColor: theme.palette.primary.pale,
+  mealSegments: {
+    marginBottom: UI_SIZES.spacing.medium,
   },
-  mealSwitcherItemInactive: {
-    backgroundColor: theme.palette.grey.white,
-  },
-  mealSwitcherText: {
-    textAlign: 'center',
+  menuContent: {
+    paddingBottom: UI_SIZES.spacing.medium,
+    paddingHorizontal: UI_SIZES.spacing.big,
   },
   menuWrapper: {
     flex: 1,
-    zIndex: 1,
   },
 });

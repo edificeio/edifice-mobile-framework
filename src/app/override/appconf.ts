@@ -3,7 +3,6 @@
  */
 
 export default {
-  matomo: undefined,
   onboarding: {
     showDiscoveryClass: true,
     showAppName: true,

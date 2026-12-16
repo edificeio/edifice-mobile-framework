@@ -2,6 +2,7 @@ import * as React from 'react';
 import { Animated, Keyboard, Platform, TextInput as RNTextInput, TouchableOpacity, View } from 'react-native';
 
 import debounce from 'lodash.debounce';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { I18n } from '~/app/i18n';
 import theme from '~/app/theme';
@@ -15,7 +16,6 @@ import MailsContactItem from '~/framework/modules/mails/components/contact-item'
 import stylesContactItem from '~/framework/modules/mails/components/contact-item/styles';
 import styles from '~/framework/modules/mails/components/fields/styles';
 import { MailsRecipientGroupItem, MailsRecipientUserItem } from '~/framework/modules/mails/components/recipient-item';
-import { HEIGHT_RECIPIENT_CONTAINER } from '~/framework/modules/mails/components/recipient-item/container/styles';
 import { MailsRecipientsType, MailsVisible, MailsVisibleType } from '~/framework/modules/mails/model';
 import { mailsService } from '~/framework/modules/mails/service';
 import { readVisibles } from '~/framework/modules/mails/storage';
@@ -35,8 +35,9 @@ function isValidEmail(value: string): boolean {
   return emailRegex.test(trimmed);
 }
 
-const HEIGHT_HEADER_RESULTS = UI_SIZES.spacing.small + TextSizeStyle.Normal.lineHeight;
 const INITIAL_HEIGHT_INPUT = UI_SIZES.spacing.small * 2 + UI_SIZES.spacing.tiny * 2 + TextSizeStyle.Medium.lineHeight;
+
+const keyExtractor = (item: MailsVisible) => item.id;
 
 export const MailsContactField = (props: MailsContactFieldProps) => {
   const [search, setSearch] = React.useState('');
@@ -46,24 +47,73 @@ export const MailsContactField = (props: MailsContactFieldProps) => {
   const [filteredUsers, setFilteredUsers] = React.useState<MailsVisible[]>([]);
   const [showList, setShowList] = React.useState<boolean>(false);
   const [keyboardHeight, setKeyboardHeight] = React.useState(0);
-  const [heightInputToSave, setHeightInputToSave] = React.useState(0);
-  const [heightToRemoveList, setHeightToRemoveList] = React.useState(INITIAL_HEIGHT_INPUT);
   const [focused, setFocused] = React.useState(false);
   const [inputFocused, setInputFocused] = React.useState(false);
   const [containerLayout, setContainerLayout] = React.useState({ height: 0, width: 0, x: 0, y: 0 });
+  // field bottom in window coordinates.
+  const [fieldBottomY, setFieldBottomY] = React.useState(0);
+  // bottom of the visible scroll area in window coordinates, above the keyboard when it is open.
+  const [scrollViewBottomY, setScrollViewBottomY] = React.useState(UI_SIZES.screen.height);
 
   const users: MailsVisible[] = React.useMemo(() => readVisibles(), []);
+  const { bottom: bottomInset } = useSafeAreaInsets();
 
   const topPositionResults = React.useRef(new Animated.Value(0)).current;
 
   const viewContainerRef = React.useRef<View>(null);
   const inputRef = React.useRef<TextInputType>(null);
   const lastManualQuery = React.useRef<string>('');
+  const measureTimeoutsRef = React.useRef<Array<ReturnType<typeof setTimeout>>>([]);
 
   const resultsHeight = React.useMemo(
-    () => UI_SIZES.getViewHeight({ withoutTabbar: false }) - keyboardHeight - heightToRemoveList,
-    [heightToRemoveList, keyboardHeight],
+    () =>
+      // Both bounds in window space: the keyboard height, in screen space, was off by the status bar on Android.
+      Math.max(scrollViewBottomY - fieldBottomY, UI_SIZES.screen.height / 4),
+    [fieldBottomY, scrollViewBottomY],
   );
+
+  const measureResultsBounds = React.useCallback(() => {
+    viewContainerRef.current?.measureInWindow((_x, y, _width, height) => {
+      if (height > 0) setFieldBottomY(y + height);
+    });
+    // Its bottom follows the keyboard, so the list stops right above it.
+    props.scrollViewRef.current?.getNativeScrollRef()?.measureInWindow((_x, y, _width, height) => {
+      if (height > 0) setScrollViewBottomY(y + height);
+    });
+  }, [props.scrollViewRef]);
+
+  const clearPendingMeasures = React.useCallback(() => {
+    measureTimeoutsRef.current.forEach(clearTimeout);
+    measureTimeoutsRef.current = [];
+  }, []);
+
+  const scheduleMeasureResultsBounds = React.useCallback(() => {
+    clearPendingMeasures();
+    const measureDelays = Platform.OS === 'android' ? [0, 60, 140, 260] : [0, 60, 140];
+    measureDelays.forEach(delay => {
+      const timer = setTimeout(measureResultsBounds, delay);
+      measureTimeoutsRef.current.push(timer);
+    });
+  }, [clearPendingMeasures, measureResultsBounds]);
+
+  // re-measure after layout/keyboard changes.
+  React.useEffect(() => {
+    if (!showList) return;
+    scheduleMeasureResultsBounds();
+  }, [
+    showList,
+    keyboardHeight,
+    containerLayout.height,
+    containerLayout.y,
+    inputFocused,
+    props.recipients,
+    scheduleMeasureResultsBounds,
+  ]);
+
+  React.useEffect(() => {
+    return () => clearPendingMeasures();
+  }, [clearPendingMeasures]);
+
   const onSubmitManualSearch = () => {
     const normalized = removeAccents(search).toLowerCase();
 
@@ -91,11 +141,20 @@ export const MailsContactField = (props: MailsContactFieldProps) => {
       setKeyboardHeight(0);
     });
 
+    // On iOS, the will events come before the scroll view is resized.
+    const measureIfShown = () => {
+      if (showList) scheduleMeasureResultsBounds();
+    };
+    const keyboardDidShow = Keyboard.addListener('keyboardDidShow', measureIfShown);
+    const keyboardDidHide = Keyboard.addListener('keyboardDidHide', measureIfShown);
+
     return () => {
       keyboardWillShow.remove();
       keyboardWillHide.remove();
+      keyboardDidShow.remove();
+      keyboardDidHide.remove();
     };
-  }, []);
+  }, [scheduleMeasureResultsBounds, showList]);
 
   React.useEffect(() => {
     if (props.isStartScroll && showList && search === '') {
@@ -123,24 +182,22 @@ export const MailsContactField = (props: MailsContactFieldProps) => {
           toValue: containerLayout.y + containerLayout.height,
           useNativeDriver: true,
         }).start();
-        setHeightToRemoveList(containerLayout.height - heightInputToSave + INITIAL_HEIGHT_INPUT);
       }, 100);
     }
-  }, [containerLayout.height, containerLayout.y, heightInputToSave, props.recipients, topPositionResults]);
+  }, [containerLayout.height, containerLayout.y, props.recipients, topPositionResults]);
 
   const scrollToInput = React.useCallback(() => {
     if (viewContainerRef.current) {
       setTimeout(() => {
-        setHeightToRemoveList(INITIAL_HEIGHT_INPUT);
-        setHeightInputToSave(containerLayout.height);
         topPositionResults.setValue(containerLayout.y + containerLayout.height);
         props.scrollViewRef.current?.scrollTo({
           animated: true,
           y: containerLayout.y + containerLayout.height - INITIAL_HEIGHT_INPUT,
         });
+        scheduleMeasureResultsBounds();
       }, 200);
     }
-  }, [containerLayout, props.scrollViewRef, topPositionResults]);
+  }, [containerLayout, props.scrollViewRef, scheduleMeasureResultsBounds, topPositionResults]);
 
   React.useEffect(() => {
     if (containerLayout.height > 0 && inputFocused) {
@@ -171,7 +228,8 @@ export const MailsContactField = (props: MailsContactFieldProps) => {
     setInputFocused(true);
     if (!isOpen) setIsOpen(true);
     props.onFocus(props.type);
-  }, [isOpen, props]);
+    if (showList) scheduleMeasureResultsBounds();
+  }, [isOpen, props, scheduleMeasureResultsBounds, showList]);
 
   const onBlur = React.useCallback(() => {
     setInputFocused(false);
@@ -276,6 +334,22 @@ export const MailsContactField = (props: MailsContactFieldProps) => {
     [props, onRemoveContentAndExitInput],
   );
 
+  const renderResult = React.useCallback(
+    ({ item }: { item: MailsVisible }) => {
+      const Component = item.type === MailsVisibleType.USER ? MailsRecipientUserItem : MailsRecipientGroupItem;
+      const isSelected = props.recipients.some(selectedRecipient => selectedRecipient.id === item.id);
+      return (
+        <Component
+          item={item}
+          onPress={addUser}
+          selected={isSelected}
+          disabled={item.type === MailsVisibleType.BROADCASTGROUP && props.type !== MailsRecipientsType.CCI}
+        />
+      );
+    },
+    [addUser, props.recipients, props.type],
+  );
+
   const removeUser = React.useCallback(
     (user: MailsVisible) => {
       props.onChangeRecipient(
@@ -336,16 +410,16 @@ export const MailsContactField = (props: MailsContactFieldProps) => {
     return null;
   };
 
-  const heightResults = React.useMemo(() => {
-    return filteredUsers.length * HEIGHT_RECIPIENT_CONTAINER + HEIGHT_HEADER_RESULTS + UI_SIZES.spacing.small * 2 + 170;
-  }, [filteredUsers]);
-
   const conRenderRecipients = React.useMemo(() => props.recipients.length === 0 || isOpen, [props.recipients.length, isOpen]);
 
   return (
     <>
       <View
-        style={[styles.container, props.recipients.length === 0 ? styles.containerEmpty : {}]}
+        style={[
+          styles.container,
+          props.recipients.length === 0 ? styles.containerEmpty : {},
+          isOpen && props.recipients.length > 0 ? styles.containerIsEditing : {},
+        ]}
         ref={viewContainerRef}
         onLayout={e => {
           const { height, width, x, y } = e.nativeEvent.layout;
@@ -388,13 +462,15 @@ export const MailsContactField = (props: MailsContactFieldProps) => {
               height: resultsHeight,
               minHeight: resultsHeight,
               transform: [{ translateY: topPositionResults }],
+              // keep overlay above underlying fields on android.
+              ...(Platform.OS === 'android' ? { elevation: 8 } : null),
             },
           ]}>
           {loading ? (
             <View style={[styles.results, styles.loading]}>
               <Svg
                 name="ui-loader"
-                fill={theme.palette.primary.regular}
+                fill={theme.palette.accent.regular}
                 width={UI_SIZES.elements.icon.medium}
                 height={UI_SIZES.elements.icon.medium}
               />
@@ -410,7 +486,7 @@ export const MailsContactField = (props: MailsContactFieldProps) => {
               contentContainerStyle={[
                 styles.results,
                 {
-                  height: heightResults,
+                  paddingBottom: UI_SIZES.spacing.small + (keyboardHeight > 0 ? 0 : bottomInset),
                 },
               ]}
               ListHeaderComponent={
@@ -420,18 +496,8 @@ export const MailsContactField = (props: MailsContactFieldProps) => {
                   </SmallBoldText>
                 ) : null
               }
-              renderItem={({ item }) => {
-                const Component = item.type === MailsVisibleType.USER ? MailsRecipientUserItem : MailsRecipientGroupItem;
-                const isSelected = props.recipients.some(selectedRecipient => selectedRecipient.id === item.id);
-                return (
-                  <Component
-                    item={item}
-                    onPress={addUser}
-                    selected={isSelected}
-                    disabled={item.type === MailsVisibleType.BROADCASTGROUP && props.type !== MailsRecipientsType.CCI}
-                  />
-                );
-              }}
+              keyExtractor={keyExtractor}
+              renderItem={renderResult}
               ListEmptyComponent={
                 <View style={styles.noResults}>
                   <HeadingSText style={styles.noResultsText}>{I18n.get('mails-edit-noresulttitle', { text: search })}</HeadingSText>

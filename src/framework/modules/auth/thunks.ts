@@ -3,6 +3,7 @@ import { ThunkAction, ThunkDispatch } from 'redux-thunk';
 
 import { I18n } from '~/app/i18n';
 import { IGlobalState } from '~/app/store';
+import { setThemeAfterLogin } from '~/app/theme';
 import { audienceService } from '~/framework/modules/audience/service';
 import { AudienceValidReactionTypes } from '~/framework/modules/audience/types';
 import { appInfoActions } from '~/framework/modules/myapps/reducer/actions';
@@ -440,6 +441,9 @@ const performPostLoginAction = (accountInfo: AuthActiveAccount) => async (dispat
 
   // Refresh oneSessionId token
   await dispatch(refreshSessionIdForAccountAction(accountInfo));
+
+  // Apply the theme chosen by this user, or the one of its level on its first login
+  setThemeAfterLogin(accountInfo.user.structuresLevels);
 };
 
 /** Generic thunk action that handle everything for a login with credentials */

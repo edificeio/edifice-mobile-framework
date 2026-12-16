@@ -1,0 +1,46 @@
+import { StyleSheet } from 'react-native';
+
+import theme from '~/app/theme';
+import { UI_SIZES } from '~/framework/components/constants';
+import { SECTION_ICON_SIZE } from '~/framework/modules/widgets/carnet-de-board/model';
+
+export default StyleSheet.create({
+  icon: {
+    alignItems: 'center',
+    borderRadius: UI_SIZES.radius.newCard,
+    borderWidth: UI_SIZES.border.thin,
+    height: SECTION_ICON_SIZE,
+    justifyContent: 'center',
+    width: SECTION_ICON_SIZE,
+  },
+  placeholderCard: {
+    borderColor: theme.palette.grey.cloudy,
+  },
+  placeholderIcon: {
+    borderColor: 'transparent',
+  },
+  placeholderLines: {
+    gap: UI_SIZES.spacing.tiny,
+    justifyContent: 'center',
+  },
+  sectionCard: {
+    alignItems: 'center',
+    backgroundColor: theme.palette.grey.white,
+    borderColor: theme.palette.primary.light,
+    borderRadius: UI_SIZES.radius.mediumPlus,
+    borderWidth: UI_SIZES.border.thin,
+    flexDirection: 'row',
+    gap: UI_SIZES.spacing.minor,
+    padding: UI_SIZES.spacing.minor,
+  },
+  sectionCardEmpty: {
+    color: theme.ui.text.light,
+  },
+  sectionCardText: {
+    flex: 1,
+  },
+  sections: {
+    gap: UI_SIZES.spacing.minor,
+    padding: UI_SIZES.spacing.minor,
+  },
+});

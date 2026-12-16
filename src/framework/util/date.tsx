@@ -8,6 +8,9 @@ import { NestedText } from '~/framework/components/text';
 
 import { uppercaseFirstLetter } from './string';
 
+export const momentToPlainDate = (date: Moment): Temporal.PlainDate =>
+  Temporal.PlainDate.from({ day: date.date(), month: date.month() + 1, year: date.year() });
+
 export enum DayOfTheWeek {
   MONDAY = 'monday',
   TUESDAY = 'tuesday',

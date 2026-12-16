@@ -15,10 +15,10 @@ import { getScaleFontSize } from '~/framework/components/constants';
 /**
  * Base font properties
  */
-const headingFontFamilyIOS = 'Comfortaa';
-const headingFontFamilyPrefixAndroid = 'comfortaa_';
-const textFontFamilyIOS = 'Font';
-const textFontFamilyPrefixAndroid = 'font_';
+const headingFontFamilyIOS = theme.fonts.heading.ios;
+const headingFontFamilyPrefixAndroid = theme.fonts.heading.android;
+const textFontFamilyIOS = theme.fonts.text.ios;
+const textFontFamilyPrefixAndroid = theme.fonts.text.android;
 
 /**
  * Font variations
@@ -26,7 +26,7 @@ const textFontFamilyPrefixAndroid = 'font_';
 const FontWeightIOS = {
   Bold: '700',
   Normal: '400',
-};
+} as const;
 
 export const TextFontStyle = Platform.select({
   android: {
@@ -226,7 +226,7 @@ export const SmallInverseBoldText = styled(SmallBoldText)({
 });
 
 export const SmallActionText = styled(SmallText)({
-  color: theme.palette.primary.regular,
+  color: theme.palette.accent.regular,
 });
 
 /**
@@ -244,5 +244,5 @@ export const NestedItalicText = styled.Text({
 });
 
 export const NestedActionText = styled.Text({
-  color: theme.palette.primary.regular,
+  color: theme.palette.accent.regular,
 });

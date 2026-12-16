@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Platform, ScrollView, View } from 'react-native';
+import { LayoutChangeEvent, Platform, ScrollView, useWindowDimensions, View } from 'react-native';
 
 import { InvitationClient, InvitationStatus } from '@edifice.io/community-client-rest-rn';
 import { InvitationResponseDtoWithThumbnails } from '@edifice.io/community-client-rest-rn/utils';
@@ -9,7 +9,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useSelector } from 'react-redux';
 
 import { I18n } from '~/app/i18n';
-import { defaultScreenOptions } from '~/app/navigation/layout';
+import { defaultScreenOptions, transparentHeaderOptions } from '~/app/navigation/layout';
 import { modalScreenOptions } from '~/app/navigation/util';
 import theme from '~/app/theme';
 import PrimaryButton from '~/framework/components/buttons/primary';
@@ -29,14 +29,16 @@ import { toURISource } from '~/framework/modules/media';
 import { accountApi } from '~/framework/util/transport';
 import { HTTPError } from '~/framework/util/transport/error';
 
-import styles from './styles';
+import styles, { getPageMaxHeight } from './styles';
 import type { CommunitiesJoinConfirmScreen } from './types';
 
 export const computeNavBar = modalScreenOptions('formSheet', () => ({
   headerBlurEffect: 'regular',
   headerShadowVisible: false,
   headerTintColor: theme.ui.text.regular.toString(),
-  headerTransparent: Platform.select({ default: false, ios: true }), // formSheet + headerTransparent causes crash on android
+  // formSheet + headerTransparent causes crash on android, hence iOS only. See
+  // `transparentHeaderOptions` for why the inherited `headerBackground` has to go with it.
+  ...(Platform.OS === 'ios' ? transparentHeaderOptions : { headerBackground: undefined }),
   sheetAllowedDetents: 'fitToContents',
   sheetCornerRadius: Platform.select({ default: UI_SIZES.radius.mediumPlus, ios: undefined }),
   sheetGrabberVisible: false,
@@ -84,6 +86,16 @@ export default sessionScreen<Readonly<CommunitiesJoinConfirmScreen.AllProps>>(fu
 
   const headerHeight = Platform.select({ default: 0, ios: useHeaderHeight() });
   const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
+  const [androidHeaderHeight, setAndroidHeaderHeight] = React.useState(0);
+  const onAndroidHeaderLayout = React.useCallback(
+    (e: LayoutChangeEvent) => setAndroidHeaderHeight(e.nativeEvent.layout.height),
+    [],
+  );
+  const scrollStyle = React.useMemo(
+    () => [styles.page, getPageMaxHeight(windowHeight, insets.top, androidHeaderHeight)],
+    [androidHeaderHeight, insets.top, windowHeight],
+  );
 
   const containerStyle = React.useMemo(
     () => [
@@ -106,32 +118,34 @@ export default sessionScreen<Readonly<CommunitiesJoinConfirmScreen.AllProps>>(fu
     <>
       {/* Android doest not support header automatically in formSheets. So, we must include it into the screen */}
       {Platform.OS === 'android' && (
-        <Header
-          {...defaultScreenOptions({ theme: navTheme })}
-          {...computeNavBar({ navigation, route, theme: navTheme })}
-          title={I18n.get('communities-join-confirm-title')}
-          headerStyle={styles.androidHeaderStyle}
-          headerShadowVisible={false}
-          headerLeft={({ tintColor }) => (
-            <HeaderBackButton
-              backImage={({ tintColor: fill }) => (
-                <Svg
-                  name={'ui-close'}
-                  fill={fill}
-                  width={UI_SIZES.elements.navbarIconSize}
-                  height={UI_SIZES.elements.navbarIconSize}
-                />
-              )}
-              tintColor={tintColor}
-              onPress={navigation.goBack}
-              pressColor="transparent"
-              displayMode="minimal"
-              testID="header-back"
-            />
-          )}
-        />
+        <View onLayout={onAndroidHeaderLayout}>
+          <Header
+            {...defaultScreenOptions({ theme: navTheme })}
+            {...computeNavBar({ navigation, route, theme: navTheme })}
+            title={I18n.get('communities-join-confirm-title')}
+            headerStyle={styles.androidHeaderStyle}
+            headerShadowVisible={false}
+            headerLeft={({ tintColor }) => (
+              <HeaderBackButton
+                backImage={({ tintColor: fill }) => (
+                  <Svg
+                    name={'ui-close'}
+                    fill={fill}
+                    width={UI_SIZES.elements.navbarIconSize}
+                    height={UI_SIZES.elements.navbarIconSize}
+                  />
+                )}
+                tintColor={tintColor}
+                onPress={navigation.goBack}
+                pressColor="transparent"
+                displayMode="minimal"
+                testID="header-back"
+              />
+            )}
+          />
+        </View>
       )}
-      <ScrollView style={styles.page}>
+      <ScrollView style={scrollStyle} nestedScrollEnabled>
         <SafeAreaView style={containerStyle} edges={edges}>
           <CommunityCardLarge
             hasJoinedWithCode={hasJoinedWithCode}

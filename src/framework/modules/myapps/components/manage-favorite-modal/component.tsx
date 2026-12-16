@@ -1,9 +1,12 @@
 import * as React from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 import { I18n } from '~/app/i18n';
+import { hasNavigationLine } from '~/app/navigation/layout';
 import { modalScreenOptions } from '~/app/navigation/util';
-import theme from '~/app/theme';
+import theme, { navBarActionColor } from '~/app/theme';
 import { UI_SIZES } from '~/framework/components/constants';
 import { NavBarAction, NavBarActionsGroup } from '~/framework/components/navigation';
 import SearchBar from '~/framework/components/search-bar';
@@ -15,32 +18,45 @@ import { styles } from './styles';
 import { HeaderLeftProps, HeaderRightProps, ManageFavoriteScreenProps } from './types';
 import { useManageFavoritesController } from './useController';
 
+const ACTION_COLOR = hasNavigationLine ? navBarActionColor : theme.palette.grey.black;
+
 const HeaderLeft = ({ isSaving, onClose }: HeaderLeftProps) => (
-  <NavBarAction color={theme.palette.grey.black} icon="ui-close" disabled={isSaving} onPress={onClose} />
+  <NavBarAction color={ACTION_COLOR} icon="ui-close" disabled={isSaving} onPress={onClose} />
 );
 
 const HeaderRight = ({ hasUnsavedChanges, isSaving, onValidate }: HeaderRightProps) => (
   <NavBarActionsGroup
     elements={[
       isSaving ? (
-        <ActivityIndicator size={UI_SIZES.elements.navbarIconSize} color={theme.palette.grey.black} />
+        <ActivityIndicator size={UI_SIZES.elements.navbarIconSize} color={ACTION_COLOR} />
       ) : (
-        <NavBarAction disabled={!hasUnsavedChanges} color={theme.palette.grey.black} icon="ui-check" onPress={onValidate} />
+        <NavBarAction
+          disabled={!hasUnsavedChanges}
+          color={ACTION_COLOR}
+          highlighted={hasNavigationLine}
+          icon="ui-check"
+          onPress={onValidate}
+        />
       ),
     ]}
   />
 );
 
 export const computeNavBar = modalScreenOptions('modal', () => ({
-  headerShadowVisible: false,
-  headerStyle: {
-    backgroundColor: theme.ui.background.card.toString(),
-  },
-  headerTintColor: theme.ui.text.regular.toString(),
   headerTitle: '',
-  statusBarStyle: 'dark',
+  ...(!hasNavigationLine && {
+    headerShadowVisible: false,
+    headerStyle: {
+      backgroundColor: theme.ui.background.card.toString(),
+    },
+    headerTintColor: theme.ui.text.regular.toString(),
+    // This screen lays its own light header instead of the themed navigation bar, so the style the
+    // theme gives for that bar would read white on white here.
+    statusBarStyle: 'dark',
+  }),
 }));
 export const ManageFavoritesModalScreen = ({ navigation }: ManageFavoriteScreenProps.AllProps) => {
+  const { bottom } = useSafeAreaInsets();
   const searchRef = React.useRef<SearchBarHandle>(null);
   const [searchFocused, setSearchFocused] = React.useState<boolean>(false);
 
@@ -79,7 +95,7 @@ export const ManageFavoritesModalScreen = ({ navigation }: ManageFavoriteScreenP
         />
       </View>
 
-      <View style={styles.listContainer}>
+      <View style={[styles.listContainer, { paddingBottom: bottom }]}>
         <MyAppsList
           apps={displayApps}
           emptyScreenConfig={EMPTY_SCREEN_CONFIG.search}

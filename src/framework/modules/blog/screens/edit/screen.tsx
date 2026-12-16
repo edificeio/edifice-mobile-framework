@@ -18,7 +18,7 @@ import { editBlogPostAction } from '~/framework/modules/blog/actions';
 import { BlogNavigationParams, blogRouteNames } from '~/framework/modules/blog/navigation';
 import { Blog } from '~/framework/modules/blog/reducer';
 import { getBlogPostRight } from '~/framework/modules/blog/rights';
-import { startLoadNotificationsAction } from '~/framework/modules/timeline/actions';
+import { startLoadNotificationsAction } from '~/framework/modules/home/actions';
 import { navBarOptions } from '~/framework/navigation/navBar';
 
 import styles from './styles';
@@ -92,7 +92,7 @@ const BlogEditPostScreen = (props: BlogEditPostScreenProps) => {
           elements={[
             {
               ...(loadingState ? (
-                <LoadingIndicator small customColor={theme.ui.text.inverse} />
+                <LoadingIndicator small customColor={theme.ui.navigation.navBar.tint} />
               ) : (
                 <NavBarAction icon="ui-save" onPress={doEdit} disabled={title.trim().length === 0 || content.trim().length === 0} />
               )),

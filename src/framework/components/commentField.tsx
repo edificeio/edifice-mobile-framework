@@ -261,7 +261,7 @@ const CommentField = (props: CommentFieldProps, ref) => {
         <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
           {props.onPublishComment ? (
             <TouchableOpacity onPress={() => editComment()}>
-              <SmallBoldText style={{ color: theme.palette.primary.regular }} testID="button-comment-edit">
+              <SmallBoldText style={{ color: theme.palette.accent.regular }} testID="button-comment-edit">
                 {I18n.get('commentfield-modify')}
               </SmallBoldText>
             </TouchableOpacity>
@@ -269,7 +269,7 @@ const CommentField = (props: CommentFieldProps, ref) => {
           {props.onDeleteComment ? (
             <TouchableOpacity onPress={() => deleteComment()}>
               <SmallBoldText
-                style={{ color: theme.palette.primary.regular, marginLeft: UI_SIZES.spacing.medium }}
+                style={{ color: theme.palette.accent.regular, marginLeft: UI_SIZES.spacing.medium }}
                 testID="button-comment-delete">
                 {I18n.get('common-delete')}
               </SmallBoldText>
@@ -280,7 +280,7 @@ const CommentField = (props: CommentFieldProps, ref) => {
         <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
           {props.onDeleteComment ? (
             <TouchableOpacity onPress={() => deleteComment()}>
-              <SmallBoldText style={{ color: theme.palette.primary.regular, marginLeft: UI_SIZES.spacing.medium }}>
+              <SmallBoldText style={{ color: theme.palette.accent.regular, marginLeft: UI_SIZES.spacing.medium }}>
                 {I18n.get('common-delete')}
               </SmallBoldText>
             </TouchableOpacity>

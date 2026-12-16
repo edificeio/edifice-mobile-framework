@@ -13,6 +13,8 @@ import AppInfo from '~/framework/util/app-info';
 // Platforms ======================================================================================
 
 export type IPlatformAccessDeclaration = {
+  carbonioEmailDomain?: string; // Carbonio email domain (ex: lyceeconnecte.fr)
+  carbonioUrl?: string; // Carbonio mail server URL (ex: https://mail.lyceeconnecte.fr)
   displayName: string; // Display name
   federation?: true | string; // Show federation links onto the login page. Can be the url to redriect.
   hidden?: true; // Hidden platform access is not displayed on the main screen
@@ -21,8 +23,6 @@ export type IPlatformAccessDeclaration = {
   logoType?: PictureProps['type']; // The logo type
   name: string; // unique name of the access point
   oauth: [string, string]; // oAuth2 configuration as [clientId, clientSecret]
-  carbonioEmailDomain?: string; // Carbonio email domain (ex: lyceeconnecte.fr)
-  carbonioUrl?: string; // Carbonio mail server URL (ex: https://mail.lyceeconnecte.fr)
   redirect?: string; // Redirect url to redirect in external browser
   showVieScolaireDashboard?: boolean; // To show or not the VieScolaire dashboard
   splashads?: string; // splashads url
@@ -35,6 +35,8 @@ export type IPlatformAccessDeclaration = {
 
 export class Platform {
   auth: IPlatformAccessDeclaration['auth'];
+  carbonioEmailDomain: IPlatformAccessDeclaration['carbonioEmailDomain'];
+  carbonioUrl: IPlatformAccessDeclaration['carbonioUrl'];
   displayName!: IPlatformAccessDeclaration['displayName'];
   federation: IPlatformAccessDeclaration['federation'];
   hidden: IPlatformAccessDeclaration['hidden'];
@@ -42,9 +44,6 @@ export class Platform {
   logoStyle: IPlatformAccessDeclaration['logoStyle'];
   logoType: Required<IPlatformAccessDeclaration>['logoType'];
   name!: IPlatformAccessDeclaration['name'];
-  _oauth!: IPlatformAccessDeclaration['oauth'];
-  carbonioEmailDomain: IPlatformAccessDeclaration['carbonioEmailDomain'];
-  carbonioUrl: IPlatformAccessDeclaration['carbonioUrl'];
   url!: IPlatformAccessDeclaration['url'];
   wayf: IPlatformAccessDeclaration['wayf'];
   wayfVersion: IPlatformAccessDeclaration['wayfVersion'];
@@ -52,9 +51,12 @@ export class Platform {
   showVieScolaireDashboard!: IPlatformAccessDeclaration['showVieScolaireDashboard'];
   splashads: IPlatformAccessDeclaration['splashads'];
   webTheme!: IPlatformAccessDeclaration['webTheme'];
+  _oauth!: IPlatformAccessDeclaration['oauth'];
   _webviewIdentifier: IPlatformAccessDeclaration['webviewIdentifier'];
 
   constructor(pf: IPlatformAccessDeclaration) {
+    this.carbonioEmailDomain = pf.carbonioEmailDomain;
+    this.carbonioUrl = pf.carbonioUrl;
     this.displayName = pf.displayName;
     this.federation = pf.federation;
     this.hidden = pf.hidden;
@@ -62,9 +64,6 @@ export class Platform {
     this.logoStyle = pf.logoStyle;
     this.logoType = pf.logoType ?? 'Image';
     this.name = pf.name;
-    this._oauth = pf.oauth;
-    this.carbonioEmailDomain = pf.carbonioEmailDomain;
-    this.carbonioUrl = pf.carbonioUrl;
     this.url = pf.url;
     this.wayf = pf.wayf;
     this.wayfVersion = pf.wayfVersion;
@@ -72,6 +71,7 @@ export class Platform {
     this.showVieScolaireDashboard = pf.showVieScolaireDashboard;
     this.splashads = pf.splashads;
     this.webTheme = pf.webTheme;
+    this._oauth = pf.oauth;
     this._webviewIdentifier = pf.webviewIdentifier;
   }
 
@@ -92,7 +92,6 @@ export class Platform {
 export interface IAppConfDeclaration {
   debugEnabled?: boolean;
   i18nOTA?: boolean;
-  level?: '1d' | '2d';
   onboarding?: {
     showDiscoverLink?: PlatformOSType[];
     showDiscoveryClass?: boolean;
@@ -124,7 +123,6 @@ export interface IAppConfDeclaration {
 export class AppConf {
   debugEnabled = false;
   i18nOTA = false;
-  level: '1d' | '2d' = '2d';
   onboarding: {
     showDiscoverLink: { [p in PlatformOSType]?: boolean };
     showDiscoveryClass: boolean;
@@ -185,14 +183,6 @@ export class AppConf {
     return this.i18nOTA;
   }
 
-  get is1d() {
-    return this.level === '1d';
-  }
-
-  get is2d() {
-    return this.level === '2d';
-  }
-
   get isDevOrAlpha() {
     return __DEV__ || AppInfo.build.isAlpha;
   }
@@ -230,7 +220,6 @@ export class AppConf {
   constructor(opts: IAppConfDeclaration) {
     this.debugEnabled = opts?.debugEnabled ?? true;
     this.i18nOTA = opts?.i18nOTA || false;
-    if (opts.level) this.level = opts.level;
     const onboarding: Partial<AppConf['onboarding']> = {};
     if (opts.onboarding?.showDiscoverLink) {
       onboarding.showDiscoverLink = {};

@@ -1,5 +1,6 @@
 import React from 'react';
 
+import theme from '~/app/theme';
 import { SmallBoldText } from '~/framework/components/text';
 
 import { BasePillButton } from './base';
@@ -10,13 +11,9 @@ export const TerciaryButton = React.memo(function TerciaryButton({ disabled, sty
   return (
     <BasePillButton
       disabled={disabled}
-      style={React.useMemo(
-        () => (disabled ? [styles.terciary, styles.terciaryDisabled, style] : [styles.terciary, style]),
-        [disabled, style],
-      )}
-      activeStyle={styles.terciaryActive}
-      contentColor={disabled ? styles.terciaryDisabled.borderColor : styles.terciary.borderColor}
-      contentColorActive={styles.terciaryActive.borderColor}
+      style={React.useMemo(() => [styles.terciary, style], [style])}
+      contentColor={disabled ? theme.ui.button.disabledContent : theme.ui.button.content}
+      contentColorActive={theme.ui.button.pressedContent}
       TextComponent={SmallBoldText}
       {...props}
     />

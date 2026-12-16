@@ -1,0 +1,21 @@
+import { NavigationProp, ParamListBase } from '@react-navigation/native';
+
+import { is1D } from '~/app/theme';
+import homeModuleConfig from '~/framework/modules/home/module-config.ts';
+import timelineModuleConfig from '~/framework/modules/timeline/module-config.ts';
+
+import { computeTabRouteName } from './tabModules';
+
+const getHomeModuleName = () => (is1D ? timelineModuleConfig.name : homeModuleConfig.name);
+
+const getHomeTabRouteName = () => computeTabRouteName(getHomeModuleName());
+
+/**
+ * Opens the home of the current theme(1D/2D).
+ **/
+export const navigateToHome = (navigation: NavigationProp<ParamListBase>, navParams?: object) =>
+  navigation.navigate(getHomeTabRouteName(), {
+    initial: true,
+    params: navParams,
+    screen: getHomeModuleName(),
+  });

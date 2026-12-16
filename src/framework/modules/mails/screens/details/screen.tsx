@@ -5,10 +5,11 @@ import { HeaderBackButton, useHeaderHeight } from '@react-navigation/elements';
 import type { NativeStackNavigationOptions, NativeStackScreenProps } from '@react-navigation/native-stack';
 import moment from 'moment';
 import { ScrollView as GHScrollView } from 'react-native-gesture-handler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { connect } from 'react-redux';
 
 import { I18n } from '~/app/i18n';
-import theme from '~/app/theme';
+import theme, { navBarActionColor } from '~/app/theme';
 import AlertCard from '~/framework/components/alert';
 import { SingleAvatar } from '~/framework/components/avatar';
 import SecondaryButton from '~/framework/components/buttons/secondary';
@@ -63,7 +64,6 @@ import { openUrl } from '~/framework/util/linking';
 
 import styles from './styles';
 import type { MailsDetailsScreenPrivateProps } from './types';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const isDateOlderThan60Minutes = (date: moment.Moment) => {
   const now = moment();
@@ -82,8 +82,13 @@ export const computeNavBar = ({
   }),
 });
 
+const getNotificationMailFolder = (mail: IMailsMailContent | undefined, currentUserId: string | undefined) => {
+  if (mail?.trashed) return MailsDefaultFolders.TRASH;
+  return mail?.from.id === currentUserId ? MailsDefaultFolders.OUTBOX : MailsDefaultFolders.INBOX;
+};
+
 const MailsDetailsScreen = (props: MailsDetailsScreenPrivateProps) => {
-  const { folders, fromFolder, fromTimeline, id } = props.route.params;
+  const { folders, fromFolder: fromFolderParam, fromTimeline, id } = props.route.params;
   const bottomSheetModalRef = React.useRef<BottomSheetModalMethods>(null);
   const [mail, setMail] = React.useState<IMailsMailContent>();
   const [mailContent, setMailContent] = React.useState<string>('');
@@ -95,6 +100,9 @@ const MailsDetailsScreen = (props: MailsDetailsScreenPrivateProps) => {
 
   const currentUserId =
     props.session && getMailCarbonioRight(props.session) ? defaultUserIdCarbonio(props.session) : props.session?.user.id;
+
+  // opened from a notification, the message lives in trash once deleted, in sent when i wrote it, in inbox otherwise
+  const fromFolder = fromFolderParam ?? getNotificationMailFolder(mail, currentUserId);
 
   const canRecall =
     currentUserId === mail?.from.id && !isDateOlderThan60Minutes(moment(mail?.date)) && getRecallMessageRight(props.session!);
@@ -509,8 +517,8 @@ const MailsDetailsScreen = (props: MailsDetailsScreenPrivateProps) => {
     props.navigation.setOptions({
       headerLeft: () => (
         <HeaderBackButton
-          labelVisible={false}
-          tintColor={theme.palette.grey.white as string}
+          displayMode="minimal"
+          tintColor={navBarActionColor}
           pressColor="transparent"
           onPress={() =>
             fromTimeline
@@ -748,8 +756,7 @@ const MailsDetailsScreen = (props: MailsDetailsScreenPrivateProps) => {
   }, [bottom, bottomSheetTopMargin, headerHeight, onDismissBottomSheet, renderContentBottomSheet]);
 
   const renderRederictToWebview = React.useCallback(() => {
-    if (!isServiceMethodAvailable(mailsService.mail.redirectToWebview))
-      return null;
+    if (!isServiceMethodAvailable(mailsService.mail.redirectToWebview)) return null;
     const onRedirect = async () => {
       const url = await mailsService.mail.redirectToWebview!({ folderId: mail?.folder_id ?? '', id });
       openUrl(url);
@@ -767,6 +774,7 @@ const MailsDetailsScreen = (props: MailsDetailsScreenPrivateProps) => {
       />
     );
   }, [id, mail]);
+
   const renderContent = React.useCallback(() => {
     if (error) return <EmptyContentScreen />;
     return (

@@ -1,27 +1,26 @@
-import { CommonActions } from '@react-navigation/native';
-
 import { scrapbookRouteNames } from '~/framework/modules/scrapbook/navigation';
-import timelineModuleConfig from '~/framework/modules/timeline/module-config';
-import { computeTabRouteName } from '~/framework/navigation/tabModules';
 import type { IResourceUriNotification, ITimelineNotification } from '~/framework/util/notifications';
 import {
+  getNotificationScreenAction,
   handleNotificationNavigationAction,
   NotifHandlerThunkAction,
   registerNotifHandlers,
 } from '~/framework/util/notifications/routing';
 
+import moduleConfig from './module-config';
+
 export interface IScrapbookNotification extends ITimelineNotification, IResourceUriNotification {}
 
 const handleSomeNotificationAction: NotifHandlerThunkAction<IScrapbookNotification> =
-  (notification, trackCategory, navigation, dispatch) => async () => {
+  (notification, trackCategory, navigation, dispatch, allowSwitchTab) => async () => {
     try {
-      const navAction = CommonActions.navigate({
-        name: computeTabRouteName(timelineModuleConfig.routeName),
+      const navAction = getNotificationScreenAction({
+        allowSwitchTab,
+        moduleName: moduleConfig.name,
         params: {
-          initial: false,
-          params: { resourceUri: notification.resource.uri },
-          screen: scrapbookRouteNames.details,
+          resourceUri: notification.resource.uri,
         },
+        screen: scrapbookRouteNames.details,
       });
 
       handleNotificationNavigationAction(navAction, navigation, dispatch);
