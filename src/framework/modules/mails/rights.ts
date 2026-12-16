@@ -1,4 +1,4 @@
-import { AuthActiveAccount } from '~/framework/modules/auth/model';
+import { AuthActiveAccount } from '~/modules/auth/model';
 
 export const recallMessageRight = 'org.entcore.conversation.controllers.ApiController|recallMessage';
 

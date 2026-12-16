@@ -1,10 +1,10 @@
-import { AccountType } from '~/framework/modules/auth/model';
 import {
   buildCarbonioAttachmentUrl,
   getCarbonioBaseUrl,
   getCarbonioTokenFromStore,
   normalizeCid,
 } from '~/framework/modules/mails/service/carbonio-helpers';
+import { AccountType } from '~/modules/auth/model';
 
 import { MailsMailContentBackend, MailsMailPreviewBackend } from './mails';
 

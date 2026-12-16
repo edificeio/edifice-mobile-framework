@@ -1,4 +1,3 @@
-import { AccountType } from '~/framework/modules/auth/model';
 import {
   IMailsMailAttachment,
   IMailsMailContent,
@@ -9,6 +8,7 @@ import {
   MailsVisible,
   MailsVisibleType,
 } from '~/framework/modules/mails/model';
+import { AccountType } from '~/modules/auth/model';
 
 export interface MailsMailPreviewBackend {
   cc: {

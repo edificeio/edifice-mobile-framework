@@ -1,7 +1,7 @@
 import RNFS from 'react-native-fs';
 
-import { getSession } from '~/framework/modules/auth/redux/reducer';
 import { LocalFile } from '~/framework/util/fileHandler/models';
+import { getSession } from '~/modules/auth/store/accounts';
 
 export function getCarbonioBaseUrl(): string | undefined {
   return getSession()?.platform.carbonioUrl;

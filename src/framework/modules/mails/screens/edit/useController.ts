@@ -3,10 +3,11 @@ import { Alert, Keyboard, ScrollView } from 'react-native';
 
 import moment from 'moment';
 
+import { Module } from '~/app/module';
+import { useModuleTarget } from '~/app/navigation-new';
 import { RichEditor } from '~/framework/components/inputs/rich-text';
 import { deleteAction } from '~/framework/components/menus/actions';
 import toast from '~/framework/components/toast';
-import { AccountType } from '~/framework/modules/auth/model';
 import {
   IMailsMailAttachment,
   MailsDefaultFolders,
@@ -14,7 +15,7 @@ import {
   MailsRecipientsType,
   MailsVisible,
 } from '~/framework/modules/mails/model';
-import { mailsRouteNames } from '~/framework/modules/mails/navigation';
+import type { MailsListScreenNavParams } from '~/framework/modules/mails/screens/list/types';
 import { mailsService } from '~/framework/modules/mails/service';
 import { patchInlinePartUrls } from '~/framework/modules/mails/service/carbonio-helpers';
 import {
@@ -25,8 +26,8 @@ import {
   hasContent,
   isServiceMethodAvailable,
 } from '~/framework/modules/mails/util';
-import { ModalsRouteNames } from '~/framework/navigation/modals';
 import { IDistantFileWithId } from '~/framework/util/fileHandler/models';
+import { AccountType } from '~/modules/auth/model';
 import { I18n } from '~/util/i18n';
 
 import { MailsEditType, NavPayload, SendMailResponse, UseMailsEditControllerParams } from './types';
@@ -49,6 +50,19 @@ const convertDraftRecipients = (recipients: MailsRecipients): MailsVisible[] => 
 
 export const useMailsEditController = ({ navigation, route }: UseMailsEditControllerParams) => {
   const { draftId, fromFolder, fromTimeline, initialMailInfo, type } = route.params;
+  const getTarget = useModuleTarget();
+
+  /**
+   * Back to the list of the mails, in their tab, with params (a modal can't `navigate` to it: decision 1 of the sheet). The screen
+   * must not prevent its removal then (`beforeRemove`): a prevented removal abandons the redirection.
+   */
+  const redirectToList = React.useCallback(
+    (params: MailsListScreenNavParams) => {
+      const target = getTarget('mails', [{ name: Module.HomeRoute, params }]);
+      if (target) navigation.redirect(...target);
+    },
+    [getTarget, navigation],
+  );
 
   // States
   const [initialContentHTML, setInitialContentHTML] = React.useState('');
@@ -76,6 +90,9 @@ export const useMailsEditController = ({ navigation, route }: UseMailsEditContro
   const scrollViewRef = React.useRef<ScrollView>(null);
   const editorRef = React.useRef<RichEditor>(null);
   const isDeletingRef = React.useRef(false);
+  // The draft was just saved by the action that leaves (« save the draft »): no save again when the screen is removed. Its removal
+  // must not be prevented: a prevented removal abandons the redirection to the list (see `redirectToList`).
+  const isDraftSavedOnLeaveRef = React.useRef(false);
   const draftIdRef = React.useRef<string | undefined>(draftId);
   const hasBeenSentRef = React.useRef<boolean>(false);
 
@@ -124,27 +141,19 @@ export const useMailsEditController = ({ navigation, route }: UseMailsEditContro
     if (fromTimeline) {
       navigation.goBack();
     } else
-      navigation.navigate(
-        mailsRouteNames.home,
-        {
-          from: fromFolder,
-          reload: !(fromFolder === MailsDefaultFolders.TRASH),
-        },
-        { pop: true },
-      );
-  }, [fromTimeline, navigation, fromFolder]);
+      redirectToList({
+        from: fromFolder,
+        reload: !(fromFolder === MailsDefaultFolders.TRASH),
+      });
+  }, [fromTimeline, navigation, fromFolder, redirectToList]);
 
   const handleNavigateToDrafts = React.useCallback(
     () =>
-      navigation.navigate(
-        mailsRouteNames.home,
-        {
-          from: fromFolder,
-          reload: fromFolder === MailsDefaultFolders.DRAFTS,
-        },
-        { pop: true },
-      ),
-    [navigation, fromFolder],
+      redirectToList({
+        from: fromFolder,
+        reload: fromFolder === MailsDefaultFolders.DRAFTS,
+      }),
+    [fromFolder, redirectToList],
   );
 
   const openMoreRecipientsFields = React.useCallback(() => {
@@ -228,7 +237,7 @@ export const useMailsEditController = ({ navigation, route }: UseMailsEditContro
             setIsSending(true);
             if (!draftIdSaved) {
               isDeletingRef.current = true;
-              navigation.navigate(mailsRouteNames.home, { from: fromFolder }, { pop: true });
+              redirectToList({ from: fromFolder });
               return;
             }
             await mailsService.mail.moveToTrash({ ids: [draftIdSaved] });
@@ -246,7 +255,7 @@ export const useMailsEditController = ({ navigation, route }: UseMailsEditContro
         text: I18n.get('common-delete'),
       },
     ]);
-  }, [draftIdSaved, fromFolder, navigation]);
+  }, [draftIdSaved, fromFolder, navigation, redirectToList]);
 
   const onSendDraft = React.useCallback(async () => {
     const {
@@ -515,6 +524,7 @@ export const useMailsEditController = ({ navigation, route }: UseMailsEditContro
           android: noReply ? 'ic_filled_do_not_disturb_on' : 'ic_outline_do_not_disturb_on',
           ios: noReply ? 'envelope.and.hand.raised.fill' : 'envelope.and.hand.raised',
         },
+        testID: 'mails-edit-menu-noreply',
         title: I18n.get(noReply ? 'mails-no-reply-action-active' : 'mails-no-reply-action-inactive'),
       },
     ],
@@ -526,13 +536,18 @@ export const useMailsEditController = ({ navigation, route }: UseMailsEditContro
       {
         action: async () => {
           await onSendDraft();
+          isDraftSavedOnLeaveRef.current = true;
           handleNavigateToDrafts();
         },
         disabled: !shouldSaveDraft,
         icon: { android: 'ic_pencil', ios: 'pencil.and.list.clipboard' },
+        testID: 'mails-edit-menu-savedraft',
         title: I18n.get('mails-edit-savedraft'),
       },
-      deleteAction({ action: onDeleteDraft, disabled: !shouldSaveDraft, title: I18n.get('mails-edit-deletedraft') }),
+      {
+        ...deleteAction({ action: onDeleteDraft, disabled: !shouldSaveDraft, title: I18n.get('mails-edit-deletedraft') }),
+        testID: 'mails-edit-menu-deletedraft',
+      },
     ],
     [handleNavigateToDrafts, onDeleteDraft, onSendDraft, shouldSaveDraft],
   );
@@ -597,11 +612,19 @@ export const useMailsEditController = ({ navigation, route }: UseMailsEditContro
         return;
       }
 
+      if (isDraftSavedOnLeaveRef.current) {
+        isDraftSavedOnLeaveRef.current = false;
+        setTimeout(() => {
+          toast.showSuccess(I18n.get('mails-edit-toastsuccesssavedraft'));
+        }, 100);
+        return;
+      }
+
       const action = e.data?.action;
       const payload = action?.payload as NavPayload | undefined;
       const destName = action?.type === 'NAVIGATE' ? (payload?.name ?? payload?.screen ?? payload?.params?.screen) : undefined;
 
-      if (destName === ModalsRouteNames.AttachmentsImport) return;
+      if (destName === 'mails/attachments-import') return;
 
       /**
        * Use ref instead of state to avoid race conditions

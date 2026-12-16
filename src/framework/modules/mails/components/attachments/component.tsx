@@ -2,8 +2,8 @@ import React from 'react';
 import { View, ViewStyle } from 'react-native';
 
 import { BottomSheetModal as RNBottomSheetModal } from '@gorhom/bottom-sheet';
-import { useNavigation } from '@react-navigation/native';
 
+import { useNavigation } from '~/app/navigation-new';
 import TertiaryButton from '~/framework/components/buttons/tertiary';
 import { UI_SIZES } from '~/framework/components/constants';
 import BottomSheetModal from '~/framework/components/modals/bottom-sheet';
@@ -11,7 +11,6 @@ import ActionButtonBottomSheetModal from '~/framework/components/modals/bottom-s
 import HeaderBottomSheetModal from '~/framework/components/modals/bottom-sheet/header';
 import Separator from '~/framework/components/separator';
 import toast from '~/framework/components/toast';
-import { ModalsRouteNames } from '~/framework/navigation/modals';
 import { FileSource } from '~/framework/util/fileHandler/types';
 import { I18n } from '~/util/i18n';
 
@@ -23,7 +22,8 @@ const MODAL_DISMISS_DELAY = 500;
 
 export default function Attachments(props: AttachmentsProps) {
   const bottomSheetModalRef = React.useRef<RNBottomSheetModal>(null);
-  const navigation = useNavigation() as any;
+  // ToDo(mails-migration): the component opens the modal itself (sheet, backlog 22)
+  const navigation = useNavigation();
 
   const removeAttachment = async attachment => {
     try {
@@ -42,16 +42,15 @@ export default function Attachments(props: AttachmentsProps) {
   };
 
   const navigateToAttachmentImport = (source: FileSource) => {
+    // The sheet only opens with a draft (see `onPressAddAttachments`)
+    const { draftId } = props;
+    if (!draftId) return;
     bottomSheetModalRef.current?.dismiss();
     setTimeout(() => {
-      // ToDo : Modals parma types are enum that prevent type-checking working properly. Use the module route syntax.
-      navigation.navigate({
-        name: ModalsRouteNames.AttachmentsImport,
-        params: {
-          draftId: props.draftId,
-          onImportAttachmentsResult: props.onImportAttachmentsResult,
-          source,
-        },
+      navigation.navigate('mails/attachments-import', {
+        draftId,
+        onImportAttachmentsResult: props.onImportAttachmentsResult,
+        source,
       });
     }, MODAL_DISMISS_DELAY);
   };

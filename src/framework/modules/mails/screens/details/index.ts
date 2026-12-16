@@ -1,5 +1,4 @@
-import MailsDetailsScreen from './screen';
+import mailsDetailsScreen from './screen';
 
-export default MailsDetailsScreen;
-export { computeNavBar } from './screen';
-export type { MailsDetailsScreenNavParams, MailsDetailsScreenProps } from './types';
+export default mailsDetailsScreen;
+export type { MailsDetailsScreenNavParams } from './types';

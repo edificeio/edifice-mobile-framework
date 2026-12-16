@@ -1,25 +1,10 @@
 import * as React from 'react';
 
-import AttachmentsImportScreen, {
-  computeNavBar as AttachmentsImportAddNavBar,
-} from '~/framework/modules/mails/components/attachments/modal-import';
-import { setCrossIconBlackForRoutes, setModalModeForRoutes } from '~/framework/navigation/hideTabBarAndroid';
-import { getTypedRootStack } from '~/framework/navigation/navigators';
+import { setModalModeForRoutes } from '~/framework/navigation/hideTabBarAndroid';
 
-import { IModalsNavigationParams, ModalsRouteNames } from '.';
+import { ModalsRouteNames } from '.';
 
-const RootStack = getTypedRootStack<IModalsNavigationParams>();
-export default (
-  <>
-    <RootStack.Screen
-      name={ModalsRouteNames.AttachmentsImport}
-      options={AttachmentsImportAddNavBar}
-      component={AttachmentsImportScreen}
-      initialParams={{}}
-    />
-  </>
-);
+// The import of attachments (`attachments-import`) is now a modal of `mails` (`mails/attachments-import`)
+export default <></>;
 
-setModalModeForRoutes([ModalsRouteNames.AttachmentsImport, ModalsRouteNames.RichTextEditor]);
-
-setCrossIconBlackForRoutes([ModalsRouteNames.AttachmentsImport]);
+setModalModeForRoutes([ModalsRouteNames.RichTextEditor]);

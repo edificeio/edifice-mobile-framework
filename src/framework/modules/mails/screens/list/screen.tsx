@@ -2,6 +2,7 @@ import * as React from 'react';
 import {
   Alert,
   BackHandler,
+  FlatList,
   FlatListProps,
   ListRenderItemInfo,
   Platform,
@@ -13,15 +14,22 @@ import {
 
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { useHeaderHeight } from '@react-navigation/elements';
-import { useFocusEffect } from '@react-navigation/native';
+import { type ParamListBase, type StaticScreenProps, useFocusEffect } from '@react-navigation/native';
 import { FlatList as GHFlatList } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { SwipeListView } from 'react-native-swipe-list-view';
+import { SwipeListViewRef } from 'react-native-swipe-list-view';
 import { connect } from 'react-redux';
 
-import { I18n } from '~/util/i18n';
-import type { NavigationTabParams } from '~/app/navigation/types';
-import { headerAction, screenOptions } from '~/app/navigation/util';
+import {
+  defineScreen,
+  headerAction,
+  headerLeftActions,
+  headerMenu,
+  headerRightActions,
+  type RootNavigation,
+  useNavigation,
+} from '~/app/navigation-new';
+import type { IGlobalState } from '~/app/store';
 import theme from '~/app/theme';
 import TertiaryButton from '~/framework/components/buttons/tertiary';
 import { Checkbox } from '~/framework/components/checkbox';
@@ -29,22 +37,20 @@ import { UI_SIZES, UI_STYLES } from '~/framework/components/constants';
 import { EmptyScreen } from '~/framework/components/empty-screens';
 import SearchInput from '~/framework/components/inputs/search';
 import { deleteAction } from '~/framework/components/menus/actions';
-import PopupMenu from '~/framework/components/menus/popup';
 import BottomSheetModal, { BottomSheetModalMethods } from '~/framework/components/modals/bottom-sheet';
-import { NavBarAction } from '~/framework/components/navigation';
 import Separator from '~/framework/components/separator';
 import SwipeableList, { ISwipeAction, ISwipeActionProps } from '~/framework/components/swipeableList';
 import { BodyBoldText, BodyText } from '~/framework/components/text';
 import toast from '~/framework/components/toast';
 import { Toggle } from '~/framework/components/toggle';
 import { ContentLoader } from '~/framework/hooks/loader';
-import { getSession } from '~/framework/modules/auth/redux/reducer';
 import MailsFolderItem from '~/framework/modules/mails/components/folder-item';
 import stylesFolders from '~/framework/modules/mails/components/folder-item/styles';
 import MailsInputBottomSheet from '~/framework/modules/mails/components/input-bottom-sheet';
 import MailsMailPreview from '~/framework/modules/mails/components/mail-preview';
 import MailsMoveBottomSheet from '~/framework/modules/mails/components/move-bottom-sheet';
 import { MailsPlaceholderList, MailsPlaceholderLittleList } from '~/framework/modules/mails/components/placeholder/list';
+import { toHeaderMenuAction } from '~/framework/modules/mails/header';
 import {
   IMailsFolder,
   IMailsMailPreview,
@@ -53,27 +59,30 @@ import {
   MailsListTypeModal,
   MailsMailStatePreview,
 } from '~/framework/modules/mails/model';
-import { mailsRouteNames } from '~/framework/modules/mails/navigation';
 import { getMailCarbonioRight } from '~/framework/modules/mails/rights';
 import { mailsService } from '~/framework/modules/mails/service';
 import { defaultUserIdCarbonio } from '~/framework/modules/mails/service/api/carbonio';
 import { readLastCallTimestamp, reloadVisibles } from '~/framework/modules/mails/storage';
 import { flattenFolders, isServiceMethodAvailable, mailsDefaultFoldersInfos } from '~/framework/modules/mails/util';
 import { HTTPError } from '~/framework/util/transport/error';
+import { withSession } from '~/modules/auth/hoc';
+import type { AuthActiveAccount } from '~/modules/auth/model';
+import { I18n } from '~/util/i18n';
 
 import styles, { bottomSheetTopMargin } from './styles';
-import { MailsListScreenPrivateProps } from './types';
-
-export const computeNavBar = screenOptions(() => ({ title: '' }));
+import type { MailsListScreenNavParams } from './types';
 
 const PAGE_SIZE = 25;
 const TIMEOUT_DURATION = 300;
 
 type MailWithKey = IMailsMailPreview & { key: string };
 
-const MailsListScreen = (props: MailsListScreenPrivateProps) => {
+type MailsListScreenContainerProps = StaticScreenProps<MailsListScreenNavParams | undefined> & { session: AuthActiveAccount };
+
+const MailsListScreenContainer = ({ route, session }: MailsListScreenContainerProps) => {
   const bottomSheetModalRef = React.useRef<BottomSheetModalMethods>(null);
-  const listRef = React.useRef<SwipeListView<{ key: string }> | null>(null);
+  const swipeableListRef = React.useRef<SwipeListViewRef>(null);
+  const listRef = React.useRef<FlatList<MailWithKey>>(null);
   const searchInputRef = React.useRef<TextInput>(null);
 
   // allows us to track the tab when we leave it
@@ -81,7 +90,7 @@ const MailsListScreen = (props: MailsListScreenPrivateProps) => {
   const shouldResetToInboxRef = React.useRef<boolean>(false);
   //TODO: créer un wrapper
   const { top: statusBarHeight } = useSafeAreaInsets();
-  const navigation = props.navigation;
+  const navigation = useNavigation<RootNavigation>();
 
   const [selectedFolder, setSelectedFolder] = React.useState<MailsDefaultFolders | MailsFolderInfo>(MailsDefaultFolders.INBOX);
   const [typeModal, setTypeModal] = React.useState<MailsListTypeModal | undefined>(undefined);
@@ -115,15 +124,14 @@ const MailsListScreen = (props: MailsListScreenPrivateProps) => {
     hasOpenSwipeRowRef.current = hasOpenRows;
   }, []);
   const closeOpenSwipeRows = React.useCallback(() => {
-    listRef.current?.closeAllOpenRows?.();
+    swipeableListRef.current?.closeAllOpenRows?.();
     hasOpenSwipeRowRef.current = false;
   }, []);
   const mailsWithKey = React.useMemo<MailWithKey[]>(() => mails.map(mail => ({ ...mail, key: mail.id })), [mails]);
 
   const isContentLoading = React.useMemo(() => isDeletingFolder || isLoading, [isDeletingFolder, isLoading]);
 
-  const currentUserId =
-    props.session && getMailCarbonioRight(props.session) ? defaultUserIdCarbonio(props.session) : props.session?.user.id;
+  const currentUserId = getMailCarbonioRight(session) ? defaultUserIdCarbonio(session) : session.user.id;
 
   const loadMails = React.useCallback(
     async (folder: MailsDefaultFolders | MailsFolderInfo, searchValue?: string) => {
@@ -226,7 +234,7 @@ const MailsListScreen = (props: MailsListScreenPrivateProps) => {
         setSelectedFolder(folder);
         needCloseBottomSheet && closeBottomSheet();
         await loadMails(folder);
-        listRef.current?.scrollToTop();
+        listRef.current?.scrollToOffset({ offset: 0 });
       } catch (e) {
         console.error(e);
       }
@@ -242,9 +250,9 @@ const MailsListScreen = (props: MailsListScreenPrivateProps) => {
       }
 
       closeOpenSwipeRows();
-      const navigateDetails = () => navigation.navigate(mailsRouteNames.details, { folders, fromFolder: selectedFolder, id });
+      const navigateDetails = () => navigation.navigate('mails/details', { folders, fromFolder: selectedFolder, id });
       if (state === MailsMailStatePreview.DRAFT && selectedFolder !== MailsDefaultFolders.TRASH) {
-        setTimeout(() => navigation.navigate(mailsRouteNames.edit, { draftId: id, fromFolder: selectedFolder }), 160);
+        setTimeout(() => navigation.navigate('mails/edit', { draftId: id, fromFolder: selectedFolder }), 160);
         return;
       }
       if (unread) setMails(prevMails => prevMails.map(mail => (mail.id === id ? { ...mail, unread: false } : mail)));
@@ -450,7 +458,7 @@ const MailsListScreen = (props: MailsListScreenPrivateProps) => {
   }, [closeOpenSwipeRows, selectedMails]);
 
   const onConfigureSignature = React.useCallback(async () => {
-    navigation.navigate(mailsRouteNames.signature, {});
+    navigation.navigate('mails/signature');
   }, [navigation]);
 
   const onDeleteFolder = React.useCallback(() => {
@@ -570,6 +578,7 @@ const MailsListScreen = (props: MailsListScreenPrivateProps) => {
           android: 'ic_check',
           ios: 'checkmark',
         },
+        testID: 'mails-list-menu-select',
         title: I18n.get('mails-list-select'),
       },
       {
@@ -578,6 +587,7 @@ const MailsListScreen = (props: MailsListScreenPrivateProps) => {
           android: 'ic_signature',
           ios: 'magnifyingglass',
         },
+        testID: 'mails-list-menu-search',
         title: I18n.get('common-search'),
       },
     ];
@@ -589,6 +599,7 @@ const MailsListScreen = (props: MailsListScreenPrivateProps) => {
           android: 'ic_signature',
           ios: 'scribble',
         },
+        testID: 'mails-list-menu-signature',
         title: I18n.get('mails-list-configuresignature'),
       });
     }
@@ -600,17 +611,19 @@ const MailsListScreen = (props: MailsListScreenPrivateProps) => {
           android: 'ic_pencil',
           ios: 'pencil',
         },
+        testID: 'mails-list-menu-renamefolder',
         title: I18n.get('mails-list-renamefolder'),
       });
     }
 
     if (isServiceMethodAvailable(mailsService.folder.delete) && typeof selectedFolder === 'object') {
-      actions.push(
-        deleteAction({
+      actions.push({
+        ...deleteAction({
           action: onDeleteFolder,
           title: I18n.get('mails-list-deletefolder'),
         }),
-      );
+        testID: 'mails-list-menu-deletefolder',
+      });
     }
 
     return actions;
@@ -651,51 +664,43 @@ const MailsListScreen = (props: MailsListScreenPrivateProps) => {
     if (now - lastCall > 3600_000 || lastCall === 0) reloadVisibles();
   }, []);
 
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
+    const menuActions =
+      typeof selectedFolder === 'object' && selectedFolder.id ? allPopupActionsMenu : allPopupActionsMenu.slice(0, 3);
     navigation.setOptions({
-      headerLeft: p =>
-        headerAction(
-          {
-            disabled: isContentLoading,
-            icon: 'ui-burgerMenu',
-            onPress: () => {
-              bottomSheetModalRef.current?.present();
-            },
-            testID: 'mails-header-folders',
+      ...headerLeftActions(
+        headerAction({
+          disabled: isContentLoading,
+          icon: { android: 'ui-burgerMenu', ios: { name: 'line.3.horizontal', type: 'sfSymbol' } },
+          // ToDo(mails-migration): a translation of « folders » for screen readers (none in the module yet): the folder shown, meanwhile
+          label: I18n.get(
+            typeof selectedFolder !== 'object'
+              ? mailsDefaultFoldersInfos[selectedFolder as MailsDefaultFolders].title
+              : selectedFolder.name,
+          ),
+          onPress: () => {
+            bottomSheetModalRef.current?.present();
           },
-          p,
-        ).element,
-
-      headerRight: p => [
-        headerAction(
-          {
-            disabled: isContentLoading,
-            icon: 'ui-edit',
-            onPress: () => navigation.navigate(mailsRouteNames.edit, { fromFolder: selectedFolder }),
-            testID: 'mails-header-new',
-          },
-          p,
-        ).element,
-        <PopupMenu
-          key="popup-menu"
-          actions={typeof selectedFolder === 'object' && selectedFolder.id ? allPopupActionsMenu : allPopupActionsMenu.slice(0, 3)}>
-          <NavBarAction disabled={isContentLoading} icon="ui-options" />
-        </PopupMenu>,
-      ],
-
-      unstable_headerLeftItems: p => [
-        headerAction(
-          {
-            disabled: isContentLoading,
-            icon: 'ui-burgerMenu',
-            onPress: () => {
-              bottomSheetModalRef.current?.present();
-            },
-            testID: 'mails-header-folders',
-          },
-          p,
-        ),
-      ],
+          testID: 'mails-header-folders',
+        }),
+      ),
+      ...headerRightActions(
+        headerAction({
+          disabled: isContentLoading,
+          icon: { android: 'ui-edit', ios: { name: 'square.and.pencil', type: 'sfSymbol' } },
+          // ToDo(mails-migration): a key of the module for « new message » (this one is of the former `conversation`)
+          label: I18n.get('conversation-newmail-newmessage'),
+          onPress: () => navigation.navigate('mails/edit', { fromFolder: selectedFolder }),
+          testID: 'mails-header-new',
+        }),
+        headerMenu({
+          disabled: isContentLoading,
+          icon: { android: 'ui-options', ios: { name: 'ellipsis', type: 'sfSymbol' } },
+          items: menuActions.map(toHeaderMenuAction),
+          label: I18n.get('common-edit'),
+          testID: 'mails-list-menu',
+        }),
+      ),
     });
   }, [selectedFolder, navigation, isContentLoading, allPopupActionsMenu]);
 
@@ -710,24 +715,36 @@ const MailsListScreen = (props: MailsListScreenPrivateProps) => {
   }, [selectedFolder, navigation]);
 
   React.useEffect(() => {
-    props.navigation.setOptions({
+    navigation.setOptions({
       headerShown: !isSelectionMode && !isSearchMode,
     });
-    props.navigation.setParams({ tabBarVisible: !isSelectionMode });
-  }, [isSearchMode, isSelectionMode, props.navigation]);
+  }, [isSearchMode, isSelectionMode, navigation]);
+
+  // The tab bar stays shown in selection mode (it was hidden): leaving the screen (another tab...) leaves the mode (decision 2 of
+  // the sheet). Read from a ref: the cleanup of `useFocusEffect` also runs when its callback changes, while the screen is shown.
+  const onDisableSelectModeRef = React.useRef(onDisableSelectMode);
+  onDisableSelectModeRef.current = onDisableSelectMode;
+  useFocusEffect(
+    React.useCallback(
+      () => () => {
+        onDisableSelectModeRef.current();
+      },
+      [],
+    ),
+  );
 
   React.useEffect(() => {
-    const parentNavigation = props.navigation.getParent<BottomTabNavigationProp<NavigationTabParams>>();
+    const parentNavigation = navigation.getParent<BottomTabNavigationProp<ParamListBase>>();
     if (!parentNavigation) return;
 
     const unsubscribeTabPress = parentNavigation.addListener('tabPress', () => {
-      if (props.navigation.isFocused()) listRef.current?.scrollToTop();
+      if (navigation.isFocused()) listRef.current?.scrollToOffset({ offset: 0 });
     });
 
     const checkTabFocus = () => {
       const state = parentNavigation.getState();
       const focusedTabKey = state.routes[state.index]?.key;
-      if (props.navigation.isFocused()) {
+      if (navigation.isFocused()) {
         // in mails tab
         mailsTabKeyRef.current = focusedTabKey;
       } else if (mailsTabKeyRef.current !== undefined && focusedTabKey !== mailsTabKeyRef.current) {
@@ -742,11 +759,12 @@ const MailsListScreen = (props: MailsListScreenPrivateProps) => {
       unsubscribeTabPress();
       unsubscribeState();
     };
-  }, [props.navigation]);
+  }, [navigation]);
 
   useFocusEffect(
     React.useCallback(() => {
-      const { params } = props.route;
+      // The home opens without params (« Mes applis », its tab)
+      const params = route.params ?? {};
       // reset to MailsDefaultFolders.INBOX if we left the mails tab and came bac
       if (shouldResetToInboxRef.current) {
         shouldResetToInboxRef.current = false;
@@ -754,8 +772,8 @@ const MailsListScreen = (props: MailsListScreenPrivateProps) => {
         setSearch('');
         loadMails(MailsDefaultFolders.INBOX, '');
         loadFolders();
-        listRef.current?.scrollToTop();
-        if (params.from) props.navigation.setParams({ from: undefined });
+        listRef.current?.scrollToOffset({ offset: 0 });
+        if (params.from) navigation.setParams({ from: undefined });
         return;
       }
       if (params.from && (params.reload || params.idMailToRemove || params.idMailToMarkUnread || params.idMailToRecall)) {
@@ -772,8 +790,8 @@ const MailsListScreen = (props: MailsListScreenPrivateProps) => {
       } else {
         loadFolders();
       }
-      if (params.from) props.navigation.setParams({ from: undefined });
-    }, [loadFolders, loadMails, props.navigation, props.route]),
+      if (params.from) navigation.setParams({ from: undefined });
+    }, [loadFolders, loadMails, navigation, route]),
   );
 
   const renderSearch = React.useCallback(() => {
@@ -1233,7 +1251,7 @@ const MailsListScreen = (props: MailsListScreenPrivateProps) => {
     [currentUserId, isSelectionMode, selectedFolder],
   );
 
-  const keyExtractor = (item: { key: string }, _index: number) => item.key;
+  const keyExtractor = (item: { key: string }) => item.key;
 
   const renderPlaceholder = React.useCallback(() => <MailsPlaceholderList />, []);
 
@@ -1244,8 +1262,9 @@ const MailsListScreen = (props: MailsListScreenPrivateProps) => {
         {isLoading ? (
           renderPlaceholder()
         ) : (
-          <SwipeableList
-            ref={listRef}
+          <SwipeableList<MailWithKey>
+            ref={swipeableListRef}
+            listViewRef={listRef}
             data={mailsWithKey}
             extraData={swipeListExtraData}
             renderItem={renderMailItem}
@@ -1288,8 +1307,17 @@ const MailsListScreen = (props: MailsListScreenPrivateProps) => {
   return <ContentLoader loadContent={loadData} renderContent={renderContent} renderLoading={renderPlaceholder} />;
 };
 
-export default connect(() => ({
-  session: getSession(),
-}))(MailsListScreen);
+const mapStateToProps = (_state: IGlobalState, { session }: { session: AuthActiveAccount }) => ({ session });
+
+const MailsListScreen = withSession<StaticScreenProps<MailsListScreenNavParams | undefined>>(
+  connect(mapStateToProps)(MailsListScreenContainer),
+);
+MailsListScreen.displayName = 'MailsListScreen';
+
+export default defineScreen({
+  // The title of the folder shown is set by the screen
+  options: () => ({ title: I18n.get('mails-list-inbox') }),
+  screen: MailsListScreen,
+});
 
 const FolderSeparator = () => <View style={styles.spacingFolder} />;

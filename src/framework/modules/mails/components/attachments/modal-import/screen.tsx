@@ -1,9 +1,10 @@
 import * as React from 'react';
 import { ActivityIndicator, Alert, View } from 'react-native';
 
+import type { StaticScreenProps } from '@react-navigation/native';
 import { Fade, Placeholder, PlaceholderLine, PlaceholderMedia } from 'rn-placeholder';
 
-import { modalScreenOptions } from '~/app/navigation/util';
+import { defineModal, headerAction, headerCustom, headerRightActions, useConfirmRemove, useNavigation } from '~/app/navigation-new';
 import theme, { navBarActionColor } from '~/app/theme';
 import IconButton from '~/framework/components/buttons/icon';
 import { UI_SIZES } from '~/framework/components/constants';
@@ -17,39 +18,17 @@ import {
   ImagePicked,
   imagePickedToLocalFile,
 } from '~/framework/components/menus/actions';
-import { NavBarAction } from '~/framework/components/navigation';
 import { PageView } from '~/framework/components/page';
 import { CaptionBoldText, SmallText } from '~/framework/components/text';
-import usePreventBack from '~/framework/hooks/prevent-back';
-import { getSession } from '~/framework/modules/auth/redux/reducer';
 import Thumbnail from '~/framework/modules/mails/components/attachments/thumbnail';
 import { IMailsMailAttachment } from '~/framework/modules/mails/model';
-import moduleConfig from '~/framework/modules/mails/module-config';
 import { mailsService } from '~/framework/modules/mails/service';
 import { LocalFile } from '~/framework/util/fileHandler/models';
+import { withSession } from '~/modules/auth/hoc';
 import { I18n } from '~/util/i18n';
 
 import styles from './styles';
-import { AttachmentsImportScreenProps, UploadAttachment, UploadAttachmentStatus } from './types';
-
-export const computeNavBar = modalScreenOptions('modal', ({ navigation, route }) => ({
-  // headerStyle: {
-  //   backgroundColor: theme.ui.background.page.toString(),
-  //   borderBottomWidth: 0,
-  //   elevation: 0,
-  //   left: 0,
-  //   position: 'absolute',
-  //   right: 0,
-  //   shadowOpacity: 0,
-  //   top: 0,
-  //   zIndex: 100,
-  // },
-  headerTintColor: navBarActionColor?.toString(),
-  headerTitleStyle: {
-    color: theme.ui.navigation.navBar.tint?.toString(),
-  },
-  title: I18n.get('import-title'),
-}));
+import { type AttachmentsImportScreenNavParams, UploadAttachment, UploadAttachmentStatus } from './types';
 
 const formatFile = (pic: ImagePicked | DocumentPicked) =>
   ({
@@ -95,9 +74,8 @@ const renderPlaceholder = () => {
   );
 };
 
-export default function AttachmentsImportScreen(props: AttachmentsImportScreenProps.AllProps) {
-  const { navigation, route } = props;
-  const session = getSession();
+const AttachmentsImportScreen = withSession<StaticScreenProps<AttachmentsImportScreenNavParams>>(function ({ route, session }) {
+  const navigation = useNavigation();
 
   // State that triggers exit the screen without confirmation prompt.
   const [validateImport, setValidateImport] = React.useState(false);
@@ -215,41 +193,38 @@ export default function AttachmentsImportScreen(props: AttachmentsImportScreenPr
     });
   }, [route.params.draftId]);
 
-  usePreventBack({
-    actionOnBack: removeAllFiles,
-    showAlert: filesRef.current.length > 0 && !validateImport,
+  useConfirmRemove(filesRef.current.length > 0 && !validateImport, {
+    onConfirm: removeAllFiles,
     text: I18n.get('import-back-confirm-text'),
     title: I18n.get('import-back-confirm-title'),
   });
 
   // Manage nav bar actions
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     const fileCount = filesRef.current.length;
     navigation.setOptions({
-      // navigation.setOptions() requires to define the component on demand.
-      headerRight: () =>
-        filesRef.current.some(upload => upload.status === UploadAttachmentStatus.PENDING) ? (
-          <ActivityIndicator size={UI_SIZES.elements.navbarIconSize} color={theme.ui.navigation.navBar.tint} />
-        ) : (
-          <NavBarAction
-            title={I18n.get('import-confirm-button', {
-              count: filesRef.current.filter(f => f.status === UploadAttachmentStatus.OK).length,
-            })}
-            onPress={() => {
-              setValidateImport(true);
-            }}
-            disabled={
-              !listReady ||
-              (fileCount > 0 &&
-                filesRef.current.some(
-                  f =>
-                    f.status === UploadAttachmentStatus.PENDING ||
-                    f.status === UploadAttachmentStatus.IDLE ||
-                    f.status === UploadAttachmentStatus.KO,
-                ))
-            }
-          />
-        ),
+      ...headerRightActions(
+        filesRef.current.some(upload => upload.status === UploadAttachmentStatus.PENDING)
+          ? headerCustom(<ActivityIndicator size={UI_SIZES.elements.navbarIconSize} color={theme.ui.navigation.navBar.tint} />)
+          : headerAction({
+              disabled:
+                !listReady ||
+                (fileCount > 0 &&
+                  filesRef.current.some(
+                    f =>
+                      f.status === UploadAttachmentStatus.PENDING ||
+                      f.status === UploadAttachmentStatus.IDLE ||
+                      f.status === UploadAttachmentStatus.KO,
+                  )),
+              label: I18n.get('import-confirm-button', {
+                count: filesRef.current.filter(f => f.status === UploadAttachmentStatus.OK).length,
+              }),
+              onPress: () => {
+                setValidateImport(true);
+              },
+              testID: 'mails-attachments-import-validate',
+            }),
+      ),
       title: fileCount === 0 ? I18n.get('import-title_zero') : I18n.get('import-title_other', { count: fileCount }),
     });
   }, [navigation, listReady]);
@@ -300,7 +275,7 @@ export default function AttachmentsImportScreen(props: AttachmentsImportScreenPr
 
     const executeAction = (source: string) => {
       const actionParams = { callback: handleFilesCallback };
-      const modulename = moduleConfig.name;
+      const modulename = 'mails';
       const useCase = 'attachments';
 
       const actionsMap = {
@@ -404,4 +379,17 @@ export default function AttachmentsImportScreen(props: AttachmentsImportScreenPr
       )}
     </PageView>
   );
-}
+});
+AttachmentsImportScreen.displayName = 'AttachmentsImportScreen';
+
+export default defineModal({
+  options: () => ({
+    headerTintColor: navBarActionColor?.toString(),
+    headerTitleStyle: {
+      color: theme.ui.navigation.navBar.tint?.toString(),
+    },
+    presentation: 'modal',
+    title: I18n.get('import-title'),
+  }),
+  screen: AttachmentsImportScreen,
+});

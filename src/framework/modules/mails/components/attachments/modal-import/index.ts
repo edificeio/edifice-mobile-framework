@@ -1,5 +1,4 @@
-import AttachmentsImportScreen from './screen';
+import mailsAttachmentsImportModal from './screen';
 
-export default AttachmentsImportScreen;
-export { computeNavBar } from './screen';
-export type { AttachmentsImportScreenProps } from './types';
+export default mailsAttachmentsImportModal;
+export type { AttachmentsImportScreenNavParams } from './types';

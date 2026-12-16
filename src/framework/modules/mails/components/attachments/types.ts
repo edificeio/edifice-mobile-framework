@@ -1,6 +1,6 @@
-import { AuthActiveAccount } from '~/framework/modules/auth/model';
 import { IMailsMailAttachment } from '~/framework/modules/mails/model';
 import { IDistantFileWithId, SyncedFileWithId } from '~/framework/util/fileHandler/models';
+import { AuthActiveAccount } from '~/modules/auth/model';
 
 export interface AttachmentsProps {
   session: AuthActiveAccount;

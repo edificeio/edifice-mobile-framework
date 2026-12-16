@@ -1,8 +1,14 @@
-import { getStore } from '~/app/store';
-import { AuthActiveAccount } from '~/framework/modules/auth/model';
-import { actions as authActions } from '~/framework/modules/auth/redux/actions';
-import { getSession } from '~/framework/modules/auth/redux/reducer';
 import { IMailsFolder, IMailsMailAttachment, MailsConversationPayload } from '~/framework/modules/mails/model';
+import {
+  carbonioMessageToMailContentBackend,
+  carbonioMessageToMailPreviewBackend,
+  collectAttachmentParts,
+  collectInlineParts,
+  extractAttachmentsFromCarbonioMessage,
+  extractBodyFromCarbonioMessage,
+  normalizeFromMobileToWeb,
+  replaceInlineUrlsWithCids,
+} from '~/framework/modules/mails/service/adapters/carbonio';
 import {
   mailContentAdapter,
   mailsAdapter,
@@ -20,17 +26,8 @@ import {
 import { IDistantFileWithId } from '~/framework/util/fileHandler';
 import { LocalFile, SyncedFileWithId } from '~/framework/util/fileHandler/models';
 import { sessionFetch } from '~/framework/util/transport';
-
-import {
-  carbonioMessageToMailContentBackend,
-  carbonioMessageToMailPreviewBackend,
-  collectAttachmentParts,
-  collectInlineParts,
-  extractAttachmentsFromCarbonioMessage,
-  extractBodyFromCarbonioMessage,
-  normalizeFromMobileToWeb,
-  replaceInlineUrlsWithCids,
-} from '../adapters/carbonio';
+import { AuthActiveAccount } from '~/modules/auth/model';
+import { getSession, useAccountsStore } from '~/modules/auth/store/accounts';
 
 /**
  * Get Carbonio authToken from token endpoint
@@ -41,10 +38,10 @@ export async function getCarbonioAuthToken(_: AuthActiveAccount): Promise<string
 
   const responseText = await sessionFetch.text('/auth/carbonio/token', { method: 'GET' });
   const token = responseText.trim();
-  getStore().dispatch(authActions.setCarbonioToken(session.user.id, token));
+  useAccountsStore.getState().setCarbonioToken(session.user.id, token);
   try {
     const carbonioUserInfos = await getCarbonioUserInfos(token);
-    getStore().dispatch(authActions.setCarbonioUserInfos(session.user.id, carbonioUserInfos));
+    useAccountsStore.getState().setCarbonioUserInfos(session.user.id, carbonioUserInfos);
   } catch (error) {
     console.error('Failed to get Carbonio user infos', error);
   }

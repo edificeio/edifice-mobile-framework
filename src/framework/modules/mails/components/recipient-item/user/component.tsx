@@ -1,9 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 
-import { I18n } from '~/util/i18n';
 import { SmallBoldText, SmallText } from '~/framework/components/text';
-import { AccountType } from '~/framework/modules/auth/model';
 import MailsRecipientAvatar from '~/framework/modules/mails/components/avatar-recipient';
 import { MailsRecipientContainer, MailsRecipientContainerProps } from '~/framework/modules/mails/components/recipient-item';
 import styles from '~/framework/modules/mails/components/recipient-item/user/styles';
@@ -11,6 +9,8 @@ import { MailsRecipientInfo, MailsVisible, MailsVisibleType } from '~/framework/
 import { getExternalInitials } from '~/framework/modules/mails/util';
 import { accountTypeInfos } from '~/framework/util/accountType';
 import { isEmpty } from '~/framework/util/object';
+import { AccountType } from '~/modules/auth/model';
+import { I18n } from '~/util/i18n';
 
 // const renderClassrooms = classrooms => {
 //   if (isEmpty(classrooms)) return '';

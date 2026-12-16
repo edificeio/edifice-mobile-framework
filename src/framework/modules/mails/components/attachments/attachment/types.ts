@@ -1,5 +1,5 @@
-import { AuthActiveAccount } from '~/framework/modules/auth/model';
 import { IDistantFileWithId } from '~/framework/util/fileHandler';
+import { AuthActiveAccount } from '~/modules/auth/model';
 
 export interface AttachmentProps {
   data: IDistantFileWithId;

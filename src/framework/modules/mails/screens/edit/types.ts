@@ -1,9 +1,8 @@
-import type { NativeStackNavigationProp, NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { StaticScreenProps } from '@react-navigation/native';
 
-import { AuthActiveAccount } from '~/framework/modules/auth/model';
+import type { RootNavigation, useNavigation } from '~/app/navigation-new';
 import { UploadedAttachment } from '~/framework/modules/mails/components/attachments/modal-import/types';
 import { MailsDefaultFolders, MailsFolderInfo, MailsRecipientInfo, MailsVisible } from '~/framework/modules/mails/model';
-import type { MailsNavigationParams, mailsRouteNames } from '~/framework/modules/mails/navigation';
 import { IDistantFileWithId } from '~/framework/util/fileHandler';
 
 export enum MailsEditType {
@@ -11,13 +10,10 @@ export enum MailsEditType {
   FORWARD,
 }
 
-export interface MailsEditScreenProps {
-  session?: AuthActiveAccount;
-}
-
-export interface MailsEditScreenNavParams {
+export type MailsEditScreenNavParams = {
   initialMailInfo?: {
-    id: string;
+    // Not given by the intent `user` (a new message to users of a profile)
+    id?: string;
     body?: string;
     subject?: string;
     date?: number;
@@ -30,18 +26,15 @@ export interface MailsEditScreenNavParams {
   };
   draftId?: string;
   type?: MailsEditType;
-  fromFolder: MailsDefaultFolders | MailsFolderInfo;
+  // Not given by the intents (notification, `user`): decision 9 of the sheet
+  fromFolder?: MailsDefaultFolders | MailsFolderInfo;
   importAttachmentsResult?: UploadedAttachment[];
   fromTimeline?: boolean;
-}
+};
 
 export interface UseMailsEditControllerParams {
-  navigation: NativeStackNavigationProp<MailsNavigationParams, 'edit', undefined>;
-  route: NativeStackScreenProps<MailsNavigationParams, typeof mailsRouteNames.edit>['route'];
-}
-
-export interface MailsEditScreenPrivateProps extends NativeStackScreenProps<MailsNavigationParams, 'edit'>, MailsEditScreenProps {
-  // @scaffolder add HOC props here
+  navigation: ReturnType<typeof useNavigation<RootNavigation>>;
+  route: StaticScreenProps<MailsEditScreenNavParams>['route'];
 }
 export interface NavPayload {
   name?: string;

@@ -1,4 +1,3 @@
-import MailsDetailsOriginalContentScreen from './screen';
+import mailsOriginalContentModal from './screen';
 
-export default MailsDetailsOriginalContentScreen;
-export { computeNavBar } from './screen';
+export default mailsOriginalContentModal;

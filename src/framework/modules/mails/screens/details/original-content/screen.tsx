@@ -1,37 +1,25 @@
 import * as React from 'react';
 
-import type { NativeStackNavigationOptions, NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { StaticScreenProps } from '@react-navigation/native';
 
-import styles from './styles';
-import { MailsDetailsOriginalContentScreenPrivateProps } from './types';
-
+import { defineModal } from '~/app/navigation-new';
 import { EmptyContentScreen } from '~/framework/components/empty-screens';
 import { PageView } from '~/framework/components/page';
 import ScrollView from '~/framework/components/scrollView';
 import { ContentLoader } from '~/framework/hooks/loader';
-import { MailsNavigationParams, mailsRouteNames } from '~/framework/modules/mails/navigation';
 import { mailsService } from '~/framework/modules/mails/service';
-import { navBarOptions } from '~/framework/navigation/navBar';
 import HtmlContentView from '~/ui/HtmlContentView';
 
-export const computeNavBar = ({
-  navigation,
-  route,
-}: NativeStackScreenProps<MailsNavigationParams, typeof mailsRouteNames.originalContent>): NativeStackNavigationOptions => ({
-  ...navBarOptions({
-    navigation,
-    route,
-    title: '',
-  }),
-});
+import styles from './styles';
+import type { MailsDetailsOriginalContentScreenNavParams } from './types';
 
-const MailsDetailsOriginalContentScreen = (props: MailsDetailsOriginalContentScreenPrivateProps) => {
+const MailsDetailsOriginalContentScreen = ({ route }: StaticScreenProps<MailsDetailsOriginalContentScreenNavParams>) => {
   const [content, setContent] = React.useState<string>('');
   const [error, setError] = React.useState<boolean>(false);
 
   const loadData = async () => {
     try {
-      const mailData = await mailsService.mail.get({ id: props.route.params.id, originalFormat: true });
+      const mailData = await mailsService.mail.get({ id: route.params.id, originalFormat: true });
       setContent(mailData.body);
     } catch (e) {
       console.error(e);
@@ -57,4 +45,8 @@ const MailsDetailsOriginalContentScreen = (props: MailsDetailsOriginalContentScr
   return <ContentLoader loadContent={loadData} renderContent={renderContent} />;
 };
 
-export default MailsDetailsOriginalContentScreen;
+export default defineModal({
+  // No title, as before (`title: ''` would show the name of the route)
+  options: () => ({ headerTitle: () => '', presentation: 'modal' }),
+  screen: MailsDetailsOriginalContentScreen,
+});

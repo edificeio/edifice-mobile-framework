@@ -1,14 +1,23 @@
 import * as React from 'react';
 import { Alert, TouchableOpacity, View } from 'react-native';
 
-import { HeaderBackButton, useHeaderHeight } from '@react-navigation/elements';
-import type { NativeStackNavigationOptions, NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useHeaderHeight } from '@react-navigation/elements';
+import type { StaticScreenProps } from '@react-navigation/native';
 import moment from 'moment';
 import { ScrollView as GHScrollView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { connect } from 'react-redux';
 
-import theme, { navBarActionColor } from '~/app/theme';
+import {
+  defineScreen,
+  headerAction,
+  headerMenu,
+  headerRightActions,
+  type RootNavigation,
+  useNavigation,
+} from '~/app/navigation-new';
+import type { IGlobalState } from '~/app/store';
+import theme from '~/app/theme';
 import AlertCard from '~/framework/components/alert';
 import { SingleAvatar } from '~/framework/components/avatar';
 import SecondaryButton from '~/framework/components/buttons/secondary';
@@ -16,9 +25,7 @@ import TertiaryButton from '~/framework/components/buttons/tertiary';
 import { UI_SIZES } from '~/framework/components/constants';
 import { EmptyConnectionScreen, EmptyContentScreen, EmptyScreen } from '~/framework/components/empty-screens';
 import { RichEditorViewer } from '~/framework/components/inputs/rich-text';
-import PopupMenu from '~/framework/components/menus/popup';
 import BottomSheetModal, { BottomSheetModalMethods } from '~/framework/components/modals/bottom-sheet';
-import { NavBarAction, NavBarActionsGroup } from '~/framework/components/navigation';
 import { PageView } from '~/framework/components/page';
 import { Svg } from '~/framework/components/picture';
 import ScrollView from '~/framework/components/scrollView';
@@ -26,14 +33,13 @@ import Separator from '~/framework/components/separator';
 import { BodyText, HeadingXSText, NestedActionText, SmallBoldText, SmallItalicText, SmallText } from '~/framework/components/text';
 import { default as Toast, default as toast } from '~/framework/components/toast';
 import { ContentLoader } from '~/framework/hooks/loader';
-import { AccountType } from '~/framework/modules/auth/model';
-import { getSession } from '~/framework/modules/auth/redux/reducer';
 import Attachments from '~/framework/modules/mails/components/attachments';
 import MailsHistoryButton from '~/framework/modules/mails/components/history-button';
 import MailsInputBottomSheet from '~/framework/modules/mails/components/input-bottom-sheet';
 import MailsMoveBottomSheet from '~/framework/modules/mails/components/move-bottom-sheet';
 import MailsPlaceholderDetails from '~/framework/modules/mails/components/placeholder/details';
 import { MailsRecipientGroupItem, MailsRecipientUserItem } from '~/framework/modules/mails/components/recipient-item';
+import { toHeaderMenuAction } from '~/framework/modules/mails/header';
 import {
   IMailsMailContent,
   MailsDefaultFolders,
@@ -43,7 +49,6 @@ import {
   MailsRecipients,
   MailsVisible,
 } from '~/framework/modules/mails/model';
-import { MailsNavigationParams, mailsRouteNames } from '~/framework/modules/mails/navigation';
 import { getMailCarbonioRight, getRecallMessageRight } from '~/framework/modules/mails/rights';
 import { MailsEditType } from '~/framework/modules/mails/screens/edit';
 import { mailsService } from '~/framework/modules/mails/service';
@@ -56,14 +61,14 @@ import {
   renderSubject,
   separateContentAndHistory,
 } from '~/framework/modules/mails/util';
-import { userRouteNames } from '~/framework/modules/user/navigation';
-import { navBarOptions } from '~/framework/navigation/navBar';
 import { displayPastDate } from '~/framework/util/date';
 import { openUrl } from '~/framework/util/linking';
+import { withSession } from '~/modules/auth/hoc';
+import { AccountType, type AuthActiveAccount } from '~/modules/auth/model';
 import { I18n } from '~/util/i18n';
 
 import styles from './styles';
-import type { MailsDetailsScreenPrivateProps } from './types';
+import type { MailsDetailsScreenNavParams } from './types';
 
 const isDateOlderThan60Minutes = (date: moment.Moment) => {
   const now = moment();
@@ -71,19 +76,11 @@ const isDateOlderThan60Minutes = (date: moment.Moment) => {
   return diff > 60;
 };
 
-export const computeNavBar = ({
-  navigation,
-  route,
-}: NativeStackScreenProps<MailsNavigationParams, typeof mailsRouteNames.details>): NativeStackNavigationOptions => ({
-  ...navBarOptions({
-    navigation,
-    route,
-    title: '',
-  }),
-});
+type MailsDetailsScreenContainerProps = StaticScreenProps<MailsDetailsScreenNavParams> & { session: AuthActiveAccount };
 
-const MailsDetailsScreen = (props: MailsDetailsScreenPrivateProps) => {
-  const { folders, fromFolder, fromTimeline, id } = props.route.params;
+const MailsDetailsScreenContainer = ({ route, session }: MailsDetailsScreenContainerProps) => {
+  const navigation = useNavigation<RootNavigation>();
+  const { folders, fromFolder, id } = route.params;
   const bottomSheetModalRef = React.useRef<BottomSheetModalMethods>(null);
   const [mail, setMail] = React.useState<IMailsMailContent>();
   const [mailContent, setMailContent] = React.useState<string>('');
@@ -93,11 +90,10 @@ const MailsDetailsScreen = (props: MailsDetailsScreenPrivateProps) => {
   const [typeModal, setTypeModal] = React.useState<MailsListTypeModal | undefined>(undefined);
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
 
-  const currentUserId =
-    props.session && getMailCarbonioRight(props.session) ? defaultUserIdCarbonio(props.session) : props.session?.user.id;
+  const currentUserId = getMailCarbonioRight(session) ? defaultUserIdCarbonio(session) : session.user.id;
 
   const canRecall =
-    currentUserId === mail?.from.id && !isDateOlderThan60Minutes(moment(mail?.date)) && getRecallMessageRight(props.session!);
+    currentUserId === mail?.from.id && !isDateOlderThan60Minutes(moment(mail?.date)) && getRecallMessageRight(session);
   const isRecall = mail?.state === MailsMailStatePreview.RECALL;
   const isRecallAndNotSender = mail?.state === MailsMailStatePreview.RECALL && mail?.from.id !== currentUserId;
   const isContentEmpty = React.useMemo(() => mailContent === '' || mailContent === '<p></p>', [mailContent]);
@@ -138,8 +134,8 @@ const MailsDetailsScreen = (props: MailsDetailsScreenPrivateProps) => {
       let groups = mail!.to.groups.map(group => convertRecipientGroupInfoToVisible(group));
       to = [...users, ...groups];
     }
-    props.navigation.navigate(
-      mailsRouteNames.edit,
+    navigation.navigate(
+      'mails/edit',
       {
         fromFolder,
         initialMailInfo: { body: mail?.body, date: mail?.date, from: mail?.from, id: mail!.id, subject: mail?.subject, to },
@@ -147,7 +143,7 @@ const MailsDetailsScreen = (props: MailsDetailsScreenPrivateProps) => {
       },
       { pop: true },
     );
-  }, [fromFolder, mail, currentUserId, props]);
+  }, [fromFolder, mail, currentUserId, navigation]);
 
   const onReplyAll = React.useCallback(() => {
     let to: MailsVisible[] = [];
@@ -174,8 +170,8 @@ const MailsDetailsScreen = (props: MailsDetailsScreenPrivateProps) => {
       ...mail!.cci.groups.map(group => convertRecipientGroupInfoToVisible(group)),
     ];
 
-    props.navigation.navigate(
-      mailsRouteNames.edit,
+    navigation.navigate(
+      'mails/edit',
       {
         fromFolder,
         initialMailInfo: {
@@ -192,7 +188,7 @@ const MailsDetailsScreen = (props: MailsDetailsScreenPrivateProps) => {
       },
       { pop: true },
     );
-  }, [fromFolder, mail, currentUserId, props]);
+  }, [fromFolder, mail, currentUserId, navigation]);
 
   const onForward = React.useCallback(async () => {
     if (!isServiceMethodAvailable(mailsService.mail.forward)) {
@@ -205,8 +201,8 @@ const MailsDetailsScreen = (props: MailsDetailsScreenPrivateProps) => {
       let groups = mail!.to.groups.map(group => convertRecipientGroupInfoToVisible(group));
       const to: MailsVisible[] = [...users, ...groups];
 
-      props.navigation.navigate(
-        mailsRouteNames.edit,
+      navigation.navigate(
+        'mails/edit',
         {
           draftId,
           fromFolder,
@@ -227,7 +223,7 @@ const MailsDetailsScreen = (props: MailsDetailsScreenPrivateProps) => {
       console.error('Failed to forward mail', e);
       toast.showError();
     }
-  }, [convertedAttachments, fromFolder, id, mail, props.navigation]);
+  }, [convertedAttachments, fromFolder, id, mail, navigation]);
 
   const onCreateNewFolder = React.useCallback(
     async (valueNewFolder: string) => {
@@ -238,17 +234,13 @@ const MailsDetailsScreen = (props: MailsDetailsScreenPrivateProps) => {
       try {
         const folderId = await mailsService.folder.create({ name: valueNewFolder });
         await mailsService.mail.moveToFolder({ folderId: folderId }, { ids: [id] });
-        props.navigation.navigate(
-          mailsRouteNames.home,
-          { from: { id: folderId, name: valueNewFolder }, reload: true },
-          { pop: true },
-        );
+        navigation.navigate('mails', { from: { id: folderId, name: valueNewFolder }, reload: true }, { pop: true });
         Toast.showSuccess(I18n.get('mails-toastsuccessmove'));
       } catch (e) {
         console.error(e);
       }
     },
-    [id, props.navigation],
+    [id, navigation],
   );
 
   const handleMailAction = React.useCallback(
@@ -264,13 +256,13 @@ const MailsDetailsScreen = (props: MailsDetailsScreenPrivateProps) => {
               ? { idMailToRecall: id }
               : { idMailToRemove: id }),
         };
-        props.navigation.navigate(mailsRouteNames.home, navigationParams, { pop: true });
+        navigation.navigate('mails', navigationParams, { pop: true });
       } catch (e) {
         console.error(e);
         toast.showError();
       }
     },
-    [fromFolder, id, props.navigation],
+    [fromFolder, id, navigation],
   );
 
   const onRecall = () => {
@@ -494,7 +486,10 @@ const MailsDetailsScreen = (props: MailsDetailsScreenPrivateProps) => {
           MailsDefaultFolders.INBOX,
           MailsDefaultFolders.OUTBOX,
         ];
-        return typeof fromFolder === 'object' && 'id' in fromFolder ? true : !defaultFolders.includes(fromFolder);
+        // ToDo(mails-migration): no folder (opened from a notification) shows the action, as before the switch (sheet, backlog)
+        return typeof fromFolder === 'object' && 'id' in fromFolder
+          ? true
+          : fromFolder === undefined || !defaultFolders.includes(fromFolder);
       }
       case 'restore':
         return fromFolder === MailsDefaultFolders.TRASH;
@@ -505,37 +500,35 @@ const MailsDetailsScreen = (props: MailsDetailsScreenPrivateProps) => {
     }
   });
 
-  React.useEffect(() => {
-    props.navigation.setOptions({
-      headerLeft: () => (
-        <HeaderBackButton
-          labelVisible={false}
-          tintColor={navBarActionColor?.toString()}
-          pressColor="transparent"
-          onPress={() =>
-            fromTimeline
-              ? props.navigation.goBack()
-              : props.navigation.navigate(mailsRouteNames.home, { from: fromFolder }, { pop: true })
-          }
-        />
-      ),
-      headerRight: () =>
-        mail?.trashed || isRecall ? (
-          <PopupMenu actions={popupActionsMenu}>
-            <NavBarAction icon="ui-options" />
-          </PopupMenu>
-        ) : (
-          <NavBarActionsGroup
-            elements={[
-              ...(mail?.noReply ? [] : [<NavBarAction disabled={isLoading} icon="ui-undo" onPress={onReply} />]),
-              <PopupMenu disabled={isLoading} actions={popupActionsMenu}>
-                <NavBarAction icon="ui-options" />
-              </PopupMenu>,
-            ]}
-          />
-        ),
+  // The custom back button (back to the list with its folder, or `goBack` from a notification) is removed: the native one goes
+  // back to the list, which keeps its folder and reloads its folders when focused (see §4 of the sheet)
+  React.useLayoutEffect(() => {
+    const onlyMenu = mail?.trashed || isRecall;
+    const menu = headerMenu({
+      disabled: !onlyMenu && isLoading,
+      icon: { android: 'ui-options', ios: { name: 'ellipsis', type: 'sfSymbol' } },
+      // The entries are found by their `testID`: one by `id`
+      items: popupActionsMenu.map(action => toHeaderMenuAction({ ...action, testID: `mails-details-menu-${action.id}` })),
+      label: I18n.get('common-edit'),
+      testID: 'mails-details-menu',
     });
-  }, [mail, isRecall, onReply, popupActionsMenu, props, fromFolder, fromTimeline, isLoading]);
+    navigation.setOptions(
+      headerRightActions(
+        ...(onlyMenu || mail?.noReply
+          ? []
+          : [
+              headerAction({
+                disabled: isLoading,
+                icon: { android: 'ui-undo', ios: { name: 'arrowshape.turn.up.left', type: 'sfSymbol' } },
+                label: I18n.get('mails-details-reply'),
+                onPress: onReply,
+                testID: 'mails-details-reply',
+              }),
+            ]),
+        menu,
+      ),
+    );
+  }, [mail, isRecall, onReply, popupActionsMenu, navigation, isLoading]);
 
   const renderContentViewer = React.useCallback(async () => {
     if (isContentEmpty) return;
@@ -601,12 +594,12 @@ const MailsDetailsScreen = (props: MailsDetailsScreenPrivateProps) => {
         </View>
       );
     }
-    return <Attachments session={props.session!} attachments={convertedAttachments} />;
-  }, [convertedAttachments, id, mail, props.session]);
+    return <Attachments session={session} attachments={convertedAttachments} />;
+  }, [convertedAttachments, id, mail, session]);
 
   const renderOriginalContent = React.useCallback(() => {
     const navigateToOriginalContent = () => {
-      props.navigation.navigate(mailsRouteNames.originalContent, { id }, { pop: true });
+      navigation.navigate('mails/original-content', { id }, { pop: true });
     };
 
     if (!mail?.original_format_exists) return;
@@ -617,7 +610,7 @@ const MailsDetailsScreen = (props: MailsDetailsScreenPrivateProps) => {
         action={navigateToOriginalContent}
       />
     );
-  }, [id, mail?.original_format_exists, props.navigation]);
+  }, [id, mail?.original_format_exists, navigation]);
 
   const renderHistory = React.useCallback(() => {
     if (!mailHistory) return <Separator marginVertical={UI_SIZES.spacing.big} />;
@@ -780,8 +773,7 @@ const MailsDetailsScreen = (props: MailsDetailsScreenPrivateProps) => {
                 <TouchableOpacity
                   style={styles.touchableSender}
                   onPress={() =>
-                    mail?.from.profile !== AccountType.External &&
-                    props.navigation.navigate(userRouteNames.profile, { userId: mail?.from.id })
+                    mail?.from.profile !== AccountType.External && navigation.navigate('user/profile', { userId: mail?.from.id })
                   }>
                   <SmallBoldText style={styles.senderName} numberOfLines={1} ellipsizeMode="tail">
                     {mail?.from.displayName}
@@ -832,7 +824,7 @@ const MailsDetailsScreen = (props: MailsDetailsScreenPrivateProps) => {
     renderHistory,
     renderButtons,
     renderBottomSheet,
-    props.navigation,
+    navigation,
     renderRederictToWebview,
   ]);
 
@@ -846,6 +838,15 @@ const MailsDetailsScreen = (props: MailsDetailsScreenPrivateProps) => {
   );
 };
 
-export default connect(() => ({
-  session: getSession(),
-}))(MailsDetailsScreen);
+const mapStateToProps = (_state: IGlobalState, { session }: { session: AuthActiveAccount }) => ({ session });
+
+const MailsDetailsScreen = withSession<StaticScreenProps<MailsDetailsScreenNavParams>>(
+  connect(mapStateToProps)(MailsDetailsScreenContainer),
+);
+MailsDetailsScreen.displayName = 'MailsDetailsScreen';
+
+export default defineScreen({
+  // No title, as before (`title: ''` would show the name of the route)
+  options: () => ({ headerTitle: () => '' }),
+  screen: MailsDetailsScreen,
+});

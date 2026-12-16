@@ -14,6 +14,7 @@ export default [
   import('~/framework/modules/explorer'),
   import('~/framework/modules/homework'),
   import('~/framework/modules/homework-assistance'),
+  import('~/framework/modules/mails'),
   import('~/modules/media'),
   import('~/modules/myapps'),
   import('~/framework/modules/nabook'),

@@ -8,8 +8,8 @@ import type { AllModulesNames } from '~/app/module/types';
 import type { ThemeLevel } from '~/app/theme';
 
 const tabs: Readonly<Record<ThemeLevel, readonly AllModulesNames[]>> = {
-  '1D': ['amodule', 'bmodule', 'homework', 'myapps'],
-  '2D': ['amodule', 'bmodule', 'cmodule', 'myapps'],
+  '1D': ['amodule', 'mails', 'homework', 'myapps'],
+  '2D': ['amodule', 'mails', 'cmodule', 'myapps'],
 };
 
 export default tabs;

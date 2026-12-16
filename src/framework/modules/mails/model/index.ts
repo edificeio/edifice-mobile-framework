@@ -1,4 +1,4 @@
-import { AccountType } from '~/framework/modules/auth/model';
+import { AccountType } from '~/modules/auth/model';
 
 export enum MailsDefaultFolders {
   DRAFTS = 'draft',

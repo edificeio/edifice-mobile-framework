@@ -1,49 +1,47 @@
 import * as React from 'react';
 import { ActivityIndicator, Modal, View } from 'react-native';
 
-import type { NativeStackNavigationOptions, NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { StaticScreenProps } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { connect } from 'react-redux';
 
-import { I18n } from '~/util/i18n';
+import {
+  defineModal,
+  headerAction,
+  headerMenu,
+  headerRightActions,
+  type RootNavigation,
+  useNavigation,
+} from '~/app/navigation-new';
+import type { IGlobalState } from '~/app/store';
 import theme from '~/app/theme';
+import { UI_SIZES } from '~/framework/components/constants';
 import { EmptyConnectionScreen } from '~/framework/components/empty-screens';
 import { RichEditorForm } from '~/framework/components/inputs/rich-text';
-import PopupMenu from '~/framework/components/menus/popup';
-import { NavBarAction, NavBarActionsGroup } from '~/framework/components/navigation';
 import { ContentLoader } from '~/framework/hooks/loader';
-import { getSession } from '~/framework/modules/auth/redux/reducer';
 import Attachments from '~/framework/modules/mails/components/attachments';
 import { MailsContactField, MailsSubjectField } from '~/framework/modules/mails/components/fields';
 import MailsHistoryButton from '~/framework/modules/mails/components/history-button';
 import { InactiveUserModalContentContainer } from '~/framework/modules/mails/components/modal-content-container';
 import MailsPlaceholderEdit from '~/framework/modules/mails/components/placeholder/edit';
+import { toHeaderMenuAction } from '~/framework/modules/mails/header';
 import { MailsRecipientsType } from '~/framework/modules/mails/model';
-import { MailsNavigationParams, mailsRouteNames } from '~/framework/modules/mails/navigation';
 import { getMailCarbonioRight, getNoReplyRight } from '~/framework/modules/mails/rights';
 import { mailsService } from '~/framework/modules/mails/service';
 import { isServiceMethodAvailable } from '~/framework/modules/mails/util';
 import { LocalFile } from '~/framework/util/fileHandler/models';
-import { navBarOptions } from '~/framework/navigation/navBar';
+import { withSession } from '~/modules/auth/hoc';
+import type { AuthActiveAccount } from '~/modules/auth/model';
+import { I18n } from '~/util/i18n';
 
 import styles from './styles';
-import { type MailsEditScreenPrivateProps } from './types';
+import type { MailsEditScreenNavParams } from './types';
 import { useMailsEditController } from './useController';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { UI_SIZES } from '~/framework/components/constants';
 
-export const computeNavBar = ({
-  navigation,
-  route,
-}: NativeStackScreenProps<MailsNavigationParams, typeof mailsRouteNames.edit>): NativeStackNavigationOptions => ({
-  ...navBarOptions({
-    navigation,
-    route,
-    title: '',
-  }),
-});
+type MailsEditScreenContainerProps = StaticScreenProps<MailsEditScreenNavParams> & { session: AuthActiveAccount };
 
-const MailsEditScreen = (props: MailsEditScreenPrivateProps) => {
-  const { navigation, route, session } = props;
+const MailsEditScreenContainer = ({ route, session }: MailsEditScreenContainerProps) => {
+  const navigation = useNavigation<RootNavigation>();
   const {
     actions: {
       loadData,
@@ -89,28 +87,30 @@ const MailsEditScreen = (props: MailsEditScreenPrivateProps) => {
   // The blocking "sending" overlay only applies to Carbonio: slow sends there are typically
   // caused by server-side group/distribution-list expansion, which Classic doesn't have the
   // same way — showing it for Classic's normally-instant sends was reported as a regression.
-  const isCarbonioSending = isSending && !!(session && getMailCarbonioRight(session));
+  const isCarbonioSending = isSending && getMailCarbonioRight(session);
 
-  React.useEffect(() => {
-    navigation.setOptions({
-      headerRight: () => (
-        <NavBarActionsGroup
-          elements={[
-            <NavBarAction icon="ui-send" disabled={isCarbonioSending || !hasRecipients || !hasContentToSend} onPress={onCheckSend} />,
-            <PopupMenu
-              disabled={isCarbonioSending || (!shouldSaveDraft && !(props.session && getNoReplyRight(props.session)))}
-              actions={
-                draftIdSaved
-                  ? [...(props.session && getNoReplyRight(props.session) ? noReplyMenu : []), ...popupActionsMenu]
-                  : [...(props.session && getNoReplyRight(props.session) ? noReplyMenu : []), ...popupActionsMenu.slice(0, -1)]
-              }>
-              <NavBarAction icon="ui-options" />
-            </PopupMenu>,
-          ]}
-        />
+  React.useLayoutEffect(() => {
+    const menuActions = draftIdSaved
+      ? [...(getNoReplyRight(session) ? noReplyMenu : []), ...popupActionsMenu]
+      : [...(getNoReplyRight(session) ? noReplyMenu : []), ...popupActionsMenu.slice(0, -1)];
+    navigation.setOptions(
+      headerRightActions(
+        headerAction({
+          disabled: isCarbonioSending || !hasRecipients || !hasContentToSend,
+          icon: { android: 'ui-send', ios: { name: 'paperplane', type: 'sfSymbol' } },
+          label: I18n.get('common-send'),
+          onPress: onCheckSend,
+          testID: 'mails-edit-send',
+        }),
+        headerMenu({
+          disabled: isCarbonioSending || (!shouldSaveDraft && !getNoReplyRight(session)),
+          icon: { android: 'ui-options', ios: { name: 'ellipsis', type: 'sfSymbol' } },
+          items: menuActions.map(toHeaderMenuAction),
+          label: I18n.get('common-edit'),
+          testID: 'mails-edit-menu',
+        }),
       ),
-      title: '',
-    });
+    );
   }, [
     draftIdSaved,
     hasContentToSend,
@@ -120,7 +120,7 @@ const MailsEditScreen = (props: MailsEditScreenPrivateProps) => {
     noReplyMenu,
     onCheckSend,
     popupActionsMenu,
-    props.session,
+    session,
     shouldSaveDraft,
   ]);
 
@@ -213,9 +213,7 @@ const MailsEditScreen = (props: MailsEditScreenPrivateProps) => {
   }, [carbonioInlineUpload, draftIdSaved]);
   // For Carbonio, disable the image picker until the draft is created so the upload
   // has a valid draftId. For Entcore, the upload goes through workspace independently.
-  const allowMultimediaUpload = carbonioInlineUpload
-    ? !!draftIdSaved
-    : (mailsService.attachments.allowMultimediaUpload ?? true);
+  const allowMultimediaUpload = carbonioInlineUpload ? !!draftIdSaved : (mailsService.attachments.allowMultimediaUpload ?? true);
 
   const renderContent = React.useCallback(() => {
     return (
@@ -279,6 +277,15 @@ const MailsEditScreen = (props: MailsEditScreenPrivateProps) => {
   );
 };
 
-export default connect(() => ({
-  session: getSession(),
-}))(MailsEditScreen);
+const mapStateToProps = (_state: IGlobalState, { session }: { session: AuthActiveAccount }) => ({ session });
+
+const MailsEditScreen = withSession<StaticScreenProps<MailsEditScreenNavParams>>(
+  connect(mapStateToProps)(MailsEditScreenContainer),
+);
+MailsEditScreen.displayName = 'MailsEditScreen';
+
+export default defineModal({
+  // No title, as before (`title: ''` would show the name of the route)
+  options: () => ({ headerTitle: () => '', presentation: 'fullScreenModal' }),
+  screen: MailsEditScreen,
+});

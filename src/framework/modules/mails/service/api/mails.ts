@@ -1,4 +1,3 @@
-import { AuthActiveAccount } from '~/framework/modules/auth/model';
 import {
   IMailsFolder,
   IMailsMailAttachment,
@@ -22,6 +21,7 @@ import { IDistantFileWithId } from '~/framework/util/fileHandler';
 import { LocalFile, SyncedFileWithId } from '~/framework/util/fileHandler/models';
 import fileHandlerService from '~/framework/util/fileHandler/service';
 import { sessionFetch } from '~/framework/util/transport';
+import { AuthActiveAccount } from '~/modules/auth/model';
 
 export const mailsApi = {
   attachments: {

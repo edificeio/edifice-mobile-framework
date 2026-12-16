@@ -3,14 +3,12 @@ import { Animated, Keyboard, Platform, TextInput as RNTextInput, TouchableOpacit
 
 import debounce from 'lodash.debounce';
 
-import { I18n } from '~/util/i18n';
 import theme from '~/app/theme';
 import { UI_SIZES } from '~/framework/components/constants';
 import { TextInputType } from '~/framework/components/inputs/text/component';
 import FlatList from '~/framework/components/list/flat-list';
 import { Svg } from '~/framework/components/picture';
 import { BodyText, HeadingSText, SmallBoldText, SmallText, TextSizeStyle } from '~/framework/components/text';
-import { AccountType } from '~/framework/modules/auth/model';
 import MailsContactItem from '~/framework/modules/mails/components/contact-item';
 import stylesContactItem from '~/framework/modules/mails/components/contact-item/styles';
 import styles from '~/framework/modules/mails/components/fields/styles';
@@ -20,6 +18,8 @@ import { MailsRecipientsType, MailsVisible, MailsVisibleType } from '~/framework
 import { mailsService } from '~/framework/modules/mails/service';
 import { readVisibles } from '~/framework/modules/mails/storage';
 import { isServiceMethodAvailable, MailsRecipientPrefixsI18n } from '~/framework/modules/mails/util';
+import { AccountType } from '~/modules/auth/model';
+import { I18n } from '~/util/i18n';
 
 import { MailsContactFieldProps } from './types';
 

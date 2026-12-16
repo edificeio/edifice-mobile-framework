@@ -1,4 +1,3 @@
-import MailsSignatureScreen from './screen';
+import mailsSignatureModal from './screen';
 
-export default MailsSignatureScreen;
-export { computeNavBar } from './screen';
+export default mailsSignatureModal;

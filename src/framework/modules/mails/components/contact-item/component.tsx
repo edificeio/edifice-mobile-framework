@@ -6,11 +6,11 @@ import theme from '~/app/theme';
 import { UI_SIZES } from '~/framework/components/constants';
 import { Svg } from '~/framework/components/picture';
 import { SmallBoldText, SmallText } from '~/framework/components/text';
-import { AccountType } from '~/framework/modules/auth/model';
 import MailsRecipientAvatar from '~/framework/modules/mails/components/avatar-recipient';
 import { MailsVisibleType } from '~/framework/modules/mails/model';
 import { getExternalInitials } from '~/framework/modules/mails/util';
 import { accountTypeInfos } from '~/framework/util/accountType';
+import { AccountType } from '~/modules/auth/model';
 
 import styles from './styles';
 import { MailsContactItemProps } from './types';
