@@ -12,7 +12,7 @@ import {
   PaginatedFlashList,
   PaginatedFlashListProps,
 } from '~/framework/components/list/paginated-list';
-import { hasNonTextContent } from '~/framework/components/rich-text-viewer';
+import { hasNonTextContent } from '~/framework/components/rich-text/viewer';
 import { BodyText } from '~/framework/components/text';
 import toast from '~/framework/components/toast';
 import { AccountType } from '~/framework/modules/auth/model';
