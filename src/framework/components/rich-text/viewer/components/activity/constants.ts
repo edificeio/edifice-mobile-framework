@@ -1,0 +1,28 @@
+export const DEFAULT_ACTIVITY_TYPE_I18N_KEY = 'h5p-activity-type-default';
+
+export const ACTIVITY_TYPE_I18N_KEYS: Record<string, string> = {
+  'H5P.Accordion': 'h5p-activity-type-accordion',
+  'H5P.Blanks': 'h5p-activity-type-blanks',
+  'H5P.Chart': 'h5p-activity-type-chart',
+  'H5P.CoursePresentation': 'h5p-activity-type-coursepresentation',
+  'H5P.Crossword': 'h5p-activity-type-crossword',
+  'H5P.Dialogcards': 'h5p-activity-type-dialogcards',
+  'H5P.Dictation': 'h5p-activity-type-dictation',
+  'H5P.DragQuestion': 'h5p-activity-type-dragquestion',
+  'H5P.DragText': 'h5p-activity-type-dragtext',
+  'H5P.Essay': 'h5p-activity-type-essay',
+  'H5P.FindTheWords': 'h5p-activity-type-findthewords',
+  'H5P.Flashcards': 'h5p-activity-type-flashcards',
+  'H5P.ImageHotspotQuestion': 'h5p-activity-type-imagehotspotquestion',
+  'H5P.ImageHotspots': 'h5p-activity-type-imagehotspots',
+  'H5P.ImageMultipleHotspotQuestion': 'h5p-activity-type-imagemultiplehotspotquestion',
+  'H5P.InteractiveBook': 'h5p-activity-type-interactivebook',
+  'H5P.InteractiveVideo': 'h5p-activity-type-interactivevideo',
+  'H5P.MarkTheWords': 'h5p-activity-type-markthewords',
+  'H5P.MultiChoice': 'h5p-activity-type-multichoice',
+  'H5P.QuestionSet': 'h5p-activity-type-questionset',
+  'H5P.SingleChoiceSet': 'h5p-activity-type-singlechoiceset',
+  'H5P.SortParagraphs': 'h5p-activity-type-sortparagraphs',
+  'H5P.Summary': 'h5p-activity-type-summary',
+  'H5P.TrueFalse': 'h5p-activity-type-truefalse',
+};

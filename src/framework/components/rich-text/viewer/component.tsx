@@ -11,6 +11,7 @@ import { selectors } from '~/framework/modules/auth/redux/reducer';
 import { openMedias } from '~/framework/modules/media';
 import { openUrl } from '~/framework/util/linking';
 
+import ActivityPreview from './components/activity';
 import AttachmentPreview from './components/attachment';
 import ImagePreview from './components/image';
 import LatexPreview from './components/latex';
@@ -28,7 +29,7 @@ const onOpenLink = (url: string) => {
 
 const onLinkPress = ({ url }: OnLinkPressEvent) => onOpenLink(url);
 
-const RichTextViewer = ({ content }: Readonly<RichTextViewerProps>) => {
+const RichTextViewer = ({ activityHost, activitySurface, content }: Readonly<RichTextViewerProps>) => {
   const navigation = useNavigation<NavigationProp<NavigationRootParams>>();
   const platformUrl = useSelector((state: IGlobalState) => selectors.session(state)?.platform.url);
   const segments = React.useMemo(() => splitRichContent(content, platformUrl), [content, platformUrl]);
@@ -64,6 +65,8 @@ const RichTextViewer = ({ content }: Readonly<RichTextViewerProps>) => {
         return segment.items.map(attachment => (
           <AttachmentPreview key={`${index}-${attachment.href}`} attachment={attachment} onPress={onOpenMedia} />
         ));
+      case RichContentSegmentType.H5P:
+        return <ActivityPreview key={index} activityId={segment.activityId} host={activityHost} surface={activitySurface} />;
       default:
         return <MediaPreview key={index} segment={segment} onOpenMedia={onOpenMedia} onOpenLink={onOpenLink} />;
     }

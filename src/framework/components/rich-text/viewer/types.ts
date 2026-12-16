@@ -1,3 +1,5 @@
+import type { H5PHost, H5PSurface } from '~/framework/components/media/h5p-viewer/util';
+
 export interface ImageSize {
   height: number;
   width: number;
@@ -7,6 +9,10 @@ export interface RichContentAttachment {
   href: string;
   mime?: string;
   name: string;
+}
+
+export interface RichContentH5p {
+  activityId: string;
 }
 
 export interface RichContentImage {
@@ -27,6 +33,7 @@ export interface RichContentTableCell {
 export type RichContentSegment =
   | { type: RichContentSegmentType.ATTACHMENTS; items: RichContentAttachment[] }
   | { type: RichContentSegmentType.AUDIO; src: string }
+  | ({ type: RichContentSegmentType.H5P } & RichContentH5p)
   | { type: RichContentSegmentType.HTML; html: string }
   | { type: RichContentSegmentType.IFRAME; src: string }
   | ({ type: RichContentSegmentType.IMAGE } & RichContentImage)
@@ -40,6 +47,7 @@ export type RichContentSegment =
 export enum RichContentSegmentType {
   ATTACHMENTS = 'attachments',
   AUDIO = 'audio',
+  H5P = 'h5p',
   HTML = 'html',
   IFRAME = 'iframe',
   IMAGE = 'image',
@@ -57,5 +65,9 @@ export enum RichContentPaneType {
 }
 
 export interface RichTextViewerProps {
+  /** Resource that shows the content (the wiki being read), host of its Exercices activities */
+  activityHost?: H5PHost;
+  /** Surface of the Exercices activities of the content, when it is not the host's own application */
+  activitySurface?: H5PSurface;
   content: string;
 }

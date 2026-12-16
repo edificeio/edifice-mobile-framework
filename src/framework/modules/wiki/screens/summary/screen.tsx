@@ -50,13 +50,15 @@ export const computeNavBar = ({
 };
 
 export function WikiSummaryScreenLoaded({
+  activitySurface,
   navigation,
   refreshControl,
   wiki,
-}: Pick<WikiSummaryScreen.AllProps, 'navigation'> & {
-  wiki: Wiki;
-  refreshControl: Parameters<ContentLoaderProps['renderContent']>[0];
-}) {
+}: Pick<WikiSummaryScreen.AllProps, 'navigation'> &
+  Pick<WikiSummaryScreen.NavParams, 'activitySurface'> & {
+    wiki: Wiki;
+    refreshControl: Parameters<ContentLoaderProps['renderContent']>[0];
+  }) {
   const imageSourceProps = React.useMemo(() => {
     return wiki.thumbnail ? sessionImageSource(toURISource(wiki.thumbnail)) : undefined;
   }, [wiki.thumbnail]);
@@ -86,8 +88,9 @@ export function WikiSummaryScreenLoaded({
         />
       }
       onPressItem={React.useCallback<NonNullable<PageListProps['onPressItem']>>(
-        pageId => navigation.navigate({ name: wikiRouteNames.reader, params: { pageId, resourceId: wiki.assetId } }),
-        [navigation, wiki.assetId],
+        pageId =>
+          navigation.navigate({ name: wikiRouteNames.reader, params: { activitySurface, pageId, resourceId: wiki.assetId } }),
+        [activitySurface, navigation, wiki.assetId],
       )} /* Create page button for next version
   ListFooterComponent={
     <TertiaryButton style={styles.newPageButton} iconLeft="ui-plus" text={I18n.get('wiki-pagelist-newpage')} />
@@ -100,7 +103,7 @@ export function WikiSummaryScreenLoaded({
 export default function WikiSummaryScreen({
   navigation,
   route: {
-    params: { resourceId },
+    params: { activitySurface, resourceId },
   },
 }: Readonly<WikiSummaryScreen.AllProps>) {
   const wikiData = useSelector(selectors.wiki(resourceId));
@@ -137,12 +140,17 @@ export default function WikiSummaryScreen({
   const renderContent: ContentLoaderProps['renderContent'] = React.useCallback(
     refreshControl => {
       return wikiData ? (
-        <WikiSummaryScreenLoaded navigation={navigation} wiki={wikiData} refreshControl={refreshControl} />
+        <WikiSummaryScreenLoaded
+          activitySurface={activitySurface}
+          navigation={navigation}
+          wiki={wikiData}
+          refreshControl={refreshControl}
+        />
       ) : (
         <EmptyContentScreen />
       );
     },
-    [navigation, wikiData],
+    [activitySurface, navigation, wikiData],
   );
 
   return (

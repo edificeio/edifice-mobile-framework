@@ -13,6 +13,7 @@ import type { SvgProps as RNSvgProps } from 'react-native-svg';
 
 const imports = {
   'account': async () => import('ASSETS/icons/moduleIcons/account.svg'),
+  'activity': async () => import('ASSETS/icons/uiIcons/activity.svg'),
   'actualites': async () => import('ASSETS/icons/moduleIcons/newsFeed.svg'),
   'admin': async () => import('ASSETS/icons/moduleIcons/admin.svg'),
   'alloregion': async () => import('ASSETS/icons/moduleIcons/alloregion.svg'),
