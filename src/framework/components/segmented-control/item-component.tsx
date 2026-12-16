@@ -11,7 +11,15 @@ import { SegmentedItemProps } from './types';
 const ACTIVE_CONTAINER_STYLE = [styles.activeContainer, styles.container];
 const INACTIVE_CONTAINER_STYLE = [styles.inactiveContainer, styles.container];
 
-const SegmentedControlItem = ({ count, isActive, onPress, style, testID, text }: Readonly<SegmentedItemProps>) => {
+const SegmentedControlItem = ({
+  badgeColor = theme.palette.primary.regular,
+  count,
+  isActive,
+  onPress,
+  style,
+  testID,
+  text,
+}: Readonly<SegmentedItemProps>) => {
   const TextComponent = isActive ? SmallBoldText : SmallText;
 
   return (
@@ -20,9 +28,7 @@ const SegmentedControlItem = ({ count, isActive, onPress, style, testID, text }:
       style={[isActive ? ACTIVE_CONTAINER_STYLE : INACTIVE_CONTAINER_STYLE, style]}
       testID={testID}>
       <TextComponent numberOfLines={1}>{text}</TextComponent>
-      {count !== undefined && (
-        <Badge content={count} color={count > 0 ? theme.palette.primary.regular : theme.palette.grey.stone} />
-      )}
+      {count !== undefined && <Badge content={count} color={count > 0 ? badgeColor : theme.palette.grey.stone} />}
     </TouchableOpacity>
   );
 };

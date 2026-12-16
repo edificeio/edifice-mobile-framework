@@ -23,6 +23,7 @@ const SegmentedControl = ({
 
       return (
         <SegmentedControlItem
+          badgeColor={segment.badgeColor}
           count={segment.count}
           id={segment.id}
           isActive={isSelected}

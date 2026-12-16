@@ -78,11 +78,14 @@ async function initEditor() {
     { bold: true, fontFamily: 'IBM Plex Mono', fontFile: 'ibmplexmono_bold.woff' },
     { bold: true, fontFamily: 'IBM Plex Mono', fontFile: 'ibmplexmono_bolditalic.woff', italic: true },
     { fontFamily: 'IBM Plex Mono', fontFile: 'ibmplexmono_italic.woff', italic: true },
-    //Font
-    { fontFamily: 'Font', fontFile: 'font_regular.woff' },
-    { bold: true, fontFamily: 'Font', fontFile: 'font_bold.woff' },
-    { bold: true, fontFamily: 'Font', fontFile: 'font_bolditalic.woff', italic: true },
-    { fontFamily: 'Font', fontFile: 'font_italic.woff', italic: true },
+    //Arimo
+    { fontFamily: 'Arimo', fontFile: 'arimo_regular.woff' },
+    { bold: true, fontFamily: 'Arimo', fontFile: 'arimo_bold.woff' },
+    { bold: true, fontFamily: 'Arimo', fontFile: 'arimo_bolditalic.woff', italic: true },
+    { fontFamily: 'Arimo', fontFile: 'arimo_italic.woff', italic: true },
+    //Urbanist
+    { bold: true, fontFamily: 'Urbanist', fontFile: 'urbanist_bold.woff' },
+    { bold: true, fontFamily: 'Urbanist', fontFile: 'urbanist_bolditalic.woff', italic: true },
     //Ecriture A
     { fontFamily: 'Ecriture A', fontFile: 'ecriturea_regular.woff', sizeAdjust: '187.5%' },
     { fontFamily: 'Ecriture A', fontFile: 'ecriturea_italic.woff', italic: true, sizeAdjust: '187.5%' },
@@ -127,9 +130,9 @@ function createHTML(options = {}) {
     <style>
         ${fontFaces}
         * {outline: 0px solid transparent;-webkit-tap-highlight-color: rgba(0,0,0,0);-webkit-touch-callout: none;box-sizing: border-box;}
-        html, body { margin: 0; padding: 0;font-family: Font; font-size:1em; height: 100%;}
+        html, body { margin: 0; padding: 0;font-family: Arimo; font-size:1em; height: 100%;}
         body { overflow-y: hidden; -webkit-overflow-scrolling: touch;background-color: ${theme.palette.grey.white};}
-        .content {font-family: Font;color: ${theme.palette.grey.black}; width: 100%;${
+        .content {font-family: Arimo;color: ${theme.palette.grey.black}; width: 100%;${
           !useContainer ? 'height:100%;' : ''
         }-webkit-overflow-scrolling: touch;padding-left: 0;padding-right: 0;}
  .pell { height: 100%;} .pell-content { outline: 0; overflow-y: auto;padding: 0;height: 100%; font-size: 16px; line-height: 24px; overflow-x: hidden; max-width: 100%;}

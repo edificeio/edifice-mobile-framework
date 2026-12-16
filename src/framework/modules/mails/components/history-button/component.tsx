@@ -7,7 +7,7 @@ import { MailsHistoryButtonProps } from './types';
 import { I18n } from '~/app/i18n';
 import theme from '~/app/theme';
 import DefaultButton from '~/framework/components/buttons/default';
-import { RichEditorViewer } from '~/framework/components/inputs/rich-text';
+import { RichTextViewer } from '~/framework/components/rich-text-viewer';
 import Separator from '~/framework/components/separator';
 
 export const MailsHistoryButton = (props: MailsHistoryButtonProps) => {
@@ -29,7 +29,7 @@ export const MailsHistoryButton = (props: MailsHistoryButtonProps) => {
         style={styles.button}
         action={onPress}
       />
-      {isOpen ? <RichEditorViewer content={content} /> : null}
+      {isOpen ? <RichTextViewer content={content} /> : null}
       <Separator />
     </View>
   );

@@ -12,7 +12,6 @@ import { mime, toURISource } from '~/framework/modules/media';
 import { openUrl } from '~/framework/util/linking';
 
 import { isAttachmentMedia, isFileMedia, isImageMedia, isOfficeMedia, isPlayableMedia, isResourceMedia, Media } from './types';
-import { AudienceParameter } from '../audience/types';
 import { selectAggregatedApps } from '../myapps/reducer';
 
 const FILE_MEDIA_MATCHING_APP = 'Espace documentaire';
@@ -33,9 +32,8 @@ export function useMediaDisplay(media: Media) {
   const aggregatedApps = useSelector(selectAggregatedApps);
   const matchingEntApp = isResourceMedia(media) ? media.appName : FILE_MEDIA_MATCHING_APP;
 
-  const colorName: keyof typeof theme.palette.complementary | undefined = aggregatedApps[matchingEntApp].color;
-  const color =
-    (colorName && colorName !== 'nabook-color' && theme.palette.complementary[colorName]) || DEFAULT_MEDIA_DISPLAY_COLOR_SHADES;
+  const colorName: keyof typeof theme.palette.apps | undefined = aggregatedApps[matchingEntApp].color;
+  const color = (colorName && colorName !== 'nabook-color' && theme.palette.apps[colorName]) || DEFAULT_MEDIA_DISPLAY_COLOR_SHADES;
 
   let icon: IntentIcon | string = theme.media[media.type] ?? { name: DEFAULT_MEDIA_ICON, type: 'Svg' };
   if (isResourceMedia(media) && aggregatedApps[matchingEntApp]?.icon) {

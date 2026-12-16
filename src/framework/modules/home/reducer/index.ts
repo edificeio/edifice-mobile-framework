@@ -8,7 +8,11 @@ import notifDefinitions, { NotifDefinitionsState } from './notif-definitions';
 import { NotificationFilter } from './notif-definitions/notif-filters';
 import notifSettings, { NotifSettingsState } from './notif-settings';
 import { IPushNotifsSettings } from './notif-settings/push-notifs-settings';
-import notifications, { notificationsApiVersionReducer, NotificationsApiVersionState, NotificationsState } from './notifications';
+import notifications, {
+  notificationsReceivedOnlyReducer,
+  NotificationsReceivedOnlyState,
+  NotificationsState,
+} from './notifications';
 
 // State
 
@@ -17,7 +21,7 @@ export type TimelineState = {
   notifDefinitions: NotifDefinitionsState;
   notifSettings: NotifSettingsState;
   notifications: NotificationsState;
-  notificationsApiVersion: NotificationsApiVersionState;
+  notificationsReceivedOnly: NotificationsReceivedOnlyState;
   flashMessages: FlashMessagesState;
 };
 
@@ -35,7 +39,7 @@ const reducer = combineReducers({
   flashMessages,
   notifDefinitions,
   notifications,
-  notificationsApiVersion: notificationsApiVersionReducer,
+  notificationsReceivedOnly: notificationsReceivedOnlyReducer,
   notifSettings,
 });
 

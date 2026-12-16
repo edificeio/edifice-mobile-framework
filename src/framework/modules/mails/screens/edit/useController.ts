@@ -1,13 +1,14 @@
 import * as React from 'react';
 import { Alert, Keyboard, ScrollView } from 'react-native';
 
+import { CommonActions, NavigationProp, ParamListBase } from '@react-navigation/native';
 import moment from 'moment';
 
 import { I18n } from '~/app/i18n';
 import { RichEditor } from '~/framework/components/inputs/rich-text';
 import { deleteAction } from '~/framework/components/menus/actions';
 import toast from '~/framework/components/toast';
-import { AccountType } from '~/framework/modules/auth/model';
+import { AccountType, AuthActiveAccount } from '~/framework/modules/auth/model';
 import {
   IMailsMailAttachment,
   MailsDefaultFolders,
@@ -15,6 +16,7 @@ import {
   MailsRecipientsType,
   MailsVisible,
 } from '~/framework/modules/mails/model';
+import moduleConfig from '~/framework/modules/mails/module-config';
 import { mailsRouteNames } from '~/framework/modules/mails/navigation';
 import { mailsService } from '~/framework/modules/mails/service';
 import { patchInlinePartUrls } from '~/framework/modules/mails/service/carbonio-helpers';
@@ -26,10 +28,21 @@ import {
   hasContent,
   isServiceMethodAvailable,
 } from '~/framework/modules/mails/util';
+import { myAppsTabRouteName } from '~/framework/modules/myapps/navigation';
 import { ModalsRouteNames } from '~/framework/navigation/modals';
+import { useRedirectActionOnSuccess } from '~/framework/navigation/redirection';
+import { getModuleTabRouteName } from '~/framework/navigation/tabTarget';
 import { IDistantFileWithId } from '~/framework/util/fileHandler/models';
 
 import { MailsEditType, NavPayload, SendMailResponse, UseMailsEditControllerParams } from './types';
+
+const getMailsTabRouteName = (session?: AuthActiveAccount) =>
+  (session && getModuleTabRouteName(moduleConfig.name, session)) ?? myAppsTabRouteName;
+
+const isInTab = (navigation: NavigationProp<ParamListBase>, tabRouteName: string) => {
+  const tabState = navigation.getParent()?.getState();
+  return tabState?.routes[tabState.index]?.name === tabRouteName;
+};
 
 /**
  * Always returns a ref which "".current" is the latest value.
@@ -47,7 +60,7 @@ const convertDraftRecipients = (recipients: MailsRecipients): MailsVisible[] => 
   return [...users.map(convertRecipientUserInfoToVisible), ...groups.map(convertRecipientGroupInfoToVisible)];
 };
 
-export const useMailsEditController = ({ navigation, route }: UseMailsEditControllerParams) => {
+export const useMailsEditController = ({ navigation, route, session }: UseMailsEditControllerParams) => {
   const { draftId, fromFolder, fromTimeline, initialMailInfo, type } = route.params;
 
   // States
@@ -120,19 +133,26 @@ export const useMailsEditController = ({ navigation, route }: UseMailsEditContro
     to,
   });
 
+  const genericNavigation = navigation as unknown as NavigationProp<ParamListBase>;
+  const redirect = useRedirectActionOnSuccess(genericNavigation);
+
   const handleCloseInactiveUserModal = React.useCallback(() => {
     if (fromTimeline) {
       navigation.goBack();
-    } else
-      navigation.navigate(
-        mailsRouteNames.home,
-        {
-          from: fromFolder,
-          reload: !(fromFolder === MailsDefaultFolders.TRASH),
-        },
-        { pop: true },
-      );
-  }, [fromTimeline, navigation, fromFolder]);
+      return;
+    }
+    const listParams = {
+      from: fromFolder,
+      reload: !(fromFolder === MailsDefaultFolders.TRASH),
+    };
+    const mailsTab = getMailsTabRouteName(session);
+    // a mail sent from another tab leads to the mails tab
+    if (isInTab(genericNavigation, mailsTab)) {
+      navigation.navigate(mailsRouteNames.home, listParams, { pop: true });
+    } else {
+      redirect(CommonActions.navigate(mailsTab, { initial: false, params: listParams, screen: mailsRouteNames.home }));
+    }
+  }, [fromTimeline, navigation, genericNavigation, fromFolder, redirect, session]);
 
   const handleNavigateToDrafts = React.useCallback(
     () =>

@@ -4,45 +4,37 @@
  * The notifHandler registers some behaviours for given notif types and event-types.
  * It applicates to both timelineNotififation and pushNotifications.
  */
-import { CommonActions } from '@react-navigation/native';
-
 import { AccountType } from '~/framework/modules/auth/model';
 import { assertSession } from '~/framework/modules/auth/redux/reducer';
-import { getHomeTabRouteName } from '~/framework/navigation/homeTab';
 import type { IResourceUriNotification, ITimelineNotification } from '~/framework/util/notifications';
 import {
+  getNotificationScreenAction,
   handleNotificationNavigationAction,
   NotifHandlerThunkAction,
   registerNotifHandlers,
 } from '~/framework/util/notifications/routing';
 
+import moduleConfig from './module-config';
 import { schoolbookRouteNames } from './navigation';
 
 export interface ISchoolbookNotification extends ITimelineNotification, IResourceUriNotification {}
 
 const handleSchoolbookNotificationAction: NotifHandlerThunkAction =
-  (notification, trackCategory, navigation, dispatch) => async () => {
+  (notification, trackCategory, navigation, dispatch, allowSwitchTab) => async () => {
     try {
       // 1. Get notification data
       const userType = assertSession().user.type;
       const isParent = userType === AccountType.Relative;
 
       // 2. actual navigation action
-      const navAction = CommonActions.navigate({
-        name: getHomeTabRouteName(),
-        params: isParent
-          ? {
-              initial: false,
-              screen: schoolbookRouteNames.home,
-            }
-          : {
-              initial: false,
-              params: {
-                notification,
-              },
-              screen: schoolbookRouteNames.details,
-            },
-      });
+      const navAction = isParent
+        ? getNotificationScreenAction({ allowSwitchTab, moduleName: moduleConfig.name, screen: schoolbookRouteNames.home })
+        : getNotificationScreenAction({
+            allowSwitchTab,
+            moduleName: moduleConfig.name,
+            params: { notification },
+            screen: schoolbookRouteNames.details,
+          });
 
       // 3. Go !
       handleNotificationNavigationAction(navAction, navigation, dispatch);

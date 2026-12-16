@@ -15,7 +15,7 @@ export default StyleSheet.create({
     paddingVertical: UI_SIZES.spacing.small,
   },
   page: {
-    flex: 1,
+    flexGrow: 0,
   },
   welcomeNote: {
     backgroundColor: theme.palette.primary.pale,
@@ -31,4 +31,12 @@ export default StyleSheet.create({
     flexDirection: 'row',
     gap: UI_SIZES.spacing.minor,
   },
+});
+
+// In a formSheet, the ScrollView is not bounded by the visible sheet: it grows with its content, the sheet clips it
+// natively and nothing scrolls. Cap it to the visible sheet height (window minus the top inset).
+// iOS: the header is transparent and drawn over the content (`androidHeaderHeight` is 0).
+// Android: the header is drawn inside the screen, above the ScrollView, so its height is subtracted.
+export const getPageMaxHeight = (windowHeight: number, topInset: number, androidHeaderHeight: number) => ({
+  maxHeight: windowHeight - topInset - androidHeaderHeight,
 });

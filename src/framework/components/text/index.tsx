@@ -15,10 +15,10 @@ import { getScaleFontSize } from '~/framework/components/constants';
 /**
  * Base font properties
  */
-const headingFontFamilyIOS = 'Comfortaa';
-const headingFontFamilyPrefixAndroid = 'comfortaa_';
-const textFontFamilyIOS = 'Font';
-const textFontFamilyPrefixAndroid = 'font_';
+const headingFontFamilyIOS = theme.fonts.heading.ios;
+const headingFontFamilyPrefixAndroid = theme.fonts.heading.android;
+const textFontFamilyIOS = theme.fonts.text.ios;
+const textFontFamilyPrefixAndroid = theme.fonts.text.android;
 
 /**
  * Font variations
@@ -26,16 +26,15 @@ const textFontFamilyPrefixAndroid = 'font_';
 const FontWeightIOS = {
   Bold: '700',
   Normal: '400',
-};
+} as const;
 
-type TextFontStyleKey = 'Regular' | 'Italic' | 'Bold' | 'BoldItalic';
 export const TextFontStyle = Platform.select({
   android: {
     Bold: { color: theme.ui.text.regular, fontFamily: `${textFontFamilyPrefixAndroid}bold` },
     BoldItalic: { color: theme.ui.text.regular, fontFamily: `${textFontFamilyPrefixAndroid}bolditalic` },
     Italic: { color: theme.ui.text.regular, fontFamily: `${textFontFamilyPrefixAndroid}italic` },
     Regular: { color: theme.ui.text.regular, fontFamily: `${textFontFamilyPrefixAndroid}regular` },
-  },
+  } as const,
   ios: {
     Bold: { color: theme.ui.text.regular, fontFamily: textFontFamilyIOS, fontWeight: FontWeightIOS.Bold },
     BoldItalic: {
@@ -46,8 +45,8 @@ export const TextFontStyle = Platform.select({
     },
     Italic: { color: theme.ui.text.regular, fontFamily: textFontFamilyIOS, fontStyle: 'italic' },
     Regular: { color: theme.ui.text.regular, fontFamily: textFontFamilyIOS },
-  },
-})! as { [key in TextFontStyleKey]: TextStyle };
+  } as const,
+})!;
 
 type HeadingFontStyleKey = 'Bold';
 export const HeadingFontStyle = Platform.select({

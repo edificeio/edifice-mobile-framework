@@ -5,7 +5,7 @@ import { Fade, Placeholder, PlaceholderLine, PlaceholderMedia } from 'rn-placeho
 
 import { I18n } from '~/app/i18n';
 import { modalScreenOptions } from '~/app/navigation/util';
-import theme from '~/app/theme';
+import theme, { navBarActionColor } from '~/app/theme';
 import IconButton from '~/framework/components/buttons/icon';
 import { UI_SIZES } from '~/framework/components/constants';
 import { EmptyContentScreen } from '~/framework/components/empty-screens';
@@ -44,7 +44,7 @@ export const computeNavBar = modalScreenOptions('modal', ({ navigation, route })
   //   top: 0,
   //   zIndex: 100,
   // },
-  headerTintColor: theme.ui.navigation.navBar.tint.toString(),
+  headerTintColor: navBarActionColor,
   headerTitleStyle: {
     color: theme.ui.navigation.navBar.tint.toString(),
   },

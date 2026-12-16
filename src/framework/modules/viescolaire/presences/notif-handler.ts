@@ -1,27 +1,26 @@
-import { CommonActions } from '@react-navigation/native';
-
-import { getHomeTabRouteName } from '~/framework/navigation/homeTab';
 import type { IResourceUriNotification, ITimelineNotification } from '~/framework/util/notifications';
 import {
+  getNotificationScreenAction,
   handleNotificationNavigationAction,
   NotifHandlerThunkAction,
   registerNotifHandlers,
 } from '~/framework/util/notifications/routing';
 
+import moduleConfig from './module-config';
 import { presencesRouteNames } from './navigation';
 
 export interface IPresencesNotification extends ITimelineNotification, IResourceUriNotification {}
 
 const handlePresencesEventNotificationAction: NotifHandlerThunkAction<IPresencesNotification> =
-  (notification, trackCategory, navigation, dispatch) => async () => {
+  (notification, trackCategory, navigation, dispatch, allowSwitchTab) => async () => {
     try {
-      const navAction = CommonActions.navigate({
-        name: getHomeTabRouteName(),
+      const navAction = getNotificationScreenAction({
+        allowSwitchTab,
+        moduleName: moduleConfig.name,
         params: {
-          initial: false,
-          params: { notification },
-          screen: presencesRouteNames.history,
+          notification,
         },
+        screen: presencesRouteNames.history,
       });
 
       handleNotificationNavigationAction(navAction, navigation, dispatch);

@@ -3,12 +3,11 @@ import { StyleSheet } from 'react-native';
 
 import theme from '~/app/theme';
 import { getScaleWidth, UI_SIZES } from '~/framework/components/constants';
+import { resolveAppColor } from '~/framework/modules/myapps/reducer/adapter';
 import { AppsInfoAggregated } from '~/framework/modules/myapps/types';
 
 export const useStyles = (app?: AppsInfoAggregated) => {
-  const appColor = app?.color;
-  const themeMainColor = theme.palette.complementary;
-  const backgroundColor = appColor && themeMainColor[appColor] ? themeMainColor[appColor].regular : undefined;
+  const backgroundColor = resolveAppColor(app?.color);
 
   const styles = React.useMemo(
     () =>

@@ -1,18 +1,17 @@
-import { CommonActions } from '@react-navigation/native';
-
-import { getHomeTabRouteName } from '~/framework/navigation/homeTab';
 import { getAsResourceUriNotification } from '~/framework/util/notifications';
 import {
+  getNotificationScreenAction,
   handleNotificationNavigationAction,
   NotifHandlerThunkAction,
   registerNotifHandlers,
 } from '~/framework/util/notifications/routing';
 
 import homeworkDiarySelected from './actions/selectedDiary';
+import moduleConfig from './module-config';
 import { homeworkRouteNames } from './navigation';
 
 const homeworkNotificationAction: NotifHandlerThunkAction =
-  (notification, trackCategory, navigation, navDispatch) => async (dispatch, getState) => {
+  (notification, trackCategory, navigation, navDispatch, allowSwitchTab) => async (dispatch, getState) => {
     try {
       const notif = getAsResourceUriNotification(notification);
       if (!notif) return { managed: 0 };
@@ -25,13 +24,11 @@ const homeworkNotificationAction: NotifHandlerThunkAction =
       // side-effect needed :/
       dispatch(homeworkDiarySelected(diaryId));
 
-      const navAction = CommonActions.navigate({
-        name: getHomeTabRouteName(),
-        params: {
-          initial: false,
-          params: {},
-          screen: homeworkRouteNames.homeworkTaskList,
-        },
+      const navAction = getNotificationScreenAction({
+        allowSwitchTab,
+        moduleName: moduleConfig.name,
+        params: {},
+        screen: homeworkRouteNames.homeworkTaskList,
       });
 
       handleNotificationNavigationAction(navAction, navigation, navDispatch);

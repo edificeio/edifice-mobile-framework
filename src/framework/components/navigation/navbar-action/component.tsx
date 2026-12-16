@@ -3,7 +3,7 @@ import { ColorValue, StyleProp, TextStyle, View, ViewStyle } from 'react-native'
 
 import { Pressable, PressableStateCallbackType } from 'react-native-gesture-handler';
 
-import theme from '~/app/theme';
+import { navBarActionColor } from '~/app/theme';
 import { genericHitSlop, UI_SIZES } from '~/framework/components/constants';
 import { Svg } from '~/framework/components/picture';
 import { SmallText } from '~/framework/components/text';
@@ -17,6 +17,7 @@ export default function NavBarAction(
     titleStyle?: TextStyle;
     disabled?: boolean;
     color?: ColorValue;
+    highlighted?: boolean;
     testID?: string;
     onPress?: () => void;
     style?: StyleProp<ViewStyle>;
@@ -30,8 +31,13 @@ export default function NavBarAction(
   const Component = props.onPress ? Pressable : View;
 
   const buttonStyle = React.useMemo(
-    () => [styles.navBarActionWrapper, { ...(props.icon ? styles.navBarActionWrapperIcon : {}) }, props.style],
-    [props.icon, props.style],
+    () => [
+      styles.navBarActionWrapper,
+      { ...(props.icon ? styles.navBarActionWrapperIcon : {}) },
+      props.highlighted ? styles.navBarActionHighlighted : undefined,
+      props.style,
+    ],
+    [props.highlighted, props.icon, props.style],
   );
 
   const pressableStyle = React.useCallback(
@@ -44,12 +50,12 @@ export default function NavBarAction(
       {...(props.onPress ? { onPress: props.onPress } : {})}
       hitSlop={genericHitSlop}
       disabled={props.disabled}
-      style={pressableStyle}
+      style={props.onPress ? pressableStyle : buttonStyle}
       {...(props.testID ? { testID: props.testID } : {})}>
       {props.icon ? (
         <Svg
           name={props.icon}
-          fill={props.color ?? theme.ui.navigation.navBar.tint}
+          fill={props.color ?? navBarActionColor}
           width={UI_SIZES.elements.navbarIconSize}
           height={UI_SIZES.elements.navbarIconSize}
           style={[opacityIconStyle, styles.navBarActionIcon]}

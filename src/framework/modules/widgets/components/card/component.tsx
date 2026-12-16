@@ -4,7 +4,7 @@ import { TouchableOpacity, View } from 'react-native';
 import theme from '~/app/theme';
 import { UI_SIZES } from '~/framework/components/constants';
 import { Svg } from '~/framework/components/picture';
-import { BodyBoldText } from '~/framework/components/text';
+import { HeadingXSText } from '~/framework/components/text';
 
 import styles from './styles';
 import { WidgetCardProps } from './types';
@@ -13,9 +13,9 @@ export function WidgetCard({ children, expandIcon = 'ui-fullScreen', expandTestI
   return (
     <View style={styles.card}>
       <View style={styles.header}>
-        <BodyBoldText style={styles.title} numberOfLines={1}>
+        <HeadingXSText style={styles.title} numberOfLines={1}>
           {title}
-        </BodyBoldText>
+        </HeadingXSText>
         {onExpand ? (
           <TouchableOpacity onPress={onExpand} testID={expandTestID}>
             <Svg

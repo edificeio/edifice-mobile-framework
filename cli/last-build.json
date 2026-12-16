@@ -1,8 +1,8 @@
 {
   "WARNING": "¡¡¡ USED AND UPDATED BY prepare-build.js - DO NOT EDIT MANUALLY !!!",
-  "last": "2026-11-30 08:31:19",
-  "notes": "Merge branch 'dev/comm' into poc/educatech-2026\nrelease: 1.17.10-comm.2(1171002)",
-  "version": "1.17.10-poc.1(1171003)",
-  "track": "1.17.10",
-  "order": "poc.1"
+  "last": "2026-12-16 08:11:36",
+  "notes": "fix(communities): IMPULS-6763 fix joinConfirm modal height\nrefactor(theme): IMPULS-6030, check the theme level through is1D only (404)\nchore(i18n): change phrase sync branch\nMerge remote-tracking branch 'origin/dev/1.17.10' into dev/comm\nfix(ui): IMPULS-6242, highlight navbar actions and theme favourites modals in 2D (399)\nrelease: 1.17.10-rc.4(1171006)\nfeat(chore): IMPULS-6723, carry the heading and text fonts in the theme (402)\nfix(homework): IMPULS-6249, choose the homework wording from the theme level instead of the app (396)\nfix(ui): IMPULS-6707, center the toggle thumb and align the 2d off toggle ui (400)\nMerge remote-tracking branch 'origin/dev/1.17.10' into dev/comm\nUpdated translations from Phrase (398)\nMerge remote-tracking branch 'origin/dev/1.17.10' into dev/comm\nfix(mails): IMPULS-6704, open the options menu instead of a new mail on Android (397)\nrelease: 1.17.10-rc.3(1171005)\nfix(notifications): IMPULS-6673, IMPULS-6674, open notifications in their module tab (385)\nfix(notifications): IMPULS-6694, ask the received notifications with their preview on the 2D notifications tab\nUpdated translations from Phrase (389)\nfix(user): IMPULS-6242, hide the tab bar on the sent notifications screen\nMerge remote-tracking branch 'origin/dev/1.17.10' into dev/comm\nUpdated translations from Phrase (384)\nfix(navigation): IMPULS-6030, show the navigation line and tab highlight only for themes that declare them (383)\nUpdated translations from Phrase (382)\nrelease: 1.18.0-comm.1(1180001)",
+  "version": "1.18.0-comm.2(1180002)",
+  "track": "1.18.0",
+  "order": "comm.2"
 }

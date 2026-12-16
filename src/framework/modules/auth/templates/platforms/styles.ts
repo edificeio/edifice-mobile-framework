@@ -18,7 +18,7 @@ export default StyleSheet.create({
     textAlign: 'center',
   },
   lightP: {
-    color: theme.palette.primary.regular,
+    color: theme.palette.accent.regular,
     marginBottom: UI_SIZES.spacing.small,
     textAlign: 'center',
   },

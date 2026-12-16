@@ -45,13 +45,9 @@ const defaultNavBarOptions = <T extends keyof AllModulesNavigationParams = keyof
             <></>
           )
       : undefined,
-  headerTitle: title
-    ? titleProps => (
-        <HeaderTitle {...titleProps} testID="header-title">
-          {title}
-        </HeaderTitle>
-      )
-    : undefined,
+  // without `tintColor`, the title takes the theme text colour instead of the buttons one.
+  headerTitle: ({ tintColor: _buttonsColor, ...titleProps }) => <HeaderTitle {...titleProps} testID="header-title" />,
+  title,
   unstable_headerLeftItems:
     Platform.OS === 'ios'
       ? ({ canGoBack, tintColor }) =>

@@ -30,14 +30,14 @@ export const styles = StyleSheet.create({
   },
   container: {
     alignItems: 'center',
-    backgroundColor: theme.palette.grey.fog,
-    borderBottomWidth: 1,
-    borderColor: theme.palette.grey.cloudy,
     justifyContent: 'center',
     paddingRight: UI_SIZES.spacing.small,
     paddingVertical: UI_SIZES.spacing.small,
   },
   list: {
+    backgroundColor: theme.palette.grey.fog,
+    borderBottomWidth: 1,
+    borderColor: theme.palette.grey.cloudy,
     flexGrow: 0,
     flexShrink: 0,
   },

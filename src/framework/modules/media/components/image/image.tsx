@@ -7,6 +7,11 @@ import { ImageFallback } from './fallback';
 import { ImagePlaceholder } from './placeholder';
 import { ImageLoadingState, ImageProps } from './types';
 
+// Sources are often rebuilt with a new reference but the same content (e.g. list data reloaded from the store).
+// The native image view does not reload an identical source, so onLoad would never fire again: compare by value.
+const areImageSourcesEqual = (a: ImageProps['source'], b: ImageProps['source']) =>
+  a === b || JSON.stringify(a) === JSON.stringify(b);
+
 /**
  * Image component proxy
  * @param props
@@ -44,7 +49,7 @@ export const Image = ({
   );
 
   const previousSource = usePrevious(source);
-  if (previousSource !== source) {
+  if (!areImageSourcesEqual(previousSource, source)) {
     setLoadingState(ImageLoadingState.Loading);
   }
 

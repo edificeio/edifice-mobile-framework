@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 import moduleConfig from '~/framework/modules/blog/module-config';
-import BlogPostDetailsScreen, { computeNavBar as blogPostDetailsNavBar } from '~/framework/modules/blog/screens/blog-post-details';
+import BlogPostDetailsScreen, { BlogPostDetailsScreenOptions } from '~/framework/modules/blog/screens/blog-post-details';
 import BlogCreatePostScreen, { computeNavBar as blogCreatePostNavBar } from '~/framework/modules/blog/screens/create-post';
 import BlogEditPostScreen, { computeNavBar as blogEditPostNavBar } from '~/framework/modules/blog/screens/edit';
 import BlogExplorerScreen, { computeNavBar as blogExplorerNavBar } from '~/framework/modules/blog/screens/explorer';
@@ -31,7 +31,7 @@ export default () =>
       <Stack.Screen
         name={blogRouteNames.blogPostDetails}
         component={BlogPostDetailsScreen}
-        options={blogPostDetailsNavBar}
+        options={BlogPostDetailsScreenOptions}
         initialParams={{}}
       />
       <Stack.Group screenOptions={{ presentation: 'fullScreenModal' }}>

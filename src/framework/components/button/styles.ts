@@ -67,5 +67,9 @@ export default StyleSheet.create({
   secondaryDisabled: {
     borderColor: theme.ui.button.disabledBackground,
   },
+  terciary: {
+    paddingHorizontal: UI_SIZES.spacing.tiny,
+    paddingVertical: UI_SIZES.spacing.tiny,
+  },
   wrapper: { alignItems: 'stretch', flex: 0 },
 });

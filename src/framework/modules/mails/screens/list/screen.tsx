@@ -62,7 +62,7 @@ import { flattenFolders, isServiceMethodAvailable, mailsDefaultFoldersInfos } fr
 import { HTTPError } from '~/framework/util/transport/error';
 
 import styles, { bottomSheetTopMargin } from './styles';
-import { MailsListScreenPrivateProps } from './types';
+import { MailsListScreenNavParams, MailsListScreenPrivateProps } from './types';
 
 export const computeNavBar = screenOptions(() => ({ title: '' }));
 
@@ -70,6 +70,18 @@ const PAGE_SIZE = 25;
 const TIMEOUT_DURATION = 300;
 
 type MailWithKey = IMailsMailPreview & { key: string };
+
+const applyMailChanges = (
+  mails: IMailsMailPreview[],
+  { idMailToMarkUnread, idMailToRecall, idMailToRemove }: MailsListScreenNavParams,
+) =>
+  mails
+    .filter(mail => mail.id !== idMailToRemove)
+    .map(mail => {
+      if (mail.id === idMailToRecall) return { ...mail, state: MailsMailStatePreview.RECALL };
+      if (mail.id === idMailToMarkUnread) return { ...mail, unread: true };
+      return mail;
+    });
 
 const MailsListScreen = (props: MailsListScreenPrivateProps) => {
   const bottomSheetModalRef = React.useRef<BottomSheetModalMethods>(null);
@@ -83,7 +95,9 @@ const MailsListScreen = (props: MailsListScreenPrivateProps) => {
   const { top: statusBarHeight } = useSafeAreaInsets();
   const navigation = props.navigation;
 
-  const [selectedFolder, setSelectedFolder] = React.useState<MailsDefaultFolders | MailsFolderInfo>(MailsDefaultFolders.INBOX);
+  const [selectedFolder, setSelectedFolder] = React.useState<MailsDefaultFolders | MailsFolderInfo>(
+    () => props.route.params?.from ?? MailsDefaultFolders.INBOX,
+  );
   const [typeModal, setTypeModal] = React.useState<MailsListTypeModal | undefined>(undefined);
   const [pageNb, setPageNb] = React.useState<number>(0);
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
@@ -666,16 +680,14 @@ const MailsListScreen = (props: MailsListScreenPrivateProps) => {
           p,
         ).element,
 
-      headerRight: p => [
-        headerAction(
-          {
-            disabled: isContentLoading,
-            icon: 'ui-edit',
-            onPress: () => navigation.navigate(mailsRouteNames.edit, { fromFolder: selectedFolder }),
-            testID: 'mails-header-new',
-          },
-          p,
-        ).element,
+      headerRight: () => [
+        <NavBarAction
+          key="new-mail"
+          disabled={isContentLoading}
+          icon="ui-edit"
+          onPress={() => navigation.navigate(mailsRouteNames.edit, { fromFolder: selectedFolder })}
+          testID="mails-header-new"
+        />,
         <PopupMenu
           key="popup-menu"
           actions={typeof selectedFolder === 'object' && selectedFolder.id ? allPopupActionsMenu : allPopupActionsMenu.slice(0, 3)}>
@@ -748,8 +760,9 @@ const MailsListScreen = (props: MailsListScreenPrivateProps) => {
     React.useCallback(() => {
       const { params } = props.route;
       // reset to MailsDefaultFolders.INBOX if we left the mails tab and came bac
-      if (shouldResetToInboxRef.current) {
-        shouldResetToInboxRef.current = false;
+      const shouldResetToInbox = shouldResetToInboxRef.current && !params.from;
+      shouldResetToInboxRef.current = false;
+      if (shouldResetToInbox) {
         setSelectedFolder(MailsDefaultFolders.INBOX);
         setSearch('');
         loadMails(MailsDefaultFolders.INBOX, '');
@@ -760,18 +773,10 @@ const MailsListScreen = (props: MailsListScreenPrivateProps) => {
       }
       if (params.from && (params.reload || params.idMailToRemove || params.idMailToMarkUnread || params.idMailToRecall)) {
         if (params.reload) loadMails(params.from);
-        if (params.idMailToRemove) setMails(prevMails => prevMails.filter(mail => mail.id !== params.idMailToRemove));
-        if (params.idMailToRecall)
-          setMails(prevMails =>
-            prevMails.map(mail => (mail.id === params.idMailToRecall ? { ...mail, state: MailsMailStatePreview.RECALL } : mail)),
-          );
-        if (params.idMailToMarkUnread)
-          setMails(prevMails => prevMails.map(mail => (mail.id === params.idMailToMarkUnread ? { ...mail, unread: true } : mail)));
+        setMails(prevMails => applyMailChanges(prevMails, params));
         setSelectedFolder(params.from);
-        loadFolders();
-      } else {
-        loadFolders();
       }
+      loadFolders();
       if (params.from) props.navigation.setParams({ from: undefined });
     }, [loadFolders, loadMails, props.navigation, props.route]),
   );

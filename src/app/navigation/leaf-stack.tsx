@@ -48,7 +48,6 @@ export const leafStackScreenOptions = (props: Parameters<Extract<NativeStackNavi
     ...defaultScreenOptions(props),
     headerBackButtonDisplayMode: 'minimal',
     headerShown: true,
-    headerTintColor: props.theme.colors.text,
     headerTitleAlign: 'center',
   }) satisfies NativeStackNavigatorProps['screenOptions'];
 

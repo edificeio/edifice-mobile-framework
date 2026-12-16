@@ -1,23 +1,22 @@
 import { Alert } from 'react-native';
 
-import { CommonActions } from '@react-navigation/native';
-
 import { I18n } from '~/app/i18n';
 import { assertSession } from '~/framework/modules/auth/redux/reducer';
-import { getHomeTabRouteName } from '~/framework/navigation/homeTab';
 import { openUrl } from '~/framework/util/linking';
 import {
+  getNotificationScreenAction,
   handleNotificationNavigationAction,
   NotifHandlerThunkAction,
   registerNotifHandlers,
 } from '~/framework/util/notifications/routing';
 
 import { DistributionStatus } from './model';
+import moduleConfig from './module-config';
 import { formRouteNames } from './navigation';
 import { formService } from './service';
 
 const handleNewFormNotificationAction: NotifHandlerThunkAction =
-  (notification, trackCategory, navigation, dispatch) => async () => {
+  (notification, trackCategory, navigation, dispatch, allowSwitchTab) => async () => {
     try {
       // 1. Get notification data
       let formUri = notification.backupData.params.formUri;
@@ -40,27 +39,24 @@ const handleNewFormNotificationAction: NotifHandlerThunkAction =
       const distributions = await formService.distributions.listFromForm(session, formId);
 
       // 2. Compute nav action
-      const navAction = CommonActions.navigate({
-        name: getHomeTabRouteName(),
-        params:
-          form.multiple && (distributions.length > 1 || distributions[0]?.status !== DistributionStatus.TO_DO)
-            ? {
-                initial: false,
-                params: {
-                  notificationFormId: form.id,
-                },
-                screen: formRouteNames.home,
-              }
-            : {
-                initial: false,
-                params: {
-                  form: form,
-                  id: distributions[0].id,
-                  status: distributions[0].status,
-                },
-                screen: formRouteNames.distribution,
+      const navAction =
+        form.multiple && (distributions.length > 1 || distributions[0]?.status !== DistributionStatus.TO_DO)
+          ? getNotificationScreenAction({
+              allowSwitchTab,
+              moduleName: moduleConfig.name,
+              params: { notificationFormId: form.id },
+              screen: formRouteNames.home,
+            })
+          : getNotificationScreenAction({
+              allowSwitchTab,
+              moduleName: moduleConfig.name,
+              params: {
+                form: form,
+                id: distributions[0].id,
+                status: distributions[0].status,
               },
-      });
+              screen: formRouteNames.distribution,
+            });
 
       // 3. Go !
       handleNotificationNavigationAction(navAction, navigation, dispatch);

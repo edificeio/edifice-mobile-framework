@@ -56,6 +56,16 @@ export namespace I18n {
     return unflatten(overridenTranslations);
   };
 
+  const getLevelTranslations = (translations: object, levelSuffix: string): object => {
+    const flatTranslations = flatten<object, Record<string, unknown>>(translations);
+    const suffix = `-${levelSuffix}`;
+
+    for (const key of Object.keys(flatTranslations)) {
+      if (key.endsWith(suffix)) flatTranslations[key.slice(0, -suffix.length)] = flatTranslations[key];
+    }
+    return unflatten(flatTranslations);
+  };
+
   // i18n Keys toggling management (dev && alpha only)
   // Toggle button available in UserHomeScreen (src/framework/modules/user/screens/home/screen.tsx)
   const I18N_SHOW_KEYS_KEY = 'showKeys';
@@ -192,7 +202,12 @@ export namespace I18n {
     );
   };
 
-  export async function init() {
+  export async function init(levelSuffix?: string) {
+    if (levelSuffix) {
+      for (const resource of Object.values(localResources)) {
+        resource.translation = getLevelTranslations(resource.translation, levelSuffix);
+      }
+    }
     // Initialize keys toggling
     if (canShowKeys) {
       const stored: boolean | null | undefined = await OldStorageFunctions.getItemJson(I18N_SHOW_KEYS_KEY);

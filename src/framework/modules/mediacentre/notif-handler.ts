@@ -5,37 +5,35 @@
  * The notifHandler registers some behaviours for given notif types and event-types.
  * It applicates to both timelineNotififation and pushNotifications.
  */
-import { CommonActions } from '@react-navigation/native';
-
-import { getHomeTabRouteName } from '~/framework/navigation/homeTab';
 import {
+  getNotificationScreenAction,
   handleNotificationNavigationAction,
   NotifHandlerThunkAction,
   registerNotifHandlers,
 } from '~/framework/util/notifications/routing';
 
+import moduleConfig from './module-config';
 import { mediacentreRouteNames } from './navigation';
 
-const handleMediacentreNotificationAction: NotifHandlerThunkAction = (notification, _, navigation, dispatch) => async () => {
-  try {
-    const navAction = CommonActions.navigate({
-      name: getHomeTabRouteName(),
-      params: {
-        initial: false,
+const handleMediacentreNotificationAction: NotifHandlerThunkAction =
+  (notification, _, navigation, dispatch, allowSwitchTab) => async () => {
+    try {
+      const navAction = getNotificationScreenAction({
+        allowSwitchTab,
+        moduleName: moduleConfig.name,
         screen: mediacentreRouteNames.home,
-      },
-    });
+      });
 
-    handleNotificationNavigationAction(navAction, navigation, dispatch);
+      handleNotificationNavigationAction(navAction, navigation, dispatch);
 
-    return {
-      managed: 1,
-      trackInfo: { action: 'Mediacentre', name: `${notification.type}.${notification['event-type']}` },
-    };
-  } catch {
-    return { managed: 0 };
-  }
-};
+      return {
+        managed: 1,
+        trackInfo: { action: 'Mediacentre', name: `${notification.type}.${notification['event-type']}` },
+      };
+    } catch {
+      return { managed: 0 };
+    }
+  };
 
 export default () =>
   registerNotifHandlers([

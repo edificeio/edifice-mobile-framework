@@ -10,7 +10,7 @@ import { AnyAction } from 'redux';
 import { ThunkDispatch } from 'redux-thunk';
 
 import { I18n } from '~/app/i18n';
-import theme, { MoodName } from '~/app/theme';
+import theme, { is1D, MoodName } from '~/app/theme';
 import { TerciaryButton } from '~/framework/components/button';
 import { ButtonLineGroup, LineButton } from '~/framework/components/buttons/line';
 import TertiaryButton from '~/framework/components/buttons/tertiary';
@@ -454,7 +454,7 @@ const UserProfileScreen = (props: ProfilePageProps) => {
         </View>
         <View style={styles.moodMotto}>
           <View style={styles.mood}>
-            <Image source={renderMoodPicture[theme.level][moodName]} style={styles.moodPicture} />
+            <Image source={renderMoodPicture[moodName]} style={styles.moodPicture} />
             <SmallText style={isEmpty(mood) || mood === 'default' ? styles.textEmpty : {}}>
               {I18n.get(theme.moods[moodName].label)}
             </SmallText>
@@ -538,12 +538,12 @@ const UserProfileScreen = (props: ProfilePageProps) => {
     return (
       <ScrollView style={styles.page}>
         {renderUserCard()}
-        {theme.is1D ? renderMoodMotto() : null}
+        {is1D ? renderMoodMotto() : null}
         {renderFamily()}
         {renderStructures()}
         {renderPersonnalInfos()}
         {renderAbout()}
-        {theme.is1D ? null : renderMoodMotto()}
+        {is1D ? null : renderMoodMotto()}
         {renderHobbies()}
       </ScrollView>
     );

@@ -17,7 +17,7 @@ import styles from './styles';
 import { NotificationFilterItem, NotificationFilterRowProps, NotificationFiltersTemplateProps } from './types';
 
 const SaveAction = ({ disabled, onPress }: Readonly<{ disabled: boolean; onPress?: () => void }>) => (
-  <NavBarAction icon="ui-check" disabled={disabled} onPress={onPress} testID="notification-filters-save" />
+  <NavBarAction highlighted icon="ui-check" disabled={disabled} onPress={onPress} testID="notification-filters-save" />
 );
 
 export const saveFiltersAction = (disabled: boolean, onPress?: () => void) => () => (
@@ -51,13 +51,13 @@ const FilterRow = React.memo(({ checked, color, icon, id, labelI18n, onPress }: 
 const keyExtractor = (item: NotificationFilterItem) => item.id;
 
 export function NotificationFiltersTemplate({
+  initialState,
   items,
   labelsI18n,
   navigation,
   onSave,
-  savedSelection,
 }: Readonly<NotificationFiltersTemplateProps>) {
-  const [selection, setSelection] = React.useState(savedSelection);
+  const [selection, setSelection] = React.useState(initialState);
 
   const { bottom } = useSafeAreaInsets();
   const listContentStyle = React.useMemo(() => ({ paddingBottom: UI_SIZES.spacing.big + bottom }), [bottom]);
@@ -68,8 +68,8 @@ export function NotificationFiltersTemplate({
   const isPartiallySelected = !areAllSelected && !areNoneSelected;
 
   const hasUnsavedChanges = React.useMemo(
-    () => items.some(({ id }) => !!savedSelection[id] !== !!selection[id]),
-    [items, savedSelection, selection],
+    () => items.some(({ id }) => !!initialState[id] !== !!selection[id]),
+    [items, initialState, selection],
   );
   const canSave = hasUnsavedChanges && !areNoneSelected;
 
@@ -100,6 +100,7 @@ export function NotificationFiltersTemplate({
 
   return (
     <View style={styles.page}>
+      {labelsI18n.description ? <SmallText style={styles.description}>{I18n.get(labelsI18n.description)}</SmallText> : null}
       <View style={styles.selectAllRow}>
         <TouchableOpacity
           style={styles.selectAll}

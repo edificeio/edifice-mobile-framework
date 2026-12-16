@@ -2,7 +2,7 @@ import * as React from 'react';
 import { View } from 'react-native';
 
 import { I18n } from '~/app/i18n';
-import { BodyBoldText, SmallBoldText, SmallText } from '~/framework/components/text';
+import { HeadingXSText, SmallBoldText, SmallText } from '~/framework/components/text';
 import { MENU_ITEM_LABELS } from '~/framework/modules/widgets/cantine/components/menu/item-labels';
 import { Image } from '~/framework/util/media-deprecated';
 
@@ -25,7 +25,7 @@ export function MenuLegend() {
 
   return (
     <View style={styles.container}>
-      <BodyBoldText style={styles.title}>{I18n.get('widget-cantine-menu-legend-title')}</BodyBoldText>
+      <HeadingXSText style={styles.title}>{I18n.get('widget-cantine-menu-legend-title')}</HeadingXSText>
       <View style={styles.rows}>
         {legendRows.map(row => (
           <View key={row[0].key} style={styles.row}>

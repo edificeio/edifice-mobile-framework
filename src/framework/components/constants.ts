@@ -40,6 +40,10 @@ const getScaleDimension = (dimension: number, type: ScaleDimensionType) =>
       ),
   );
 
+// const getScaleDimension = (dimension: number, type: ScaleDimensionType) => dimension;
+
+// const getScaleDimension = (dimension: number, type: ScaleDimensionType) => dimension;
+
 export const getScaleFontSize = (size: number) => getScaleDimension(size, ScaleDimensionType.FONT);
 
 export const getScaleHeight = (height: number) => getScaleDimension(height, ScaleDimensionType.HEIGHT);
@@ -178,6 +182,7 @@ export const UI_SIZES = {
     toggle: {
       height: getScaleWidth(22),
       thumb: getScaleWidth(18),
+      thumbOff: getScaleWidth(14),
       width: getScaleWidth(39),
     },
     videoThumbnail: 200,

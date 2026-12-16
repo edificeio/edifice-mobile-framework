@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { NavigationProp, ParamListBase, useNavigation } from '@react-navigation/native';
 
 import { I18n } from '~/app/i18n';
-import { SecondaryButton } from '~/framework/components/buttons/secondary';
+import { SecondaryButton } from '~/framework/components/button';
 import { BodyText } from '~/framework/components/text';
 import { withSession } from '~/framework/modules/auth/util';
 import { HomeReloadOptions, useHomeReload } from '~/framework/modules/home/hooks';
@@ -92,7 +92,7 @@ const CantineWidget = withSession(({ session }) => {
         <SecondaryButton
           text={I18n.get('widget-cantine-widget-seemore')}
           iconRight="ui-fullScreen"
-          action={onOpenCard}
+          onPress={onOpenCard}
           style={styles.seeMore}
           testID="cantine-widget-see-more"
         />

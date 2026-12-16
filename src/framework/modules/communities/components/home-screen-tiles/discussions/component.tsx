@@ -38,7 +38,7 @@ const DiscussionsTile = ({
   const tileStyle = isUnavailable ? styles.tileDiscussionsUnavailable : styles.tileDiscussionsAvailable;
   const captionTextStyle = isUnavailable ? styles.tileCaptionTextUnavailable : styles.tileCaptionTextAvailable;
   const pillColor = isUnavailable ? theme.palette.grey.stone : theme.palette.grey.white;
-  const pillTextColor = isUnavailable ? theme.palette.grey.white : theme.palette.primary.regular;
+  const pillTextColor = isUnavailable ? theme.palette.grey.white : theme.palette.accent.regular;
 
   const navigateToDiscussions = React.useCallback(
     () => navigation.navigate(communitiesRouteNames.discussions, { communityId }),

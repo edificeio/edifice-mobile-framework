@@ -3,6 +3,7 @@
  */
 import { ThunkDispatch } from 'redux-thunk';
 
+import type { AppDispatch } from '~/app/store';
 import moduleConfig from '~/framework/modules/home/module-config';
 import { TimelineState } from '~/framework/modules/home/reducer';
 import { actions as flashMessagesActions } from '~/framework/modules/home/reducer/flash-messages';
@@ -32,10 +33,10 @@ const $prepareNotificationsAction = () => async (dispatch: ThunkDispatch<any, an
 
 /**
  * Clear the timeline and fetch the first page. If the fetch fails, data is not cleared.
- * @param apiVersion contract asked by the screen. Without it, the one the list was loaded with is kept.
+ * @param receivedOnly leaves out the user's own notifications. Without it, the choice the list was loaded with is kept.
  */
 export const startLoadNotificationsAction =
-  (apiVersion?: string) => async (dispatch: ThunkDispatch<any, any, any>, _getState: () => any) => {
+  (receivedOnly?: boolean) => async (dispatch: ThunkDispatch<any, any, any>, _getState: () => any) => {
     try {
       const state = (await dispatch($prepareNotificationsAction())) as unknown as TimelineState; // TS BUG: await is needed here
       if (state.notifications.isFetching) return;
@@ -49,12 +50,12 @@ export const startLoadNotificationsAction =
       const notifications = await notificationsService.page(
         page,
         filters,
-        apiVersion ?? state.notificationsApiVersion ?? undefined,
+        receivedOnly ?? state.notificationsReceivedOnly ?? false,
       );
       const flashMessages = await flashMessagesService.list();
       dispatch(notificationsActions.clear());
       dispatch(flashMessagesActions.clear());
-      if (apiVersion) dispatch(notificationsActions.setApiVersion(apiVersion));
+      if (receivedOnly !== undefined) dispatch(notificationsActions.setReceivedOnly(receivedOnly));
       dispatch(notificationsActions.receipt(notifications, page));
       dispatch(flashMessagesActions.receipt(flashMessages));
     } catch {
@@ -80,7 +81,7 @@ export const loadNotificationsPageAction =
       const filters = Object.keys(state.notifSettings.notifFilterSettings.data).filter(
         filter => state.notifSettings.notifFilterSettings.data[filter],
       );
-      const notifications = await notificationsService.page(page, filters, state.notificationsApiVersion ?? undefined);
+      const notifications = await notificationsService.page(page, filters, state.notificationsReceivedOnly ?? false);
       dispatch(notificationsActions.receipt(notifications, page));
       // Returns true if there is more pages to load
       state = moduleConfig.getState(getState());
@@ -89,6 +90,16 @@ export const loadNotificationsPageAction =
       // ToDo: Error handling
       dispatch(notificationsActions.error(e as Error));
     }
+  };
+
+/**
+ * Every notification type the user is allowed to see, loaded first if needed.
+ */
+export const loadAuthorizedNotificationTypesAction =
+  () =>
+  async (dispatch: AppDispatch): Promise<string[]> => {
+    const state = await dispatch($prepareNotificationsAction());
+    return state.notifDefinitions.notifFilters.data.map(filter => filter.type);
   };
 
 /**
@@ -110,7 +121,7 @@ export const loadFlashMessagesAction = () => async (dispatch: ThunkDispatch<any,
 export const deleteNotificationAction = (notificationId: string) => async (dispatch: ThunkDispatch<any, any, any>) => {
   try {
     dispatch(notificationsActions.deleteRequest(notificationId));
-    await notificationsService.delete(notificationId);
+    await notificationsService.deleteForSelf(notificationId);
     dispatch(notificationsActions.deleteReceipt(notificationId));
   } catch (e) {
     dispatch(notificationsActions.deleteError(notificationId));

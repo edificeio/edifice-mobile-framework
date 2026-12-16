@@ -56,6 +56,7 @@ export interface ISelectionColors extends IControlColors {
   offBorder: ColorValue;
   offContent: ColorValue;
   pressedOffBorder: ColorValue;
+  pressedOffContent?: ColorValue;
 }
 
 /**
@@ -82,6 +83,15 @@ export interface EntAppTheme {
   icon: IntentIcon;
 }
 
+/**
+ * android picks a file by its name, so it takes the file prefix (`arimo_` + `bold`),
+ * ios picks a font by its family name (`Arimo`) and applies weight and style on top.
+ */
+export interface IFontFamily {
+  android: string;
+  ios: string;
+}
+
 export const THEME_LEVEL = {
   FIRST_DEGREE: '1D',
   SECOND_DEGREE: '2D',
@@ -94,14 +104,20 @@ export type MoodName = 'angry' | 'default' | 'dreamy' | 'happy' | 'joker' | 'lov
 export interface ITheme {
   // Theme identity, declared by the override
   level: ThemeLevel;
-  is1D: boolean;
   displayName: string;
+  // font families of the titles and of the body text
+  fonts: {
+    heading: IFontFamily;
+    text: IFontFamily;
+  };
   // Color palette used globally
   palette: {
     primary: IShades;
     secondary: IShades;
     // titles, chevrons, links and actions; primary unless the override declares it
     accent: IShades;
+    // colours that stand for an app; complementary unless the override declares it
+    apps: ITheme['palette']['complementary'];
     // same in every app
     cantine: {
       allergens: ColorValue;
@@ -175,6 +191,11 @@ export interface ITheme {
     };
     checkbox: ICheckboxColors;
     dayPicker?: {
+      arrowTint?: ColorValue;
+      futureBorder?: ColorValue;
+      futureText?: ColorValue;
+      pastBorder?: ColorValue;
+      pastText?: ColorValue;
       selectedBackground: ColorValue;
       selectedBorder: ColorValue;
       todayBorder: ColorValue;
@@ -182,8 +203,10 @@ export interface ITheme {
     radio: ISelectionColors;
     toggle: ISelectionColors;
     navigation: {
-      line?: SvgIconName;
+      // coloured line under the navbar and above the tab bar, only for themes that declare it
+      hasLine?: boolean;
       navBar: {
+        actionTint?: ColorValue;
         tint: ColorValue;
         background: ColorValue;
       };
@@ -240,6 +263,7 @@ export interface ITheme {
       Personnel: ColorValue;
       Teacher: ColorValue;
       Guest: ColorValue;
+      External: ColorValue;
     };
   };
   media: { [key in MediaType | 'default']: IntentIcon };
@@ -257,39 +281,42 @@ export interface ITheme {
   };
 }
 
-type ThemeInitializer = Omit<ITheme, 'ui' | 'color' | 'media' | 'moods' | 'is1D' | 'palette'> & {
-  palette: Omit<ITheme['palette'], 'accent'> & { accent?: IShades };
+type ThemeInitializer = Omit<ITheme, 'ui' | 'color' | 'media' | 'moods' | 'palette'> & {
+  palette: Omit<ITheme['palette'], 'accent' | 'apps'> & { accent?: IShades; apps?: ITheme['palette']['apps'] };
   init(): ITheme;
 };
 
-type MoodKeySuffix = '1d' | '2d';
-
-const moodsI18nKeys = (suffix: MoodKeySuffix): ITheme['moods'] => ({
-  angry: { label: `user-profile-mood-angry-${suffix}`, notification: `timeline-notiftype-mood-angry-${suffix}` },
-  default: { label: `user-profile-mood-default-${suffix}`, notification: `timeline-notiftype-mood-default-${suffix}` },
-  dreamy: { label: `user-profile-mood-dreamy-${suffix}`, notification: `timeline-notiftype-mood-dreamy-${suffix}` },
-  happy: { label: `user-profile-mood-happy-${suffix}`, notification: `timeline-notiftype-mood-happy-${suffix}` },
-  joker: { label: `user-profile-mood-joker-${suffix}`, notification: `timeline-notiftype-mood-joker-${suffix}` },
-  love: { label: `user-profile-mood-love-${suffix}`, notification: `timeline-notiftype-mood-love-${suffix}` },
-  proud: { label: `user-profile-mood-proud-${suffix}`, notification: `timeline-notiftype-mood-proud-${suffix}` },
-  sad: { label: `user-profile-mood-sad-${suffix}`, notification: `timeline-notiftype-mood-sad-${suffix}` },
-  sick: { label: `user-profile-mood-sick-${suffix}`, notification: `timeline-notiftype-mood-sick-${suffix}` },
-  tired: { label: `user-profile-mood-tired-${suffix}`, notification: `timeline-notiftype-mood-tired-${suffix}` },
-  worried: { label: `user-profile-mood-worried-${suffix}`, notification: `timeline-notiftype-mood-worried-${suffix}` },
+const moodI18nKeys = (mood: MoodName) => ({
+  label: `user-profile-mood-${mood}`,
+  notification: `timeline-notiftype-mood-${mood}`,
 });
 
-const MOODS: Record<ThemeLevel, ITheme['moods']> = {
-  [THEME_LEVEL.FIRST_DEGREE]: moodsI18nKeys('1d'),
-  [THEME_LEVEL.SECOND_DEGREE]: moodsI18nKeys('2d'),
+const MOODS: ITheme['moods'] = {
+  angry: moodI18nKeys('angry'),
+  default: moodI18nKeys('default'),
+  dreamy: moodI18nKeys('dreamy'),
+  happy: moodI18nKeys('happy'),
+  joker: moodI18nKeys('joker'),
+  love: moodI18nKeys('love'),
+  proud: moodI18nKeys('proud'),
+  sad: moodI18nKeys('sad'),
+  sick: moodI18nKeys('sick'),
+  tired: moodI18nKeys('tired'),
+  worried: moodI18nKeys('worried'),
 };
 
 export const defaultTheme: ThemeInitializer = {
   displayName: 'user-theme-displayname-2d',
+  fonts: {
+    heading: { android: 'urbanist_', ios: 'Urbanist' },
+    text: { android: 'arimo_', ios: 'Arimo' },
+  },
   init() {
-    (this as Partial<ITheme>).is1D = this.level === THEME_LEVEL.FIRST_DEGREE;
-    (this as Partial<ITheme>).moods = MOODS[this.level];
+    (this as Partial<ITheme>).moods = MOODS;
     // primary when the override declares no accent
     this.palette.accent ??= this.palette.primary;
+    // complementary when the override declares no app colours
+    this.palette.apps ??= this.palette.complementary;
     (this as Partial<ITheme>).media = {
       attachment: { name: 'ui-attachment', type: 'Svg' },
       audio: { name: 'ui-audio', type: 'Svg' },
@@ -412,36 +439,37 @@ export const defaultTheme: ThemeInitializer = {
 
     (this as Partial<ITheme>).color = {
       homework: {
+        // the days share the app colours, not the complementary palette
         days: {
           friday: {
-            accent: this.palette.complementary.orange.regular,
-            background: this.palette.complementary.orange.pale,
-            light: this.palette.complementary.orange.light,
+            accent: this.palette.apps.orange.regular,
+            background: this.palette.apps.orange.pale,
+            light: this.palette.apps.orange.light,
           },
           monday: {
-            accent: this.palette.complementary.green.regular,
-            background: this.palette.complementary.green.pale,
-            light: this.palette.complementary.green.light,
+            accent: this.palette.apps.green.regular,
+            background: this.palette.apps.green.pale,
+            light: this.palette.apps.green.light,
           },
           saturday: {
-            accent: this.palette.complementary.yellow.regular,
-            background: this.palette.complementary.yellow.pale,
-            light: this.palette.complementary.yellow.light,
+            accent: this.palette.apps.yellow.regular,
+            background: this.palette.apps.yellow.pale,
+            light: this.palette.apps.yellow.light,
           },
           thursday: {
-            accent: this.palette.complementary.red.regular,
-            background: this.palette.complementary.red.pale,
-            light: this.palette.complementary.red.light,
+            accent: this.palette.apps.red.regular,
+            background: this.palette.apps.red.pale,
+            light: this.palette.apps.red.light,
           },
           tuesday: {
-            accent: this.palette.complementary.purple.regular,
-            background: this.palette.complementary.purple.pale,
-            light: this.palette.complementary.purple.light,
+            accent: this.palette.apps.purple.regular,
+            background: this.palette.apps.purple.pale,
+            light: this.palette.apps.purple.light,
           },
           wednesday: {
-            accent: this.palette.complementary.blue.regular,
-            background: this.palette.complementary.blue.pale,
-            light: this.palette.complementary.blue.light,
+            accent: this.palette.apps.blue.regular,
+            background: this.palette.apps.blue.pale,
+            light: this.palette.apps.blue.light,
           },
         },
       },
@@ -450,6 +478,7 @@ export const defaultTheme: ThemeInitializer = {
         unread: this.palette.secondary.pale,
       },
       profileTypes: {
+        External: this.palette.grey.stone,
         Guest: this.palette.complementary.pink.regular,
         Personnel: this.palette.complementary.purple.regular,
         Relative: this.palette.complementary.blue.regular,
@@ -603,7 +632,8 @@ export const defaultTheme: ThemeInitializer = {
 
 // Compute once (Singleton)
 
-type CustomThemeOverride = DeepPartial<Pick<ITheme, 'color' | 'palette' | 'ui' | 'legacy'>> & Pick<ITheme, 'displayName' | 'level'>;
+type CustomThemeOverride = DeepPartial<Pick<ITheme, 'color' | 'fonts' | 'palette' | 'ui' | 'legacy'>> &
+  Pick<ITheme, 'displayName' | 'level'>;
 type AllThemesOverrides = { themes?: CustomThemeOverride[] };
 
 // themes come from the build-time override.
@@ -640,8 +670,11 @@ function readInitialThemeIndex(): number {
 const currentIndex = readInitialThemeIndex();
 const currentTheme = themes[currentIndex];
 
-export const getThemes = (): { displayName: string; level: ThemeLevel }[] =>
-  themes.map(t => ({ displayName: t.displayName, level: t.level }));
+export const is1D = currentTheme.level === THEME_LEVEL.FIRST_DEGREE;
+
+export const getCurrentThemeIndex = () => currentIndex;
+
+export const getThemes = (): { displayName: string }[] => themes.map(t => ({ displayName: t.displayName }));
 
 export function setTheme(index: number): void {
   if (!isValidThemeIndex(index) || index === currentIndex) return;
@@ -668,5 +701,11 @@ export function setThemeAfterLogin(structuresLevels?: number[]) {
   const levelIndex = themes.findIndex(t => t.level === resolveLevel(structuresLevels));
   setTheme(isValidThemeIndex(levelIndex) ? levelIndex : currentIndex);
 }
+
+export const getThemeLevelI18nSuffix = () => (is1D ? '1d' : '2d');
+
+export const navBarActionColor = (
+  currentTheme.ui.navigation.navBar.actionTint ?? currentTheme.ui.navigation.navBar.tint
+).toString();
 
 export default currentTheme;

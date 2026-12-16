@@ -26,13 +26,13 @@ import { AnyModule, AnyNavigableModule, IAppBadgeInfo, IAppThemeInfo, IEntcoreAp
 type BadgeOverridesType = Record<string, { color?: string; icon?: string }>;
 
 const asPaletteColorName = (appColor?: string): AppsInfoAggregated['color'] =>
-  appColor && appColor in theme.palette.complementary ? (appColor as AppsInfoAggregated['color']) : undefined;
+  appColor && appColor in theme.palette.apps ? (appColor as AppsInfoAggregated['color']) : undefined;
 
 export const resolveAppColor = (appColor?: string) =>
-  appColor && theme.palette.complementary[appColor] ? theme.palette.complementary[appColor].regular : undefined;
+  appColor && theme.palette.apps[appColor] ? theme.palette.apps[appColor].regular : undefined;
 
 export const resolveAppShades = (appColor?: string) =>
-  appColor && theme.palette.complementary[appColor] ? theme.palette.complementary[appColor] : theme.palette.grey;
+  appColor && theme.palette.apps[appColor] ? theme.palette.apps[appColor] : theme.palette.grey;
 
 const MYAPPS_FILTERS_CATEGORY_MAP: Record<string, MyAppsCategory> = {
   communication: MyAppsFilterCategories.communication,

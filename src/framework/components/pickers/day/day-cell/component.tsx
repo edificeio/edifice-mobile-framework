@@ -16,8 +16,12 @@ const getBorderStyle = (dayOfTheWeek: DayOfTheWeek, isSelected: boolean, isPastD
     return { borderColor: theme.ui.dayPicker?.selectedBorder ?? dayColor, borderWidth: UI_SIZES.border.small };
   }
   if (isToday) return { borderColor: theme.ui.dayPicker?.todayBorder ?? theme.palette.grey.graphite };
-  return undefined;
+  const borderColor = isPastDay ? theme.ui.dayPicker?.pastBorder : theme.ui.dayPicker?.futureBorder;
+  return borderColor ? { borderColor } : undefined;
 };
+
+const getTextColor = (isPastDay: boolean) =>
+  isPastDay ? (theme.ui.dayPicker?.pastText ?? theme.palette.grey.graphite) : theme.ui.dayPicker?.futureText;
 
 const DayCell = ({ dayOfTheWeek, dayReference, isSelected, onPress }: DayCellProps) => {
   const [currentFontScale, setCurrentFontScale] = React.useState(deviceFontScale());
@@ -54,7 +58,8 @@ const DayCell = ({ dayOfTheWeek, dayReference, isSelected, onPress }: DayCellPro
     width: dayCellDimension,
     ...getBorderStyle(dayOfTheWeek, isSelected, isPastDay, isToday),
   };
-  const textStyle = { width: textWidth, ...(isPastDay && { color: theme.palette.grey.graphite }) };
+  const textColor = getTextColor(isPastDay);
+  const textStyle = { width: textWidth, ...(textColor && { color: textColor }) };
   const text = I18n.get(`date-${dayOfTheWeek}`);
 
   return (
