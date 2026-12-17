@@ -15,7 +15,9 @@ import { SingleAvatar } from '~/framework/components/avatar';
 import { AvatarSizes } from '~/framework/components/avatar/styles';
 import GhostButton from '~/framework/components/buttons/ghost';
 import type { H5PHost } from '~/framework/components/media/h5p-viewer/util';
+import PopupMenu from '~/framework/components/menus/popup';
 import { BottomSheetModalMethods } from '~/framework/components/modals/bottom-sheet';
+import { NavBarAction } from '~/framework/components/navigation';
 import { RichTextViewer } from '~/framework/components/rich-text/viewer';
 import { BodyBoldText, HeadingMText, SmallText, TextSizeStyle } from '~/framework/components/text';
 import { ContentLoader, ContentLoaderProps } from '~/framework/hooks/loader';
@@ -28,8 +30,9 @@ import { HeaderStatus } from '~/framework/modules/wiki/components/page-header/ty
 import PageListBottomSheet from '~/framework/modules/wiki/components/page-list/page-list-bottom-sheet';
 import SelectButton from '~/framework/modules/wiki/components/select-button';
 import { Wiki, WikiPage } from '~/framework/modules/wiki/model';
-import { wikiAudienceConfig } from '~/framework/modules/wiki/module-config';
+import { WIKI_PAGE_EDITION_FEATURE_ENABLED, wikiAudienceConfig } from '~/framework/modules/wiki/module-config';
 import { WikiNavigationParams, wikiRouteNames } from '~/framework/modules/wiki/navigation';
+import { hasWikiPageEditionRights } from '~/framework/modules/wiki/rights';
 import service from '~/framework/modules/wiki/service';
 import { actions, selectors, WikiAction, WikiPageAction } from '~/framework/modules/wiki/store';
 
@@ -230,6 +233,28 @@ export function WikiReaderScreenLoaded({
     const newPageData = await service.page.get({ id: resourceId, pageId: pageId });
     dispatch(actions.loadPage(resourceId, newPageData));
   }, [dispatch, pageId, resourceId]);
+
+  const canEditPage = WIKI_PAGE_EDITION_FEATURE_ENABLED && hasWikiPageEditionRights(wiki.rights);
+  React.useEffect(() => {
+    if (!canEditPage) return;
+    const popupActions = [
+      {
+        action: () => navigation.navigate(wikiRouteNames.edit, { pageId, resourceId }),
+        icon: {
+          android: 'ic_pencil',
+          ios: 'pencil',
+        },
+        title: I18n.get('wiki-reader-menu-edit'),
+      },
+    ];
+    navigation.setOptions({
+      headerRight: () => (
+        <PopupMenu actions={popupActions}>
+          <NavBarAction icon="ui-options" testID="wiki-reader-header-options" />
+        </PopupMenu>
+      ),
+    });
+  }, [canEditPage, navigation, pageId, resourceId]);
 
   const canAddComment = wiki.rights.findIndex(e => e === 'comment' || e === 'creator') !== -1;
   const onSubmit = React.useCallback<NonNullable<CommentsTreeProps['onSubmit']>>(

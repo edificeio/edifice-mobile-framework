@@ -3,13 +3,14 @@ import isDisjointFrom from 'set.prototype.isdisjointfrom';
 
 import { AccountType, AuthActiveAccount } from '~/framework/modules/auth/model';
 import { getSession } from '~/framework/modules/auth/redux/reducer';
-import { CommentsThreadProps } from '~/framework/modules/comments/components/comments-thread';
 import * as CommentsThread from '~/framework/modules/comments/types';
 import { Wiki, WikiPage, WikiResourceMetadata } from '~/framework/modules/wiki/model';
 import { API } from '~/framework/modules/wiki/service/types';
 import { computeRights } from '~/framework/util/resourceRights';
 import { sessionFetch } from '~/framework/util/transport/fetch';
 import { ArrayElement } from '~/utils/types';
+
+import { CommentsThreadProps } from '~/framework/modules/comments/components/comments-thread';
 
 const hydrateWikiResourceInfo = (data: API.Wiki.ListPagesResponse): WikiResourceMetadata => ({
   assetId: data._id, // Explorer.assetId = Wiki.id. Explorer.id is something else that does not depend on the application.
@@ -198,6 +199,16 @@ export default {
       return sessionFetch.json<API.Wiki.PostCommentResponse>(`/wiki/${opts.id}/page/${opts.pageId}/comment`, {
         body: JSON.stringify({ comment, replyTo }),
         method: 'POST',
+      });
+    },
+    /**
+     * Anticipated endpoint, not available yet on the backend: not called by the app.
+     * To be checked (URL, body, `jsonContent` regeneration) when the backend provides it.
+     */
+    update: async (opts: API.Wiki.UpdatePagePayload, body: API.Wiki.UpdatePageBody) => {
+      return sessionFetch(`/wiki/${opts.id}/page/${opts.pageId}`, {
+        body: JSON.stringify(body),
+        method: 'PUT',
       });
     },
   },
