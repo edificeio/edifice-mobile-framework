@@ -9,6 +9,7 @@ import { scrapbookService, scrapbookUriParser } from '~/framework/modules/scrapb
 import { platformURISource } from '~/framework/util/transport';
 import { withSession } from '~/modules/auth/hoc';
 import { toURISource } from '~/modules/media/util';
+import { I18n } from '~/util/i18n';
 
 const ScrapbookViewerScreen = withSession<StaticScreenProps<{ scrapbookId: string }>>(function ({ route, session }) {
   const { scrapbookId } = route.params;
@@ -31,6 +32,7 @@ const ScrapbookViewerScreen = withSession<StaticScreenProps<{ scrapbookId: strin
 ScrapbookViewerScreen.displayName = 'ScrapbookViewerScreen';
 
 export default defineModal({
-  options: webResourceViewerOptions,
+  // The title is hidden (see `webResourceViewerOptions`): it names the screen in the menu of the native back button
+  options: () => ({ ...webResourceViewerOptions(), title: I18n.get('scrapbook-appname') }),
   screen: ScrapbookViewerScreen,
 });

@@ -10,6 +10,7 @@ import { getAddAccountNavigationState } from '~/modules/auth/navigation/sign-in-
 import { useStableNavigationState } from '~/modules/auth/sign-in/navigation';
 import { AddAccountAuthPlatformsScreen } from '~/modules/auth/sign-in/screens/platforms';
 import { useSignInStore } from '~/modules/auth/sign-in/store';
+import { I18n } from '~/util/i18n';
 
 /**
  * Add Account stack has special screen options for 'sign-in/platforms' screen.
@@ -48,6 +49,7 @@ AuthAddAccountScreen.displayName = 'AuthAddAccountScreen';
 export default defineModal({
   // The sign-in navigator it hosts tracks it (see `AuthNavigationWrapper`)
   delegatesTelemetry: true,
-  options: () => ({ headerShown: false }),
+  // No header (the sign-in navigator it hosts has its own): the title names the screen in the menu of the native back button
+  options: () => ({ headerShown: false, title: I18n.get('auth-add-account-modal-title') }),
   screen: AuthAddAccountScreen,
 });

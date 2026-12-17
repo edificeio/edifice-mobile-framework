@@ -60,6 +60,7 @@ const AuthSwitchAccountScreen = React.memo(function ({}: StaticScreenProps<undef
 AuthSwitchAccountScreen.displayName = 'AuthSwitchAccountScreen';
 
 export default defineModal({
-  options: accountListSheetOptions,
+  // No header: the title names the screen in the menu of the native back button of a screen above it
+  options: () => ({ ...accountListSheetOptions(), title: I18n.get('auth-accountlist-change-title') }),
   screen: AuthSwitchAccountScreen,
 });

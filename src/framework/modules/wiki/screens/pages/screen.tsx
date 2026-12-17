@@ -13,6 +13,7 @@ import { WikiPageList } from '~/framework/modules/wiki/components/page-list';
 import type { WikiPageListProps } from '~/framework/modules/wiki/components/page-list/types';
 import type { Wiki, WikiPage } from '~/framework/modules/wiki/model';
 import { selectWiki } from '~/framework/modules/wiki/store';
+import { I18n } from '~/util/i18n';
 
 type WikiPagesParams = {
   resourceId: Wiki['assetId'];
@@ -46,11 +47,13 @@ function WikiPagesScreen({ route }: StaticScreenProps<ScreenPromiseParams<WikiPa
 }
 
 export default defineModal({
+  // No header: the title names the screen in the menu of the native back button of a screen above it
   options: () => ({
     headerShown: false,
     presentation: 'formSheet',
     sheetAllowedDetents: 'fitToContents',
     sheetGrabberVisible: true,
+    title: I18n.get('wiki-pagelist-title'),
   }),
   screen: WikiPagesScreen,
 });

@@ -71,6 +71,7 @@ const DownloadModal = ({ route }: StaticScreenProps<ScreenPromiseParams<MediaDow
 };
 
 export default defineModal({
-  options: () => ({ headerShown: false, presentation: 'transparentModal' }),
+  // No header: the title names the screen in the menu of the native back button of a screen above it
+  options: () => ({ headerShown: false, presentation: 'transparentModal', title: I18n.get('media-download-inprogress') }),
   screen: DownloadModal,
 });

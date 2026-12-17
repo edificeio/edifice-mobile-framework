@@ -73,8 +73,11 @@ export default defineModal({
     headerShadowVisible: false,
     headerStyle: { backgroundColor: theme.ui.background.card?.toString() },
     headerTintColor: theme.ui.text.regular?.toString(),
-    headerTitle: () => '', // No title: `title: ''` would show the name of the route (CONVENTIONS « UI »)
+    // Hidden title, which names the screen in the menu of the native back button (`title: ''` would show the name of the route,
+    // CONVENTIONS « UI »)
+    headerTitle: () => '',
     statusBarStyle: 'dark',
+    title: I18n.get('myapp-home-filter-favorites'),
   }),
   screen: MyAppsFavoritesScreen,
 });

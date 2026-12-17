@@ -167,6 +167,7 @@ function MyAppsOnboardingScreen({}: StaticScreenProps<undefined>) {
 }
 
 export default defineModal({
-  options: () => ({ animation: 'fade', headerShown: false, presentation: 'transparentModal' }),
+  // No header: the title names the screen in the menu of the native back button of a screen above it
+  options: () => ({ animation: 'fade', headerShown: false, presentation: 'transparentModal', title: I18n.get('myapp-appname') }),
   screen: MyAppsOnboardingScreen,
 });

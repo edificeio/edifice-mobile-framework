@@ -70,6 +70,7 @@ const MyAppsAppActionsScreen = withSession<StaticScreenProps<MyAppsAppActionsPar
 MyAppsAppActionsScreen.displayName = 'MyAppsAppActionsScreen';
 
 export default defineModal({
-  options: sheetOptions,
+  // No header: the title names the screen in the menu of the native back button of a screen above it
+  options: () => ({ ...sheetOptions(), title: I18n.get('myapp-appname') }),
   screen: MyAppsAppActionsScreen,
 });

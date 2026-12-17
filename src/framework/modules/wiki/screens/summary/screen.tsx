@@ -150,9 +150,10 @@ WikiSummaryScreen.displayName = 'WikiSummaryScreen';
 export default defineScreen({
   options: () => ({
     headerShadowVisible: false,
-    // The name of the wiki is set by the screen: hidden until then (`title: ''` would show the name of the route)
+    // The name of the wiki is set by the screen: hidden until then, the name of the module meanwhile (the menu of the native back
+    // button shows it; `title: ''` would show the name of the route)
     headerTitle: () => '',
-    title: '',
+    title: I18n.get('wiki-home-title'),
   }),
   screen: WikiSummaryScreen,
 });

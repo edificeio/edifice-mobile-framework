@@ -8,6 +8,7 @@ import type { SignInResult } from '~/modules/auth/model';
 import { AuthNavigationWrapper } from '~/modules/auth/navigation/navigation-container';
 import { useLoadAccountNavigationState } from '~/modules/auth/navigation/sign-in-navigation-state';
 import { useAccountsStore } from '~/modules/auth/store/accounts';
+import { I18n } from '~/util/i18n';
 
 /**
  * Signing in from here (no account connected) sets the account as the connected one:
@@ -32,6 +33,6 @@ AuthLoadAccountScreen.displayName = 'AuthLoadAccountScreen';
 export default defineScreen({
   // The sign-in navigator it hosts tracks it (see `AuthNavigationWrapper`)
   delegatesTelemetry: true,
-  options: () => ({ headerShown: false, title: 'Connexion' }),
+  options: () => ({ headerShown: false, title: I18n.get('auth-login-title') }),
   screen: AuthLoadAccountScreen,
 });

@@ -35,7 +35,7 @@ import type { AuthActiveAccount } from '~/modules/auth/model';
 import { I18n } from '~/util/i18n';
 
 import styles from './styles';
-import type { MailsEditScreenNavParams } from './types';
+import { type MailsEditScreenNavParams, MailsEditType } from './types';
 import { useMailsEditController } from './useController';
 
 type MailsEditScreenContainerProps = StaticScreenProps<MailsEditScreenNavParams> & { session: AuthActiveAccount };
@@ -285,7 +285,18 @@ const MailsEditScreen = withSession<StaticScreenProps<MailsEditScreenNavParams>>
 MailsEditScreen.displayName = 'MailsEditScreen';
 
 export default defineModal({
-  // No title, as before (`title: ''` would show the name of the route)
-  options: () => ({ headerTitle: () => '', presentation: 'fullScreenModal' }),
+  // The title is hidden, as before (`title: ''` would show the name of the route): it names the screen in the menu of the native back
+  // button. A reply to all is a reply (`type` doesn't tell them apart); a draft is a new message.
+  options: ({ route }) => ({
+    headerTitle: () => '',
+    presentation: 'fullScreenModal',
+    title: I18n.get(
+      route.params.type === MailsEditType.REPLY
+        ? 'mails-details-reply'
+        : route.params.type === MailsEditType.FORWARD
+          ? 'mails-details-forward'
+          : 'mails-edit-title',
+    ),
+  }),
   screen: MailsEditScreen,
 });

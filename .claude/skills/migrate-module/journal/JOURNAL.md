@@ -12,6 +12,13 @@ Entrées les plus récentes **en tête**. Une entrée par session, même courte.
 
 ---
 
+## 2026-12-17 — Un `title` pour chaque écran basculé (`feat/navigation`)
+
+- Fait : application de la règle « un `title` pour chaque écran, même masqué » ([CONVENTIONS.md](../CONVENTIONS.md) « UI », décision 15 de [mails.md](mails.md)) aux 21 écrans basculés qui n'en avaient pas, relevés par une session d'audit sur les 95 écrans `defineScreen` / `defineModal` (elle en annonçait 27, mais en listait 22, carrousel compris). Avec en-tête : `mails/edit` (« Répondre », « Transférer » selon `type`, sinon « Nouveau message » ; une réponse à tous est une réponse), `mails/original-content`, `scrapbook/details`, `homework/task-list` et `wiki/reader`, `wiki/summary` (nom du module en attendant la donnée ; `title: ''` montrait le nom de la route), `myapps/favorites`, `splashads`. Sans en-tête (feuilles, modales transparentes) : `wiki/pages`, `workspace/download`, `workspace/folder-picker` et `workspace/name-prompt` (selon `action`), `schoolbook/word-reminder`, `schoolbook/word-recipients`, `auth/$add-account`, `auth/manage-accounts`, `auth/switch-account`, `myapps/menu`, `myapps/app-actions` (« Mes Applis »), `myapps/onboarding`, `media/download`. Titre en dur traduit : `auth/load-account` (`auth-login-title`).
+- Décidé (développeur) : titre de l'édition selon le type ; nouvelles clés `mails-edit-title` (« Nouveau message ») et `splashads-title` (« Annonce »), dans `fr.json` seulement ; le carrousel (`media/carousel`, titre vide sans `title` en paramètre ou en interface masquée) n'est pas touché ; les titres en dur en anglais du module `debug` restent.
+- Vérifié : `tsc` sans erreur dans les 22 fichiers touchés (591 au total) ; ESLint : seule l'erreur ancienne de `mails/edit` (dépendance `allowMultimediaUpload` d'un `useCallback`). Pas testé dans l'app : aucun changement visible, sauf dans le menu du bouton « retour » natif.
+- En suspens : traductions des deux nouvelles clés (Phrase).
+
 ## 2026-12-17 — `mails` : un titre pour le détail, et pour chaque écran (`feat/navigation`)
 
 - Fait : décision 15 de [mails.md](mails.md). Le détail prend le sujet du mail pour `title` (titre toujours masqué), pour le menu du bouton « retour » natif, qui affichait `mails/details`. Règle générale « un `title` pour chaque écran, même masqué » dans [CONVENTIONS.md](../CONVENTIONS.md) « UI » (avec l'exception `headerTitleCustom` du mode recherche) et le geste 6 de [BASCULE.md](../BASCULE.md).

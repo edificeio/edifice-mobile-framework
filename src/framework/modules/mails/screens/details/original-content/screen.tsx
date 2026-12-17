@@ -9,6 +9,7 @@ import ScrollView from '~/framework/components/scrollView';
 import { ContentLoader } from '~/framework/hooks/loader';
 import { mailsService } from '~/framework/modules/mails/service';
 import HtmlContentView from '~/ui/HtmlContentView';
+import { I18n } from '~/util/i18n';
 
 import styles from './styles';
 import type { MailsDetailsOriginalContentScreenNavParams } from './types';
@@ -46,7 +47,7 @@ const MailsDetailsOriginalContentScreen = ({ route }: StaticScreenProps<MailsDet
 };
 
 export default defineModal({
-  // No title, as before (`title: ''` would show the name of the route)
-  options: () => ({ headerTitle: () => '', presentation: 'modal' }),
+  // The title is hidden, as before (`title: ''` would show the name of the route): it names the screen in the menu of the native back button
+  options: () => ({ headerTitle: () => '', presentation: 'modal', title: I18n.get('mails-details-originalcontent') }),
   screen: MailsDetailsOriginalContentScreen,
 });

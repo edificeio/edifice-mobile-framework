@@ -14,6 +14,7 @@ import { platformURISource } from '~/framework/util/transport';
 import { withSession } from '~/modules/auth/hoc';
 import { toURISource } from '~/modules/media/util';
 import { getCurrentSplashadsUrl } from '~/modules/splashads/actions';
+import { I18n } from '~/util/i18n';
 
 import styles from './styles';
 
@@ -97,9 +98,11 @@ export default defineModal({
     headerShadowVisible: false,
     headerStyle: { backgroundColor: theme.palette.grey.white?.toString() },
     headerTintColor: theme.palette.grey.black?.toString(),
+    // Hidden title, which names the screen in the menu of the native back button
     headerTitle: () => '',
     presentation: 'fullScreenModal',
     statusBarStyle: 'dark',
+    title: I18n.get('splashads-title'),
   }),
   screen: SplashadsScreen,
 });
