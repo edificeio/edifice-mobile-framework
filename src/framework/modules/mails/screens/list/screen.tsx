@@ -23,6 +23,7 @@ import { connect } from 'react-redux';
 import {
   defineScreen,
   headerAction,
+  headerCustom,
   headerLeftActions,
   headerMenu,
   headerRightActions,
@@ -110,11 +111,12 @@ const MailsListScreenContainer = ({ route, session }: MailsListScreenContainerPr
   const [isSearchMode, setIsSearchMode] = React.useState<boolean>(false);
   const [selectedMails, setSelectedMails] = React.useState<string[]>([]);
 
+  // The search mode hides the header, under its own bar (white): the status bar is dark there
   React.useEffect(() => {
     navigation.setOptions({
-      statusBarStyle: isSelectionMode || isSearchMode ? 'dark' : theme.ui.navigation.statusBarStyle,
+      statusBarStyle: isSearchMode ? 'dark' : theme.ui.navigation.statusBarStyle,
     });
-  }, [isSearchMode, isSelectionMode, navigation]);
+  }, [isSearchMode, navigation]);
 
   const [search, setSearch] = React.useState<string>('');
   const [isDeletingFolder, setIsDeletingFolder] = React.useState<boolean>(false);
@@ -665,10 +667,45 @@ const MailsListScreenContainer = ({ route, session }: MailsListScreenContainerPr
     if (now - lastCall > 3600_000 || lastCall === 0) reloadVisibles();
   }, []);
 
+  // The header, in one place (the title included: two effects could apply in any order). A layout effect: the header changes in the
+  // same frame as the mode. In selection mode, the header stays (same height: the list is not laid out again), only its items change
+  // (decision 13 of the sheet).
   React.useLayoutEffect(() => {
+    if (isSelectionMode) {
+      const allSelected = mails.length === selectedMails.length;
+      const partlySelected = selectedMails.length > 0 && !allSelected;
+      navigation.setOptions({
+        // The number of selected mails is in the item on the left, which is wide: no title
+        title: '',
+        ...headerLeftActions(
+          headerCustom(
+            <TouchableOpacity
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: partlySelected ? 'mixed' : allSelected }}
+              onPress={onSelectAll}
+              style={styles.selectionHeader}
+              testID="mails-list-selectall">
+              <Checkbox onPress={onSelectAll} checked={allSelected} partialyChecked={partlySelected} />
+              <BodyBoldText>{`(${selectedMails.length}) ${I18n.get('mails-list-selectall')}`}</BodyBoldText>
+            </TouchableOpacity>,
+            // A checkbox and its label, not a button: without the shared background of the items (iOS 26)
+            { ios: { hidesSharedBackground: true } },
+          ),
+        ),
+        ...headerRightActions(
+          headerAction({ label: I18n.get('common-cancel'), onPress: onDisableSelectMode, testID: 'mails-list-selection-cancel' }),
+        ),
+      });
+      return;
+    }
     const menuActions =
       typeof selectedFolder === 'object' && selectedFolder.id ? allPopupActionsMenu : allPopupActionsMenu.slice(0, 3);
     navigation.setOptions({
+      title: I18n.get(
+        typeof selectedFolder !== 'object'
+          ? mailsDefaultFoldersInfos[selectedFolder as MailsDefaultFolders].title
+          : selectedFolder.name,
+      ),
       ...headerLeftActions(
         headerAction({
           disabled: isContentLoading,
@@ -703,23 +740,24 @@ const MailsListScreenContainer = ({ route, session }: MailsListScreenContainerPr
         }),
       ),
     });
-  }, [selectedFolder, navigation, isContentLoading, allPopupActionsMenu]);
+  }, [
+    allPopupActionsMenu,
+    isContentLoading,
+    isSelectionMode,
+    mails.length,
+    navigation,
+    onDisableSelectMode,
+    onSelectAll,
+    selectedFolder,
+    selectedMails.length,
+  ]);
 
+  // Only the search mode hides the header (its field and its button are in a bar of the screen); the selection mode changes its items
   React.useEffect(() => {
     navigation.setOptions({
-      title: I18n.get(
-        typeof selectedFolder !== 'object'
-          ? mailsDefaultFoldersInfos[selectedFolder as MailsDefaultFolders].title
-          : selectedFolder.name,
-      ),
+      headerShown: !isSearchMode,
     });
-  }, [selectedFolder, navigation]);
-
-  React.useEffect(() => {
-    navigation.setOptions({
-      headerShown: !isSelectionMode && !isSearchMode,
-    });
-  }, [isSearchMode, isSelectionMode, navigation]);
+  }, [isSearchMode, navigation]);
 
   // Leaving the screen (a redirection...) leaves the selection mode, and the tab bar comes back (decisions 2 and 12 of the sheet).
   // Read from a ref: the cleanup of `useFocusEffect` also runs when its callback changes, while the screen is shown.
@@ -807,21 +845,9 @@ const MailsListScreenContainer = ({ route, session }: MailsListScreenContainerPr
     );
   }, [loadMails, search, selectedFolder]);
 
-  const renderAllSelect = React.useCallback(() => {
-    return (
-      <TouchableOpacity onPress={onSelectAll} style={styles.selectModeTopText}>
-        <Checkbox
-          onPress={onSelectAll}
-          checked={mails.length === selectedMails.length}
-          partialyChecked={selectedMails.length > 0 && mails.length !== selectedMails.length}
-        />
-        <BodyBoldText>{`(${selectedMails.length}) ${I18n.get('mails-list-selectall')}`}</BodyBoldText>
-      </TouchableOpacity>
-    );
-  }, [mails.length, onSelectAll, selectedMails]);
-
   const renderTopMode = React.useCallback(() => {
-    if (!isSelectionMode && !isSearchMode) return;
+    // The bar of the search mode, in place of the header (the selection mode changes the header itself)
+    if (!isSearchMode) return;
     return (
       <>
         <View
@@ -829,19 +855,17 @@ const MailsListScreenContainer = ({ route, session }: MailsListScreenContainerPr
             styles.selectMode,
             styles.selectModeTop,
             { height: UI_SIZES.elements.navbarHeight + statusBarHeight, paddingTop: statusBarHeight },
-            isSelectionMode ? styles.selectModeShadow : {},
           ]}>
-          {isSearchMode && renderSearch()}
-          {isSelectionMode && renderAllSelect()}
+          {renderSearch()}
           <TertiaryButton
             text={I18n.get('common-cancel')}
-            action={isSelectionMode ? onDisableSelectMode : onDisabledSearchMode}
-            style={[styles.selectModeTopButton, isSearchMode ? styles.searchModeTopButton : {}]}
+            action={onDisabledSearchMode}
+            style={[styles.selectModeTopButton, styles.searchModeTopButton]}
           />
         </View>
       </>
     );
-  }, [isSearchMode, isSelectionMode, onDisableSelectMode, onDisabledSearchMode, renderAllSelect, renderSearch, statusBarHeight]);
+  }, [isSearchMode, onDisabledSearchMode, renderSearch, statusBarHeight]);
 
   const { bottom } = useSafeAreaInsets();
 

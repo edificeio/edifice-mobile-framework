@@ -18,6 +18,7 @@ Entrées les plus récentes **en tête**. Une entrée par session, même courte.
 - Décidé (développeur) : décision 12 de [mails.md](mails.md) ; pas de barre dessinée par la prop `tabBar`, que les onglets natifs (`createNativeBottomTabNavigator`) n'auront pas.
 - Vérifié : `tsc` 592 sans erreur nouvelle, ESLint des fichiers touchés sans erreur nouvelle. Pas de test unitaire (hook de navigation, non chargeable par Jest). Testé dans l'app par le développeur sur iOS (hauteur, apparition et disparition dans la même frame que la barre d'onglets), avec le header laissé affiché en mode sélection (changement temporaire, hors commit).
 - Prochaine étape : le header en mode sélection (masquage ancien à remplacer), puis les bugs suivants de la bascule ; Android à jouer.
+- Ensuite (même jour) : header du mode sélection, décision 13 de [mails.md](mails.md). Le header reste et ses items changent par `setOptions` (case à cocher et libellé en `headerCustom` à gauche, « Annuler » à droite, pas de titre) ; `renderTopMode` ne sert plus qu'à la recherche. `tsc` 592 sans erreur nouvelle, ESLint de la liste sans erreur nouvelle. Testé dans l'app par le développeur.
 
 ## 2026-12-16 — Bascule de `mails` (`feat/navigation`)
 

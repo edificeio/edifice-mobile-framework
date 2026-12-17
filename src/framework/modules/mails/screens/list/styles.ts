@@ -29,11 +29,18 @@ export default StyleSheet.create({
   searchModeTopButton: {
     marginBottom: UI_SIZES.spacing.tiny,
   },
+
   selectFolderTitle: {
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginBottom: UI_SIZES.spacing.medium,
+  },
+  // The checkbox and its label, in the header of the selection mode
+  selectionHeader: {
+    alignItems: 'center',
+    columnGap: UI_SIZES.spacing.minor,
+    flexDirection: 'row',
   },
   selectMode: {
     backgroundColor: theme.palette.grey.white,
@@ -49,13 +56,6 @@ export default StyleSheet.create({
     paddingHorizontal: UI_SIZES.spacing.medium,
     paddingTop: UI_SIZES.spacing.small,
   },
-  selectModeShadow: {
-    elevation: 6,
-    shadowColor: theme.palette.grey.darkness,
-    shadowOffset: { height: -6, width: 0 },
-    shadowOpacity: 0.15,
-    shadowRadius: 15,
-  },
   selectModeTop: {
     alignContent: 'flex-end',
     alignItems: 'flex-end',
@@ -65,11 +65,6 @@ export default StyleSheet.create({
   },
   selectModeTopButton: {
     alignSelf: 'flex-end',
-  },
-  selectModeTopText: {
-    columnGap: UI_SIZES.spacing.minor,
-    flexDirection: 'row',
-    paddingBottom: UI_SIZES.spacing.tiny,
   },
   spacingFolder: {
     height: UI_SIZES.spacing.tiny,
