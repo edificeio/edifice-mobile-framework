@@ -5187,26 +5187,26 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@react-navigation/bottom-tabs@npm:7.22.1":
-  version: 7.22.1
-  resolution: "@react-navigation/bottom-tabs@npm:7.22.1"
+"@react-navigation/bottom-tabs@npm:7.23.0":
+  version: 7.23.0
+  resolution: "@react-navigation/bottom-tabs@npm:7.23.0"
   dependencies:
-    "@react-navigation/elements": "npm:^2.9.47"
+    "@react-navigation/elements": "npm:^2.9.48"
     color: "npm:^4.2.3"
     sf-symbols-typescript: "npm:^2.1.0"
   peerDependencies:
-    "@react-navigation/native": ^7.5.3
+    "@react-navigation/native": ^7.5.4
     react: ">= 18.2.0"
     react-native: "*"
     react-native-safe-area-context: ">= 4.0.0"
     react-native-screens: ">= 4.0.0"
-  checksum: 10/1bbd349e40e305580a9de66906ab5b95f1b767399d595fc5e5b47a228bfd69481431a99127ec63ed4629dcdfc15942126ffc1f83854e536e499c5b48fee0ac6d
+  checksum: 10/2063c974bdf6b38473cab68fbb35efe4fcbef8196f9b9237807202ecf4fcb1f88c870af916a97a359debabfe4425cc2442341e71ccf1d16c3120e8931245c04d
   languageName: node
   linkType: hard
 
-"@react-navigation/core@npm:^7.25.1":
-  version: 7.25.1
-  resolution: "@react-navigation/core@npm:7.25.1"
+"@react-navigation/core@npm:^7.25.2":
+  version: 7.25.2
+  resolution: "@react-navigation/core@npm:7.25.2"
   dependencies:
     "@react-navigation/routers": "npm:^7.6.6"
     escape-string-regexp: "npm:^4.0.0"
@@ -5215,84 +5215,84 @@ __metadata:
     use-latest-callback: "npm:^0.2.4"
   peerDependencies:
     react: ">= 18.2.0"
-  checksum: 10/50e8740c81db40008c50b3719b782cf62450fc5e7ab9803f49b2bd0cbc04b376e68960b91962fe8895893fc59be2e3a686fbb6495e62b5d907df84c21bb59151
+  checksum: 10/1c4c770ff85c69c5ba8ba7b459ca4dc3a3cf15eab31d8f4309e6f8dc5bfdf93a7be1dee363fbc7f93234d9ec1b6dce87e797bc5e9f84340fbeae6cd658442bb0
   languageName: node
   linkType: hard
 
-"@react-navigation/devtools@npm:7.1.19":
-  version: 7.1.19
-  resolution: "@react-navigation/devtools@npm:7.1.19"
+"@react-navigation/devtools@npm:7.1.20":
+  version: 7.1.20
+  resolution: "@react-navigation/devtools@npm:7.1.20"
   dependencies:
     fast-deep-equal: "npm:^3.1.3"
     stacktrace-parser: "npm:^0.1.11"
   peerDependencies:
     react: ">= 18.2.0"
-  checksum: 10/9f95b188c9454b5995321351361349b20ca230e2ac01f9b60b2ace217177c1da6e49eb0885a168d8c97b9b2256b70b31c17b50b0763f9b5c641f697fe72bf46b
+  checksum: 10/ee0228513a7444bab2a484960bccf70218ffc089ad4fb963def90d75861578138f3798ed214c6462806d89bd507be444f1412ff442c425e922a92b1c684ac5b6
   languageName: node
   linkType: hard
 
-"@react-navigation/drawer@npm:7.14.6":
-  version: 7.14.6
-  resolution: "@react-navigation/drawer@npm:7.14.6"
+"@react-navigation/drawer@npm:7.14.7":
+  version: 7.14.7
+  resolution: "@react-navigation/drawer@npm:7.14.7"
   dependencies:
-    "@react-navigation/elements": "npm:^2.9.47"
+    "@react-navigation/elements": "npm:^2.9.48"
     color: "npm:^4.2.3"
     react-native-drawer-layout: "npm:^4.2.14"
     use-latest-callback: "npm:^0.2.4"
   peerDependencies:
-    "@react-navigation/native": ^7.5.3
+    "@react-navigation/native": ^7.5.4
     react: ">= 18.2.0"
     react-native: "*"
     react-native-gesture-handler: ">= 2.0.0"
     react-native-reanimated: ">= 2.0.0"
     react-native-safe-area-context: ">= 4.0.0"
     react-native-screens: ">= 4.0.0"
-  checksum: 10/db7d4f45079c564fedb0770d23e3f52097d3aa6f2da07b67c8ecdfe1d8ad89d93d3f72dcdd687f65129d53f420314944b20567576326c8d88ab8848553be0dec
+  checksum: 10/f61eaf29e9d76dbd85091742d18412b2288ba5fbc9c03caf7e7d67474f30340a799fb688ae026590c62e6c4a9ed2558779e3c6fd4832dbb1765886946e60beb8
   languageName: node
   linkType: hard
 
-"@react-navigation/elements@npm:2.9.47, @react-navigation/elements@npm:^2.9.47":
-  version: 2.9.47
-  resolution: "@react-navigation/elements@npm:2.9.47"
+"@react-navigation/elements@npm:2.9.48, @react-navigation/elements@npm:^2.9.48":
+  version: 2.9.48
+  resolution: "@react-navigation/elements@npm:2.9.48"
   dependencies:
     color: "npm:^4.2.3"
     use-latest-callback: "npm:^0.2.4"
     use-sync-external-store: "npm:^1.7.0"
   peerDependencies:
     "@react-native-masked-view/masked-view": ">= 0.2.0"
-    "@react-navigation/native": ^7.5.3
+    "@react-navigation/native": ^7.5.4
     react: ">= 18.2.0"
     react-native: "*"
     react-native-safe-area-context: ">= 4.0.0"
   peerDependenciesMeta:
     "@react-native-masked-view/masked-view":
       optional: true
-  checksum: 10/13be2667e1eaf8a92974dffe4522311ab4d2ef3a12eed1e63a2c9880aecba9c6de2a4c4e3c37b4d9f8e1fa4711fa6756584d458c44d981c3cdc1191a95511fa3
+  checksum: 10/b029c0c6af4d8ebcd9c459723eb51a5a326c9f4d9d84adb56df5b9e2147a42b17b408709979316d1b6fa8fb149e695f705d5ee6182c71b46a667bb36ffc09987
   languageName: node
   linkType: hard
 
-"@react-navigation/native-stack@npm:7.21.2":
-  version: 7.21.2
-  resolution: "@react-navigation/native-stack@npm:7.21.2"
+"@react-navigation/native-stack@npm:7.21.3":
+  version: 7.21.3
+  resolution: "@react-navigation/native-stack@npm:7.21.3"
   dependencies:
-    "@react-navigation/elements": "npm:^2.9.47"
+    "@react-navigation/elements": "npm:^2.9.48"
     color: "npm:^4.2.3"
     sf-symbols-typescript: "npm:^2.1.0"
   peerDependencies:
-    "@react-navigation/native": ^7.5.3
+    "@react-navigation/native": ^7.5.4
     react: ">= 18.2.0"
     react-native: "*"
     react-native-safe-area-context: ">= 4.0.0"
     react-native-screens: ">= 4.0.0"
-  checksum: 10/670b132d0e8ed080b69c601c49e8af5abe7a5202ce453f59f3aa5306f74cbc12be9e7052ec1daa8f8140e935e12aaa5a43b5fd5527100b2d2b77bc993b82090c
+  checksum: 10/e5039b31f1af5851f8445c927b8b748a7ce3ece4203f7a38dfcaa05a97ef6b201935ed6189245ca7afc6d26fc9ab2b733d8dbd5fe50f32465d102ecc83cc9ac7
   languageName: node
   linkType: hard
 
-"@react-navigation/native@npm:7.5.3":
-  version: 7.5.3
-  resolution: "@react-navigation/native@npm:7.5.3"
+"@react-navigation/native@npm:7.5.4":
+  version: 7.5.4
+  resolution: "@react-navigation/native@npm:7.5.4"
   dependencies:
-    "@react-navigation/core": "npm:^7.25.1"
+    "@react-navigation/core": "npm:^7.25.2"
     escape-string-regexp: "npm:^4.0.0"
     fast-deep-equal: "npm:^3.1.3"
     nanoid: "npm:^3.3.20"
@@ -5301,7 +5301,7 @@ __metadata:
   peerDependencies:
     react: ">= 18.2.0"
     react-native: "*"
-  checksum: 10/81b1c6153889444420424d499faf2f2f8ebe0cd4669716600caf9c40c392fae0f79a30c888dc4409640a952d2d00283fca0fc3ec57e608a6c4b5c1cd2c9bd99e
+  checksum: 10/a4018827fabd802fa3229952d7d799f3bf8052d9586e8aa3c76ca9969c14953c6209d1a543be2519cad133691ac018843e7a092c811174f45090f952cede1090
   languageName: node
   linkType: hard
 
@@ -7043,12 +7043,12 @@ __metadata:
     "@react-native/eslint-config": "npm:0.88.2"
     "@react-native/metro-config": "npm:0.88.2"
     "@react-native/typescript-config": "npm:0.88.2"
-    "@react-navigation/bottom-tabs": "npm:7.22.1"
-    "@react-navigation/devtools": "npm:7.1.19"
-    "@react-navigation/drawer": "npm:7.14.6"
-    "@react-navigation/elements": "npm:2.9.47"
-    "@react-navigation/native": "npm:7.5.3"
-    "@react-navigation/native-stack": "npm:7.21.2"
+    "@react-navigation/bottom-tabs": "npm:7.23.0"
+    "@react-navigation/devtools": "npm:7.1.20"
+    "@react-navigation/drawer": "npm:7.14.7"
+    "@react-navigation/elements": "npm:2.9.48"
+    "@react-navigation/native": "npm:7.5.4"
+    "@react-navigation/native-stack": "npm:7.21.3"
     "@shopify/flash-list": "npm:2.3.3"
     "@skele/components": "npm:1.0.0-alpha.40"
     "@types/html-to-text": "npm:9.0.4"

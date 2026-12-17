@@ -1,5 +1,20 @@
+diff --git a/node_modules/react-native-screens/RNScreens.podspec b/node_modules/react-native-screens/RNScreens.podspec
+index 3f20bfe..c35da08 100644
+--- a/node_modules/react-native-screens/RNScreens.podspec
++++ b/node_modules/react-native-screens/RNScreens.podspec
+@@ -52,7 +52,9 @@ Pod::Spec.new do |s|
+   s.requires_arc = true
+ 
+   if !gamma_project_enabled
+-    s.exclude_files = "ios/gamma/**/*.#{source_files_exts}"
++    # PATCH: `ScrollToTopGuard` (ios/gamma/scroll-to-top-guard) is built even without the gamma project: the app wraps the views of React
++    # of the navigation bar in it (iPhone iOS 27 scrolls to top when the navigation bar is tapped, see react-native#56061).
++    s.exclude_files = "ios/gamma/{modals,scroll-view-marker,split,stack}/**/*.#{source_files_exts}"
+   else
+     s.exclude_files = "ios/stubs/**/*.#{source_files_exts}"
+     Pod::UI.puts "[RNScreens] Gamma project enabled. Including source files."
 diff --git a/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenStackHeaderConfig.kt b/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenStackHeaderConfig.kt
-index a64725bd2..4dc792ef6 100644
+index a64725b..4dc792e 100644
 --- a/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenStackHeaderConfig.kt
 +++ b/node_modules/react-native-screens/android/src/main/java/com/swmansion/rnscreens/ScreenStackHeaderConfig.kt
 @@ -293,6 +293,28 @@ class ScreenStackHeaderConfig(
@@ -31,11 +46,40 @@ index a64725bd2..4dc792ef6 100644
          // title
          newActionBar.title = title
          if (TextUtils.isEmpty(title)) {
+diff --git a/node_modules/react-native-screens/ios/RNSBarButtonItem.h b/node_modules/react-native-screens/ios/RNSBarButtonItem.h
+index a26d125..6284fa6 100644
+--- a/node_modules/react-native-screens/ios/RNSBarButtonItem.h
++++ b/node_modules/react-native-screens/ios/RNSBarButtonItem.h
+@@ -7,6 +7,8 @@
+ 
+ typedef void (^RNSBarButtonItemAction)(NSString *buttonId);
+ typedef void (^RNSBarButtonMenuItemAction)(NSString *menuId);
++// PATCH: called when the menu of the item is about to show (https://github.com/software-mansion/react-native-screens/issues/4139)
++typedef void (^RNSBarButtonMenuPresentedCallback)(void);
+ 
+ @interface RNSBarButtonItem : UIBarButtonItem
+ 
+@@ -14,6 +16,7 @@ typedef void (^RNSBarButtonMenuItemAction)(NSString *menuId);
+ - (instancetype)initWithConfig:(NSDictionary<NSString *, id> *)dict
+                         action:(RNSBarButtonItemAction)action
+                     menuAction:(RNSBarButtonMenuItemAction)menuAction
++                 menuPresented:(RNSBarButtonMenuPresentedCallback)menuPresented
+                    imageLoader:(RCTImageLoader *)imageLoader;
+ #endif // defined(__cplusplus)
+ 
 diff --git a/node_modules/react-native-screens/ios/RNSBarButtonItem.mm b/node_modules/react-native-screens/ios/RNSBarButtonItem.mm
-index 47d7927b2..fadbe6073 100644
+index 47d7927..25f5903 100644
 --- a/node_modules/react-native-screens/ios/RNSBarButtonItem.mm
 +++ b/node_modules/react-native-screens/ios/RNSBarButtonItem.mm
-@@ -138,6 +138,10 @@ static UIMenuOptions RNSMakeUIMenuOptionsFromConfig(NSDictionary *config);
+@@ -14,6 +14,7 @@ static UIMenuOptions RNSMakeUIMenuOptionsFromConfig(NSDictionary *config);
+ - (instancetype)initWithConfig:(NSDictionary<NSString *, id> *)dict
+                         action:(RNSBarButtonItemAction)action
+                     menuAction:(RNSBarButtonMenuItemAction)menuAction
++                 menuPresented:(RNSBarButtonMenuPresentedCallback)menuPresented
+                    imageLoader:(RCTImageLoader *)imageLoader
+ {
+   self = [super init];
+@@ -138,12 +139,35 @@ static UIMenuOptions RNSMakeUIMenuOptionsFromConfig(NSDictionary *config);
    if (dict[@"accessibilityHint"]) {
      self.accessibilityHint = dict[@"accessibilityHint"];
    }
@@ -46,23 +90,199 @@ index 47d7927b2..fadbe6073 100644
  
  #if !TARGET_OS_TV || __TV_OS_VERSION_MAX_ALLOWED >= 170000
    if (@available(tvOS 17.0, *)) {
-diff --git a/node_modules/react-native-screens/RNScreens.podspec b/node_modules/react-native-screens/RNScreens.podspec
-index 3f20bfee9..c35da08cc 100644
---- a/node_modules/react-native-screens/RNScreens.podspec
-+++ b/node_modules/react-native-screens/RNScreens.podspec
-@@ -52,7 +52,9 @@ Pod::Spec.new do |s|
-   s.requires_arc = true
+     NSDictionary *menu = dict[@"menu"];
+     if (menu) {
+-      self.menu = [[self class] initUIMenuWithDict:menu menuAction:menuAction imageLoader:imageLoader];
++      UIMenu *builtMenu = [[self class] initUIMenuWithDict:menu menuAction:menuAction imageLoader:imageLoader];
++#if !TARGET_OS_TV
++      // PATCH: know when the menu shows (https://github.com/software-mansion/react-native-screens/issues/4139, after the open
++      // PR #4193): its entries are given by an uncached deferred element, whose provider UIKit calls each time the menu is about
++      // to show. Called synchronously, so that UIKit shows no loading state.
++      if (menuPresented && builtMenu) {
++        NSArray<UIMenuElement *> *children = builtMenu.children;
++        UIDeferredMenuElement *entries =
++            [UIDeferredMenuElement elementWithUncachedProvider:^(void (^completion)(NSArray<UIMenuElement *> *)) {
++              menuPresented();
++              completion(children);
++            }];
++        builtMenu = [UIMenu menuWithTitle:builtMenu.title
++                                    image:builtMenu.image
++                               identifier:builtMenu.identifier
++                                  options:builtMenu.options
++                                 children:@[ entries ]];
++      }
++#endif // !TARGET_OS_TV
++      self.menu = builtMenu;
+     }
+   }
+ #endif
+diff --git a/node_modules/react-native-screens/ios/RNSScreenStack.h b/node_modules/react-native-screens/ios/RNSScreenStack.h
+index 9ae11c3..6ecb5f6 100644
+--- a/node_modules/react-native-screens/ios/RNSScreenStack.h
++++ b/node_modules/react-native-screens/ios/RNSScreenStack.h
+@@ -28,6 +28,11 @@ NS_ASSUME_NONNULL_BEGIN
+ - (void)updateScreenTransition:(double)progress;
+ - (void)finishScreenTransition:(BOOL)canceled;
  
-   if !gamma_project_enabled
--    s.exclude_files = "ios/gamma/**/*.#{source_files_exts}"
-+    # PATCH: `ScrollToTopGuard` (ios/gamma/scroll-to-top-guard) is built even without the gamma project: the app wraps the views of React
-+    # of the navigation bar in it (iPhone iOS 27 scrolls to top when the navigation bar is tapped, see react-native#56061).
-+    s.exclude_files = "ios/gamma/{modals,scroll-view-marker,split,stack}/**/*.#{source_files_exts}"
-   else
-     s.exclude_files = "ios/stubs/**/*.#{source_files_exts}"
-     Pod::UI.puts "[RNScreens] Gamma project enabled. Including source files."
++// PATCH: a menu of the header blocks the touches of React Native while it shows
++// (https://github.com/software-mansion/react-native-screens/issues/4139)
++- (void)headerMenuWillPresent;
++- (void)headerMenuDidDismiss;
++
+ @property (nonatomic) BOOL customAnimation;
+ @property (nonatomic) BOOL disableSwipeBack;
+ 
+diff --git a/node_modules/react-native-screens/ios/RNSScreenStack.mm b/node_modules/react-native-screens/ios/RNSScreenStack.mm
+index 1f5bdf5..4b939f5 100644
+--- a/node_modules/react-native-screens/ios/RNSScreenStack.mm
++++ b/node_modules/react-native-screens/ios/RNSScreenStack.mm
+@@ -1,4 +1,5 @@
+ #import "RNSScreenStack.h"
++#import <UIKit/UIGestureRecognizerSubclass.h> // PATCH: RNSHeaderMenuDismissObserver sets its state
+ #import <React/RCTConversions.h>
+ #import <React/RCTFabricComponentsPlugins.h>
+ #import <React/RCTFabricSurface.h>
+@@ -253,6 +254,47 @@ namespace react = facebook::react;
+ @end
+ #endif
+ 
++// PATCH: https://github.com/software-mansion/react-native-screens/issues/4139, after the open PR #4193.
++// While a menu of the header shows, UIKit closes it on a touch outside of it, but lets that touch reach React Native, which
++// handles it (a `Pressable` under it is pressed), unlike native apps. The view of the touch handler of React Native (its root
++// view, or a modal screen) takes no touch while the menu shows: a touch outside of the menu then falls on one of its ancestors.
++// This recognizer, on the window, sees that touch (the menu closes) without taking part in it.
++@interface RNSHeaderMenuDismissObserver : UIGestureRecognizer
++@property (nonatomic, weak) RNSScreenStackView *stackView;
++@property (nonatomic, weak) UIView *blockedView;
++@end
++
++@implementation RNSHeaderMenuDismissObserver
++
++- (instancetype)init
++{
++  if (self = [super initWithTarget:nil action:nil]) {
++    self.cancelsTouchesInView = NO;
++    self.delaysTouchesBegan = NO;
++    self.delaysTouchesEnded = NO;
++  }
++  return self;
++}
++
++- (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event
++{
++  [super touchesBegan:touches withEvent:event];
++  UIView *blockedView = self.blockedView;
++  UIView *touchedView = touches.anyObject.view;
++  // A touch outside of the menu falls on an ancestor of the blocked view; a touch on the menu does not (the menu handles it)
++  if (blockedView == nil || (touchedView != nil && [blockedView isDescendantOfView:touchedView])) {
++    [self.stackView headerMenuDidDismiss];
++  }
++  self.state = UIGestureRecognizerStateFailed;
++}
++
++- (BOOL)canPreventGestureRecognizer:(UIGestureRecognizer *)preventedGestureRecognizer
++{
++  return NO;
++}
++
++@end
++
+ @implementation RNSScreenStackView {
+   UINavigationController *_controller;
+   NSMutableArray<RNSScreenView *> *_reactSubviews;
+@@ -265,6 +307,9 @@ namespace react = facebook::react;
+   __weak UIViewController *_destinationOfCancelledPop;
+   __weak RNSScreenStackManager *_manager;
+   BOOL _updateScheduled;
++  // PATCH: https://github.com/software-mansion/react-native-screens/issues/4139
++  __weak UIView *_headerMenuBlockedView;
++  RNSHeaderMenuDismissObserver *_headerMenuDismissObserver;
+ }
+ 
+ - (instancetype)initWithFrame:(CGRect)frame
+@@ -883,6 +928,39 @@ RNS_IGNORE_SUPER_CALL_END
+   [[self rnscreens_findTouchHandlerInAncestorChain] rnscreens_cancelTouches];
+ }
+ 
++// PATCH: https://github.com/software-mansion/react-native-screens/issues/4139
++- (void)headerMenuWillPresent
++{
++  if (_headerMenuDismissObserver != nil) {
++    return;
++  }
++  RCTSurfaceTouchHandler *touchHandler = [self rnscreens_findTouchHandlerInAncestorChain];
++  UIView *blockedView = touchHandler.view;
++  UIWindow *window = self.window;
++  if (blockedView == nil || window == nil) {
++    return;
++  }
++  [touchHandler rnscreens_cancelTouches];
++  blockedView.userInteractionEnabled = NO;
++  _headerMenuBlockedView = blockedView;
++  _headerMenuDismissObserver = [RNSHeaderMenuDismissObserver new];
++  _headerMenuDismissObserver.stackView = self;
++  _headerMenuDismissObserver.blockedView = blockedView;
++  [window addGestureRecognizer:_headerMenuDismissObserver];
++}
++
++// PATCH: https://github.com/software-mansion/react-native-screens/issues/4139
++- (void)headerMenuDidDismiss
++{
++  if (_headerMenuDismissObserver == nil) {
++    return;
++  }
++  _headerMenuBlockedView.userInteractionEnabled = YES;
++  _headerMenuBlockedView = nil;
++  [_headerMenuDismissObserver.view removeGestureRecognizer:_headerMenuDismissObserver];
++  _headerMenuDismissObserver = nil;
++}
++
+ - (BOOL)gestureRecognizerShouldBegin:(UIGestureRecognizer *)gestureRecognizer
+ {
+   if (_disableSwipeBack) {
+diff --git a/node_modules/react-native-screens/ios/RNSScreenStackHeaderConfig.mm b/node_modules/react-native-screens/ios/RNSScreenStackHeaderConfig.mm
+index fdbd403..2180e5c 100644
+--- a/node_modules/react-native-screens/ios/RNSScreenStackHeaderConfig.mm
++++ b/node_modules/react-native-screens/ios/RNSScreenStackHeaderConfig.mm
+@@ -22,6 +22,7 @@
+ #import "RNSConvert.h"
+ #import "RNSDefines.h"
+ #import "RNSScreen.h"
++#import "RNSScreenStack.h"
+ #import "RNSSearchBar.h"
+ #import "UINavigationBar+RNSUtility.h"
+ 
+@@ -977,6 +978,10 @@ RNS_IGNORE_SUPER_CALL_END
+   for (NSUInteger i = 0; i < dicts.count; i++) {
+     NSDictionary *dict = dicts[i];
+     if (dict[@"buttonId"] || dict[@"menu"]) {
++      // PATCH: https://github.com/software-mansion/react-native-screens/issues/4139, the stack whose header shows the menu
++      UIView *stackCandidate = self.screenView.controller.navigationController.view.superview;
++      __weak RNSScreenStackView *weakStackView =
++          [stackCandidate isKindOfClass:RNSScreenStackView.class] ? (RNSScreenStackView *)stackCandidate : nil;
+       RNSBarButtonItem *item = [[RNSBarButtonItem alloc] initWithConfig:dict
+           action:^(NSString *buttonId) {
+             auto eventEmitter = std::static_pointer_cast<const facebook::react::RNSScreenStackHeaderConfigEventEmitter>(
+@@ -988,6 +993,7 @@ RNS_IGNORE_SUPER_CALL_END
+             }
+           }
+           menuAction:^(NSString *menuId) {
++            [weakStackView headerMenuDidDismiss];
+             auto eventEmitter = std::static_pointer_cast<const facebook::react::RNSScreenStackHeaderConfigEventEmitter>(
+                 self->_eventEmitter);
+             if (eventEmitter && menuId) {
+@@ -996,6 +1002,9 @@ RNS_IGNORE_SUPER_CALL_END
+                       .menuId = std::string([menuId UTF8String])});
+             }
+           }
++          menuPresented:^{
++            [weakStackView headerMenuWillPresent];
++          }
+           imageLoader:_imageLoader];
+       NSNumber *index = dict[@"index"];
+       if (index.integerValue < items.count) {
 diff --git a/node_modules/react-native-screens/ios/stubs/RNSGammaStubs.h b/node_modules/react-native-screens/ios/stubs/RNSGammaStubs.h
-index 816a4e64d..56db55c97 100644
+index 816a4e6..56db55c 100644
 --- a/node_modules/react-native-screens/ios/stubs/RNSGammaStubs.h
 +++ b/node_modules/react-native-screens/ios/stubs/RNSGammaStubs.h
 @@ -39,7 +39,6 @@ NS_ASSUME_NONNULL_BEGIN
@@ -75,7 +295,7 @@ index 816a4e64d..56db55c97 100644
  
  NS_ASSUME_NONNULL_END
 diff --git a/node_modules/react-native-screens/ios/stubs/RNSGammaStubs.mm b/node_modules/react-native-screens/ios/stubs/RNSGammaStubs.mm
-index c35697943..3ea8ce1dc 100644
+index c356979..3ea8ce1 100644
 --- a/node_modules/react-native-screens/ios/stubs/RNSGammaStubs.mm
 +++ b/node_modules/react-native-screens/ios/stubs/RNSGammaStubs.mm
 @@ -30,5 +30,4 @@
