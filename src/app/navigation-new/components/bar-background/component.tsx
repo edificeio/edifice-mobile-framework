@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { View } from 'react-native';
 
+import theme from '~/app/theme';
 import { Svg } from '~/framework/components/picture';
 
 import styles from './styles';
@@ -25,3 +26,12 @@ export const BarBackground = React.memo(function ({ backgroundColor, barType, li
   );
 });
 BarBackground.displayName = 'BarBackground';
+
+/**
+ * Background of the tab bar: its color, with the line of the theme above it (themes other than legacy). Given to `tabBarBackground`, and
+ * drawn by `TabBarReplacement`, which takes the look of the tab bar.
+ */
+export const TabBarBackground = function () {
+  return <BarBackground backgroundColor={theme.ui.navigation.tabBar.background} barType="tabBar" lineImage="ui-navigation-line" />;
+};
+TabBarBackground.displayName = 'TabBarBackground';

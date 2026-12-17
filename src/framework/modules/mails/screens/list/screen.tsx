@@ -28,6 +28,7 @@ import {
   headerRightActions,
   type RootNavigation,
   useNavigation,
+  useTabBarReplacement,
 } from '~/app/navigation-new';
 import type { IGlobalState } from '~/app/store';
 import theme from '~/app/theme';
@@ -720,8 +721,8 @@ const MailsListScreenContainer = ({ route, session }: MailsListScreenContainerPr
     });
   }, [isSearchMode, isSelectionMode, navigation]);
 
-  // The tab bar stays shown in selection mode (it was hidden): leaving the screen (another tab...) leaves the mode (decision 2 of
-  // the sheet). Read from a ref: the cleanup of `useFocusEffect` also runs when its callback changes, while the screen is shown.
+  // Leaving the screen (a redirection...) leaves the selection mode, and the tab bar comes back (decisions 2 and 12 of the sheet).
+  // Read from a ref: the cleanup of `useFocusEffect` also runs when its callback changes, while the screen is shown.
   const onDisableSelectModeRef = React.useRef(onDisableSelectMode);
   onDisableSelectModeRef.current = onDisableSelectMode;
   useFocusEffect(
@@ -932,13 +933,7 @@ const MailsListScreenContainer = ({ route, session }: MailsListScreenContainerPr
       );
 
     return (
-      <View
-        style={[
-          styles.selectMode,
-          styles.selectModeShadow,
-          styles.selectModeBottom,
-          { height: UI_SIZES.elements.tabbarHeight + bottom },
-        ]}>
+      <View style={styles.selectModeBottom}>
         {renderActions}
         <TertiaryButton
           iconLeft="ui-delete"
@@ -951,7 +946,6 @@ const MailsListScreenContainer = ({ route, session }: MailsListScreenContainerPr
       </View>
     );
   }, [
-    bottom,
     isSelectionMode,
     mails,
     onActionMultiple,
@@ -963,6 +957,9 @@ const MailsListScreenContainer = ({ route, session }: MailsListScreenContainerPr
     selectedFolder,
     selectedMails,
   ]);
+
+  // In selection mode, the actions replace the tab bar (decision 12 of the sheet)
+  const tabBarReplacement = useTabBarReplacement(isSelectionMode, renderBottomMode());
 
   const renderFolders = React.useCallback(
     (listProps: Pick<FlatListProps<any>, 'style' | 'contentContainerStyle'>) => {
@@ -1282,7 +1279,7 @@ const MailsListScreenContainer = ({ route, session }: MailsListScreenContainerPr
             removeClippedSubviews={false}
           />
         )}
-        {renderBottomMode()}
+        {tabBarReplacement}
         {renderBottomSheetFolders()}
       </>
     ),
@@ -1299,7 +1296,7 @@ const MailsListScreenContainer = ({ route, session }: MailsListScreenContainerPr
       renderFooter,
       renderEmpty,
       loadNextMails,
-      renderBottomMode,
+      tabBarReplacement,
       renderBottomSheetFolders,
     ],
   );

@@ -27,9 +27,9 @@ import { type EntAppDisplay, useModuleAppDisplay } from '~/modules/myapps/hooks'
 import { I18n } from '~/util/i18n';
 
 import { getTabScreenName, type TabScreenName } from './names';
-import styles from './styles';
+import styles, { getTabBarStyle } from './styles';
 import { createTabStackNavigation } from './tab-stack';
-import { BarBackground } from '../components/bar-background';
+import { TabBarBackground } from '../components/bar-background';
 import { useUrlOpening } from '../hooks/open-module';
 import { commonScreenOptions } from '../screen/options';
 import { useConfirmChangeTab } from '../util/change-tab';
@@ -140,14 +140,6 @@ const tabBarStyles = StyleSheet.create({
     paddingHorizontal: UI_SIZES.spacing.minor,
     paddingTop: UI_SIZES.border.small + UI_SIZES.spacing.minor,
   },
-  // Legacy theme: no line, a thin border instead (its color comes from the navigation theme, see `tabsOptions`)
-  legacyTabBar: {
-    borderTopWidth: UI_SIZES.border.thin,
-  },
-  // The height of the design, plus the line, plus the bottom inset that a given height leaves out
-  tabBar: {
-    borderTopWidth: 0,
-  },
 });
 
 /**
@@ -156,11 +148,6 @@ const tabBarStyles = StyleSheet.create({
  */
 const TabBarButton = (props: BottomTabBarButtonProps) => (
   <PlatformPressable {...props} pressColor="transparent" style={[props.style, !isLegacyTheme && tabBarStyles.button]} />
-);
-
-/** Background of the tabBar, with the line above it (see `isLegacyTheme`). */
-const TabBarBackground = () => (
-  <BarBackground backgroundColor={theme.ui.navigation.tabBar.background} barType="tabBar" lineImage="ui-navigation-line" />
 );
 
 /**
@@ -181,10 +168,7 @@ export const tabsOptions: BottomTabNavigatorProps['screenOptions'] = ({ theme: n
   tabBarBackground: !isLegacyTheme ? TabBarBackground : undefined,
   tabBarButton: TabBarButton,
   tabBarInactiveTintColor: theme.ui.navigation.tabBar.tintBlur?.toString(),
-  tabBarStyle: [
-    { backgroundColor: theme.ui.navigation.tabBar.background },
-    isLegacyTheme ? [tabBarStyles.legacyTabBar, { borderTopColor: navTheme.colors.border }] : tabBarStyles.tabBar,
-  ],
+  tabBarStyle: getTabBarStyle(navTheme),
 });
 
 /**

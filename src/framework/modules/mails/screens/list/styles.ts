@@ -40,11 +40,13 @@ export default StyleSheet.create({
     flexDirection: 'row',
     paddingHorizontal: UI_SIZES.spacing.medium,
   },
+  // The actions of the selection mode, in the bar that replaces the tab bar (`useTabBarReplacement`)
   selectModeBottom: {
     alignItems: 'baseline',
     columnGap: UI_SIZES.spacing.medium,
-    // height: UI_SIZES.elements.tabbarHeight + UI_SIZES.screen.bottomInset,
+    flexDirection: 'row',
     justifyContent: 'flex-end',
+    paddingHorizontal: UI_SIZES.spacing.medium,
     paddingTop: UI_SIZES.spacing.small,
   },
   selectModeShadow: {
