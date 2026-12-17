@@ -115,17 +115,17 @@ function App() {
   if (!store) return null;
   const content = (
     <DeviceTrust>
-      <NetworkMonitorProvider>
-        <GestureHandlerRootView style={UI_STYLES.flex1}>
-          <KeyboardProvider statusBarTranslucent navigationBarTranslucent>
-            <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-              <Redux.Provider store={store}>
-                <AppStartupHandler />
-              </Redux.Provider>
-            </SafeAreaProvider>
-          </KeyboardProvider>
-        </GestureHandlerRootView>
-      </NetworkMonitorProvider>
+    <NetworkMonitorProvider>
+      <GestureHandlerRootView style={UI_STYLES.flex1}>
+        <KeyboardProvider statusBarTranslucent navigationBarTranslucent>
+          <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+            <Redux.Provider store={store}>
+              <AppStartupHandler />
+            </Redux.Provider>
+          </SafeAreaProvider>
+        </KeyboardProvider>
+      </GestureHandlerRootView>
+    </NetworkMonitorProvider>
     </DeviceTrust>
   );
   return appConf.zendeskEnabled ? <ZendeskProvider zendeskConfig={appConf.zendesk!}>{content}</ZendeskProvider> : <>{content}</>;

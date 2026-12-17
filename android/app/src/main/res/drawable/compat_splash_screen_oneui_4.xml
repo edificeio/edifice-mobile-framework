@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Samsung OneUI 4 variant, same content as compat_splash_screen.xml.
+     Replaces on purpose the drawable of react-native-bootsplash 7.3.1 with the same name (app resources win
+     over library ones), so the gradient shows natively right after the Android 12+ system splash, and at launch
+     below Android 12. Check it still exists on every bootsplash upgrade: if renamed, this file is silently ignored.
+     Must match src/app/splash-overlay (stretched background, 288dp logo). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android" android:opacity="opaque">
+    <!-- Shown while the bitmap decodes -->
+    <item>
+        <color android:color="?attr/bootSplashBackground" />
+    </item>
+
+    <item>
+        <bitmap
+            android:gravity="fill"
+            android:src="@drawable/background" />
+    </item>
+
+    <item
+        android:width="288dp"
+        android:height="288dp"
+        android:drawable="@drawable/logo"
+        android:gravity="center" />
+</layer-list>
