@@ -62,6 +62,15 @@ export const androidHeaderRightSpacerStyle = StyleSheet.create({
 });
 
 /**
+ * The title of a visible header (see `visibleStackScreenOptions`): the native one on iOS, a React view with its `testID` on Android.
+ * A screen that replaced it with `setOptions` (`headerTitleCustom`) gives these options back to show its title again.
+ */
+export const defaultHeaderTitleOptions: Pick<NativeStackNavigationOptions, 'headerTitle'> =
+  Platform.OS === 'android'
+    ? { headerTitle: ({ children }) => <HeaderTitle testID="header-title">{children}</HeaderTitle> }
+    : { headerTitle: undefined };
+
+/**
  * Every stack screen that **shows** navBar have these options
  *
  * E2E TESTS (Appium): the identifiers of the header are the same on iOS and Android, in modals or not
@@ -88,7 +97,7 @@ export const visibleStackScreenOptions: NativeStackNavigatorProps['screenOptions
   statusBarStyle: theme.ui.navigation.statusBarStyle,
   ...(Platform.OS === 'android' && {
     headerRight: () => <View style={androidHeaderRightSpacerStyle.default} />,
-    headerTitle: ({ children }) => <HeaderTitle testID="header-title">{children}</HeaderTitle>,
+    ...defaultHeaderTitleOptions,
   }),
 };
 /**

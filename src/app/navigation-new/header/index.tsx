@@ -29,7 +29,7 @@
  * the spacer that centers the title on Android (right, see `visibleStackScreenOptions`).
  */
 import * as React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import type {
   NativeStackHeaderItem,
@@ -148,6 +148,15 @@ const toAndroidRow = (items: HeaderItem[], side: Side) =>
       </View>
     );
   };
+
+/**
+ * A view of React in place of the title of the screen (a search field…), for `options` or `setOptions`. Unlike an item, it is not
+ * folded into the overflow menu of the bar when it is wide (iOS 26): with no item on either side, it can be as wide as the header.
+ * Give `defaultHeaderTitleOptions` back to show the title of the screen again.
+ */
+export const headerTitleCustom = (element: React.ReactElement): Pick<NativeStackNavigationOptions, 'headerTitle'> => ({
+  headerTitle: () => (Platform.OS === 'ios' ? guardScrollToTop(element) : element),
+});
 
 /** The items on the left of the header (instead of the back button), from left to right: the first one is at the edge of the screen. */
 export const headerLeftActions = (

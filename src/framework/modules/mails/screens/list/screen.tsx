@@ -9,6 +9,7 @@ import {
   ScrollViewProps,
   TextInput,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from 'react-native';
 
@@ -21,12 +22,14 @@ import { SwipeListViewRef } from 'react-native-swipe-list-view';
 import { connect } from 'react-redux';
 
 import {
+  defaultHeaderTitleOptions,
   defineScreen,
   headerAction,
   headerCustom,
   headerLeftActions,
   headerMenu,
   headerRightActions,
+  headerTitleCustom,
   type RootNavigation,
   useNavigation,
   useTabBarReplacement,
@@ -90,8 +93,6 @@ const MailsListScreenContainer = ({ route, session }: MailsListScreenContainerPr
   // allows us to track the tab when we leave it
   const mailsTabKeyRef = React.useRef<string | undefined>(undefined);
   const shouldResetToInboxRef = React.useRef<boolean>(false);
-  //TODO: créer un wrapper
-  const { top: statusBarHeight } = useSafeAreaInsets();
   const navigation = useNavigation<RootNavigation>();
 
   const [selectedFolder, setSelectedFolder] = React.useState<MailsDefaultFolders | MailsFolderInfo>(MailsDefaultFolders.INBOX);
@@ -110,13 +111,6 @@ const MailsListScreenContainer = ({ route, session }: MailsListScreenContainerPr
   const [isSelectionMode, setIsSelectionMode] = React.useState<boolean>(false);
   const [isSearchMode, setIsSearchMode] = React.useState<boolean>(false);
   const [selectedMails, setSelectedMails] = React.useState<string[]>([]);
-
-  // The search mode hides the header, under its own bar (white): the status bar is dark there
-  React.useEffect(() => {
-    navigation.setOptions({
-      statusBarStyle: isSearchMode ? 'dark' : theme.ui.navigation.statusBarStyle,
-    });
-  }, [isSearchMode, navigation]);
 
   const [search, setSearch] = React.useState<string>('');
   const [isDeletingFolder, setIsDeletingFolder] = React.useState<boolean>(false);
@@ -428,9 +422,6 @@ const MailsListScreenContainer = ({ route, session }: MailsListScreenContainerPr
 
   const onActiveSearchMode = React.useCallback(() => {
     setIsSearchMode(true);
-    setTimeout(() => {
-      searchInputRef.current?.focus();
-    }, 500);
   }, []);
 
   const onDisabledSearchMode = React.useCallback(() => {
@@ -667,9 +658,16 @@ const MailsListScreenContainer = ({ route, session }: MailsListScreenContainerPr
     if (now - lastCall > 3600_000 || lastCall === 0) reloadVisibles();
   }, []);
 
+  // Read by the header of the search mode, which is not built again when they change
+  const searchRef = React.useRef(search);
+  searchRef.current = search;
+  const loadMailsRef = React.useRef(loadMails);
+  loadMailsRef.current = loadMails;
+  const { width: windowWidth } = useWindowDimensions();
+
   // The header, in one place (the title included: two effects could apply in any order). A layout effect: the header changes in the
-  // same frame as the mode. In selection mode, the header stays (same height: the list is not laid out again), only its items change
-  // (decision 13 of the sheet).
+  // same frame as the mode. In selection and search modes, the header stays (same height: the list is not laid out again), only its
+  // items change (decisions 13 and 14 of the sheet). The selection mode comes first: a long press selects a mail while searching.
   React.useLayoutEffect(() => {
     if (isSelectionMode) {
       const allSelected = mails.length === selectedMails.length;
@@ -677,6 +675,7 @@ const MailsListScreenContainer = ({ route, session }: MailsListScreenContainerPr
       navigation.setOptions({
         // The number of selected mails is in the item on the left, which is wide: no title
         title: '',
+        ...defaultHeaderTitleOptions,
         ...headerLeftActions(
           headerCustom(
             <TouchableOpacity
@@ -698,9 +697,35 @@ const MailsListScreenContainer = ({ route, session }: MailsListScreenContainerPr
       });
       return;
     }
+    if (isSearchMode) {
+      navigation.setOptions({
+        // The field and its button in place of the title, as wide as the header (a view of React takes the width of its content).
+        // Not an item: iOS 26 folds an item too wide for the bar into its overflow menu (« … »).
+        ...headerTitleCustom(
+          <View style={[styles.searchHeader, { width: windowWidth - 2 * UI_SIZES.elements.navbarMargin }]}>
+            <SearchInput
+              // The text is kept by the field: the header is not built again at each key
+              autoFocus
+              ref={searchInputRef}
+              value={searchRef.current}
+              onChangeText={setSearch}
+              onSubmitEditing={({ nativeEvent }) => loadMailsRef.current(selectedFolder, nativeEvent.text)}
+              onClear={() => loadMailsRef.current(selectedFolder, '')}
+              testID="mails-list-search-input"
+            />
+            <TertiaryButton text={I18n.get('common-cancel')} action={onDisabledSearchMode} testID="mails-list-search-cancel" />
+          </View>,
+        ),
+        // No item on either side, for the width of the field (Android: no spacer to center a title either)
+        ...headerLeftActions(),
+        ...headerRightActions(),
+      });
+      return;
+    }
     const menuActions =
       typeof selectedFolder === 'object' && selectedFolder.id ? allPopupActionsMenu : allPopupActionsMenu.slice(0, 3);
     navigation.setOptions({
+      ...defaultHeaderTitleOptions,
       title: I18n.get(
         typeof selectedFolder !== 'object'
           ? mailsDefaultFoldersInfos[selectedFolder as MailsDefaultFolders].title
@@ -743,21 +768,17 @@ const MailsListScreenContainer = ({ route, session }: MailsListScreenContainerPr
   }, [
     allPopupActionsMenu,
     isContentLoading,
+    isSearchMode,
     isSelectionMode,
     mails.length,
     navigation,
     onDisableSelectMode,
+    onDisabledSearchMode,
     onSelectAll,
     selectedFolder,
     selectedMails.length,
+    windowWidth,
   ]);
-
-  // Only the search mode hides the header (its field and its button are in a bar of the screen); the selection mode changes its items
-  React.useEffect(() => {
-    navigation.setOptions({
-      headerShown: !isSearchMode,
-    });
-  }, [isSearchMode, navigation]);
 
   // Leaving the screen (a redirection...) leaves the selection mode, and the tab bar comes back (decisions 2 and 12 of the sheet).
   // Read from a ref: the cleanup of `useFocusEffect` also runs when its callback changes, while the screen is shown.
@@ -832,40 +853,6 @@ const MailsListScreenContainer = ({ route, session }: MailsListScreenContainerPr
       if (params.from) navigation.setParams({ from: undefined });
     }, [loadFolders, loadMails, navigation, route]),
   );
-
-  const renderSearch = React.useCallback(() => {
-    return (
-      <SearchInput
-        value={search}
-        onChangeText={setSearch}
-        onSubmitEditing={() => loadMails(selectedFolder, search)}
-        ref={searchInputRef}
-        onClear={() => loadMails(selectedFolder, '')}
-      />
-    );
-  }, [loadMails, search, selectedFolder]);
-
-  const renderTopMode = React.useCallback(() => {
-    // The bar of the search mode, in place of the header (the selection mode changes the header itself)
-    if (!isSearchMode) return;
-    return (
-      <>
-        <View
-          style={[
-            styles.selectMode,
-            styles.selectModeTop,
-            { height: UI_SIZES.elements.navbarHeight + statusBarHeight, paddingTop: statusBarHeight },
-          ]}>
-          {renderSearch()}
-          <TertiaryButton
-            text={I18n.get('common-cancel')}
-            action={onDisabledSearchMode}
-            style={[styles.selectModeTopButton, styles.searchModeTopButton]}
-          />
-        </View>
-      </>
-    );
-  }, [isSearchMode, onDisabledSearchMode, renderSearch, statusBarHeight]);
 
   const { bottom } = useSafeAreaInsets();
 
@@ -1279,7 +1266,6 @@ const MailsListScreenContainer = ({ route, session }: MailsListScreenContainerPr
   const renderContent = React.useCallback(
     (refreshControl: ScrollViewProps['refreshControl']) => (
       <>
-        {renderTopMode()}
         {isLoading ? (
           renderPlaceholder()
         ) : (
@@ -1308,7 +1294,6 @@ const MailsListScreenContainer = ({ route, session }: MailsListScreenContainerPr
       </>
     ),
     [
-      renderTopMode,
       isLoading,
       renderPlaceholder,
       mailsWithKey,

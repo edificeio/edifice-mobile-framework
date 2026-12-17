@@ -12,6 +12,13 @@ Entrées les plus récentes **en tête**. Une entrée par session, même courte.
 
 ---
 
+## 2026-12-17 — `mails` : le mode recherche dans le header (`feat/navigation`)
+
+- Fait : décision 14 de [mails.md](mails.md), point 28 du backlog. Le mode recherche ne masque plus le header : le champ et « Annuler » prennent la place du titre (`headerTitleCustom`, nouvel helper de `navigation-new/header` ; `defaultHeaderTitleOptions` rend le titre par défaut), posés par `setOptions` dans le `useLayoutEffect` du header, comme le mode sélection. Premier essai en item `headerCustom` à gauche : testé par le développeur, iOS 26 le repliait dans le menu « … » de la barre (trop large). `renderTopMode`, la barre d'état forcée en sombre et les styles de l'ancienne barre sont supprimés.
+- Décidé (développeur) : le champ de l'app dans le header, plutôt que la barre de recherche native (`headerSearchBarOptions`).
+- Vérifié : `tsc` du fichier sans erreur nouvelle (une erreur ancienne en moins), ESLint du dossier : seule l'erreur connue `_rowMap`. Version `headerTitleCustom` pas encore testée dans l'app (l'app du simulateur de Claude a un natif plus ancien que le JS : Worklets 0.13.1 contre 0.14.1). Largeur de l'item à régler à l'œil (marges d'iOS 26 et de la `Toolbar` d'Android).
+- Prochaine étape : build et test (iOS et Android) : entrer dans la recherche (focus), saisir, valider, effacer, appui long pendant la recherche, annuler.
+
 ## 2026-12-17 — Menus natifs du header : le toucher qui les ferme passait à React Native (`feat/navigation`)
 
 - Fait : troisième bug relevé après la bascule de `mails`. Avec le menu ⋯ du header ouvert, toucher un mail fermait le menu **et** ouvrait le mail. Reproduit sur iOS (simulateur, iOS 26.5) dans `mails` et dans `amodule` (« Compte +1 ») : le bug touche tous les menus natifs du header. L'app Fichiers (UIKit) ne le fait pas. C'est [react-native-screens#4139](https://github.com/software-mansion/react-native-screens/issues/4139), ouverte ; la PR #4193 qui la corrige est ouverte, non relue, et ne couvre ni la barre d'onglets JS ni la fermeture par un toucher dans la barre du header. Correctif : patch natif de `react-native-screens` 4.31.0, inspiré de la PR. Pendant que le menu est ouvert, la vue du gestionnaire de touchers de React Native ne prend aucun toucher ; un observateur sur la fenêtre voit la fermeture et rétablit les interactions. Documentation pour la refaire, sujet par sujet (tout le patch de `react-native-screens`, fichiers, lignes, extraits) : page Confluence, brouillon dans `.claude/confluence/patch-react-native-screens-4.31.0.md` (hors du dépôt versionné).

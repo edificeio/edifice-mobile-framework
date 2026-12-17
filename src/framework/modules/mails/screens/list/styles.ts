@@ -26,10 +26,12 @@ export default StyleSheet.create({
   page: {
     backgroundColor: theme.palette.grey.white,
   },
-  searchModeTopButton: {
-    marginBottom: UI_SIZES.spacing.tiny,
+  // The field and its cancel button, in the header of the search mode (its width is the one of the header)
+  searchHeader: {
+    alignItems: 'center',
+    columnGap: UI_SIZES.spacing.small,
+    flexDirection: 'row',
   },
-
   selectFolderTitle: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -42,11 +44,6 @@ export default StyleSheet.create({
     columnGap: UI_SIZES.spacing.minor,
     flexDirection: 'row',
   },
-  selectMode: {
-    backgroundColor: theme.palette.grey.white,
-    flexDirection: 'row',
-    paddingHorizontal: UI_SIZES.spacing.medium,
-  },
   // The actions of the selection mode, in the bar that replaces the tab bar (`useTabBarReplacement`)
   selectModeBottom: {
     alignItems: 'baseline',
@@ -55,16 +52,6 @@ export default StyleSheet.create({
     justifyContent: 'flex-end',
     paddingHorizontal: UI_SIZES.spacing.medium,
     paddingTop: UI_SIZES.spacing.small,
-  },
-  selectModeTop: {
-    alignContent: 'flex-end',
-    alignItems: 'flex-end',
-    columnGap: UI_SIZES.spacing.small,
-    justifyContent: 'space-between',
-    paddingBottom: UI_SIZES.spacing.tiny,
-  },
-  selectModeTopButton: {
-    alignSelf: 'flex-end',
   },
   spacingFolder: {
     height: UI_SIZES.spacing.tiny,
