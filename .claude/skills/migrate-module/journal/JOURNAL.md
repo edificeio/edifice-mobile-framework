@@ -12,6 +12,13 @@ Entrées les plus récentes **en tête**. Une entrée par session, même courte.
 
 ---
 
+## 2026-12-17 — `mails` : un titre pour le détail, et pour chaque écran (`feat/navigation`)
+
+- Fait : décision 15 de [mails.md](mails.md). Le détail prend le sujet du mail pour `title` (titre toujours masqué), pour le menu du bouton « retour » natif, qui affichait `mails/details`. Règle générale « un `title` pour chaque écran, même masqué » dans [CONVENTIONS.md](../CONVENTIONS.md) « UI » (avec l'exception `headerTitleCustom` du mode recherche) et le geste 6 de [BASCULE.md](../BASCULE.md).
+- Décidé (développeur) : la règle ; le sujet du mail comme titre du détail.
+- Vérifié : `tsc` du fichier sans erreur ; ESLint : les deux erreurs anciennes du fichier (dépendances d'un `useCallback`, `_` inutilisé). Pas testé dans l'app.
+- En suspens : `mails/edit` et `mails/original-content` sans `title` (point 29 du backlog, clés i18n à créer). Les modules déjà basculés ne sont pas relus pour cette règle.
+
 ## 2026-12-17 — `mails` : le mode recherche dans le header (`feat/navigation`)
 
 - Fait : décision 14 de [mails.md](mails.md), point 28 du backlog. Le mode recherche ne masque plus le header : le champ et « Annuler » prennent la place du titre (`headerTitleCustom`, nouvel helper de `navigation-new/header` ; `defaultHeaderTitleOptions` rend le titre par défaut), posés par `setOptions` dans le `useLayoutEffect` du header, comme le mode sélection. Premier essai en item `headerCustom` à gauche : testé par le développeur, iOS 26 le repliait dans le menu « … » de la barre (trop large). `renderTopMode`, la barre d'état forcée en sombre et les styles de l'ancienne barre sont supprimés.

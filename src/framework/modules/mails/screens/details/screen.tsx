@@ -512,8 +512,10 @@ const MailsDetailsScreenContainer = ({ route, session }: MailsDetailsScreenConta
       label: I18n.get('common-edit'),
       testID: 'mails-details-menu',
     });
-    navigation.setOptions(
-      headerRightActions(
+    navigation.setOptions({
+      // The title stays hidden (see the options), but names the screen in the menu of the native back button
+      ...(mail && { title: renderSubject(mail.subject, isRecall) }),
+      ...headerRightActions(
         ...(onlyMenu || mail?.noReply
           ? []
           : [
@@ -527,7 +529,7 @@ const MailsDetailsScreenContainer = ({ route, session }: MailsDetailsScreenConta
             ]),
         menu,
       ),
-    );
+    });
   }, [mail, isRecall, onReply, popupActionsMenu, navigation, isLoading]);
 
   const renderContentViewer = React.useCallback(async () => {
@@ -846,7 +848,8 @@ const MailsDetailsScreen = withSession<StaticScreenProps<MailsDetailsScreenNavPa
 MailsDetailsScreen.displayName = 'MailsDetailsScreen';
 
 export default defineScreen({
-  // No title, as before (`title: ''` would show the name of the route)
+  // The title is hidden, as before (`title: ''` would show the name of the route): the subject of the mail, set once it is loaded, is
+  // only the label of the screen in the menu of the native back button
   options: () => ({ headerTitle: () => '' }),
   screen: MailsDetailsScreen,
 });
