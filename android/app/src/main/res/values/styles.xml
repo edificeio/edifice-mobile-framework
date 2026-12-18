@@ -5,8 +5,11 @@
         <item name="android:statusBarColor">#2A9CC8</item>
     </style>
     <style name="SplashScreenTheme" parent="Theme.BootSplash">
+        <!-- Color of the Android 12+ system splash, and of the native splash while background.png decodes -->
         <item name="bootSplashBackground">#2A9CC8</item>
-        <item name="bootSplashLogo">@drawable/logo</item>
+        <!-- No logo on the Android 12+ system splash (masked to a circle): it is only a brief color flash before
+             the gradient splash (drawable/compat_splash_screen.xml) -->
+        <item name="bootSplashLogo">@drawable/bootsplash_transparent</item>
         <item name="postBootSplashTheme">@style/AppTheme</item>
     </style>
     <!-- Zendesk Help Center -->
