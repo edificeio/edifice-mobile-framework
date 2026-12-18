@@ -118,6 +118,7 @@ const imports = {
   'illu-error': async () => import('ASSETS/icons/uiIcons/illu-error.svg'),
   'image-not-found': async () => import('ASSETS/images/empty-screen/image-not-found.svg'),
   'itopstore': async () => import('ASSETS/icons/moduleIcons/itopstore.svg'),
+  'join': async () => import('ASSETS/icons/uiIcons/join.svg'),
   'kne': async () => import('ASSETS/icons/moduleIcons/kne.svg'),
   'le-site-tv': async () => import('ASSETS/icons/moduleIcons/le-site-tv.svg'),
   'lemonde': async () => import('ASSETS/icons/moduleIcons/lemonde.svg'),
