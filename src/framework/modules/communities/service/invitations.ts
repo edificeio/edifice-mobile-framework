@@ -1,4 +1,5 @@
 import {
+  CommunityClient,
   CommunityType,
   InvitationClient,
   InvitationFields,
@@ -10,8 +11,10 @@ import {
 import { InvitationResponseDtoWithThumbnails } from '@edifice.io/community-client-rest-rn/utils';
 
 import { AuthActiveAccount } from '~/framework/modules/auth/model';
+import { JoinCodeResult } from '~/framework/modules/communities/model';
 import moduleConfig from '~/framework/modules/communities/module-config';
 import { accountApi } from '~/framework/util/transport';
+import { HTTPError } from '~/framework/util/transport/error';
 
 const INVITATION_FIELDS: InvitationFields[] = ['stats', 'community'];
 
@@ -72,4 +75,34 @@ export const getPendingInvitationsCount = async (session: AuthActiveAccount): Pr
   });
 
   return meta.totalItems;
+};
+
+const INVALID_JOIN_CODE_STATUSES = new Set([400, 404]);
+const ALREADY_REQUESTED_ERROR_MESSAGE = 'invitation.already_exists';
+
+const isAlreadyRequestedError = async (e: unknown) => {
+  if (!(e instanceof HTTPError) || e.status !== 400) return false;
+  try {
+    const { message } = await e.json();
+    return message === ALREADY_REQUESTED_ERROR_MESSAGE;
+  } catch {
+    return false;
+  }
+};
+
+export const joinCommunityWithCode = async (session: AuthActiveAccount, joinCode: string): Promise<JoinCodeResult> => {
+  try {
+    const { isMember } = await accountApi(session, moduleConfig, CommunityClient).getCommunityByJoinCode(joinCode);
+    if (isMember) return JoinCodeResult.ALREADY_MEMBER;
+  } catch (e) {
+    if (e instanceof HTTPError && INVALID_JOIN_CODE_STATUSES.has(e.status)) return JoinCodeResult.INVALID;
+    throw e;
+  }
+  try {
+    await accountApi(session, moduleConfig, InvitationClient).joinCommunity({ joinCode });
+  } catch (e) {
+    if (await isAlreadyRequestedError(e)) return JoinCodeResult.ALREADY_REQUESTED;
+    throw e;
+  }
+  return JoinCodeResult.JOINED;
 };
