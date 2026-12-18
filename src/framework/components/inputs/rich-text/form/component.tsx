@@ -244,14 +244,18 @@ const RichEditorForm = React.forwardRef<ScrollView, RichEditorFormAllProps>((pro
 
   const animateToolbar = React.useCallback(
     ({ opacity, ypos }: { opacity: number; ypos: number }) => {
+      // Native driver: on Fabric, JS-driven Animated calls setNativeProps on every frame, which races with
+      // Reanimated cloning the parent KeyboardAvoidingView on the UI thread and crashes on iOS.
       Animated.parallel([
         Animated.timing(toolbarOpacity, {
           toValue: opacity,
           ...UI_ANIMATIONS.fade,
+          useNativeDriver: true,
         }),
         Animated.timing(toolbarYPos, {
           toValue: ypos,
           ...UI_ANIMATIONS.translate,
+          useNativeDriver: true,
         }),
       ]).start();
     },
