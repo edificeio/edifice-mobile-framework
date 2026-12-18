@@ -17,7 +17,7 @@ import Share from 'react-native-share';
 import { I18n } from '~/app/i18n';
 import Toast from '~/framework/components/toast';
 import { assertSession } from '~/framework/modules/auth/redux/reducer';
-import { FileMedia, isEmbeddedMedia, isPlayableMedia } from '~/framework/modules/media';
+import { FileMedia, isEmbeddedMedia, isPlayableMedia, mime } from '~/framework/modules/media';
 import AppInfo from '~/framework/util/app-info';
 import { LocalFile, SyncedFile } from '~/framework/util/fileHandler';
 import fileTransferService from '~/framework/util/fileHandler/service';
@@ -26,6 +26,33 @@ import { assertPermissions, PermissionError } from '~/framework/util/permissions
 import { PAGINATION_ANIMATION_DURATION, PAGINATION_ANIMATION_OFFSET } from './screen';
 
 const isAndroid = Platform.OS === 'android';
+
+// Extensions Android MediaStore maps to an image or video MIME type.
+const ANDROID_GALLERY_EXTENSIONS = ['3gp', 'bmp', 'gif', 'heic', 'heif', 'jpeg', 'jpg', 'mkv', 'mp4', 'png', 'webm', 'webp'];
+
+const getFileExtension = (filePath: string) => {
+  const fileName = filePath.split('/').pop() ?? '';
+  const dotIndex = fileName.lastIndexOf('.');
+  return dotIndex > 0 ? fileName.slice(dotIndex + 1).toLowerCase() : undefined;
+};
+
+/**
+ * CameraRoll on Android infers the MIME type from the file extension only. Without a known media extension,
+ * MediaStore receives `application/octet-stream` and throws an uncaught IllegalArgumentException (native crash).
+ * Returns a path with a known media extension (a temporary copy if needed), or undefined if none can be inferred.
+ */
+const getAndroidGalleryFilePath = async (
+  filePath: string,
+  mimeType: string | undefined,
+): Promise<{ isTemporary: boolean; path: string } | undefined> => {
+  const fileExtension = getFileExtension(filePath);
+  if (fileExtension && ANDROID_GALLERY_EXTENSIONS.includes(fileExtension)) return { isTemporary: false, path: filePath };
+  const mimeExtension = mimeType ? mime.getExtension(mimeType) : null;
+  if (!mimeExtension || !ANDROID_GALLERY_EXTENSIONS.includes(mimeExtension)) return undefined;
+  const temporaryPath = `${RNFS.CachesDirectoryPath}/save-${Date.now()}.${mimeExtension}`;
+  await RNFS.copyFile(filePath, temporaryPath);
+  return { isTemporary: true, path: temporaryPath };
+};
 
 export const useCarouselFileHandler = (
   media: FileMedia | undefined,
@@ -122,9 +149,22 @@ export const useCarouselFileHandler = (
         default: decodeURI(syncedFile.filepath),
       });
 
+      let savedToDownloads = false;
       if (isGalleryContent) {
         if (isAndroid) {
-          await CameraRoll.saveAsset(realFilePath, { album: 'Download', type: isVideo ? 'video' : 'photo' });
+          const galleryFile = await getAndroidGalleryFilePath(realFilePath, effectiveMime);
+          if (galleryFile) {
+            try {
+              await CameraRoll.saveAsset(galleryFile.path, { album: 'Download', type: isVideo ? 'video' : 'photo' });
+            } finally {
+              if (galleryFile.isTemporary) {
+                RNFS.unlink(galleryFile.path).catch(cleanupErr => console.warn('Could not clean up temp save file', cleanupErr));
+              }
+            }
+          } else {
+            await syncedFile.moveToDownloadFolder();
+            savedToDownloads = true;
+          }
         } else {
           await CameraRoll.saveAsset(realFilePath, { type: isVideo ? 'video' : 'photo' });
         }
@@ -142,7 +182,7 @@ export const useCarouselFileHandler = (
         }
       }
 
-      isGalleryContent
+      isGalleryContent && !savedToDownloads
         ? Toast.showSuccess(I18n.get('carousel-savetocameraroll-success'))
         : isAndroid
           ? Toast.showSuccess(I18n.get('carousel-savetodownloads-success'))
