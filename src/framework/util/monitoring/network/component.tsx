@@ -1,5 +1,7 @@
 import * as React from 'react';
-import { ActivityIndicator, Animated, ColorValue, View } from 'react-native';
+import { ActivityIndicator, ColorValue, View } from 'react-native';
+
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { I18n } from '~/app/i18n';
 import theme from '~/app/theme';
@@ -11,11 +13,15 @@ import { useNetworkStatus } from './provider';
 import { styles, TrackingContainer } from './styles';
 import { NetworkMonitorBarProps } from './types';
 
+// Bar height when fully shown.
+const BAR_HEIGHT = 40;
+
 export const NetworkMonitorBar = ({ style }: NetworkMonitorBarProps) => {
   const { check, connected, loading, visible } = useNetworkStatus();
 
-  const fadeAnim = React.useRef(new Animated.Value(0)).current;
-  const slideAnim = React.useRef(new Animated.Value(0)).current;
+  // Reanimated instead of Animated: on Fabric, JS-driven Animated calls setNativeProps on every frame, which races
+  // with native commits from react-native-screens and crashes on iOS (RawPropsParser). 0 = hidden, 1 = shown.
+  const progress = useSharedValue(0);
   const previousVisibleRef = React.useRef<boolean>(connected === true); // start showing at startup only if no connection.
 
   // Animate on visibility change
@@ -23,29 +29,17 @@ export const NetworkMonitorBar = ({ style }: NetworkMonitorBarProps) => {
     const timeout = setTimeout(() => {
       if (visible && !previousVisibleRef.current) {
         previousVisibleRef.current = true;
-        Animated.timing(fadeAnim, {
-          toValue: 1,
-          ...UI_ANIMATIONS.fade,
-        }).start();
-        Animated.timing(slideAnim, {
-          toValue: 40,
-          ...UI_ANIMATIONS.translate,
-        }).start();
+        progress.value = withTiming(1, { duration: UI_ANIMATIONS.translate.duration });
       }
       if (!visible && previousVisibleRef.current && connected) {
         previousVisibleRef.current = false;
-        Animated.timing(fadeAnim, {
-          toValue: 0,
-          ...UI_ANIMATIONS.fade,
-        }).start();
-        Animated.timing(slideAnim, {
-          toValue: 0,
-          ...UI_ANIMATIONS.translate,
-        }).start();
+        progress.value = withTiming(0, { duration: UI_ANIMATIONS.translate.duration });
       }
     }, 200);
     return () => clearTimeout(timeout);
-  }, [visible, connected, fadeAnim, slideAnim]);
+  }, [visible, connected, progress]);
+
+  const animatedStyle = useAnimatedStyle(() => ({ height: progress.value * BAR_HEIGHT, opacity: progress.value }));
 
   const iconName = React.useMemo<string>(() => {
     if (loading) return 'loading';
@@ -66,7 +60,7 @@ export const NetworkMonitorBar = ({ style }: NetworkMonitorBarProps) => {
   }, [loading, connected]);
 
   return (
-    <Animated.View style={[styles.container, style, { height: slideAnim, opacity: fadeAnim }]}>
+    <Animated.View style={[styles.container, style, animatedStyle]}>
       <TrackingContainer style={{ backgroundColor: barColor }} onPress={check}>
         <View style={styles.innerRow}>
           <SmallInverseText style={styles.text}>{I18n.get(i18n)}</SmallInverseText>
