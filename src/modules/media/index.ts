@@ -7,7 +7,7 @@
  * To open medias, use `useOpenMedia`.
  */
 
-import { CoreModule } from '~/app/module';
+import { CoreModule } from '~/app/module-toolkit';
 
 import MediaCarouselScreen from './screens/carousel/screen';
 import MediaDownloadScreen from './screens/download/screen';

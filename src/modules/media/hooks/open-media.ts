@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { runResourceIntents, useUserAvailableModules } from '~/app/module';
+import { runResourceIntents, useUserAvailableModules } from '~/app/module-toolkit';
 import { type RootNavigation, useNavigation } from '~/app/navigation-new';
 import toast from '~/framework/components/toast';
 import { openUrl } from '~/framework/util/linking';

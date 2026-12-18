@@ -1,7 +1,7 @@
 /**
  * What `wiki` opens when it is asked from elsewhere (`intents` of its config): its resources and its notifications.
  */
-import { type ConfigForIntents, notificationIntent } from '~/app/module';
+import { type ConfigForIntents, notificationIntent } from '~/app/module-toolkit';
 import { getAsResourceUriNotification } from '~/framework/util/notifications';
 
 const WIKI_ID_REGEX = /\/wiki\/id\/([a-f0-9-]+)/i;

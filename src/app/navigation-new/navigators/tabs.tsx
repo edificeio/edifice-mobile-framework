@@ -16,7 +16,13 @@ import {
 } from '@react-navigation/bottom-tabs';
 import { PlatformPressable } from '@react-navigation/elements';
 
-import { AllModulesStaticScreens, AnyTabModule, isModuleAvailableForUser, useModuleScreens, useTabModules } from '~/app/module';
+import {
+  AllModulesStaticScreens,
+  AnyTabModule,
+  isModuleAvailableForUser,
+  useModuleScreens,
+  useTabModules,
+} from '~/app/module-toolkit';
 import theme, { isLegacyTheme } from '~/app/theme';
 import { UI_SIZES } from '~/framework/components/constants';
 import { Svg } from '~/framework/components/picture';

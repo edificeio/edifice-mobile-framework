@@ -1,6 +1,6 @@
 /**
  * The three things that modules attach to the life of a session: `sessionSetup` (before the session), `sessionEffect` (and the
- * cleanup it gives back, at the end of the session) and `sessionTeardown`. See `app/module/types.ts` for what a module can do with
+ * cleanup it gives back, at the end of the session) and `sessionTeardown`. See `app/module-toolkit/types.ts` for what a module can do with
  * them.
  *
  * Only that is here: calling the modules, with their `signal`, isolating their failures. What else comes with the start or the end of
@@ -9,8 +9,8 @@
  * The flows call it (see `createAuthFlows`), with the modules given by the `AuthSessionProvider`.
  */
 
-import { isModuleAvailableForUser } from '~/app/module/rights';
-import type { ModuleWithSessionLifecycle, ModuleWithTab, SessionNavigation } from '~/app/module/types';
+import { isModuleAvailableForUser } from '~/app/module-toolkit/rights';
+import type { ModuleWithSessionLifecycle, ModuleWithTab, SessionNavigation } from '~/app/module-toolkit/types';
 import type { AuthActiveAccount, AuthSavedLoggedInAccount } from '~/modules/auth/model';
 import { SessionSetupError } from '~/modules/auth/model/error';
 

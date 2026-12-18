@@ -1,4 +1,4 @@
-import { EntModule } from '~/app/module';
+import { EntModule } from '~/app/module-toolkit';
 
 import { canSendHomeworkAssistanceRequest } from './model/business';
 import homeworkAssistanceHomeScreen from './screens/home';

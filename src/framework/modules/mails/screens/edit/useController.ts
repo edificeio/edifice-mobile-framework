@@ -3,7 +3,7 @@ import { Alert, Keyboard, ScrollView } from 'react-native';
 
 import moment from 'moment';
 
-import { Module } from '~/app/module';
+import { Module } from '~/app/module-toolkit';
 import { useModuleTarget } from '~/app/navigation-new';
 import { RichEditor } from '~/framework/components/inputs/rich-text';
 import { deleteAction } from '~/framework/components/menus/actions';

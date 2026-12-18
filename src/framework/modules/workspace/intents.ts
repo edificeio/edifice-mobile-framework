@@ -1,7 +1,7 @@
 /**
  * What `workspace` opens when it is asked from elsewhere (`intents` of its config): its notifications.
  */
-import { type ConfigForIntents, notificationIntent } from '~/app/module';
+import { type ConfigForIntents, notificationIntent } from '~/app/module-toolkit';
 import { I18n } from '~/util/i18n';
 
 import { Filter } from './model';

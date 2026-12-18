@@ -1,7 +1,7 @@
 /**
  * What `news` opens when it is asked from elsewhere (`intents` of its config): its notifications.
  */
-import { type ConfigForIntents, Module, notificationIntent } from '~/app/module';
+import { type ConfigForIntents, Module, notificationIntent } from '~/app/module-toolkit';
 import { newsUriCaptureFunction } from '~/framework/modules/news/service';
 import { getAsResourceUriNotification } from '~/framework/util/notifications';
 

@@ -4,7 +4,7 @@ import { Alert, TouchableOpacity, View } from 'react-native';
 import { useHeaderHeight } from '@react-navigation/elements';
 import { type StaticScreenProps, useFocusEffect, useIsFocused } from '@react-navigation/native';
 
-import { useUserMenuEntries } from '~/app/module';
+import { useUserMenuEntries } from '~/app/module-toolkit';
 import { defineScreen, useNavigation } from '~/app/navigation-new';
 import theme, { getThemes } from '~/app/theme';
 import AlertCard from '~/framework/components/alert';

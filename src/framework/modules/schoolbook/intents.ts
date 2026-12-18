@@ -1,7 +1,7 @@
 /**
  * What `schoolbook` opens when it is asked from elsewhere (`intents` of its config): its notifications.
  */
-import { type ConfigForIntents, Module, notificationIntent } from '~/app/module';
+import { type ConfigForIntents, Module, notificationIntent } from '~/app/module-toolkit';
 import { schoolbookUriCaptureFunction } from '~/framework/modules/schoolbook/service';
 import { getAsResourceUriNotification } from '~/framework/util/notifications';
 import { AccountType } from '~/modules/auth/model';

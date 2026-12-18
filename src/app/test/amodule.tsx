@@ -5,7 +5,7 @@ import { StaticScreenProps, useNavigation } from '@react-navigation/native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { EntModule } from '~/app/module';
+import { EntModule } from '~/app/module-toolkit';
 import {
   defineModal,
   defineScreen,

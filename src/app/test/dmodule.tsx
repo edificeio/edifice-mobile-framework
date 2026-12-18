@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 
 import { StaticScreenProps } from '@react-navigation/native';
 
-import { CoreModule } from '~/app/module';
+import { CoreModule } from '~/app/module-toolkit';
 
 function DModuleHomeScreen({}: StaticScreenProps<{
   dParam: boolean;

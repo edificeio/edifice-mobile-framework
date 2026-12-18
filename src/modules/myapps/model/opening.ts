@@ -2,7 +2,7 @@
  * How an app opens: by its module, if one of the app matches it and can be opened (`useOpenModule`); else its address, in the
  * browser (see `getAppUrl`).
  */
-import type { AllModulesNames } from '~/app/module';
+import type { AllModulesNames } from '~/app/module-toolkit';
 
 /** Whether the address is on the platform: without domain (`/actualites`), or of the same origin as the platform. */
 const isPlatformAddress = (address: string, platformUrl: string): boolean => {

@@ -3,7 +3,13 @@
  */
 import React from 'react';
 
-import { hasUserIntent, type IntentUser, runUserIntents, type UserIntentAction, useUserAvailableModules } from '~/app/module';
+import {
+  hasUserIntent,
+  type IntentUser,
+  runUserIntents,
+  type UserIntentAction,
+  useUserAvailableModules,
+} from '~/app/module-toolkit';
 import { type RootNavigation, useNavigation } from '~/app/navigation-new';
 import toast from '~/framework/components/toast';
 import { useSession } from '~/modules/auth/store/accounts';

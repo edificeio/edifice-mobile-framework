@@ -4,7 +4,7 @@
  * Loads the valid reaction types of the platform of the account each time a session starts (see `store.ts`).
  */
 
-import { CoreModule } from '~/app/module';
+import { CoreModule } from '~/app/module-toolkit';
 
 import { loadPlatformReactionTypes } from './actions';
 import audienceReactionsModal from './screens/reactions';

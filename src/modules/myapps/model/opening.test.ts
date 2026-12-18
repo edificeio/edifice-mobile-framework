@@ -1,4 +1,4 @@
-import type { AllModulesNames } from '~/app/module';
+import type { AllModulesNames } from '~/app/module-toolkit';
 
 import { getAppModules, getAppUrl } from './opening';
 

@@ -14,7 +14,7 @@ import { useIsFocused } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SharedTransitionBoundary } from 'react-native-reanimated';
 
-import { AllModulesStaticScreens } from '~/app/module';
+import { AllModulesStaticScreens } from '~/app/module-toolkit';
 
 import { BaseStackScreenLayout } from '../screen/layout';
 import { tabStackOptions } from '../screen/options';

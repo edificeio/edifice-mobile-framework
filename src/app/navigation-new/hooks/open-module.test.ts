@@ -1,10 +1,10 @@
-import { Module } from '~/app/module';
+import { Module } from '~/app/module-toolkit';
 import type { AuthActiveAccount } from '~/modules/auth/model';
 
 import { getModuleTarget, type ModuleTargetContext } from './open-module';
 
 // The class loads the navigation (not read by Jest): only its symbol of the home is used here
-jest.mock('~/app/module', () => ({ Module: { HomeRoute: Symbol('HomeRoute') } }));
+jest.mock('~/app/module-toolkit', () => ({ Module: { HomeRoute: Symbol('HomeRoute') } }));
 jest.mock('~/framework/util/linking', () => ({ setUrlHandler: jest.fn() }));
 jest.mock('~/modules/auth/store/accounts', () => ({ useSession: jest.fn() }));
 jest.mock('./navigation', () => ({ useNavigation: jest.fn() }));

@@ -23,7 +23,7 @@ import {
   useNavigationContainerRef,
 } from '@react-navigation/native';
 
-import { useTelemetryDelegatedRoutes } from '~/app/module/hooks';
+import { useTelemetryDelegatedRoutes } from '~/app/module-toolkit/hooks';
 import { ToastContainer } from '~/framework/components/toast';
 import { selectActiveAccount, useAccountsStore } from '~/modules/auth/store/accounts';
 

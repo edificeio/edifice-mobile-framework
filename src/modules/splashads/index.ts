@@ -4,7 +4,7 @@
  * The ad of the day: when a session starts, if the platform has one for the profile of the user (`Platform.splashads`) and it was not
  * shown today, a modal shows it. A core module (no ENT app), like `debug`.
  */
-import { CoreModule } from '~/app/module';
+import { CoreModule } from '~/app/module-toolkit';
 
 import { checkAndShowSplashAds, hasTodaySplashads } from './actions';
 import splashadsModal from './screens/splashads';

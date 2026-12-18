@@ -2,7 +2,7 @@ import React from 'react';
 
 import { Action } from 'redux';
 
-import { EntModule } from '~/app/module';
+import { EntModule } from '~/app/module-toolkit';
 import { setModalModeForRoutes } from '~/framework/navigation/hideTabBarAndroid';
 
 import reducer, { type TimelineState } from './reducer';

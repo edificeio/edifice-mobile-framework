@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { useModuleScopes } from '~/app/module/hooks';
+import { useModuleScopes } from '~/app/module-toolkit/hooks';
 
 let GLOBAL_SCOPES: Set<string> = new Set();
 /**

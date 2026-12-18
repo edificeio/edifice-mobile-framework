@@ -4,7 +4,7 @@
  * The level is the one of the current theme, read once when the modules load (changing the theme restarts the app).
  * A name whose module has no `entries.home.tab` is not shown, with a warning (see `getTabModules`).
  */
-import type { AllModulesNames } from '~/app/module/types';
+import type { AllModulesNames } from '~/app/module-toolkit/types';
 import type { ThemeLevel } from '~/app/theme';
 
 const tabs: Readonly<Record<ThemeLevel, readonly AllModulesNames[]>> = {

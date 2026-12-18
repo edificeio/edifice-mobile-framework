@@ -8,8 +8,8 @@ import { applyMiddleware, combineReducers, compose, legacy_createStore as create
 import { thunk, ThunkDispatch } from 'redux-thunk';
 
 import { reducer as startupReducer } from './startup';
-import { useModuleReducers } from '../module/hooks';
-import { AllModulesActions, AllModulesReducers, AllModulesState } from '../module/types';
+import { useModuleReducers } from '../module-toolkit/hooks';
+import { AllModulesActions, AllModulesReducers, AllModulesState } from '../module-toolkit/types';
 
 let _store: Store<AllModulesState, AllModulesActions, unknown> | null = null;
 export const getStore = () => _store!;

@@ -5,7 +5,7 @@ import type {
   NativeStackNavigationProp,
 } from '@react-navigation/native-stack';
 
-import type { AllModulesNavigationParams } from '~/app/module';
+import type { AllModulesNavigationParams } from '~/app/module-toolkit';
 
 import type { useRootStackNavigation } from './navigators/root-stack';
 import type { createTabStackNavigation } from './navigators/tab-stack';

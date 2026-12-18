@@ -4,7 +4,7 @@
  * It is included directly in auth screens as independant navigation
  */
 
-import { CoreModule } from '~/app/module';
+import { CoreModule } from '~/app/module-toolkit';
 
 import SignInActivationScreen from './screens/activation';
 import SignInCredentialsScreen from './screens/credentials';

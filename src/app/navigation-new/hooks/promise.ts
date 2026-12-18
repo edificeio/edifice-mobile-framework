@@ -7,7 +7,7 @@ import React from 'react';
 
 import { useNavigation as useReactNavigation } from '@react-navigation/native';
 
-import type { AllModulesNavigationParams } from '~/app/module';
+import type { AllModulesNavigationParams } from '~/app/module-toolkit';
 
 import type { ScreenPromiseHandlers, ScreenPromiseName, ScreenPromiseResult } from '../types';
 

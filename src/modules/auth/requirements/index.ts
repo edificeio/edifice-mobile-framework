@@ -19,7 +19,7 @@
  * the entry screen's name is the prefix of its follow-ups' (`verify-email` < `verify-email-code`).
  */
 
-import { CoreModule } from '~/app/module';
+import { CoreModule } from '~/app/module-toolkit';
 import { AuthRequirement } from '~/modules/auth/model';
 import { useAccountWithRequirement } from '~/modules/auth/store/accounts';
 

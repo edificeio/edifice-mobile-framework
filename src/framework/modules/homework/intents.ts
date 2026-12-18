@@ -1,7 +1,7 @@
 /**
  * What `homework` opens when it is asked from elsewhere (`intents` of its config): its notifications.
  */
-import { type ConfigForIntents, notificationIntent } from '~/app/module';
+import { type ConfigForIntents, notificationIntent } from '~/app/module-toolkit';
 import { getAsResourceUriNotification } from '~/framework/util/notifications';
 
 export const intents: ConfigForIntents = {

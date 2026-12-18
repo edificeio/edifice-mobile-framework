@@ -1,4 +1,4 @@
-import { EntModule } from '~/app/module';
+import { EntModule } from '~/app/module-toolkit';
 import { getStore } from '~/app/store';
 
 import myAppsAppActionsModal from './screens/app-actions';

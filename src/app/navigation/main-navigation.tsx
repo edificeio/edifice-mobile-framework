@@ -4,7 +4,7 @@ import { BottomTabNavigationOptions, BottomTabNavigatorProps, createBottomTabNav
 import { createNativeStackNavigator, NativeStackNavigationOptions } from '@react-navigation/native-stack';
 import { useSelector } from 'react-redux';
 
-import { EntModule, TabModule } from '~/app/module';
+import { EntModule, TabModule } from '~/app/module-toolkit';
 import { useConfirmChangeTab } from '~/app/navigation-new';
 import { getTabLabel } from '~/app/navigation-new/navigators';
 import { UI_SIZES } from '~/framework/components/constants';

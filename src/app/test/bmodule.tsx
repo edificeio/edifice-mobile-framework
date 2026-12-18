@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { StaticScreenProps } from '@react-navigation/native';
 
-import { EntModule } from '~/app/module';
+import { EntModule } from '~/app/module-toolkit';
 import { HeadingSText } from '~/framework/components/text';
 import { AccountsButton } from '~/modules/auth/components';
 

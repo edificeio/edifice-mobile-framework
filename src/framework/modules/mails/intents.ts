@@ -1,7 +1,7 @@
 /**
  * What `mails` opens when it is asked from elsewhere (`intents` of its config): its notifications, and a new message to users.
  */
-import { type ConfigForIntents, notificationIntent } from '~/app/module';
+import { type ConfigForIntents, notificationIntent } from '~/app/module-toolkit';
 import { MailsDefaultFolders, MailsVisibleType } from '~/framework/modules/mails/model';
 import { getMailCarbonioRight } from '~/framework/modules/mails/rights';
 import { getAsResourceIdNotification } from '~/framework/util/notifications';

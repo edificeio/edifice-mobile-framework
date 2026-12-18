@@ -20,7 +20,7 @@
  */
 import type { ApiClientOptions, BaseApiClient } from '@edifice.io/community-client-rest-rn';
 
-import type { AllModulesNames, AllModulesRecord, ModuleScope } from '~/app/module';
+import type { AllModulesNames, AllModulesRecord, ModuleScope } from '~/app/module-toolkit';
 
 import { accountApi, sessionApi } from './api';
 import { accountFetch, sessionFetch, tokenFetch } from './fetch';

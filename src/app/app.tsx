@@ -13,7 +13,7 @@ import AppInfo from '~/framework/util/app-info';
 import { Trackers } from '~/framework/util/tracker';
 import { ComposeProviders } from '~/util/compose-providers';
 
-import { ModuleLoader } from './module/loader';
+import { ModuleLoader } from './module-toolkit/loader';
 import { providers } from './providers';
 import { AppStartupHandler } from './startup';
 

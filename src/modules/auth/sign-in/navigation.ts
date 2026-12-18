@@ -3,7 +3,7 @@ import React from 'react';
 import { type NavigationState, type PartialState, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import type { ModuleModals, ModuleScreens, NavigationParamsOfScreens } from '~/app/module';
+import type { ModuleModals, ModuleScreens, NavigationParamsOfScreens } from '~/app/module-toolkit';
 import appConf, { Platform } from '~/framework/util/appConf';
 import type { SignInStatus } from '~/modules/auth/sign-in/store';
 

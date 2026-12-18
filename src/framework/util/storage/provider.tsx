@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { useModules } from '~/app/module/loader';
+import { useModules } from '~/app/module-toolkit/loader';
 
 import { runDeviceStorageMigrations } from './migrations';
 

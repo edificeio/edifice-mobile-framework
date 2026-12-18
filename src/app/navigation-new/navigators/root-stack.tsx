@@ -16,7 +16,7 @@ import React from 'react';
 
 import { createNativeStackNavigator, NativeStackNavigatorProps } from '@react-navigation/native-stack';
 
-import { useCoreModuleModals, useCoreModuleScreens, useModuleModals } from '~/app/module';
+import { useCoreModuleModals, useCoreModuleScreens, useModuleModals } from '~/app/module-toolkit';
 import requirementsModule from '~/modules/auth/requirements';
 import { useAuthStage } from '~/modules/auth/store/accounts';
 

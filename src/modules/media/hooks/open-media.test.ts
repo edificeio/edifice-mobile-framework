@@ -1,4 +1,4 @@
-import { useUserAvailableModules } from '~/app/module';
+import { useUserAvailableModules } from '~/app/module-toolkit';
 import { useNavigation } from '~/app/navigation-new';
 import toast from '~/framework/components/toast';
 import { openUrl } from '~/framework/util/linking';
@@ -8,10 +8,10 @@ import { renderHook } from '~/test-utils/render-hook';
 import { useOpenMedia } from './open-media';
 
 jest.mock('~/modules/media/mime', () => ({ mimeCompare: jest.fn() }));
-jest.mock('~/app/module', () => ({
+jest.mock('~/app/module-toolkit', () => ({
   // The class loads the navigation (not read by Jest): only its symbol of the home is read (by `runResourceIntents`)
   Module: { HomeRoute: Symbol('HomeRoute') },
-  runResourceIntents: jest.requireActual('~/app/module/intents').runResourceIntents,
+  runResourceIntents: jest.requireActual('~/app/module-toolkit/intents').runResourceIntents,
   useUserAvailableModules: jest.fn(),
 }));
 jest.mock('~/app/navigation-new', () => ({ useNavigation: jest.fn() }));

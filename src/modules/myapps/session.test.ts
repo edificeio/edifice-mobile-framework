@@ -1,4 +1,4 @@
-import type { SessionNavigation } from '~/app/module/types';
+import type { SessionNavigation } from '~/app/module-toolkit/types';
 import type { AppsPreferences, EntApp } from '~/modules/myapps/model';
 import { myAppsService } from '~/modules/myapps/service';
 import { myAppsActions } from '~/modules/myapps/store';

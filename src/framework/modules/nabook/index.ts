@@ -1,4 +1,4 @@
-import { EntModule } from '~/app/module';
+import { EntModule } from '~/app/module-toolkit';
 
 import { intents } from './intents';
 import nabookHomeScreen from './screens/home';

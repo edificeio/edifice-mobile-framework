@@ -8,7 +8,7 @@ import React from 'react';
 
 import { NavigationContainerRefContext } from '@react-navigation/native';
 
-import type { SessionNavigation } from '~/app/module/types';
+import type { SessionNavigation } from '~/app/module-toolkit/types';
 
 /**
  * Called each time the screens of a user are ready (each sign-in, each account switch), with the navigation container: its

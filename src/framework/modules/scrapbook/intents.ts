@@ -1,7 +1,7 @@
 /**
  * What `scrapbook` opens when it is asked from elsewhere (`intents` of its config): its resources and its notifications.
  */
-import { type ConfigForIntents, notificationIntent } from '~/app/module';
+import { type ConfigForIntents, notificationIntent } from '~/app/module-toolkit';
 import { scrapbookUriParser } from '~/framework/modules/scrapbook/service';
 import { getAsResourceUriNotification } from '~/framework/util/notifications';
 

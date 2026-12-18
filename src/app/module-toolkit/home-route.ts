@@ -1,6 +1,6 @@
 /**
  * Resolution of `Module.HomeRoute` (the home of a module, as the first of its routes: see the class), for the framework only
- * (`getModuleTarget`, the `run…Intents`). Not exported by `~/app/module`.
+ * (`getModuleTarget`, the `run…Intents`). Not exported by `~/app/module-toolkit`.
  */
 import { Module } from '.';
 

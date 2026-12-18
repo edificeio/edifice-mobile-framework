@@ -1,4 +1,4 @@
-import { EntModule } from '~/app/module';
+import { EntModule } from '~/app/module-toolkit';
 
 import mailsAttachmentsImportModal from './components/attachments/modal-import';
 import { intents } from './intents';

@@ -5,7 +5,7 @@
  * This file must stay free of any runtime import (types only): `hooks/` uses it, and `hooks/` is re-exported by the navigation index,
  * which must not load the navigators (see the comment of `../index.tsx`).
  */
-import type { AnyTabModule, useCoreModuleScreens } from '~/app/module';
+import type { AnyTabModule, useCoreModuleScreens } from '~/app/module-toolkit';
 
 /** Name of the tab screen of a module, as built by `getTabScreenName`. */
 export type TabScreenName<Name extends string> = `$tab/${Name}`;

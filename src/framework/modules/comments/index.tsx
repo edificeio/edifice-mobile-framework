@@ -2,7 +2,7 @@
  * Comments of a resource, with their replies: the template a module puts on the screen of its resource
  * (`ResourceWithCommentsTemplate`), and the modal that shows a comment with all its replies (`comments/reply`).
  */
-import { CoreModule } from '~/app/module';
+import { CoreModule } from '~/app/module-toolkit';
 
 import commentsReplyModal from './screens/reply';
 

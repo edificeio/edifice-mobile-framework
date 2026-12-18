@@ -3,8 +3,8 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import modalScreens from '~/framework/navigation/modals/navigator';
 
-import { CoreModule } from '../module';
-import { Modules } from '../module/all';
+import { CoreModule } from '../module-toolkit';
+import { Modules } from '../module-toolkit/all';
 
 export function renderCoreModulesScreens<NavigationParams extends ParamListBase>(
   RootStack: ReturnType<typeof createNativeStackNavigator<NavigationParams>>,

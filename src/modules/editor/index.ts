@@ -4,7 +4,7 @@
  * No screen yet.
  */
 
-import { CoreModule } from '~/app/module';
+import { CoreModule } from '~/app/module-toolkit';
 import { refreshOneSessionId } from '~/modules/auth/flows';
 
 export default new CoreModule({

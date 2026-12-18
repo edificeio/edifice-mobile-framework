@@ -18,9 +18,9 @@ import {
   useModules,
   useTabModules,
   useUserAvailableModules,
-} from '~/app/module';
-import { isHomeRoute, resolveHomeRoute } from '~/app/module/home-route';
-import { isModuleAvailableForUser } from '~/app/module/rights';
+} from '~/app/module-toolkit';
+import { isHomeRoute, resolveHomeRoute } from '~/app/module-toolkit/home-route';
+import { isModuleAvailableForUser } from '~/app/module-toolkit/rights';
 import { setUrlHandler } from '~/framework/util/linking';
 import type { AuthActiveAccount } from '~/modules/auth/model';
 import { useSession } from '~/modules/auth/store/accounts';

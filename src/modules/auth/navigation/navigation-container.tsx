@@ -17,7 +17,7 @@ import {
 } from '@react-navigation/native';
 import { createNativeStackNavigator, type NativeStackNavigatorProps } from '@react-navigation/native-stack';
 
-import { useTelemetryDelegatedRoutes } from '~/app/module/hooks';
+import { useTelemetryDelegatedRoutes } from '~/app/module-toolkit/hooks';
 import { BaseStackScreenLayout, useScreenTelemetry, visibleStackScreenOptions } from '~/app/navigation-new';
 import { navigationLightTheme } from '~/app/navigation-new/theme';
 import AuthAccountsScreen from '~/modules/auth/screens/accounts';

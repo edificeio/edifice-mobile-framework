@@ -15,7 +15,7 @@ import {
   StackActions,
 } from '@react-navigation/native';
 
-import type { AllModulesModalsParams, AllModulesScreensParams } from '~/app/module';
+import type { AllModulesModalsParams, AllModulesScreensParams } from '~/app/module-toolkit';
 
 import { usePendingNavigationStore } from './pending';
 import { isTabScreenName, TABS_SCREEN_NAME, type TabScreenName } from '../navigators/names';

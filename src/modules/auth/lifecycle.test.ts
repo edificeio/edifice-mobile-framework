@@ -1,4 +1,4 @@
-import type { ModuleWithSessionLifecycle, SessionNavigation } from '~/app/module/types';
+import type { ModuleWithSessionLifecycle, SessionNavigation } from '~/app/module-toolkit/types';
 import type { AuthSavedLoggedInAccount } from '~/modules/auth/model';
 import { SessionSetupError } from '~/modules/auth/model/error';
 import { createActiveAccount, createSavedAccount } from '~/test-utils/auth-accounts';

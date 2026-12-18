@@ -617,7 +617,7 @@ M	package.json
 M	patches/@react-navigation+elements+2.9.25.patch
 A	patches/react-native-restart+0.0.28.patch
 M	src/app/config/modules.ts
-M	src/app/module/index.tsx
+M	src/app/module-toolkit/index.tsx
 M	src/app/navigation/layout.tsx
 M	src/app/navigation/leaf-stack.tsx
 M	src/app/navigation/main-navigation.tsx

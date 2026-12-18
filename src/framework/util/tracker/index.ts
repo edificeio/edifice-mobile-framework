@@ -1,7 +1,7 @@
 import CookieManager from '@preeternal/react-native-cookie-manager';
 import { getCrashlytics, log, recordError, setAttribute, setAttributes, setUserId } from '@react-native-firebase/crashlytics';
 
-import { AllModules } from '~/app/module/loader';
+import { AllModules } from '~/app/module-toolkit/loader';
 import AllModulesLegacy from '~/app/modules';
 import { getSession } from '~/framework/modules/auth/redux/reducer';
 import AppInfo, { fullVersionLabel } from '~/framework/util/app-info';

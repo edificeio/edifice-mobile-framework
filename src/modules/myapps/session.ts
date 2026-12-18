@@ -1,11 +1,11 @@
 /**
- * What « Mes applis » loads when a session starts (hooks of `ConfigForSession`, see `src/app/module/types.ts`):
+ * What « Mes applis » loads when a session starts (hooks of `ConfigForSession`, see `src/app/module-toolkit/types.ts`):
  * - the apps, before the session exists (`sessionSetup`): the tabs and the list need them as soon as the app shows. Blocking, as in
  *   the old module: if they can't be loaded, the sign-in fails;
  * - the preferences (favorites), once it has started (`sessionEffect`): only « Mes applis » needs them. A failure is only shown by
  *   the screen (`error` status), which can load them again (`refreshMyApps`).
  */
-import type { ConfigForSession } from '~/app/module/types';
+import type { ConfigForSession } from '~/app/module-toolkit/types';
 import { myAppsService } from '~/modules/myapps/service';
 import { MyAppsAction, myAppsActions } from '~/modules/myapps/store';
 

@@ -263,7 +263,7 @@ Entrées les plus récentes **en tête**. Une entrée par session, même courte.
 
 ## 2026-12-04 — Navigation donnée à `onSessionStart`, bascule de `splashads` (`feat/navigation`)
 
-- Fait : `onSessionStart(session, { signal, navigation })` n'est appelé qu'une fois la navigation prête. `SessionNavigation` et `SessionStartOptions` (`src/app/module/types.ts`) ; `createSessionLifecycle` : démarrage en attente tant que la navigation n'est pas donnée, abandonné si la session finit avant, `attachNavigation` (renvoie de quoi la reprendre) ; flows : `attachNavigation` transmis ; `AppNavigation` : `onReady(navigation)` donne le conteneur ; `AppStartupHandler` : `useNavigationReady` (cache le splash, donne la navigation aux flows, la reprend au démontage). 5 tests dans `lifecycle.test.ts` ; `myapps/session.test.ts` passe la navigation. ARCHITECTURE §6, `framework.md`.
+- Fait : `onSessionStart(session, { signal, navigation })` n'est appelé qu'une fois la navigation prête. `SessionNavigation` et `SessionStartOptions` (`src/app/module-toolkit/types.ts`) ; `createSessionLifecycle` : démarrage en attente tant que la navigation n'est pas donnée, abandonné si la session finit avant, `attachNavigation` (renvoie de quoi la reprendre) ; flows : `attachNavigation` transmis ; `AppNavigation` : `onReady(navigation)` donne le conteneur ; `AppStartupHandler` : `useNavigationReady` (cache le splash, donne la navigation aux flows, la reprend au démontage). 5 tests dans `lifecycle.test.ts` ; `myapps/session.test.ts` passe la navigation. ARCHITECTURE §6, `framework.md`.
 - Décidé (développeur) : la navigation passe par `onSessionStart` plutôt qu'une référence globale, un provider `sessionEffect` ou le déplacement du cycle de session dans un provider ([splashads.md](splashads.md) §6, 1). Branchement par `startup.tsx` et non dans `AppNavigation`, pour ne pas importer les flows d'`auth` dans la racine de `navigation-new` (risque de cycle, voir 2026-11-27).
 - Vérifié (override `dev/default`, appliqué par le skill) : `tsc` 704, identique par fichier ; ESLint des fichiers touchés sans erreur ; `lint-all` 1 910 → 1 910 ; Jest 551 → 556 (`media/source.test.ts` échouait déjà). **Pas joué dans l'app** : au lancement avec une session restaurée, puis à la connexion, rien ne doit changer (`myapps` charge toujours ses favoris, l'enregistrement push a lieu).
 - Commit dédié du framework : `71a2e8f0c` (amendé : `useNavigationReady(onReady)` reçoit la fonction à appeler, demande du développeur).
@@ -324,7 +324,7 @@ Entrées les plus récentes **en tête**. Une entrée par session, même courte.
 
 ## 2026-11-27 — Crash au démarrage : cycle d'imports dans `navigation-new` (`feat/navigation`)
 
-- Constat (développeur, simulateur) : « undefined is not a function » à `defineScreen(` dans `requirements/screens/reset-password.tsx` (×11), puis « Cannot read property 'name' of undefined » dans `src/app/module/loader.tsx` (conséquence).
+- Constat (développeur, simulateur) : « undefined is not a function » à `defineScreen(` dans `requirements/screens/reset-password.tsx` (×11), puis « Cannot read property 'name' of undefined » dans `src/app/module-toolkit/loader.tsx` (conséquence).
 - Cause : depuis `d8dd372f7` (« chore: tidy up navigation »), `src/app/navigation-new/index.tsx` fait `export * from './navigators'` avant `export * from './screen'`. Un `export *` est évalué tout de suite (les inline requires de Metro ne diffèrent que les imports utilisés dans une fonction) : `root-stack` charge `~/modules/auth/requirements` (import non inliné), dont les écrans appellent `defineScreen` de la racine encore à moitié évaluée. Pas lié à `debug`.
 - Fait (non commité, changement du framework à part) : A′, `navigators/` n'est plus réexporté par la racine (aucun importeur ne s'en servait) ; commentaire dans l'index ; ARCHITECTURE §3.2, `framework.md` (« Signaux connus »), [later.md](later.md) (deux défauts de conception).
 - Vérifié : simulation de l'évaluation à partir d'un bundle de dev (`npx react-native bundle --dev true`, scripts dans le scratchpad) : avant, 6 réentrées dans la racine depuis `requirements` (la première est la pile du crash) ; après, aucune. `tsc` 709, identique par fichier ; ESLint de l'index 0 ; Jest 520 ; `--check` vert. **Pas encore rejoué dans l'app.**
@@ -412,8 +412,8 @@ Entrées les plus récentes **en tête**. Une entrée par session, même courte.
 
 ## 2026-11-24 — Intents des modules à la place des anciens intents (`feat/ia/migration-outillage`)
 
-- Fait (commit `59804c2fd`, puis repris) : les anciens intents (`registerIntent` / `openIntent` / `INTENT_TYPE`) sont retirés. D'abord remplacés par une entry `entries.resource`, puis déplacés dans une nouvelle clé de module **`intents`** (`ConfigForIntents`, `src/app/module/types.ts` ; `Module.intents`) : des tableaux de callbacks, à la différence d'`entries` (des objets avec une `route`). Un callback renvoie `true` s'il prend la main, `false` pour laisser l'intent compatible suivant.
-  - `intents.resource` : `{ resourceType, callback(resource: ResourceMedia, navigation) }`. `ResourceMedia.resourceType` (nouveau, nom technique de l'app : `'blog'`…) est rempli par `explorer` (`resourceType` de l'API) et `communities` (`appName` de l'API). `useOpenMedia` exporte `openResource`, qui essaie les intents des modules disponibles pour l'utilisateur (`runResourceIntents`, `src/app/module/intents.ts`), sinon le navigateur.
+- Fait (commit `59804c2fd`, puis repris) : les anciens intents (`registerIntent` / `openIntent` / `INTENT_TYPE`) sont retirés. D'abord remplacés par une entry `entries.resource`, puis déplacés dans une nouvelle clé de module **`intents`** (`ConfigForIntents`, `src/app/module-toolkit/types.ts` ; `Module.intents`) : des tableaux de callbacks, à la différence d'`entries` (des objets avec une `route`). Un callback renvoie `true` s'il prend la main, `false` pour laisser l'intent compatible suivant.
+  - `intents.resource` : `{ resourceType, callback(resource: ResourceMedia, navigation) }`. `ResourceMedia.resourceType` (nouveau, nom technique de l'app : `'blog'`…) est rempli par `explorer` (`resourceType` de l'API) et `communities` (`appName` de l'API). `useOpenMedia` exporte `openResource`, qui essaie les intents des modules disponibles pour l'utilisateur (`runResourceIntents`, `src/app/module-toolkit/intents.ts`), sinon le navigateur.
   - `intents.notification` : `{ type, eventType: string | string[], callback(notification, navigation) }`, déclaré par `notificationIntent` (notification `IAbstractNotification` restreinte au `type` / `event-type` de l'intent). Déclaré seulement, pas encore lu (chantier notifications, `later.md`, fiche `timeline`).
   - `src/app/intents.ts` renommé `src/app/ent-app-names.ts` (noms d'apps lus par `explorer`). `ToDo(<module>-migration)` de `blog`, `scrapbook`, `wiki` réécrits pour `intents.resource`.
 - Cycle de types : un callback écrit dans la config rendait circulaires les types de tous les modules (via `RootNavigation`), d'où plus d'auto-complétion. `navigation` est une `IntentNavigation` (interface qui étend `RootNavigation`) et `intents` n'est pas générique. `entries` garde `Entries & ConfigForEntries<…>` : ses clés se complètent (ce n'était pas le cas avant).
@@ -695,14 +695,14 @@ Entrées les plus récentes **en tête**. Une entrée par session, même courte.
 ## 2026-11-06 — Noms de modules typés (`feat/ia/vmou`)
 
 - Décidé (utilisateur) : `useModuleAppDisplay`, `useModuleApp` et `useModuleAppName` n'acceptent qu'un `AllModulesNames` ; `ModuleWithRights` prend `Pick<AnyModule, 'name'>`. On ne doit pouvoir obtenir qu'un module qui existe. Dans les tests, les noms de modules restent fictifs (les modules de test `amodule`… disparaîtront) : on surcharge les types.
-- Fait : `useModuleApp` / `useModuleAppName` typés ; `src/app/module/rights.test.ts` surcharge le type de `isModuleAvailableForUser` (nom quelconque).
+- Fait : `useModuleApp` / `useModuleAppName` typés ; `src/app/module-toolkit/rights.test.ts` surcharge le type de `isModuleAvailableForUser` (nom quelconque).
 - `ModuleImage` (`src/framework/components/picture/module-image`) prend une prop `moduleName: AllModulesNames` (ex-`appName: string`) ; ses appelants `wiki` passent `moduleName`.
 - Conséquence : tsc 775 au lieu de 768. Erreurs **voulues** : 7 appels avec un module non migré (5 de `useModuleAppDisplay`, 2 de `ModuleImage` dans `wiki`), corrigés au fil des migrations. Ne pas les traiter comme des régressions.
 
 ## 2026-11-06 — Types rangés dans les fichiers de types (`feat/ia/vmou`)
 
 - Décidé : un type utile à plusieurs fichiers va dans le fichier de types de son dossier (`types.ts`, `model/index.ts`…) ; un type interne reste dans son fichier, non exporté, voire sans nom. Règle dans [CONVENTIONS.md](../CONVENTIONS.md).
-- Fait : `src/app/module/types.ts` (`ModulesMap`) ; `src/modules/myapps/model/index.ts` (`Translate`, `AppConfig`, `MyAppsFilter`) ; `src/modules/myapps/hooks/types.ts` (`MyAppsDispatch`, `EntAppDisplay`). Restés locaux : `LoadedModules`, `ModuleWithRights`, `LabelSourceData`, `FilterAppsContext` ; dépendances de `createMyAppsSessionHooks` sans nom.
+- Fait : `src/app/module-toolkit/types.ts` (`ModulesMap`) ; `src/modules/myapps/model/index.ts` (`Translate`, `AppConfig`, `MyAppsFilter`) ; `src/modules/myapps/hooks/types.ts` (`MyAppsDispatch`, `EntAppDisplay`). Restés locaux : `LoadedModules`, `ModuleWithRights`, `LabelSourceData`, `FilterAppsContext` ; dépendances de `createMyAppsSessionHooks` sans nom.
 - Vérifié : tsc 768, eslint propre, `yarn test` 418/418.
 - Ensuite : `ModulesMap` → `AllModulesMap` (comme `AllModulesArray`) ; l'ancien type objet `AllModulesMap` → `AllModulesByName`.
 - Puis : la Map devient un objet typé `AllModulesByName` (`useModulesByName()`, ex-`useModulesMap()` ; `getModuleByName` pour un nom quelconque) ; le type `AllModulesMap` est supprimé.
@@ -711,7 +711,7 @@ Entrées les plus récentes **en tête**. Une entrée par session, même courte.
 ## 2026-11-06 — Modules par nom en O(1) (`feat/ia/vmou`)
 
 - Décidé : un module se lit par son nom dans une Map, pas par `modules.find(…)`. Règle dans [CONVENTIONS.md](../CONVENTIONS.md).
-- Fait : `ModuleContext` (`src/app/module/loader.tsx`) contient `{ modules, byName }`, construits une fois ; `useModulesMap()`, `useModule(name)` ; utilisés par `useModuleAppName` (`myapps`) et `src/app/navigation-new/open-module.ts`.
+- Fait : `ModuleContext` (`src/app/module-toolkit/loader.tsx`) contient `{ modules, byName }`, construits une fois ; `useModulesMap()`, `useModule(name)` ; utilisés par `useModuleAppName` (`myapps`) et `src/app/navigation-new/open-module.ts`.
 - Vérifié : tsc 768, eslint propre, `yarn test` 418/418. **Pas testé dans l'app.**
 - Prochaine étape : phase 4 de `myapps` (écran).
 
@@ -793,7 +793,7 @@ Entrées les plus récentes **en tête**. Une entrée par session, même courte.
 
 ## 2026-11-04 — `myapps` phase 0 : droits, `entry`, `useOpenModule` (`feat/ia/vmou`)
 
-- Fait : `isModuleAvailable` (`src/app/module/rights.ts`, 14 tests) et `useAvailableModules` ; onglets masqués par un `if` par écran d'onglet (navigation toujours statique) ; clé `entry?` sur `ModuleConfig` (écran sans params obligatoires, vérifié par le type), `tab.route` facultatif qui en hérite ; `useOpenModule` / `useCanOpenModule` (`src/app/navigation-new/open-module.ts`), nom typé sur les modules qui ont une `entry` ; `myapps` déclare `entry: 'myapps/home'`. Doc : ARCHITECTURE §2 et §3.2.
+- Fait : `isModuleAvailable` (`src/app/module-toolkit/rights.ts`, 14 tests) et `useAvailableModules` ; onglets masqués par un `if` par écran d'onglet (navigation toujours statique) ; clé `entry?` sur `ModuleConfig` (écran sans params obligatoires, vérifié par le type), `tab.route` facultatif qui en hérite ; `useOpenModule` / `useCanOpenModule` (`src/app/navigation-new/open-module.ts`), nom typé sur les modules qui ont une `entry` ; `myapps` déclare `entry: 'myapps/home'`. Doc : ARCHITECTURE §2 et §3.2.
 - Vérifié : tsc sans nouvelle erreur (776 avant / après, les mêmes), eslint propre sur les fichiers touchés, `yarn test` 325/325. **Pas testé dans l'app** (simulateur).
 - Choix d'implémentation : sans session, `useAvailableModules` ne renvoie rien, mais les onglets ne sont pas filtrés (évite un navigateur d'onglets vide pendant la déconnexion) ; `useOpenModule` ne marche que depuis un écran des onglets.
 - Prochaine étape : `myapps` phase 1.

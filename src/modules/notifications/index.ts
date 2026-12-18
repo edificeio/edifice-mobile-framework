@@ -5,7 +5,7 @@
  * The notifications touched are opened in the session running, or when the next one starts (see `push-opening.ts`).
  */
 
-import { CoreModule } from '~/app/module';
+import { CoreModule } from '~/app/module-toolkit';
 import firebaseService from '~/framework/util/notifications/service';
 
 import { listenToPushNotifications } from './push-opening';

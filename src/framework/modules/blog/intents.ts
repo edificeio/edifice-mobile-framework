@@ -1,7 +1,7 @@
 /**
  * What `blog` opens when it is asked from elsewhere (`intents` of its config): its resources and its notifications.
  */
-import { type ConfigForIntents, type IntentMode, type IntentRoutes, notificationIntent } from '~/app/module';
+import { type ConfigForIntents, type IntentMode, type IntentRoutes, notificationIntent } from '~/app/module-toolkit';
 import { blogUriCaptureFunction } from '~/framework/modules/blog/service/resource-uri';
 import { getAsResourceUriNotification } from '~/framework/util/notifications';
 

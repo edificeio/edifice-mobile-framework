@@ -8,7 +8,7 @@ import { connect } from 'react-redux';
 import { AnyAction } from 'redux';
 import { ThunkDispatch } from 'redux-thunk';
 
-import type { IntentUser } from '~/app/module';
+import type { IntentUser } from '~/app/module-toolkit';
 import { defineScreen, useNavigation } from '~/app/navigation-new';
 import theme, { MoodName } from '~/app/theme';
 import { TerciaryButton } from '~/framework/components/button';

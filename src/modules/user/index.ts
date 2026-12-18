@@ -9,7 +9,7 @@
  * `hooks.ts`).
  */
 
-import { CoreModule } from '~/app/module';
+import { CoreModule } from '~/app/module-toolkit';
 
 import UserChangeEmailScreen from './screens/change-email';
 import UserChangeEmailCodeScreen from './screens/change-email-code';

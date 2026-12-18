@@ -3,7 +3,7 @@
  */
 import React from 'react';
 
-import { AllModulesNames } from '~/app/module';
+import { AllModulesNames } from '~/app/module-toolkit';
 import theme, { getThemeColorShades, type IShades, type ThemeColorName } from '~/app/theme';
 import type { EntApp } from '~/modules/myapps/model';
 

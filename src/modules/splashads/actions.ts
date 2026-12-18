@@ -5,7 +5,7 @@
 import { Temporal } from '@js-temporal/polyfill';
 import i18n from 'i18next';
 
-import type { SessionNavigation } from '~/app/module/types';
+import type { SessionNavigation } from '~/app/module-toolkit/types';
 import { Platform } from '~/framework/util/appConf';
 import { AccountType, type AuthActiveAccount } from '~/modules/auth/model';
 

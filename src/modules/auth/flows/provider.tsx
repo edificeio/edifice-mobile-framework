@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { useModules, useTabModules } from '~/app/module/loader';
+import { useModules, useTabModules } from '~/app/module-toolkit/loader';
 import { AuthFlowsContext, createAuthFlows } from '~/modules/auth/flows';
 import { createSessionLifecycle } from '~/modules/auth/lifecycle';
 

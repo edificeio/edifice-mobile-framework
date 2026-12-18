@@ -3,7 +3,7 @@
  *
  */
 
-import { CoreModule } from '~/app/module';
+import { CoreModule } from '~/app/module-toolkit';
 
 import AuthAddAccountScreen from './screens/add-account';
 import AuthLoadAccountScreen from './screens/load-account';

@@ -14,7 +14,7 @@
  */
 import type { RemoteMessage } from '@react-native-firebase/messaging';
 
-import { runNotificationIntents, type SessionEffectOptions } from '~/app/module';
+import { runNotificationIntents, type SessionEffectOptions } from '~/app/module-toolkit';
 import { createModuleTarget, createRedirect } from '~/app/navigation-new';
 import { openUrl } from '~/framework/util/linking';
 import {
