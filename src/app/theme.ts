@@ -188,6 +188,7 @@ export interface ITheme {
     };
     button: IButtonColors & {
       danger: IButtonColors;
+      ghostContent?: ColorValue;
     };
     checkbox: ICheckboxColors;
     dayPicker?: {

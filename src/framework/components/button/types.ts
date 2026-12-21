@@ -9,6 +9,7 @@ export interface BaseButtonCommonProps extends Omit<PressableProps, 'children' |
   PressableComponent?: React.ComponentType<PressableProps> | React.ComponentType<RNGHPressableProps>;
   contentColor: ColorValue;
   contentColorActive?: ColorValue;
+  iconSize?: number;
   textStyle?: TextProps['style'];
   style?: ViewProps['style'];
   testID: NonNullable<PressableProps['testID']>;
