@@ -1,20 +1,21 @@
 import * as React from 'react';
-import { Alert, TouchableOpacity, View } from 'react-native';
+import { Alert, View } from 'react-native';
 
 import { useFocusEffect } from '@react-navigation/native';
+import { Pressable } from 'react-native-gesture-handler';
 import { useDispatch } from 'react-redux';
 
 import { I18n } from '~/app/i18n';
 import { screenOptions } from '~/app/navigation/util';
 import { AppDispatch } from '~/app/store';
 import theme from '~/app/theme';
-import { genericHitSlop, UI_SIZES } from '~/framework/components/constants';
+import { GhostButton } from '~/framework/components/button';
+import { UI_SIZES } from '~/framework/components/constants';
 import EmptyErrorScreen from '~/framework/components/empty-screens/error/component';
 import type { SwipeRowAction } from '~/framework/components/list/swipeable';
 import CustomBottomSheetModal, { BottomSheetModalMethods } from '~/framework/components/modals/bottom-sheet';
 import NavBarAction from '~/framework/components/navigation/navbar-action';
 import NavBarActionsGroup from '~/framework/components/navigation/navbar-actions-group';
-import { Svg } from '~/framework/components/picture';
 import { BodyBoldText, BodyText } from '~/framework/components/text';
 import Toast from '~/framework/components/toast';
 import { loadAuthorizedNotificationTypesAction } from '~/framework/modules/home/actions';
@@ -288,21 +289,26 @@ export default function HomeSentNotificationsScreen({ navigation }: Readonly<Hom
   function renderInfoHeader() {
     return (
       <View style={styles.infoHeader}>
-        <TouchableOpacity onPress={closeInfo} hitSlop={genericHitSlop} testID="user-sentnotifications-info-close">
-          <Svg
-            name="ui-check"
-            width={UI_SIZES.elements.icon.default}
-            height={UI_SIZES.elements.icon.default}
-            fill={theme.palette.grey.black}
-          />
-        </TouchableOpacity>
+        <GhostButton
+          icon="ui-check"
+          iconSize={UI_SIZES.elements.icon.medium}
+          PressableComponent={Pressable}
+          style={styles.infoCloseButton}
+          onPress={closeInfo}
+          testID="user-sentnotifications-info-close"
+        />
       </View>
     );
   }
 
   function renderInfoBottomSheet() {
     return (
-      <CustomBottomSheetModal ref={infoRef} gutters={false} handleIndicatorStyle={styles.infoHandle} header={renderInfoHeader()}>
+      <CustomBottomSheetModal
+        ref={infoRef}
+        gutters={false}
+        handleIndicatorStyle={styles.infoHandle}
+        handleStyle={styles.infoHandleContainer}
+        header={renderInfoHeader()}>
         <View style={styles.infoBody}>
           <BodyBoldText style={styles.infoTitle}>{I18n.get('user-sentnotifications-info-title')}</BodyBoldText>
           <BodyText>{I18n.get('user-sentnotifications-info-text')}</BodyText>
