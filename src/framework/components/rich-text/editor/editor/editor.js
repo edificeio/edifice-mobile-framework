@@ -444,6 +444,34 @@ function createHTML(options = {}) {
                 })
         }
 
+        // Medias are adapted to the screen of the device (size, no controls, no touch): their original attributes are kept,
+        // so that the medias are saved as they were.
+        var formattedMediaSelector = 'img,video,iframe';
+        var formattedMediaAttributes = ['autoplay', 'controls', 'height', 'poster', 'style', 'tabindex', 'width'];
+        var originalMediaAttributes = new WeakMap();
+        function keepOriginalAttributes(media){
+            if (originalMediaAttributes.has(media)) return;
+            originalMediaAttributes.set(media, formattedMediaAttributes.map(function (name){ return media.getAttribute(name); }));
+        }
+        function restoreOriginalAttributes(media, copiedMedia){
+            var values = originalMediaAttributes.get(media);
+            if (!values) return;
+            formattedMediaAttributes.forEach(function (name, index){
+                if (values[index] === null) copiedMedia.removeAttribute(name);
+                else copiedMedia.setAttribute(name, values[index]);
+            });
+        }
+        function getContentHtml(){
+            var medias = Array.from(editor.content.querySelectorAll(formattedMediaSelector));
+            if (!medias.length) return editor.content.innerHTML;
+            // Changed in a copy, so that the display and the caret do not change.
+            // The copy belongs to an inactive document, so that its medias are not loaded again.
+            var copy = document.implementation.createHTMLDocument('').importNode(editor.content, true);
+            var copiedMedias = copy.querySelectorAll(formattedMediaSelector);
+            medias.forEach(function (media, index){ restoreOriginalAttributes(media, copiedMedias[index]); });
+            return copy.innerHTML;
+        }
+
         var Actions = {
             bold: { state: function() { return queryCommandState('bold'); }, result: function() { return exec('bold'); }},
             italic: { state: function() { return queryCommandState('italic'); }, result: function() { return exec('italic'); }},
@@ -564,7 +592,7 @@ function createHTML(options = {}) {
                         true;
                     }
                 },
-                getHtml: function() { return editor.content.innerHTML; },
+                getHtml: function() { return getContentHtml(); },
                 blur: function() {
                     editor.content.blur();
                 },
@@ -589,7 +617,7 @@ function createHTML(options = {}) {
                         }, t * ${ui.updateHeightTimeout});
                     }
                 },
-                postHtml: function (){ postAction({type: 'CONTENT_HTML_RESPONSE', data: editor.content.innerHTML}); },
+                postHtml: function (){ postAction({type: 'CONTENT_HTML_RESPONSE', data: getContentHtml()}); },
                 setPlaceholder: function(placeholder){ editor.content.setAttribute("placeholder", placeholder) },
                 setContentStyle: function(styles) {
                     styles = styles || {};
@@ -681,6 +709,7 @@ function createHTML(options = {}) {
                 var images = document.getElementsByTagName('img');
                 for (var i = 0; i < images.length; i++) {
                     var img = images[i];
+                    keepOriginalAttributes(img);
                     img.setAttribute('width', ${ui.image.width});
                     img.setAttribute('height', ${ui.image.height});
                     setTimeout(() => { Actions.UPDATE_HEIGHT(); }, ${ui.insertElementTimeout});
@@ -692,6 +721,7 @@ function createHTML(options = {}) {
                 var videos = document.getElementsByTagName('video');
                 for (var i = 0; i < videos.length; i++) {
                     const video = videos[i];
+                    keepOriginalAttributes(video);
                     const videoSrc = video.getAttribute('src');
                     const videoRes = video.getAttribute('data-video-resolution');
                     video.autoplay = false;
@@ -705,6 +735,7 @@ function createHTML(options = {}) {
                 var iframes = document.getElementsByTagName('iframe');
                 for (var i = 0; i < iframes.length; i++) {
                     const iframe = iframes[i];
+                    keepOriginalAttributes(iframe);
                     iframe.setAttribute('tabindex', '-1');
                     iframe.style.pointerEvents = 'none';
                     iframe.style.width = width + 'px';
