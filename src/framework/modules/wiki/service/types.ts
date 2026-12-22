@@ -90,6 +90,12 @@ export namespace API {
     export interface GetPageCommentResponseDeleted extends GetPageCommentDeleted {
       replyTo: GetPageCommentDeleted['_id'];
     }
+    export type UpdatePagePayload = GetPagePayload;
+    export interface UpdatePageBody {
+      content: string;
+      isVisible: boolean;
+      title: string;
+    }
     export interface PostCommentResponse {
       _id: string;
     }

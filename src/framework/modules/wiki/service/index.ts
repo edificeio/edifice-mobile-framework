@@ -3,7 +3,7 @@ import isDisjointFrom from 'set.prototype.isdisjointfrom';
 
 import { AccountType, AuthActiveAccount } from '~/framework/modules/auth/model';
 import { getSession } from '~/framework/modules/auth/redux/reducer';
-import { CommentsThreadProps } from '~/framework/modules/comments/components/comments-thread';
+import { CommentsTreeProps } from '~/framework/modules/comments/components/comments-tree';
 import * as CommentsThread from '~/framework/modules/comments/types';
 import { Wiki, WikiPage, WikiResourceMetadata } from '~/framework/modules/wiki/model';
 import { API } from '~/framework/modules/wiki/service/types';
@@ -98,8 +98,8 @@ const parseAccountTypesMap = {
   Teacher: AccountType.Teacher,
 } as const;
 
-const hydratePageComments = async (data: API.Wiki.GetPageResponse['comments'] = []): Promise<CommentsThreadProps['data']> => {
-  // 1. Fetch fucking account type for each author because backend does not provide them by itself.
+const hydratePageComments = async (data: API.Wiki.GetPageResponse['comments'] = []): Promise<CommentsTreeProps['data']> => {
+  // 1. Fetch account type for each author because backend does not provide them by itself.
   const authors = new Set<
     (
       | CommentsThread.CommentItem
@@ -198,6 +198,12 @@ export default {
       return sessionFetch.json<API.Wiki.PostCommentResponse>(`/wiki/${opts.id}/page/${opts.pageId}/comment`, {
         body: JSON.stringify({ comment, replyTo }),
         method: 'POST',
+      });
+    },
+    update: async (opts: API.Wiki.UpdatePagePayload, body: API.Wiki.UpdatePageBody): Promise<void> => {
+      await sessionFetch(`/wiki/${opts.id}/page/${opts.pageId}`, {
+        body: JSON.stringify(body),
+        method: 'PUT',
       });
     },
   },

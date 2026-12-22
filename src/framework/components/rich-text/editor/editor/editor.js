@@ -5,6 +5,7 @@ import RNFS from 'react-native-fs';
 import { I18n } from '~/app/i18n';
 import theme from '~/app/theme';
 import { getScaleFontSize, getScaleWidth, UI_SIZES } from '~/framework/components/constants';
+import { H5P_BLOCK_SELECTOR } from '~/framework/components/media/h5p-viewer/util';
 import { TextSizeStyle } from '~/framework/components/text';
 import { getSession } from '~/framework/modules/auth/redux/reducer';
 
@@ -178,6 +179,10 @@ function createHTML(options = {}) {
         .conversation-history > div {margin-left: 10px; padding-left: 10px; border-left: 1px ridge #C7C7C7;}
         .pell-content p { margin: 0; }
         .pell-content p:empty::before { content: "\\200B"; }
+        ${H5P_BLOCK_SELECTOR} {position: relative; display: block; min-height: ${playIconSize + UI_SIZES.spacing.small * 2}px; margin: ${UI_SIZES.spacing.minor}px 0; padding: ${UI_SIZES.spacing.small}px; padding-left: ${playIconSize + UI_SIZES.spacing.small * 2}px; background-color: ${theme.palette.grey.fog}; border: ${UI_SIZES.elements.border.thin}px solid ${theme.palette.grey.pearl}; border-radius: ${UI_SIZES.radius.newCard}px; -webkit-user-modify: read-only;}
+        ${H5P_BLOCK_SELECTOR}::before {content: ""; position: absolute; left: ${UI_SIZES.spacing.small}px; top: 50%; transform: translateY(-50%); background-image: url(${playIcon}); background-size: cover; background-repeat: no-repeat; height: ${playIconSize}px; width: ${playIconSize}px;}
+        ${H5P_BLOCK_SELECTOR} a {display: flex; align-items: center; min-height: ${playIconSize}px; font-size: 0; line-height: 0; text-decoration: none; pointer-events: none;}
+        ${H5P_BLOCK_SELECTOR} a::before {content: ${JSON.stringify(I18n.get('h5p-activity-title'))}; color: ${theme.palette.grey.black}; font-weight: 700; font-size: ${TextSizeStyle.Medium.fontSize}px; line-height: ${TextSizeStyle.Medium.lineHeight}px;}
         mark[data-color="transparent"] { background-color: transparent; }
     </style>
 
@@ -461,14 +466,45 @@ function createHTML(options = {}) {
                 else copiedMedia.setAttribute(name, values[index]);
             });
         }
+        var h5pBlockSelector = ${JSON.stringify(H5P_BLOCK_SELECTOR)};
+        var h5pMediaSelector = 'img,video,audio,iframe,input,' + h5pBlockSelector;
+        // H5P activities are not editable: a line is added after each of them,
+        // so that the caret can always be placed there. These lines only exist in the editor and aren't saved.
+        var h5pLines = new WeakSet();
+        function isH5PBlock(node){
+            return !!node && node.nodeType === 1 && node.matches(h5pBlockSelector);
+        }
+        function isEmptyH5PLine(node){
+            return !!node && h5pLines.has(node) && node.textContent.replace(/\\u200B/g, '').trim() === '' && !node.querySelector(h5pMediaSelector);
+        }
+        function hasTextLineBefore(block){
+            var previous = block.previousElementSibling;
+            return !!previous && !previous.matches(h5pMediaSelector) && !previous.querySelector(h5pMediaSelector);
+        }
+        function createH5PLine(){
+            var line = createElement('p');
+            appendChild(line, createElement('br'));
+            h5pLines.add(line);
+            return line;
+        }
+        function addH5PLines(){
+            editor.content.querySelectorAll(h5pBlockSelector).forEach(function (block){
+                block.after(createH5PLine());
+                // Needed by the native deletion: see handleH5PDeletion
+                if (!hasTextLineBefore(block)) block.before(createH5PLine());
+            });
+        }
         function getContentHtml(){
             var medias = Array.from(editor.content.querySelectorAll(formattedMediaSelector));
-            if (!medias.length) return editor.content.innerHTML;
+            var lines = Array.from(editor.content.querySelectorAll('p'));
+            if (!medias.length && !lines.some(isEmptyH5PLine)) return editor.content.innerHTML;
             // Changed in a copy, so that the display and the caret do not change.
             // The copy belongs to an inactive document, so that its medias are not loaded again.
             var copy = document.implementation.createHTMLDocument('').importNode(editor.content, true);
             var copiedMedias = copy.querySelectorAll(formattedMediaSelector);
+            var copiedLines = copy.querySelectorAll('p');
             medias.forEach(function (media, index){ restoreOriginalAttributes(media, copiedMedias[index]); });
+            lines.forEach(function (line, index){ if (isEmptyH5PLine(line)) copiedLines[index].remove(); });
             return copy.innerHTML;
         }
 
@@ -575,6 +611,7 @@ function createHTML(options = {}) {
                 setDisable: function(dis){ this.blur(); editor.content.contentEditable = !dis},
                 setHtml: function(html) {
                     editor.content.innerHTML = html;
+                    addH5PLines();
                     Actions.content.init();
                     detectImageErrors();
 
@@ -1030,6 +1067,8 @@ function createHTML(options = {}) {
                     if (ele.checked) ele.setAttribute('checked', '');
                     else ele.removeAttribute('checked');
                     return false;
+                } else if (ele.nodeType === 1 && ele.closest(h5pBlockSelector)) {
+                    return false;
                 } else if (ele.nodeName === 'A' && ele.getAttribute('href')) {
                     const contentType = ele.getAttribute('data-content-type');
                     if (contentType) {
@@ -1057,6 +1096,71 @@ function createHTML(options = {}) {
                 }
                 return true;
             }
+            // The native deletion next to an H5P activity can remove several blocks at once.
+            // Deletion is handled here to remove one block at a time.
+            function getTopLevelNode(node){
+                while (node && node.parentNode !== content) node = node.parentNode;
+                return node;
+            }
+            function isRangeEmpty(range){
+                return range.toString() === '' && !range.cloneContents().querySelector(h5pMediaSelector);
+            }
+            function isCaretAtBlockEdge(block, range, backward){
+                var edgeRange = document.createRange();
+                if (backward){
+                    edgeRange.setStart(block, 0);
+                    edgeRange.setEnd(range.startContainer, range.startOffset);
+                } else {
+                    edgeRange.setStart(range.endContainer, range.endOffset);
+                    edgeRange.setEnd(block, block.childNodes.length);
+                }
+                return isRangeEmpty(edgeRange);
+            }
+            function getH5PBlockToDelete(backward){
+                var selection = window.getSelection();
+                if (!selection.rangeCount) return null;
+                var range = selection.getRangeAt(0);
+                var container = range.startContainer;
+                var containerElement = container.nodeType === 1 ? container : container.parentElement;
+                var parentBlock = containerElement && containerElement.closest(h5pBlockSelector);
+                if (parentBlock) return parentBlock;
+                if (!range.collapsed) return null;
+                if (container === content){
+                    var sibling = content.childNodes[backward ? range.startOffset - 1 : range.startOffset];
+                    return isH5PBlock(sibling) ? sibling : null;
+                }
+                var block = getTopLevelNode(container);
+                if (!block) return null;
+                var neighbour = backward ? block.previousSibling : block.nextSibling;
+                if (!isH5PBlock(neighbour)) return null;
+                return isCaretAtBlockEdge(block, range, backward) ? neighbour : null;
+            }
+            function handleH5PDeletion(event){
+                if (event.inputType !== 'deleteContentBackward' && event.inputType !== 'deleteContentForward') return;
+                var h5pBlock = getH5PBlockToDelete(event.inputType === 'deleteContentBackward');
+                if (!h5pBlock) return;
+                event.preventDefault();
+                var nextNode = h5pBlock.nextSibling;
+                var selection = window.getSelection();
+                var range = document.createRange();
+                range.selectNode(h5pBlock);
+                selection.removeAllRanges();
+                selection.addRange(range);
+                // Native command: can be undone, and sends the input event.
+                // Not 'delete': on iOS, it also removes the next activity or video when the line before the block is empty.
+                // Without a text line before the block, it does nothing or removes the next blocks too.
+                if (hasTextLineBefore(h5pBlock)) exec('forwardDelete');
+                if (!h5pBlock.isConnected) return;
+                // Limit: this removal cannot be undone.
+                h5pBlock.remove();
+                if (nextNode){
+                    range.setStart(nextNode, 0);
+                    range.collapse(true);
+                    selection.removeAllRanges();
+                    selection.addRange(range);
+                }
+                content.dispatchEvent(new InputEvent('input', {bubbles: true, inputType: event.inputType}));
+            }
             function handleClick(event){
               let ele = event.target;
               let continueBubbling = true;
@@ -1074,6 +1178,7 @@ function createHTML(options = {}) {
             addEventListener(content, 'keydown', handleKeydown);
             addEventListener(content, 'blur', handleBlur);
             addEventListener(content, 'focus', handleFocus);
+            addEventListener(content, 'beforeinput', handleH5PDeletion);
             addEventListener(content, 'paste', function (e) {
                 // get text representation of clipboard
                 var text = (e.originalEvent || e).clipboardData.getData('text/plain');
