@@ -137,7 +137,7 @@
     "react-native-error-boundary": "3.1.0",
     "react-native-file-viewer": "2.1.5",
     "react-native-fs": "2.20.0",
-    "react-native-gesture-handler": "3.5.1",
+    "react-native-gesture-handler": "3.5.2",
     "react-native-global-props": "1.1.5",
     "react-native-haptic-feedback": "3.0.0",
     "react-native-image-pan-zoom": "2.1.12",
@@ -259,7 +259,7 @@
     "@react-native-community/cli": "20.2.0",
     "@react-native-community/cli-platform-android": "20.2.0",
     "@react-native-community/cli-platform-ios": "20.2.0",
-    "react-native-gesture-handler": "3.5.1",
+    "react-native-gesture-handler": "3.5.2",
     "set-value": "4.1.0",
     "tsconfig-paths": "4.0.0"
   },

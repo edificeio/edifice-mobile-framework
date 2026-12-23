@@ -7264,7 +7264,7 @@ __metadata:
     react-native-error-boundary: "npm:3.1.0"
     react-native-file-viewer: "npm:2.1.5"
     react-native-fs: "npm:2.20.0"
-    react-native-gesture-handler: "npm:3.5.1"
+    react-native-gesture-handler: "npm:3.5.2"
     react-native-global-props: "npm:1.1.5"
     react-native-haptic-feedback: "npm:3.0.0"
     react-native-image-pan-zoom: "npm:2.1.12"
@@ -14750,16 +14750,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-gesture-handler@npm:3.5.1":
-  version: 3.5.1
-  resolution: "react-native-gesture-handler@npm:3.5.1"
+"react-native-gesture-handler@npm:3.5.2":
+  version: 3.5.2
+  resolution: "react-native-gesture-handler@npm:3.5.2"
   dependencies:
     "@types/react-test-renderer": "npm:^19.1.0"
     invariant: "npm:^2.2.4"
   peerDependencies:
     react: "*"
     react-native: "*"
-  checksum: 10/06e65d83e958e11e54cc58c8def9b4d8073604a7520c5c8ce4da052fdd067fc58788d8eb8192138156d5fd9224c4bdc4a863c27415860d16782e63ebff175592
+  checksum: 10/e3b8e595fa45a161d5cfc04eb90bcd9ed4e5995a46ae10189d87c41a22d56d41055fcce83891857e4848b323a64d12b26551b50a5eb8d3c5424d4a20a230a452
   languageName: node
   linkType: hard
 
