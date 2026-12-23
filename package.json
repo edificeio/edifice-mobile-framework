@@ -93,7 +93,7 @@
     "@skele/components": "1.0.0-alpha.40",
     "base-64": "1.0.0",
     "buffer": "6.0.3",
-    "copy-files-from-to": "4.0.1",
+    "copy-files-from-to": "5.0.0",
     "deepmerge": "4.3.1",
     "depcheck": "1.4.7",
     "deprecated-react-native-prop-types": "5.0.0",

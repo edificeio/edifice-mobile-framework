@@ -7180,7 +7180,7 @@ __metadata:
     babel-plugin-transform-remove-console: "npm:6.9.4"
     base-64: "npm:1.0.0"
     buffer: "npm:6.0.3"
-    copy-files-from-to: "npm:4.0.1"
+    copy-files-from-to: "npm:5.0.0"
     deepmerge: "npm:4.3.1"
     depcheck: "npm:1.4.7"
     deprecated-react-native-prop-types: "npm:5.0.0"
@@ -7535,15 +7535,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"axios@npm:^1.13.2":
-  version: 1.20.0
-  resolution: "axios@npm:1.20.0"
+"axios@npm:^1.22.0":
+  version: 1.23.0
+  resolution: "axios@npm:1.23.0"
   dependencies:
-    follow-redirects: "npm:^1.16.0"
+    follow-redirects: "npm:^1.16.2"
     form-data: "npm:^4.0.6"
     https-proxy-agent: "npm:^5.0.1"
-    proxy-from-env: "npm:^2.1.0"
-  checksum: 10/0376b6178baecbe0f5d36088f5b5f6c21362ce301e0731f77172f9c89be740bdee20d8ae6ab186340d7cb752020c6a4f1381290e5a5cd10f6f9003941615ac77
+  checksum: 10/dc49d13781988109b19e2e23ca190f257ff23494c65fd704203d4700892b2e4370aa80e70d1be45afcfe57771aecfb8a82474bc37e18b0c4ef4ada4e7ec63ba9
   languageName: node
   linkType: hard
 
@@ -8121,16 +8120,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"chalk@npm:=4.1.2, chalk@npm:^4.0.0, chalk@npm:^4.1.0, chalk@npm:^4.1.2":
-  version: 4.1.2
-  resolution: "chalk@npm:4.1.2"
-  dependencies:
-    ansi-styles: "npm:^4.1.0"
-    supports-color: "npm:^7.1.0"
-  checksum: 10/cb3f3e594913d63b1814d7ca7c9bafbf895f75fbf93b92991980610dfd7b48500af4e3a5d4e3a8f337990a96b168d7eb84ee55efdce965e2ee8efc20f8c8f139
-  languageName: node
-  linkType: hard
-
 "chalk@npm:^1.1.3":
   version: 1.1.3
   resolution: "chalk@npm:1.1.3"
@@ -8152,6 +8141,23 @@ __metadata:
     escape-string-regexp: "npm:^1.0.5"
     supports-color: "npm:^5.3.0"
   checksum: 10/3d1d103433166f6bfe82ac75724951b33769675252d8417317363ef9d54699b7c3b2d46671b772b893a8e50c3ece70c4b933c73c01e81bc60ea4df9b55afa303
+  languageName: node
+  linkType: hard
+
+"chalk@npm:^4.0.0, chalk@npm:^4.1.0, chalk@npm:^4.1.2":
+  version: 4.1.2
+  resolution: "chalk@npm:4.1.2"
+  dependencies:
+    ansi-styles: "npm:^4.1.0"
+    supports-color: "npm:^7.1.0"
+  checksum: 10/cb3f3e594913d63b1814d7ca7c9bafbf895f75fbf93b92991980610dfd7b48500af4e3a5d4e3a8f337990a96b168d7eb84ee55efdce965e2ee8efc20f8c8f139
+  languageName: node
+  linkType: hard
+
+"chalk@npm:^5.6.2":
+  version: 5.6.2
+  resolution: "chalk@npm:5.6.2"
+  checksum: 10/1b2f48f6fba1370670d5610f9cd54c391d6ede28f4b7062dd38244ea5768777af72e5be6b74fb6c6d54cb84c4a2dff3f3afa9b7cb5948f7f022cfd3d087989e0
   languageName: node
   linkType: hard
 
@@ -8526,28 +8532,27 @@ __metadata:
   languageName: node
   linkType: hard
 
-"copy-files-from-to@npm:4.0.1":
-  version: 4.0.1
-  resolution: "copy-files-from-to@npm:4.0.1"
+"copy-files-from-to@npm:5.0.0":
+  version: 5.0.0
+  resolution: "copy-files-from-to@npm:5.0.0"
   dependencies:
     async: "npm:^3.2.6"
-    axios: "npm:^1.13.2"
-    chalk: "npm:=4.1.2"
+    axios: "npm:^1.22.0"
     cjson: "npm:^0.5.0"
     fast-glob: "npm:^3.3.3"
-    glob-parent: "npm:^6.0.2"
+    glob-parent: "npm:^7.0.0"
     is-glob: "npm:^4.0.3"
     is-utf8: "npm:^0.2.1"
-    lodash: "npm:^4.17.21"
+    lodash: "npm:^4.18.1"
     md5: "npm:^2.3.0"
     mkdirp: "npm:^3.0.1"
-    note-down: "npm:=1.0.2"
-    terser: "npm:^5.44.1"
+    note-down: "npm:=2.5.0"
+    terser: "npm:^5.51.4"
     unixify: "npm:^1.0.0"
-    yargs: "npm:^18.0.0"
+    yargs: "npm:^18.2.1"
   bin:
     copy-files-from-to: index.js
-  checksum: 10/5d7f19f78bd4e34bcae8f19e87074f841d0e827c117a63b9343772a7de69fde1c0b6998d282a237773dc577f466758abff68780c5965dcf3bd4fe70e3e3f7414
+  checksum: 10/8aaf104927454055bd7ede6135c2d3a176914dc8eaa0f7050f8a19e6b36432158fc57a01852af3a85550fe24f276c5655698384a598918177cffbf66c278fb49
   languageName: node
   linkType: hard
 
@@ -10444,13 +10449,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"follow-redirects@npm:^1.16.0":
-  version: 1.16.0
-  resolution: "follow-redirects@npm:1.16.0"
+"follow-redirects@npm:^1.16.2":
+  version: 1.16.3
+  resolution: "follow-redirects@npm:1.16.3"
   peerDependenciesMeta:
     debug:
       optional: true
-  checksum: 10/3fbe3d80b3b544c22705d837aa5d4a0d07a740d913534a2620b0a004c610af4148e3b58723536dd099aaa1c9d3a155964bde9665d6e5cb331460809a1fc572fd
+  checksum: 10/ac3b15f7d18c26be8b38fb314d271b8def49f710388eea76079721792ef1b828fdb6696cacc92962f54bcd2462479fdcf33497502dc20ed0a5a8be1afb092215
   languageName: node
   linkType: hard
 
@@ -10675,6 +10680,15 @@ __metadata:
   dependencies:
     is-glob: "npm:^4.0.3"
   checksum: 10/c13ee97978bef4f55106b71e66428eb1512e71a7466ba49025fc2aec59a5bfb0954d5abd58fc5ee6c9b076eef4e1f6d3375c2e964b88466ca390da4419a786a8
+  languageName: node
+  linkType: hard
+
+"glob-parent@npm:^7.0.0":
+  version: 7.0.0
+  resolution: "glob-parent@npm:7.0.0"
+  dependencies:
+    minimatch: "npm:10.2.6"
+  checksum: 10/cae2f67a620705bbf07f5eab1a3d60be3cfd45e0f625792eefd3818b00a95c919f93d8154734d6ba3f21ce640d16eba19cc3aa10fe0a306991296d1c02d1a722
   languageName: node
   linkType: hard
 
@@ -12624,7 +12638,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lodash@npm:^4, lodash@npm:^4.17.21, lodash@npm:^4.17.4":
+"lodash@npm:^4, lodash@npm:^4.17.21, lodash@npm:^4.17.4, lodash@npm:^4.18.1":
   version: 4.18.1
   resolution: "lodash@npm:4.18.1"
   checksum: 10/306fea53dfd39dad1f03d45ba654a2405aebd35797b673077f401edb7df2543623dc44b9effbb98f69b32152295fff725a4cec99c684098947430600c6af0c3f
@@ -13123,7 +13137,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minimatch@npm:^10.2.2":
+"minimatch@npm:10.2.6, minimatch@npm:^10.2.2":
   version: 10.2.6
   resolution: "minimatch@npm:10.2.6"
   dependencies:
@@ -13488,12 +13502,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"note-down@npm:=1.0.2":
-  version: 1.0.2
-  resolution: "note-down@npm:1.0.2"
+"note-down@npm:=2.5.0":
+  version: 2.5.0
+  resolution: "note-down@npm:2.5.0"
   dependencies:
-    chalk: "npm:=4.1.2"
-  checksum: 10/0d827f12158722791e3ca3f3b4e078383a1b24023a62d2e91e58d42828f199ddc9a223fb35defe0d0741ddb18987eccf7153e5435375a9d7d235e0bd47b3d344
+    chalk: "npm:^5.6.2"
+  checksum: 10/018d5fa6245a19461cdc8f68ba8297179e500435941c5f9207c1ac8d2ee826548a393f331cd6c438769985c0479e1f9f0b5ccdfced807d6b29dc3b71332b7aee
   languageName: node
   linkType: hard
 
@@ -14346,13 +14360,6 @@ __metadata:
     "@types/node": "npm:>=13.7.0"
     long: "npm:^5.3.2"
   checksum: 10/a894f38c793a0d741f77a7fbf8595141618e8c1cb3433637d2d0309ea9baca59bd9c44ec95f46ee839d063de5d5ae1bc78ef8d474359866af52ee4ceef7fec4f
-  languageName: node
-  linkType: hard
-
-"proxy-from-env@npm:^2.1.0":
-  version: 2.1.0
-  resolution: "proxy-from-env@npm:2.1.0"
-  checksum: 10/fbbaf4dab2a6231dc9e394903a5f66f20475e36b734335790b46feb9da07c37d6b32e2c02e3e2ea4d4b23774c53d8562e5b7cc73282cb43f4a597b7eacaee2ee
   languageName: node
   linkType: hard
 
@@ -16746,7 +16753,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"terser@npm:^5.15.0, terser@npm:^5.44.1":
+"terser@npm:^5.15.0":
   version: 5.51.2
   resolution: "terser@npm:5.51.2"
   dependencies:
@@ -16757,6 +16764,20 @@ __metadata:
   bin:
     terser: bin/terser
   checksum: 10/1cb6f4189eba6406ef3aad5356ce1441bfe5ab419b5e66a1054db254fd92ce881d6c4718097621044c777922282640397104fb22e651974245bbabd5e138f3d9
+  languageName: node
+  linkType: hard
+
+"terser@npm:^5.51.4":
+  version: 5.51.4
+  resolution: "terser@npm:5.51.4"
+  dependencies:
+    "@jridgewell/source-map": "npm:^0.3.3"
+    acorn: "npm:^8.15.0"
+    commander: "npm:^2.20.0"
+    source-map-support: "npm:~0.5.20"
+  bin:
+    terser: bin/terser
+  checksum: 10/d6460ed13339687abb2eee7caac30b1b446dde984692fc5dfee7d0eeb69d15aca23e8611bd35184016c508cd5be8e566ef8da45669b35132fbef7e78a2adcab1
   languageName: node
   linkType: hard
 
@@ -17797,7 +17818,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"yargs@npm:18.2.1":
+"yargs@npm:18.2.1, yargs@npm:^18.2.1":
   version: 18.2.1
   resolution: "yargs@npm:18.2.1"
   dependencies:
