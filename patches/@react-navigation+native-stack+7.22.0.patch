@@ -1,8 +1,8 @@
 diff --git a/node_modules/@react-navigation/native-stack/lib/module/views/useHeaderConfigProps.js b/node_modules/@react-navigation/native-stack/lib/module/views/useHeaderConfigProps.js
-index 4a0737229..586e5d675 100644
+index 11266c3b2..f717e4f2e 100644
 --- a/node_modules/@react-navigation/native-stack/lib/module/views/useHeaderConfigProps.js
 +++ b/node_modules/@react-navigation/native-stack/lib/module/views/useHeaderConfigProps.js
-@@ -155,6 +155,7 @@ export function useHeaderConfigProps({
+@@ -158,6 +158,7 @@ export function useHeaderConfigProps({
    headerShown,
    headerStyle,
    headerBlurEffect,
@@ -10,7 +10,7 @@ index 4a0737229..586e5d675 100644
    headerTintColor,
    headerTitle,
    headerTitleAlign,
-@@ -381,7 +382,7 @@ export function useHeaderConfigProps({
+@@ -396,7 +397,7 @@ export function useHeaderConfigProps({
      children: header === undefined ? children : null,
      headerLeftBarButtonItems: processBarButtonItems(leftItems, colors, fonts),
      headerRightBarButtonItems: processBarButtonItems(rightItems, colors, fonts),
@@ -21,10 +21,10 @@ index 4a0737229..586e5d675 100644
  //# sourceMappingURL=useHeaderConfigProps.js.map
 \ No newline at end of file
 diff --git a/node_modules/@react-navigation/native-stack/lib/typescript/src/types.d.ts b/node_modules/@react-navigation/native-stack/lib/typescript/src/types.d.ts
-index 0f097c99d..dcf6803ed 100644
+index 5eee8d24b..a4f9bda7d 100644
 --- a/node_modules/@react-navigation/native-stack/lib/typescript/src/types.d.ts
 +++ b/node_modules/@react-navigation/native-stack/lib/typescript/src/types.d.ts
-@@ -260,6 +260,13 @@ export type NativeStackNavigationOptions = {
+@@ -265,6 +265,13 @@ export type NativeStackNavigationOptions = {
       * @platform ios
       */
      headerBlurEffect?: ScreenStackHeaderConfigProps['blurEffect'];
@@ -36,13 +36,13 @@ index 0f097c99d..dcf6803ed 100644
 +   */
 +  headerUserInterfaceStyle?: 'light' | 'dark';
      /**
-      * Tint color for the header. Changes the color of back button and title.
-      */
+      * When the header minimizes in response to scrolling.
+      *
 diff --git a/node_modules/@react-navigation/native-stack/src/types.tsx b/node_modules/@react-navigation/native-stack/src/types.tsx
-index 6d882297b..b690605e3 100644
+index 3e0b229fc..80a5ce03d 100644
 --- a/node_modules/@react-navigation/native-stack/src/types.tsx
 +++ b/node_modules/@react-navigation/native-stack/src/types.tsx
-@@ -306,6 +306,13 @@ export type NativeStackNavigationOptions = {
+@@ -314,6 +314,13 @@ export type NativeStackNavigationOptions = {
     * @platform ios
     */
    headerBlurEffect?: ScreenStackHeaderConfigProps['blurEffect'];
@@ -54,13 +54,13 @@ index 6d882297b..b690605e3 100644
 +   */
 +  headerUserInterfaceStyle?: 'light' | 'dark';
    /**
-    * Tint color for the header. Changes the color of back button and title.
-    */
+    * When the header minimizes in response to scrolling.
+    *
 diff --git a/node_modules/@react-navigation/native-stack/src/views/useHeaderConfigProps.tsx b/node_modules/@react-navigation/native-stack/src/views/useHeaderConfigProps.tsx
-index 008ec730f..51a1e9b12 100644
+index d65cfe546..c17501320 100644
 --- a/node_modules/@react-navigation/native-stack/src/views/useHeaderConfigProps.tsx
 +++ b/node_modules/@react-navigation/native-stack/src/views/useHeaderConfigProps.tsx
-@@ -228,6 +228,7 @@ export function useHeaderConfigProps({
+@@ -231,6 +231,7 @@ export function useHeaderConfigProps({
    headerShown,
    headerStyle,
    headerBlurEffect,
@@ -68,7 +68,7 @@ index 008ec730f..51a1e9b12 100644
    headerTintColor,
    headerTitle,
    headerTitleAlign,
-@@ -555,6 +556,7 @@ export function useHeaderConfigProps({
+@@ -579,6 +580,7 @@ export function useHeaderConfigProps({
      children: header === undefined ? children : null,
      headerLeftBarButtonItems: processBarButtonItems(leftItems, colors, fonts),
      headerRightBarButtonItems: processBarButtonItems(rightItems, colors, fonts),
