@@ -51,9 +51,6 @@ const WebviewItem = ({ isCurrentItem, setIsWebviewError, src }: WebviewItemProps
   }, [isCurrentItem]);
 
   return (
-    // react-native-webview 14.0.1 declares `WebView<P = undefined>`: with the ref typed `WebView`, the props become `WebViewProps & undefined`, i.e. `never`.
-    // Fixed upstream in 16.0.0 (`P = {}`, issue react-native-webview#3970): remove this suppression on the next update of react-native-webview.
-    // @ts-expect-error props typed `never` by react-native-webview 14.0.1 (see above)
     <WebView
       allowsInlineMediaPlayback
       javaScriptEnabled

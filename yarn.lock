@@ -7283,7 +7283,7 @@ __metadata:
     react-native-url-polyfill: "npm:4.0.0"
     react-native-vector-icons: "npm:10.3.0"
     react-native-video: "npm:6.20.0"
-    react-native-webview: "npm:14.0.1"
+    react-native-webview: "npm:17.1.0"
     react-native-worklets: "npm:0.14.3"
     react-redux: "npm:9.3.2"
     react-test-renderer: "npm:19.3.1"
@@ -15211,16 +15211,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-webview@npm:14.0.1":
-  version: 14.0.1
-  resolution: "react-native-webview@npm:14.0.1"
+"react-native-webview@npm:17.1.0":
+  version: 17.1.0
+  resolution: "react-native-webview@npm:17.1.0"
   dependencies:
     escape-string-regexp: "npm:^4.0.0"
     invariant: "npm:2.2.4"
   peerDependencies:
     react: "*"
     react-native: "*"
-  checksum: 10/dc7591657aa699c843cf3af6b354748c1bca7050c30854d3832bbaced0113237bbf470c51bed50c49877941b4d8c45540cf485cb9455a6956b618c7cd63bd74e
+  checksum: 10/ee5050170e9ee17178dfeae336898ca4d2cf3a5d27e1ec294cbc1acd4e7c60a5c713854e67fdcdcc245998adef9e4e0c03ced3868cb7bb71ddd18216cab759a6
   languageName: node
   linkType: hard
 
