@@ -4928,10 +4928,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@react-native-community/slider@npm:5.2.2":
-  version: 5.2.2
-  resolution: "@react-native-community/slider@npm:5.2.2"
-  checksum: 10/5a981fa275afdf9a482b571c1d302d7aa7e365b78445cb275f200b8c37b4124245dc36b361f41fc3fb493852102b5f026caff6fc6af005b285d7037999a6272b
+"@react-native-community/slider@npm:5.2.3":
+  version: 5.2.3
+  resolution: "@react-native-community/slider@npm:5.2.3"
+  checksum: 10/f0b203b778a72ca4fdcec5a1c9f491a5276b7a715ebdadd7ded5946da8d53e9682a55cffb7e949bc0f33c5c23ceae8f35d8d7766b57074fbfe60bc41185b3439
   languageName: node
   linkType: hard
 
@@ -7139,7 +7139,7 @@ __metadata:
     "@react-native-community/datetimepicker": "npm:9.3.1"
     "@react-native-community/netinfo": "npm:12.1.2"
     "@react-native-community/push-notification-ios": "npm:1.12.0"
-    "@react-native-community/slider": "npm:5.2.2"
+    "@react-native-community/slider": "npm:5.2.3"
     "@react-native-documents/picker": "npm:12.1.0"
     "@react-native-firebase/analytics": "npm:26.4.2"
     "@react-native-firebase/app": "npm:26.4.2"
