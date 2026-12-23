@@ -37,9 +37,15 @@ const NavBarBackground = () => (
 /**
  * For a screen that draws its own content behind its navBar. Use them instead of `headerTransparent` alone: the background of the navBar
  * (`headerBackground`, see `visibleStackScreenOptions`) would hide that content under an opaque bar.
+ *
+ * `headerMinimizeBehavior`: since iOS 27, a translucent header minimizes on scroll by default. `never` keeps it always expanded, as on
+ * the previous versions. To get the iOS 27 behavior on a screen, give one of these values after these options:
+ * - `automatic`: the system decides (default of react-navigation for a translucent header);
+ * - `onScrollDown` / `onScrollUp`: the header minimizes when scrolling in that direction.
  */
 export const transparentHeaderOptions = {
   headerBackground: undefined,
+  headerMinimizeBehavior: 'never',
   headerTransparent: true,
 } as const satisfies NativeStackNavigationOptions;
 

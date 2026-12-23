@@ -173,5 +173,7 @@ export const communityNavBar = <NavigationParams extends ParamListBase, RouteNam
       />
     </View>
   ),
+  // No minimized header on scroll (iOS 27). To enable it, see `transparentHeaderOptions` in `~/app/navigation-new/screen/options`.
+  headerMinimizeBehavior: 'never',
   headerTransparent: true,
 });

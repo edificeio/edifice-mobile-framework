@@ -34,6 +34,8 @@ import type { CommunitiesJoinConfirmScreen } from './types';
 
 export const computeNavBar = modalScreenOptions('formSheet', () => ({
   headerBlurEffect: 'regular',
+  // No minimized header on scroll (iOS 27). To enable it, see `transparentHeaderOptions` in `~/app/navigation-new/screen/options`.
+  headerMinimizeBehavior: 'never',
   headerShadowVisible: false,
   headerTintColor: theme.ui.text.regular.toString(),
   headerTransparent: Platform.select({ default: false, ios: true }), // formSheet + headerTransparent causes crash on android
