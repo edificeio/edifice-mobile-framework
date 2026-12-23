@@ -8,7 +8,7 @@ import { TextSizeStyle } from '~/framework/components/text';
 import { getSession } from '~/framework/modules/auth/redux/reducer';
 import { I18n } from '~/util/i18n';
 
-import { ui } from './const';
+import { H5P_BLOCK_SELECTOR, ui } from './const';
 import editorScript from './editorScript.rawjs';
 
 const base64Type = {
@@ -134,6 +134,7 @@ function createHTML(options = {}) {
     defaultParagraphSeparator,
     enterKeyHint,
     firstFocusEnd,
+    h5pBlockSelector: H5P_BLOCK_SELECTOR,
     image: { height: ui.image.height, width: ui.image.width },
     imagePlaceholder,
     imagePlaceholderBackgroundColor: theme.palette.grey.pearl,
@@ -212,6 +213,10 @@ function createHTML(options = {}) {
         .conversation-history > div {margin-left: 10px; padding-left: 10px; border-left: 1px ridge #C7C7C7;}
         .pell-content p { margin: 0; }
         .pell-content p:empty::before { content: "\\200B"; }
+        ${H5P_BLOCK_SELECTOR} {position: relative; display: block; min-height: ${playIconSize + UI_SIZES.spacing.small * 2}px; margin: ${UI_SIZES.spacing.minor}px 0; padding: ${UI_SIZES.spacing.small}px; padding-left: ${playIconSize + UI_SIZES.spacing.small * 2}px; background-color: ${theme.palette.grey.fog}; border: ${UI_SIZES.elements.border.thin}px solid ${theme.palette.grey.pearl}; border-radius: ${UI_SIZES.radius.newCard}px; -webkit-user-modify: read-only;}
+        ${H5P_BLOCK_SELECTOR}::before {content: ""; position: absolute; left: ${UI_SIZES.spacing.small}px; top: 50%; transform: translateY(-50%); background-image: url(${playIcon}); background-size: cover; background-repeat: no-repeat; height: ${playIconSize}px; width: ${playIconSize}px;}
+        ${H5P_BLOCK_SELECTOR} a {display: flex; align-items: center; min-height: ${playIconSize}px; font-size: 0; line-height: 0; text-decoration: none; pointer-events: none;}
+        ${H5P_BLOCK_SELECTOR} a::before {content: ${JSON.stringify(I18n.get('h5p-activity-title'))}; color: ${theme.palette.grey.black}; font-weight: 700; font-size: ${TextSizeStyle.Medium.fontSize}px; line-height: ${TextSizeStyle.Medium.lineHeight}px;}
         mark[data-color="transparent"] { background-color: transparent; }
     </style>
 

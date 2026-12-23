@@ -54,6 +54,8 @@ export const actions = {
   undo: 'undo',
 };
 
+export const H5P_BLOCK_SELECTOR = 'div[data-type="h5p"][data-activity-id]';
+
 export const messages = {
   CONTENT_BLUR: 'CONTENT_BLUR',
   CONTENT_CHANGE: 'CONTENT_CHANGE',
