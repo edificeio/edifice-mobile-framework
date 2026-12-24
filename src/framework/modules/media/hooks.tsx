@@ -32,7 +32,8 @@ export function useMediaDisplay(media: Media) {
   const aggregatedApps = useSelector(selectAggregatedApps);
   const matchingEntApp = isResourceMedia(media) ? media.appName : FILE_MEDIA_MATCHING_APP;
 
-  const colorName: keyof typeof theme.palette.apps | undefined = aggregatedApps[matchingEntApp].color;
+  // The app may be missing: aggregatedApps is empty until the user's apps are loaded, or the app is not in them.
+  const colorName: keyof typeof theme.palette.apps | undefined = aggregatedApps[matchingEntApp]?.color;
   const color = (colorName && colorName !== 'nabook-color' && theme.palette.apps[colorName]) || DEFAULT_MEDIA_DISPLAY_COLOR_SHADES;
 
   let icon: IntentIcon | string = theme.media[media.type] ?? { name: DEFAULT_MEDIA_ICON, type: 'Svg' };

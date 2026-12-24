@@ -21,6 +21,7 @@ export const BaseButton = React.memo(
       icon,
       iconLeft,
       iconRight,
+      iconSize = UI_SIZES.elements.icon.small,
       loading,
       PressableComponent = Pressable,
       style: _style,
@@ -34,7 +35,6 @@ export const BaseButton = React.memo(
     const { fontScale } = useWindowDimensions();
     const wrapperRef = React.useRef<View>(null);
 
-    const iconSize = UI_SIZES.elements.icon.small;
     const isRound = !text && !iconLeft && !iconRight;
 
     const children = React.useCallback<Function & PressableProps['children']>(

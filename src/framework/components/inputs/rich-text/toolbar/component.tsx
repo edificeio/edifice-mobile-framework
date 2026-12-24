@@ -63,26 +63,27 @@ export default class RichToolbar extends Component<RichToolbarProps, RichToolbar
   }
 
   animate(inverse: boolean) {
+    // Native driver: JS-driven Animated calls setNativeProps on every frame on Fabric (see rich-text form).
     Animated.parallel([
       Animated.timing(this.state.animatedValueExit, {
         duration: animationDuration,
         toValue: inverse ? 0 : 1,
-        useNativeDriver: false,
+        useNativeDriver: true,
       }),
       Animated.timing(this.state.animatedValueEnter, {
         duration: animationDuration,
         toValue: inverse ? 0 : 1,
-        useNativeDriver: false,
+        useNativeDriver: true,
       }),
       Animated.timing(this.state.animatedValueOpacityExit, {
         duration: animationDuration,
         toValue: inverse ? 1 : 0,
-        useNativeDriver: false,
+        useNativeDriver: true,
       }),
       Animated.timing(this.state.animatedValueOpacityEnter, {
         duration: animationDuration,
         toValue: inverse ? 0 : 1,
-        useNativeDriver: false,
+        useNativeDriver: true,
       }),
     ]).start();
   }

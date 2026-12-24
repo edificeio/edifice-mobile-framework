@@ -30,8 +30,13 @@ export default StyleSheet.create({
   ghost: {
     borderColor: theme.palette.grey.cloudy,
   },
-  ghostActive: {},
+  ghostActive: {
+    backgroundColor: theme.palette.primary.feather,
+  },
   ghostDisabled: {},
+  ghostIcon: {
+    borderRadius: UI_SIZES.radius.huge,
+  },
   ghostOutline: {
     borderWidth: UI_SIZES.border.thin,
     paddingHorizontal: UI_SIZES.spacing.medium - UI_SIZES.border.thin,
