@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { View } from 'react-native';
 
+import { CommunitySection } from '@edifice.io/community-client-rest-rn';
 import { Temporal } from '@js-temporal/polyfill';
 import { useFocusEffect } from '@react-navigation/native';
 import { useDispatch, useSelector } from 'react-redux';
@@ -18,6 +19,7 @@ import DecoratedPaginatedFlatList from '~/framework/modules/communities/componen
 import useCommunityScrollableThumbnail, { communityNavBar } from '~/framework/modules/communities/hooks/use-community-navbar';
 import { communitiesRouteNames } from '~/framework/modules/communities/navigation';
 import { Discussion, getDiscussions } from '~/framework/modules/communities/service/discussions';
+import { markSectionAsVisited } from '~/framework/modules/communities/service/memberships';
 import { communitiesActions, communitiesSelectors } from '~/framework/modules/communities/store';
 import { getCommunityBannerImage, getDiscussionStatus } from '~/framework/modules/communities/utils';
 import { openUrl } from '~/framework/util/linking';
@@ -90,6 +92,12 @@ export default withSession<CommunitiesDiscussionsScreen.AllProps>(function Discu
       }
       loadDataRef.current(0, true);
     }, []),
+  );
+
+  useFocusEffect(
+    React.useCallback(() => {
+      markSectionAsVisited(session, communityId, CommunitySection.DISCUSSIONS);
+    }, [communityId, session]),
   );
 
   const keyExtractor = React.useCallback<NonNullable<PaginatedFlatListProps<Discussion>['keyExtractor']>>(

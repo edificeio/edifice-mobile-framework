@@ -50,9 +50,10 @@ import {
   getCommunityOpenCollectsCount,
 } from '~/framework/modules/communities/service/announcements';
 import { DiscussionsSummary, getDiscussionsSummary } from '~/framework/modules/communities/service/discussions';
+import { markSectionAsVisited } from '~/framework/modules/communities/service/memberships';
 import { communitiesActions, communitiesSelectors } from '~/framework/modules/communities/store';
 import { getCommunityBannerImage, getItemSeparatorStyle } from '~/framework/modules/communities/utils';
-import { accountApi, sessionApi } from '~/framework/util/transport';
+import { accountApi } from '~/framework/util/transport';
 
 import styles from './styles';
 import type { CommunitiesHomeScreen } from './types';
@@ -212,6 +213,10 @@ export const CommunitiesHomeScreenLoaded = function ({
     ) : null;
   }, [isLoadingAnnouncements, announcements.length, filterIndex, segments, onFilterChange]);
 
+  const markWikiAsVisited = React.useCallback(() => {
+    markSectionAsVisited(session, communityId, CommunitySection.WIKI);
+  }, [communityId, session]);
+
   const stickyElements = React.useMemo(
     () => [
       ...scrollElements,
@@ -227,6 +232,7 @@ export const CommunitiesHomeScreenLoaded = function ({
               <CoursesTile
                 communityId={communityId}
                 navigation={navigation}
+                onOpenCourse={markWikiAsVisited}
                 platformUrl={platformUrl}
                 spotlightedCourseId={spotlightedCourseId}
                 userRole={role}
@@ -254,6 +260,7 @@ export const CommunitiesHomeScreenLoaded = function ({
       navigation,
       membersId,
       totalMembers,
+      markWikiAsVisited,
       platformUrl,
       spotlightedCourseId,
       role,
@@ -338,8 +345,8 @@ export const CommunitiesHomeScreenLoaded = function ({
 
   useFocusEffect(
     React.useCallback(() => {
-      sessionApi(moduleConfig, MembershipClient).updateLastVisit(communityId, { section: CommunitySection.ANNOUNCEMENTS });
-    }, [communityId]),
+      markSectionAsVisited(session, communityId, CommunitySection.ANNOUNCEMENTS);
+    }, [communityId, session]),
   );
 
   useFocusEffect(refreshOpenCollectsCount);

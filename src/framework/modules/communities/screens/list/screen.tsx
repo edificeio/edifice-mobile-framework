@@ -27,7 +27,7 @@ import { communitiesRouteNames } from '~/framework/modules/communities/navigatio
 import { joinCommunityWithCode } from '~/framework/modules/communities/service/invitations';
 import { isFirstCommunityVisit } from '~/framework/modules/communities/service/memberships';
 import { communitiesSelectors } from '~/framework/modules/communities/store';
-import { getItemSeparatorStyle } from '~/framework/modules/communities/utils';
+import { getItemSeparatorStyle, hasUnseenContent } from '~/framework/modules/communities/utils';
 import { toURISource } from '~/framework/modules/media';
 
 import styles from './styles';
@@ -67,6 +67,7 @@ const CommunityListItem = React.memo(function CommunityListItemComponent({
   return (
     <CommunityCardSmall
       title={community.title}
+      hasNewContent={hasUnseenContent(item.unseen)}
       image={image}
       invitationStatus={item.status}
       itemSeparatorStyle={itemSeparatorStyle}

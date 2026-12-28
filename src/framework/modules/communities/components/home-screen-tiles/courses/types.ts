@@ -6,6 +6,7 @@ import { CommunitiesNavigationParams } from '~/framework/modules/communities/nav
 export interface CoursesTileProps {
   communityId: number;
   navigation: NativeStackNavigationProp<CommunitiesNavigationParams>;
+  onOpenCourse?: () => void;
   platformUrl: string;
   spotlightedCourseId?: string;
   userRole?: MembershipRole;

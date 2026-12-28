@@ -16,11 +16,12 @@ import type { WikiSummaryScreen } from '~/framework/modules/wiki/screens/summary
 import styles from './styles';
 import { CoursesTileProps } from './types';
 
-const CoursesTile = ({ communityId, navigation, platformUrl, spotlightedCourseId, userRole }: CoursesTileProps) => {
+const CoursesTile = ({ communityId, navigation, onOpenCourse, platformUrl, spotlightedCourseId, userRole }: CoursesTileProps) => {
   const isUnavailable = !spotlightedCourseId;
 
   const navigateToSpotlightedCourse = React.useCallback(() => {
     if (!isUnavailable) {
+      onOpenCourse?.();
       navigation.navigate(wikiRouteNames.summary, {
         activitySurface: 'communities',
         resourceId: spotlightedCourseId,
@@ -30,7 +31,7 @@ const CoursesTile = ({ communityId, navigation, platformUrl, spotlightedCourseId
     if (isUnavailable && userRole === MembershipRole.ADMIN) {
       navigation.navigate(communitiesRouteNames.spotlightedCourse, { communityId, platformUrl });
     }
-  }, [isUnavailable, userRole, navigation, spotlightedCourseId, communityId, platformUrl]);
+  }, [isUnavailable, userRole, onOpenCourse, navigation, spotlightedCourseId, communityId, platformUrl]);
 
   const isMember = userRole === MembershipRole.MEMBER;
   const Wrapper = !userRole || (isUnavailable && isMember) ? View : TouchableOpacity;

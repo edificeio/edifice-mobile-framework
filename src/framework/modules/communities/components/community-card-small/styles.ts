@@ -16,6 +16,7 @@ const CARD_CONTAINER_STYLE: ViewStyle = {
 };
 
 const IMAGE_HEIGHT = getScaleWidth(80);
+const NEW_CONTENT_DOT_SIZE = getScaleWidth(12);
 const LOADER_HEIGHT =
   TextSizeStyle.Medium.lineHeight * PixelRatio.getFontScale() + IMAGE_HEIGHT + 2 * (UI_SIZES.border.small + UI_SIZES.spacing.small);
 
@@ -54,6 +55,17 @@ export const styles = StyleSheet.create({
   },
   loaderCardContainer: {
     marginHorizontal: UI_SIZES.spacing.big,
+  },
+  newContentDot: {
+    backgroundColor: theme.palette.status.failure.regular,
+    borderColor: theme.palette.grey.white,
+    borderRadius: NEW_CONTENT_DOT_SIZE / 2,
+    borderWidth: UI_SIZES.border.small,
+    height: NEW_CONTENT_DOT_SIZE,
+    position: 'absolute',
+    right: UI_SIZES.spacing.minor,
+    top: UI_SIZES.spacing.minor,
+    width: NEW_CONTENT_DOT_SIZE,
   },
   titleContainer: {
     backgroundColor: theme.palette.grey.white,

@@ -26,6 +26,7 @@ import { HeadingXSText } from '~/framework/components/text';
 import useCommunityScrollableThumbnail, { communityNavBar } from '~/framework/modules/communities/hooks/use-community-navbar';
 import moduleConfig from '~/framework/modules/communities/module-config';
 import { CommunitiesNavigationParams, communitiesRouteNames } from '~/framework/modules/communities/navigation';
+import { markSectionAsVisited } from '~/framework/modules/communities/service/memberships';
 import { communitiesActions, communitiesSelectors } from '~/framework/modules/communities/store';
 import { getCommunityBannerImage } from '~/framework/modules/communities/utils';
 import { isFileMedia, isResourceMedia, MediaType, mime, UNKNOWN_MIME_TYPE } from '~/framework/modules/media';
@@ -140,10 +141,7 @@ export default sessionScreen<CommunitiesDocumentsScreen.AllProps>(function Commu
 
   useFocusEffect(
     React.useCallback(() => {
-      session &&
-        accountApi(session, moduleConfig, MembershipClient).updateLastVisit(communityId, {
-          section: CommunitySection.RESOURCES,
-        });
+      markSectionAsVisited(session, communityId, CommunitySection.RESOURCES);
     }, [communityId, session]),
   );
 

@@ -1,6 +1,6 @@
 import { ImageURISource, ViewStyle } from 'react-native';
 
-import { DiscussionDto, DiscussionIcon } from '@edifice.io/community-client-rest-rn';
+import { CommunityUnseenDto, DiscussionDto, DiscussionIcon } from '@edifice.io/community-client-rest-rn';
 
 import theme, { IShades } from '~/app/theme';
 import { UI_SIZES } from '~/framework/components/constants';
@@ -20,6 +20,8 @@ export const getItemSeparatorStyle = (index: number, totalLength: number, separa
   const isLastItem = index === totalLength - 1;
   return isLastItem ? undefined : separatorStyle;
 };
+
+export const hasUnseenContent = (unseen?: CommunityUnseenDto): boolean => (unseen?.total ?? 0) > 0;
 
 export const ESTIMATED_LIST_SIZE = {
   height: UI_SIZES.getViewHeight(),

@@ -17,6 +17,7 @@ import { accountApi } from '~/framework/util/transport';
 import { HTTPError } from '~/framework/util/transport/error';
 
 const INVITATION_FIELDS: InvitationFields[] = ['stats', 'community'];
+const INVITATION_FIELDS_WITH_UNSEEN: InvitationFields[] = [...INVITATION_FIELDS, 'unseen'];
 
 export const getInvitations = async (
   session: AuthActiveAccount,
@@ -26,7 +27,7 @@ export const getInvitations = async (
 ): Promise<{ items: InvitationResponseDtoWithThumbnails[]; total: number }> => {
   const { items, meta } = await accountApi(session, moduleConfig, InvitationClient).getUserInvitations({
     communityType,
-    fields: INVITATION_FIELDS,
+    fields: status === InvitationStatus.PENDING ? INVITATION_FIELDS : INVITATION_FIELDS_WITH_UNSEEN,
     page: page + 1,
     size,
     sortBy: UserInvitationSortField.COMMUNITY_TITLE,

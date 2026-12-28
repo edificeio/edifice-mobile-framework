@@ -1786,15 +1786,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@edifice.io/community-client-rest-rn@npm:1.5.4":
-  version: 1.5.4
-  resolution: "@edifice.io/community-client-rest-rn@npm:1.5.4"
+"@edifice.io/community-client-rest-rn@npm:1.5.19-develop-pedago.3.20261223121827":
+  version: 1.5.19-develop-pedago.3.20261223121827
+  resolution: "@edifice.io/community-client-rest-rn@npm:1.5.19-develop-pedago.3.20261223121827"
   dependencies:
-    "@edifice.io/rest-client-base": "npm:2.6.4"
+    "@edifice.io/rest-client-base": "npm:develop-pedago"
     class-transformer: "npm:0.5.1"
     class-validator: "npm:0.14.2"
     uuid: "npm:11.1.0"
-  checksum: 10/e5414e82e826080410e11d0642cb49fb6508d9d516b2f0843f91c54a6458557ea5fa6c7c2e9feaeb4a42ad7f49d8973756d64fcad7a30e0e4c4c74cb78279660
+  checksum: 10/88a08cba510bcfd352d31c5183e4bfd2e7b19dae885fac69fea87089b21e703bd57fba5d5c3ca8618179675db43d49e3929fcd577469fe682e676eee72208479
   languageName: node
   linkType: hard
 
@@ -1804,6 +1804,15 @@ __metadata:
   bin:
     rest-client-base: dist/node/cli.cjs
   checksum: 10/f591b38648b252d38bafb241612a0f6cfd008a00685c092326ba7bcf865d31e7f7b1ae79e6ec016e0b9a833b9d0cf5f53f02baa0f0e86623b251b2aa706ba1d4
+  languageName: node
+  linkType: hard
+
+"@edifice.io/rest-client-base@npm:develop-pedago":
+  version: 2.6.20-develop-pedago.20261217174628
+  resolution: "@edifice.io/rest-client-base@npm:2.6.20-develop-pedago.20261217174628"
+  bin:
+    rest-client-base: dist/node/cli.cjs
+  checksum: 10/a65c4391952c385900065a1ffb04756450ee216270c9335df6135229eb5a0d46b37f2c8213a47575f1cfb384ab640d6326be3b7f5c400257120c04d5bf804018
   languageName: node
   linkType: hard
 
@@ -6117,7 +6126,7 @@ __metadata:
     "@commitlint/config-conventional": "npm:21.0.2"
     "@d11/react-native-fast-image": "npm:8.13.0"
     "@edifice.io/collect-client-rest-rn": "npm:1.0.8"
-    "@edifice.io/community-client-rest-rn": "npm:1.5.4"
+    "@edifice.io/community-client-rest-rn": "npm:1.5.19-develop-pedago.3.20261223121827"
     "@emotion/native": "npm:11.11.0"
     "@emotion/react": "npm:11.14.0"
     "@eslint/compat": "npm:2.1.0"

@@ -21,8 +21,23 @@ import { CommunityCardSmallProps } from './types';
 
 // Same icon as the communities tab (module-config displayPictureFocus).
 const FALLBACK_ICON: SvgIconName = 'communities-fill';
+const JOINED_STATUSES = new Set<InvitationStatus>([InvitationStatus.ACCEPTED, InvitationStatus.REQUEST_ACCEPTED]);
+
+const renderMembersPill = (membersCount?: number) => {
+  if (!membersCount) return null;
+  return <CommunityMembersPill membersCount={membersCount} />;
+};
+
+const renderStatusIndicator = (invitationStatus: InvitationStatus, hasNewContent?: boolean) => {
+  if (invitationStatus === InvitationStatus.PENDING) return <CommunityInvitationBadge />;
+  if (hasNewContent && JOINED_STATUSES.has(invitationStatus)) {
+    return <View style={styles.newContentDot} testID="community-card-small-new-content" />;
+  }
+  return null;
+};
 
 export const CommunityCardSmall = ({
+  hasNewContent,
   image,
   invitationStatus,
   itemSeparatorStyle,
@@ -54,8 +69,8 @@ export const CommunityCardSmall = ({
         source={imageSource}
         style={styles.imgContainer}
       />
-      {membersCount && <CommunityMembersPill membersCount={membersCount} />}
-      {invitationStatus === InvitationStatus.PENDING && <CommunityInvitationBadge />}
+      {renderMembersPill(membersCount)}
+      {renderStatusIndicator(invitationStatus, hasNewContent)}
       <View style={styles.titleContainer}>
         <BodyBoldText numberOfLines={1} ellipsizeMode="tail">
           {title}
