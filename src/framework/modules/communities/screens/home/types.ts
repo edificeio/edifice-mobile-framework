@@ -19,6 +19,7 @@ export namespace CommunitiesHomeScreen {
   export type RequiredData = Pick<CommunityResponseDto, 'title' | 'welcomeNote'> & {
     discussionsSummary: DiscussionsSummary;
     refreshDiscussionsSummary: () => void;
+    refreshUserInvitation: () => void;
     totalMembers: number;
     membersId: string[];
     session: AuthActiveAccount;

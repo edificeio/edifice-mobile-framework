@@ -9,6 +9,7 @@ import { UI_SIZES } from '~/framework/components/constants';
 import { Svg } from '~/framework/components/picture';
 import Pill from '~/framework/components/pill';
 import { SmallBoldText } from '~/framework/components/text';
+import NewContentDot from '~/framework/modules/communities/components/new-content-dot';
 import { communitiesRouteNames } from '~/framework/modules/communities/navigation';
 import { wikiRouteNames } from '~/framework/modules/wiki/navigation';
 import type { WikiSummaryScreen } from '~/framework/modules/wiki/screens/summary';
@@ -16,7 +17,15 @@ import type { WikiSummaryScreen } from '~/framework/modules/wiki/screens/summary
 import styles from './styles';
 import { CoursesTileProps } from './types';
 
-const CoursesTile = ({ communityId, navigation, onOpenCourse, platformUrl, spotlightedCourseId, userRole }: CoursesTileProps) => {
+const CoursesTile = ({
+  communityId,
+  hasNewContent,
+  navigation,
+  onOpenCourse,
+  platformUrl,
+  spotlightedCourseId,
+  userRole,
+}: Readonly<CoursesTileProps>) => {
   const isUnavailable = !spotlightedCourseId;
 
   const navigateToSpotlightedCourse = React.useCallback(() => {
@@ -60,6 +69,13 @@ const CoursesTile = ({ communityId, navigation, onOpenCourse, platformUrl, spotl
           textColor={pillTextColor}
         />
       )}
+      {hasNewContent && !isUnavailable ? (
+        <NewContentDot
+          accessibilityLabel={I18n.get('communities-tile-newcontent')}
+          size="small"
+          testID="tile-courses-new-content"
+        />
+      ) : null}
     </Wrapper>
   );
 };

@@ -10,6 +10,7 @@ import { BodyBoldText } from '~/framework/components/text';
 import { COMMUNITY_DEFAULT_THUMBNAIL_IMAGE_SIZE } from '~/framework/modules/communities/adapter';
 import CommunityInvitationBadge from '~/framework/modules/communities/components/community-invitation-badge';
 import CommunityMembersPill from '~/framework/modules/communities/components/community-members-pill/';
+import NewContentDot from '~/framework/modules/communities/components/new-content-dot';
 import { injectImageSource } from '~/framework/modules/media';
 import { Image } from '~/framework/modules/media/components/image';
 import { selectAggregatedApps } from '~/framework/modules/myapps/reducer';
@@ -31,7 +32,7 @@ const renderMembersPill = (membersCount?: number) => {
 const renderStatusIndicator = (invitationStatus: InvitationStatus, hasNewContent?: boolean) => {
   if (invitationStatus === InvitationStatus.PENDING) return <CommunityInvitationBadge />;
   if (hasNewContent && JOINED_STATUSES.has(invitationStatus)) {
-    return <View style={styles.newContentDot} testID="community-card-small-new-content" />;
+    return <NewContentDot testID="community-card-small-new-content" />;
   }
   return null;
 };

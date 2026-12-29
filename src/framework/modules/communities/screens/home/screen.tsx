@@ -6,7 +6,6 @@ import {
   AnnouncementType,
   CommunityClient,
   CommunitySection,
-  InvitationClient,
   InvitationResponseDto,
   MembershipClient,
 } from '@edifice.io/community-client-rest-rn';
@@ -50,6 +49,7 @@ import {
   getCommunityOpenCollectsCount,
 } from '~/framework/modules/communities/service/announcements';
 import { DiscussionsSummary, getDiscussionsSummary } from '~/framework/modules/communities/service/discussions';
+import { getUserInvitationForCommunity, INVITATION_FIELDS_WITH_UNSEEN } from '~/framework/modules/communities/service/invitations';
 import { markSectionAsVisited } from '~/framework/modules/communities/service/memberships';
 import { communitiesActions, communitiesSelectors } from '~/framework/modules/communities/store';
 import { getCommunityBannerImage, getItemSeparatorStyle } from '~/framework/modules/communities/utils';
@@ -109,6 +109,7 @@ export const CommunitiesHomeScreenLoaded = function ({
   membersId,
   navigation,
   refreshDiscussionsSummary,
+  refreshUserInvitation,
   route,
   route: {
     params: { communityId, hasJoinedWithCode = false, invitationId, showWelcome = false },
@@ -125,7 +126,9 @@ export const CommunitiesHomeScreenLoaded = function ({
     (showWelcome && invitationId !== undefined ? welcomeModalRef.current?.present : welcomeModalRef.current?.dismiss)?.();
   }, [showWelcome, invitationId]);
 
-  const { role, sentBy } = invitation || {};
+  const { role, sentBy, unseen } = invitation || {};
+  const hasNewDocuments = !!unseen?.resources;
+  const hasNewCourseContent = !!unseen?.wiki;
   const { displayName: senderName, entId: senderId } = sentBy || {};
   const canShowInfoModal = role && senderId && senderName;
   const platformUrl = session.platform.url;
@@ -226,11 +229,12 @@ export const CommunitiesHomeScreenLoaded = function ({
           <MembersTile communityId={communityId} navigation={navigation} membersId={membersId} totalMembers={totalMembers} />
           <View style={styles.tilesRow}>
             <View style={styles.tilesCol}>
-              <DocumentsTile communityId={communityId} navigation={navigation} />
+              <DocumentsTile communityId={communityId} hasNewContent={hasNewDocuments} navigation={navigation} />
             </View>
             <View style={styles.tilesCol}>
               <CoursesTile
                 communityId={communityId}
+                hasNewContent={hasNewCourseContent}
                 navigation={navigation}
                 onOpenCourse={markWikiAsVisited}
                 platformUrl={platformUrl}
@@ -260,6 +264,8 @@ export const CommunitiesHomeScreenLoaded = function ({
       navigation,
       membersId,
       totalMembers,
+      hasNewDocuments,
+      hasNewCourseContent,
       markWikiAsVisited,
       platformUrl,
       spotlightedCourseId,
@@ -292,6 +298,7 @@ export const CommunitiesHomeScreenLoaded = function ({
       // Pull to refresh: skip the first `reloadAll` at mount
       if (reloadAll && hasLoadedOnceRef.current) {
         refreshDiscussionsSummary();
+        refreshUserInvitation();
         refreshOpenCollectsCount();
       }
       hasLoadedOnceRef.current = true;
@@ -328,10 +335,10 @@ export const CommunitiesHomeScreenLoaded = function ({
         loadingPagesRef.current.delete(loadingPageKey);
       }
     },
-    [communityId, filterIndex, refreshDiscussionsSummary, refreshOpenCollectsCount, role],
+    [communityId, filterIndex, refreshDiscussionsSummary, refreshOpenCollectsCount, refreshUserInvitation, role],
   );
 
-  // Skip the first focus: the parent has just fetched the summary
+  // Skip the first focus: the parent has just fetched the summary and the invitation
   const isFirstFocusRef = React.useRef(true);
   useFocusEffect(
     React.useCallback(() => {
@@ -340,7 +347,8 @@ export const CommunitiesHomeScreenLoaded = function ({
         return;
       }
       refreshDiscussionsSummary();
-    }, [refreshDiscussionsSummary]),
+      refreshUserInvitation();
+    }, [refreshDiscussionsSummary, refreshUserInvitation]),
   );
 
   useFocusEffect(
@@ -432,10 +440,10 @@ export default sessionScreen<CommunitiesHomeScreen.AllProps>(function Communitie
   const [discussionsSummary, setDiscussionsSummary] = React.useState<DiscussionsSummary>(EMPTY_DISCUSSIONS_SUMMARY);
 
   const loadContent = React.useCallback(async () => {
-    const [community, invitations, fetchedUserInvitations, fetchedDiscussionsSummary] = await Promise.all([
+    const [community, invitations, fetchedUserInvitation, fetchedDiscussionsSummary] = await Promise.all([
       accountApi(session, moduleConfig, CommunityClient).getCommunity(communityId),
       accountApi(session, moduleConfig, MembershipClient).getMembers(communityId, { includePending: true, page: 1, size: 20 }),
-      accountApi(session, moduleConfig, InvitationClient).getUserInvitations({ communityId }),
+      getUserInvitationForCommunity(session, communityId, INVITATION_FIELDS_WITH_UNSEEN),
       getDiscussionsSummary(session, communityId).catch(e => {
         console.error('Error while loading community discussions summary', e);
         return EMPTY_DISCUSSIONS_SUMMARY;
@@ -447,7 +455,7 @@ export default sessionScreen<CommunitiesHomeScreen.AllProps>(function Communitie
       membersId: invitations.items.map(item => item.user.entId),
       totalMembers: invitations.meta.totalItems,
     });
-    setUserInvitation(fetchedUserInvitations.items.at(0));
+    setUserInvitation(fetchedUserInvitation);
     setDiscussionsSummary(fetchedDiscussionsSummary);
   }, [communityId, session, setData]);
 
@@ -455,6 +463,12 @@ export default sessionScreen<CommunitiesHomeScreen.AllProps>(function Communitie
     getDiscussionsSummary(session, communityId)
       .then(setDiscussionsSummary)
       .catch(e => console.error('Error while refreshing community discussions summary', e));
+  }, [communityId, session]);
+
+  const refreshUserInvitation = React.useCallback(() => {
+    getUserInvitationForCommunity(session, communityId, INVITATION_FIELDS_WITH_UNSEEN)
+      .then(setUserInvitation)
+      .catch(e => console.error('Error while refreshing community user invitation', e));
   }, [communityId, session]);
 
   const image = React.useMemo(() => (data ? getCommunityBannerImage(data) : undefined), [data]);
@@ -474,6 +488,7 @@ export default sessionScreen<CommunitiesHomeScreen.AllProps>(function Communitie
           {...data}
           discussionsSummary={discussionsSummary}
           refreshDiscussionsSummary={refreshDiscussionsSummary}
+          refreshUserInvitation={refreshUserInvitation}
           image={image!}
           membersId={data.membersId ?? []}
           session={session}
@@ -490,6 +505,7 @@ export default sessionScreen<CommunitiesHomeScreen.AllProps>(function Communitie
       realRoute,
       discussionsSummary,
       refreshDiscussionsSummary,
+      refreshUserInvitation,
       image,
       session,
       spotlightedCourseId,

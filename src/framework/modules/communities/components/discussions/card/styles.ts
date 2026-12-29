@@ -17,7 +17,6 @@ const CARD_CONTAINER_STYLE: ViewStyle = {
 };
 
 const ICON_SQUARE_SIZE = getScaleWidth(52);
-const RED_DOT_SIZE = getScaleWidth(6);
 
 const LOADER_TITLE_HEIGHT = TextSizeStyle.Medium.lineHeight * PixelRatio.getFontScale();
 const LOADER_SUBTITLE_HEIGHT = TextSizeStyle.Normal.lineHeight * PixelRatio.getFontScale();
@@ -120,14 +119,9 @@ export const styles = StyleSheet.create({
     ...loaderLineBase,
     height: LOADER_TITLE_HEIGHT,
   },
-  redDot: {
-    backgroundColor: theme.palette.status.failure.regular,
-    borderRadius: RED_DOT_SIZE / 2,
-    height: RED_DOT_SIZE,
-    position: 'absolute',
+  newContentDot: {
     right: 0,
     top: 0,
-    width: RED_DOT_SIZE,
   },
   responseDefault: {
     color: theme.palette.grey.black,

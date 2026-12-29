@@ -10,6 +10,7 @@ import { AvatarStack } from '~/framework/components/avatar/stack';
 import { UI_SIZES } from '~/framework/components/constants';
 import { Svg } from '~/framework/components/picture';
 import { BodyBoldText, SmallText } from '~/framework/components/text';
+import NewContentDot from '~/framework/modules/communities/components/new-content-dot';
 import { DiscussionStatus } from '~/framework/modules/communities/model';
 import { DISCUSSION_TYPE_CONFIG, getDiscussionStatusIcon } from '~/framework/modules/communities/utils';
 
@@ -71,7 +72,7 @@ export const DiscussionCard = ({
             <SmallText style={showsNewContent ? styles.subtitleNew : styles.subtitleDefault}>{subtitle}</SmallText>
           ) : null}
         </View>
-        {showsNewContent ? <View style={styles.redDot} /> : null}
+        {showsNewContent ? <NewContentDot size="small" style={styles.newContentDot} /> : null}
       </View>
       <View style={styles.bottomRow}>
         <View style={styles.bottomRowLeft}>
