@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { View } from 'react-native';
 
-import { AnnouncementType, CommunitySection } from '@edifice.io/community-client-rest-rn';
+import { AnnouncementSearchType, AnnouncementType, CommunitySection, MembershipRole } from '@edifice.io/community-client-rest-rn';
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackNavigationOptions, NativeStackScreenProps } from '@react-navigation/native-stack';
 
@@ -15,7 +15,7 @@ import { HeadingXSText } from '~/framework/components/text';
 import { ContentLoader, ContentLoaderProps } from '~/framework/hooks/loader';
 import { withSession } from '~/framework/modules/auth/util';
 import AnnouncementListItem from '~/framework/modules/communities/components/announcements/list/item/';
-import { getCollectionStatus } from '~/framework/modules/communities/components/announcements/list/item/collection';
+import { getCollectionStatus, STATUS_COLORS } from '~/framework/modules/communities/components/announcements/list/item/collection';
 import PostDetailsLoader from '~/framework/modules/communities/components/announcements/post/details/loader';
 import { CommunityInfoBottomSheet, CommunityWelcomeBottomSheet } from '~/framework/modules/communities/components/bottom-sheets';
 import CoursesTile from '~/framework/modules/communities/components/home-screen-tiles/courses';
@@ -43,6 +43,12 @@ import styles from './styles';
 import type { CommunitiesHomeScreen } from './types';
 
 const keyExtractor = (item: AnnouncementDetails<number>) => item.resourceId.toString();
+
+const getSeparatorColor = (announcement: AnnouncementDetails<number>, role?: MembershipRole) => {
+  if ('collectId' in announcement) return { borderBottomColor: getCollectionStatus(announcement, role).colors.light };
+  if (announcement.type === AnnouncementType.HOMEWORK) return { borderBottomColor: STATUS_COLORS.pending.light };
+  return undefined;
+};
 
 export const computeNavBar = (
   props: NativeStackScreenProps<CommunitiesNavigationParams, typeof communitiesRouteNames.home>,
@@ -77,12 +83,13 @@ export const CommunitiesHomeScreenLoaded = function ({
   const canShowInfoModal = role && senderId && senderName;
   const platformUrl = session.platform.url;
 
-  const { filteredAnnouncements, filterIndex, hasAnnouncements, isLoading, loadPage, onFilterChange, openCollectsCount } =
-    useAnnouncements({
+  const { filteredAnnouncements, filterIndex, hasAnnouncements, isLoading, loadPage, onFilterChange, toDoCount } = useAnnouncements(
+    {
       communityId,
       onRefresh: refreshHomeData,
       role,
-    });
+    },
+  );
 
   const [scrollElements, scrollViewProps] = useCommunityScrollableThumbnail({
     image,
@@ -101,10 +108,7 @@ export const CommunitiesHomeScreenLoaded = function ({
   const renderItem = React.useCallback(
     ({ index, item }: { index: number; item: AnnouncementDetails<number> }) => {
       const itemSeparator = getItemSeparatorStyle(index, filteredAnnouncements.length, styles.itemSeparator);
-      const separatorColor =
-        itemSeparator && item.type === AnnouncementType.COLLECT
-          ? { borderBottomColor: getCollectionStatus(item, role).colors.light }
-          : undefined;
+      const separatorColor = itemSeparator ? getSeparatorColor(item, role) : undefined;
       const itemStyle = [styles.itemContainer, itemSeparator, separatorColor];
 
       return <AnnouncementListItem announcement={item} session={session} style={itemStyle} userRole={role} />;
@@ -116,11 +120,11 @@ export const CommunitiesHomeScreenLoaded = function ({
     () =>
       ANNOUNCEMENT_FILTERS.map(filter => ({
         badgeColor: theme.palette.status.failure.regular,
-        count: filter.type === AnnouncementType.COLLECT ? openCollectsCount || undefined : undefined,
+        count: filter.searchType === AnnouncementSearchType.TO_DO ? toDoCount || undefined : undefined,
         id: filter.id,
         text: I18n.get(filter.i18n),
       })),
-    [openCollectsCount],
+    [toDoCount],
   );
 
   // Sync the SegmentedControl + loader with the announcements list + loader

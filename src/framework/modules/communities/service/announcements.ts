@@ -4,6 +4,7 @@ import {
   AnnouncementSearchType,
   AnnouncementType,
   CollectAnnouncementDto,
+  HomeworkAnnouncementDto,
   InformationAnnouncementDto,
   MembershipRole,
   PageMetadataDto,
@@ -23,6 +24,15 @@ export const ANNOUNCEMENT_AUDIENCE_REFERER = {
   module: moduleConfig.name,
   resourceType: 'announcement',
 };
+
+const SUPPORTED_ANNOUNCEMENT_TYPES: AnnouncementType[] = [
+  AnnouncementType.INFORMATION,
+  AnnouncementType.HOMEWORK,
+  AnnouncementType.HOMEWORK_TO_SUBMIT,
+  AnnouncementType.DOCUMENT_REQUEST,
+  // Deprecated, kept for retro-compatibility
+  AnnouncementType.COLLECT,
+];
 
 interface AnnouncementDetailsBase<IdType extends string | number> {
   audience?: AudienceProps['infosReactions'];
@@ -44,12 +54,30 @@ export interface CollectAnnouncementDetails<IdType extends string | number> exte
   collectId: number;
   collection?: CollectionDto;
   submission?: CollectionSubmissionDto;
-  type: AnnouncementType.COLLECT;
+  type: AnnouncementType.COLLECT | AnnouncementType.DOCUMENT_REQUEST | AnnouncementType.HOMEWORK_TO_SUBMIT;
+}
+
+export interface HomeworkAnnouncementDetails<IdType extends string | number> extends AnnouncementDetailsBase<IdType> {
+  dueDate: Temporal.Instant;
+  title: string;
+  type: AnnouncementType.HOMEWORK;
 }
 
 export type AnnouncementDetails<IdType extends string | number> =
   | InformationAnnouncementDetails<IdType>
-  | CollectAnnouncementDetails<IdType>;
+  | CollectAnnouncementDetails<IdType>
+  | HomeworkAnnouncementDetails<IdType>;
+
+type SupportedAnnouncementDto = InformationAnnouncementDto | CollectAnnouncementDto | HomeworkAnnouncementDto;
+
+const isCollectAnnouncement = (announcement: SupportedAnnouncementDto): announcement is CollectAnnouncementDto =>
+  'collectId' in announcement;
+
+const isHomeworkAnnouncement = (announcement: SupportedAnnouncementDto): announcement is HomeworkAnnouncementDto =>
+  announcement.type === AnnouncementType.HOMEWORK;
+
+// The API sends ISO strings even though the DTOs type them as Date.
+const toInstant = (date: Date): Temporal.Instant => Temporal.Instant.from(date as unknown as string);
 
 export const getAnnouncementsDetails = async (
   communityId: number,
@@ -61,19 +89,20 @@ export const getAnnouncementsDetails = async (
   const baseQueryParams: SearchAnnouncementDto = {
     page: page + 1,
     size,
+    supportedTypes: SUPPORTED_ANNOUNCEMENT_TYPES,
     type,
   };
 
   const { items, meta } = (await sessionApi(moduleConfig, AnnouncementClient).getAnnouncements(communityId, baseQueryParams)) as {
-    items: (InformationAnnouncementDto | CollectAnnouncementDto)[];
+    items: SupportedAnnouncementDto[];
     meta: PageMetadataDto;
   };
 
-  const collectIds = [...new Set(items.filter((i): i is CollectAnnouncementDto => 'collectId' in i).map(i => i.collectId))];
+  const collectIds = [...new Set(items.filter(isCollectAnnouncement).map(i => i.collectId))];
   const { adminCollections, memberSubmissions } = await getCollectionsByCollectId(collectIds, userRole);
 
   // Audience data is only needed for information announcements
-  const informationIds = items.filter(i => !('collectId' in i)).map(i => i.id.toString());
+  const informationIds = items.filter(i => i.type === AnnouncementType.INFORMATION).map(i => i.id.toString());
   const reactions = informationIds.length
     ? await audienceService.reaction.getSummary(
         ANNOUNCEMENT_AUDIENCE_REFERER.module,
@@ -88,17 +117,29 @@ export const getAnnouncementsDetails = async (
         userId: e.author.entId,
         username: e.author.displayName,
       },
-      date: Temporal.Instant.from((e.modificationDate ?? e.publicationDate) as unknown as string),
+      date: toInstant(e.modificationDate ?? e.publicationDate),
       resourceId: e.id,
     };
 
-    if ('collectId' in e) {
+    if (isCollectAnnouncement(e)) {
       return {
         ...base,
         collectId: e.collectId,
         collection: adminCollections.get(e.collectId),
         submission: memberSubmissions.get(e.collectId),
-        type: AnnouncementType.COLLECT,
+        type: e.type as CollectAnnouncementDetails<number>['type'],
+      };
+    }
+
+    if (isHomeworkAnnouncement(e)) {
+      return {
+        ...base,
+        content: e.content,
+        date: toInstant(e.publicationDate),
+        dueDate: toInstant(e.dueDate),
+        media: e.media?.map(toMedia) ?? [],
+        title: e.title,
+        type: AnnouncementType.HOMEWORK,
       };
     }
 
@@ -122,25 +163,31 @@ export const getAnnouncementsDetails = async (
   return { announcements, total: meta.totalItems };
 };
 
-const COLLECT_IDS_PAGE_SIZE = 100;
+const TO_DO_PAGE_SIZE = 100;
 
 /**
- * @returns the number of collects with a non expired deadline
- * A community is never supposed to have more than 100 collects,
- * it was admitted that we can fetch the count using the first 100 collects to return the number of unexpired
+ * @returns the number of announcements still to do: the open collects, plus the homeworks whose due date is not passed.
+ * A homework has no submission, so only its due date can take it out of the count.
  */
-export const getCommunityOpenCollectsCount = async (communityId: number, userRole?: MembershipRole): Promise<number> => {
+export const getCommunityToDoCount = async (communityId: number, userRole?: MembershipRole): Promise<number> => {
   const client = sessionApi(moduleConfig, AnnouncementClient);
-  const getCollectPage = (page: number) =>
+  const getToDoPage = (page: number) =>
     client.getAnnouncements(communityId, {
       page,
-      size: COLLECT_IDS_PAGE_SIZE,
-      type: AnnouncementSearchType.COLLECT,
-    }) as Promise<{ items: CollectAnnouncementDto[]; meta: PageMetadataDto }>;
+      size: TO_DO_PAGE_SIZE,
+      supportedTypes: SUPPORTED_ANNOUNCEMENT_TYPES,
+      type: AnnouncementSearchType.TO_DO,
+    }) as Promise<{ items: (CollectAnnouncementDto | HomeworkAnnouncementDto)[]; meta: PageMetadataDto }>;
 
-  const { items, meta } = await getCollectPage(1);
-  const nextPages = await Promise.all(Array.from({ length: Math.max(0, meta.totalPages - 1) }, (v, i) => getCollectPage(i + 2)));
-  const collectIds = [...new Set([items, ...nextPages.map(page => page.items)].flat().map(item => item.collectId))];
+  const { items, meta } = await getToDoPage(1);
+  const nextPages = await Promise.all(Array.from({ length: Math.max(0, meta.totalPages - 1) }, (v, i) => getToDoPage(i + 2)));
+  const toDoAnnouncements = [items, ...nextPages.map(page => page.items)].flat();
 
-  return getOpenCollectsCount(collectIds, userRole);
+  const collectIds = [...new Set(toDoAnnouncements.filter(isCollectAnnouncement).map(item => item.collectId))];
+  const now = Temporal.Now.instant();
+  const upcomingHomeworks = toDoAnnouncements.filter(
+    item => isHomeworkAnnouncement(item) && Temporal.Instant.compare(toInstant(item.dueDate), now) > 0,
+  );
+
+  return (await getOpenCollectsCount(collectIds, userRole)) + upcomingHomeworks.length;
 };

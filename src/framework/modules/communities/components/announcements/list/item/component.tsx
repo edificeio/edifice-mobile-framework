@@ -7,7 +7,8 @@ import { I18n } from '~/app/i18n';
 import { SingleAvatar } from '~/framework/components/avatar';
 import { UI_STYLES } from '~/framework/components/constants';
 import { CaptionItalicText, SmallBoldText } from '~/framework/components/text';
-import CollectionItem from '~/framework/modules/communities/components/announcements/list/item/collection';
+import CollectionItem, { STATUS_COLORS } from '~/framework/modules/communities/components/announcements/list/item/collection';
+import DeadlineHeader from '~/framework/modules/communities/components/announcements/list/item/deadline-header';
 import PostDetails from '~/framework/modules/communities/components/announcements/post/details';
 import type { AnnouncementDetails } from '~/framework/modules/communities/service/announcements';
 
@@ -32,8 +33,30 @@ const InfoHeader = ({ author, date }: Readonly<Pick<AnnouncementDetails<number>,
 };
 
 const AnnouncementListItem = ({ announcement, session, style, userRole }: Readonly<AnnouncementListItemProps>) => {
-  if (announcement.type === AnnouncementType.COLLECT) {
+  if ('collectId' in announcement) {
     return <CollectionItem announcement={announcement} platformUrl={session.platform.url} style={style} userRole={userRole} />;
+  }
+
+  if (announcement.type === AnnouncementType.HOMEWORK) {
+    const { date, dueDate, title } = announcement;
+
+    return (
+      <PostDetails
+        {...announcement}
+        header={
+          <DeadlineHeader
+            colors={STATUS_COLORS.pending}
+            dateText={date ? I18n.get('communities-homework-published', { date: I18n.date(date) }) : ''}
+            deadline={dueDate}
+            isCompleted={false}
+            title={title}
+            titleTestID="communities-homework-title"
+          />
+        }
+        session={session}
+        style={style}
+      />
+    );
   }
 
   return (

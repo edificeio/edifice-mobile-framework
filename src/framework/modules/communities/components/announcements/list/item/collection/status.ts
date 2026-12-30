@@ -4,7 +4,7 @@ import { MembershipRole } from '@edifice.io/community-client-rest-rn';
 import theme from '~/app/theme';
 import { CollectAnnouncementDetails } from '~/framework/modules/communities/service/announcements';
 
-const STATUS_COLORS = {
+export const STATUS_COLORS = {
   done: {
     background: theme.palette.complementary.green.pale,
     content: theme.palette.complementary.green.regular,
