@@ -1,5 +1,3 @@
-import CollectionItem from './components/collection-item';
-
+export { default, default as CollectionItem } from './components/collection-item';
 export * from './status';
-
-export default CollectionItem;
+export type { CollectionItemProps } from './types';

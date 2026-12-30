@@ -21,7 +21,7 @@ import { Svg } from '~/framework/components/picture';
 import { sessionScreen } from '~/framework/components/screen';
 import { BodyText, HeadingXSText } from '~/framework/components/text';
 import toast from '~/framework/components/toast';
-import CommunityCardLarge from '~/framework/modules/communities/components/community-card-large';
+import { CommunityCardLarge } from '~/framework/modules/communities/components/cards';
 import moduleConfig from '~/framework/modules/communities/module-config';
 import { communitiesRouteNames } from '~/framework/modules/communities/navigation';
 import { communitiesSelectors } from '~/framework/modules/communities/store';

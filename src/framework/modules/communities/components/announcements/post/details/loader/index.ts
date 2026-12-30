@@ -1,3 +1,1 @@
-import PostDetailsLoader from './component';
-
-export default PostDetailsLoader;
+export { default, default as PostDetailsLoader } from './component';

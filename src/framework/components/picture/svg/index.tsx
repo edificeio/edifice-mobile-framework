@@ -216,6 +216,7 @@ const imports = {
   'timelinegenerator': async () => import('ASSETS/icons/moduleIcons/timeLineGenerator.svg'),
   'turboself': async () => import('ASSETS/icons/moduleIcons/turboself.svg'),
   'ui-addFile': async () => import('ASSETS/icons/uiIcons/addFile.svg'),
+  'ui-addFolder': async () => import('ASSETS/icons/uiIcons/addFolder.svg'),
   'ui-addUser': async () => import('ASSETS/icons/uiIcons/addUser.svg'),
   'ui-alert-triangle': async () => import('ASSETS/icons/uiIcons/alert-triangle.svg'),
   'ui-alertCircle': async () => import('ASSETS/icons/uiIcons/alertCircle.svg'),

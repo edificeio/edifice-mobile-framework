@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { View, ViewStyle } from 'react-native';
 
-import { CommunityType, InvitationStatus } from '@edifice.io/community-client-rest-rn';
+import { InvitationStatus } from '@edifice.io/community-client-rest-rn';
 import { InvitationResponseDtoWithThumbnails } from '@edifice.io/community-client-rest-rn/utils';
 import type { NativeStackHeaderItemProps } from '@react-navigation/native-stack';
 import type { FlashListRef } from '@shopify/flash-list';
@@ -15,12 +15,10 @@ import { BottomSheetModalMethods } from '~/framework/components/modals/bottom-sh
 import { sessionScreen } from '~/framework/components/screen';
 import { SegmentedControlLoader } from '~/framework/components/segmented-control';
 import toast from '~/framework/components/toast';
-import CommunityCardSmall from '~/framework/modules/communities/components/community-card-small';
-import CommunityCardSmallLoader from '~/framework/modules/communities/components/community-card-small/community-card-small-loader';
-import CommunityListFilters, { styles as filtersStyles } from '~/framework/modules/communities/components/community-list-filters';
-import { CommunityListFilterButtonLoader } from '~/framework/modules/communities/components/community-list-filters/community-list-filter-button';
-import ListFiltersBottomSheet from '~/framework/modules/communities/components/community-list-filters/list-filters-bottom-sheet';
-import JoinCodeBottomSheetModal from '~/framework/modules/communities/components/join-code-bottomsheet';
+import { JoinCodeBottomSheet, ListFiltersBottomSheet } from '~/framework/modules/communities/components/bottom-sheets';
+import { CommunityCardSmall, CommunityCardSmallLoader } from '~/framework/modules/communities/components/cards';
+import CommunityListFilters, { styles as filtersStyles } from '~/framework/modules/communities/components/list-filters';
+import { CommunityListFilterButtonLoader } from '~/framework/modules/communities/components/list-filters/button';
 import useCommunitiesList from '~/framework/modules/communities/hooks/use-communities-list';
 import { JoinCodeResult } from '~/framework/modules/communities/model';
 import { communitiesRouteNames } from '~/framework/modules/communities/navigation';
@@ -33,7 +31,6 @@ import { toURISource } from '~/framework/modules/media';
 import styles from './styles';
 import type { CommunitiesListScreen } from './types';
 
-export const AVAILABLE_FILTERS = [CommunityType.CLASS, CommunityType.FREE];
 const PAGE_SIZE = 48;
 const DISPLAYED_STATUSES = new Set<InvitationStatus>([
   InvitationStatus.PENDING,
@@ -257,7 +254,7 @@ export default sessionScreen<Readonly<CommunitiesListScreen.AllProps>>(function 
         scrollsToTop
       />
       <ListFiltersBottomSheet onValidate={applyFilters} ref={filtersListBottomSheetRef} selectedFilters={filters} />
-      <JoinCodeBottomSheetModal onSubmit={onSubmitJoinCode} ref={joinCodeBottomSheetRef} />
+      <JoinCodeBottomSheet onSubmit={onSubmitJoinCode} ref={joinCodeBottomSheetRef} />
     </>
   );
 });

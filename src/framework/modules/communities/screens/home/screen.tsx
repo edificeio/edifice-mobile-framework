@@ -17,8 +17,7 @@ import { withSession } from '~/framework/modules/auth/util';
 import AnnouncementListItem from '~/framework/modules/communities/components/announcements/list/item/';
 import { getCollectionStatus } from '~/framework/modules/communities/components/announcements/list/item/collection';
 import PostDetailsLoader from '~/framework/modules/communities/components/announcements/post/details/loader';
-import CommunityInfoBottomSheet from '~/framework/modules/communities/components/community-info-bottom-sheet';
-import CommunityWelcomeBottomSheetModal from '~/framework/modules/communities/components/community-welcome-bottomsheet';
+import { CommunityInfoBottomSheet, CommunityWelcomeBottomSheet } from '~/framework/modules/communities/components/bottom-sheets';
 import CoursesTile from '~/framework/modules/communities/components/home-screen-tiles/courses';
 import DiscussionsTile from '~/framework/modules/communities/components/home-screen-tiles/discussions';
 import DocumentsTile from '~/framework/modules/communities/components/home-screen-tiles/documents';
@@ -234,7 +233,7 @@ export const CommunitiesHomeScreenLoaded = function ({
         decorations={stickyElements}
         {...scrollViewProps}
       />
-      {invitation?.role && <CommunityWelcomeBottomSheetModal role={invitation?.role} title={title} ref={welcomeModalRef} />}
+      {invitation?.role ? <CommunityWelcomeBottomSheet role={invitation.role} title={title} ref={welcomeModalRef} /> : null}
       {canShowInfoModal ? (
         <CommunityInfoBottomSheet
           ref={infoModalRef}

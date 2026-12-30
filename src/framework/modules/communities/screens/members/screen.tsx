@@ -19,8 +19,8 @@ import {
 import { sessionScreen } from '~/framework/components/screen';
 import { TextSizeStyle } from '~/framework/components/text';
 import { AccountType } from '~/framework/modules/auth/model';
-import MemberListItem, { MemberListItemLoader } from '~/framework/modules/communities/components/member-list-item';
-import MembersListCount, { MembersListCountLoader } from '~/framework/modules/communities/components/members-list-count';
+import MembersListCount, { MembersListCountLoader } from '~/framework/modules/communities/components/members/list-count';
+import MembersListItem, { MembersListItemLoader } from '~/framework/modules/communities/components/members/list-item';
 import moduleConfig from '~/framework/modules/communities/module-config';
 import { CommunitiesNavigationParams, communitiesRouteNames } from '~/framework/modules/communities/navigation';
 import { navBarOptions } from '~/framework/navigation/navBar';
@@ -101,7 +101,7 @@ export default sessionScreen<Readonly<CommunitiesMembersScreen.AllProps>>(functi
         key={item.user.entId}
         // rightElement={<ItemOptions />} // for next version
         userId={item.user.entId}>
-        <MemberListItem name={item.user.displayName} profileType={item.user.profile as AccountType} role={item.role} />
+        <MembersListItem name={item.user.displayName} profileType={item.user.profile as AccountType} role={item.role} />
       </VisibleItem>
     );
   }, []);
@@ -110,7 +110,7 @@ export default sessionScreen<Readonly<CommunitiesMembersScreen.AllProps>>(functi
     const backgroundColor = getItemBackgroundColor(index);
     return (
       <VisibleItemLoader backgroundColor={backgroundColor}>
-        <MemberListItemLoader />
+        <MembersListItemLoader />
       </VisibleItemLoader>
     );
   }, []);

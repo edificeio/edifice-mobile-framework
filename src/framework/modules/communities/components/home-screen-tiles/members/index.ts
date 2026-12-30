@@ -1,6 +1,3 @@
-import MembersTile from './component';
-import MembersTileLoader from './members-tile-loader';
-
-export { MembersTileLoader };
-
-export default MembersTile;
+export { default, default as MembersTile } from './component';
+export { default as MembersTileLoader } from './loader';
+export type { MembersTileProps } from './types';

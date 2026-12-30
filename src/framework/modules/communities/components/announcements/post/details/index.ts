@@ -1,3 +1,2 @@
-import PostDetails from './component';
-
-export default PostDetails;
+export { default, default as PostDetails } from './component';
+export type { PostDetailsProps } from './types';
