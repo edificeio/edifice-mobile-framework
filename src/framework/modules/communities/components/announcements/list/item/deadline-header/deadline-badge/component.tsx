@@ -1,23 +1,18 @@
 import React from 'react';
 import { View } from 'react-native';
 
-import { Temporal } from '@js-temporal/polyfill';
-
 import { I18n } from '~/app/i18n';
 import { getScaleWidth, UI_SIZES } from '~/framework/components/constants';
 import { Svg } from '~/framework/components/picture';
 import { CaptionText, HeadingLText } from '~/framework/components/text';
-import { CollectionStatusColors } from '~/framework/modules/communities/components/announcements/list/item/collection/status';
-import styles from '~/framework/modules/communities/components/announcements/list/item/collection/styles';
+
+import styles from './styles';
+import type { DeadlineBadgeProps } from './types';
 
 const CALENDAR_TOP_HEIGHT = getScaleWidth(12);
 const CALENDAR_TOP_WIDTH = getScaleWidth(34);
 
-export const DeadlineBadge = ({
-  colors,
-  deadline,
-  isCompleted,
-}: Readonly<{ colors: CollectionStatusColors; deadline: Temporal.Instant; isCompleted: boolean }>) => {
+const DeadlineBadge = ({ colors, deadline, isCompleted }: Readonly<DeadlineBadgeProps>) => {
   const { day, month } = React.useMemo(() => {
     const language = I18n.getLanguage();
     const shortMonth = deadline.toLocaleString(language, { month: 'short' });

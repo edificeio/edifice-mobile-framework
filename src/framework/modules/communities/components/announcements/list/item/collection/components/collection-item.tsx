@@ -5,15 +5,13 @@ import { MembershipRole } from '@edifice.io/community-client-rest-rn';
 import { Temporal } from '@js-temporal/polyfill';
 
 import { I18n } from '~/app/i18n';
-import { UI_STYLES } from '~/framework/components/constants';
-import { BodyText, SmallText } from '~/framework/components/text';
+import { SmallText } from '~/framework/components/text';
 import { getCollectionStatus } from '~/framework/modules/communities/components/announcements/list/item/collection/status';
-import styles from '~/framework/modules/communities/components/announcements/list/item/collection/styles';
 import { CollectionItemProps } from '~/framework/modules/communities/components/announcements/list/item/collection/types';
+import DeadlineHeader from '~/framework/modules/communities/components/announcements/list/item/deadline-header';
 import { CollectAnnouncementDetails } from '~/framework/modules/communities/service/announcements';
 import { openUrl } from '~/framework/util/linking';
 
-import DeadlineBadge from './deadline-badge';
 import StatusPill from './status-pill';
 
 const COLLECTION_URL_BASE = 'collect/list-collections/id';
@@ -55,15 +53,14 @@ const CollectionItem = ({ announcement, platformUrl, style, userRole }: Readonly
 
   return (
     <TouchableOpacity style={style} onPress={redirectToWeb} testID="communities-collection-touchable">
-      <View style={styles.header}>
-        <DeadlineBadge colors={colors} deadline={deadlineInstant} isCompleted={isCompleted} />
-        <View style={UI_STYLES.flex1}>
-          <BodyText numberOfLines={1} testID="communities-collection-title">
-            {name}
-          </BodyText>
-          <SmallText style={styles.distributedDate}>{displayedDate}</SmallText>
-        </View>
-      </View>
+      <DeadlineHeader
+        colors={colors}
+        dateText={displayedDate}
+        deadline={deadlineInstant}
+        isCompleted={isCompleted}
+        title={name}
+        titleTestID="communities-collection-title"
+      />
       {adminCollection ? (
         <StatusPill
           colors={colors}

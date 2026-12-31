@@ -1,32 +1,32 @@
 import * as React from 'react';
 
-import { AnnouncementSearchType, AnnouncementType } from '@edifice.io/community-client-rest-rn';
+import { AnnouncementSearchType, AnnouncementType, TO_DO_ANNOUNCEMENT_TYPES } from '@edifice.io/community-client-rest-rn';
 import { useFocusEffect } from '@react-navigation/native';
 
 import { LOADING_ITEM_DATA, staleOrSplice } from '~/framework/components/list/paginated-list';
-import { getAnnouncementsDetails, getCommunityOpenCollectsCount } from '~/framework/modules/communities/service/announcements';
+import { getAnnouncementsDetails, getCommunityToDoCount } from '~/framework/modules/communities/service/announcements';
 
-import { AnnouncementsPage, UseAnnouncements, UseAnnouncementsParams } from './types';
+import type { AnnouncementFilter, AnnouncementsPage, UseAnnouncements, UseAnnouncementsParams } from './types';
 
 export const ANNOUNCEMENTS_PAGE_SIZE = 20;
 
-export const ANNOUNCEMENT_FILTERS = [
-  { i18n: 'communities-announcements-filter-all', id: 'all', searchType: AnnouncementSearchType.ALL, type: undefined },
+export const ANNOUNCEMENT_FILTERS: readonly AnnouncementFilter[] = [
+  { i18n: 'communities-announcements-filter-all', id: 'all', searchType: AnnouncementSearchType.ALL },
   {
     i18n: 'communities-announcements-filter-information',
     id: 'information',
     searchType: AnnouncementSearchType.INFORMATION,
-    type: AnnouncementType.INFORMATION,
+    types: [AnnouncementType.INFORMATION],
   },
   {
-    i18n: 'communities-announcements-filter-collect',
-    id: 'collect',
-    searchType: AnnouncementSearchType.COLLECT,
-    type: AnnouncementType.COLLECT,
+    i18n: 'communities-announcements-filter-todo',
+    id: 'todo',
+    searchType: AnnouncementSearchType.TO_DO,
+    types: TO_DO_ANNOUNCEMENT_TYPES,
   },
-] as const;
+];
 
-const ALL_FILTER_INDEX = ANNOUNCEMENT_FILTERS.findIndex(filter => filter.type === undefined);
+const ALL_FILTER_INDEX = ANNOUNCEMENT_FILTERS.findIndex(filter => filter.types === undefined);
 
 // Stable identity, so a filter without a list of its own doesn't hand a brand new array to the list on every render.
 const NO_ANNOUNCEMENTS: AnnouncementsPage = [];
@@ -39,18 +39,18 @@ export function useAnnouncements({ communityId, onRefresh, role }: UseAnnounceme
   const [announcementsByFilter, setAnnouncementsByFilter] = React.useState<Record<number, AnnouncementsPage>>({});
   const [isLoading, setIsLoading] = React.useState(true);
   const [filterIndex, setFilterIndex] = React.useState(ALL_FILTER_INDEX);
-  const [openCollectsCount, setOpenCollectsCount] = React.useState<number | undefined>(undefined);
+  const [toDoCount, setToDoCount] = React.useState<number | undefined>(undefined);
 
   const announcements = announcementsByFilter[ALL_FILTER_INDEX] ?? NO_ANNOUNCEMENTS;
 
   const recycled = React.useMemo(() => {
-    const { type } = ANNOUNCEMENT_FILTERS[filterIndex];
-    if (!type) return NO_ANNOUNCEMENTS;
+    const { types } = ANNOUNCEMENT_FILTERS[filterIndex];
+    if (!types) return NO_ANNOUNCEMENTS;
 
     const firstHole = announcements.indexOf(LOADING_ITEM_DATA);
     const loadedHead = firstHole < 0 ? announcements : announcements.slice(0, firstHole);
 
-    return loadedHead.filter(item => item !== LOADING_ITEM_DATA && item.type === type);
+    return loadedHead.filter(item => item !== LOADING_ITEM_DATA && types.includes(item.type));
   }, [announcements, filterIndex]);
 
   const filteredAnnouncements = React.useMemo<AnnouncementsPage>(() => {
@@ -64,10 +64,10 @@ export function useAnnouncements({ communityId, onRefresh, role }: UseAnnounceme
 
   const onFilterChange = React.useCallback((index?: number) => setFilterIndex(index ?? 0), []);
 
-  const refreshOpenCollectsCount = React.useCallback(() => {
-    getCommunityOpenCollectsCount(communityId, role)
-      .then(setOpenCollectsCount)
-      .catch(e => console.error('Error while loading community open collects count', e));
+  const refreshToDoCount = React.useCallback(() => {
+    getCommunityToDoCount(communityId, role)
+      .then(setToDoCount)
+      .catch(e => console.error('Error while loading community to do count', e));
   }, [communityId, role]);
 
   const loadingPagesRef = React.useRef<Set<string>>(new Set());
@@ -86,7 +86,7 @@ export function useAnnouncements({ communityId, onRefresh, role }: UseAnnounceme
       // Pull to refresh: skip the first `reloadAll` at mount
       if (reloadAll && hasLoadedOnceRef.current) {
         onRefresh();
-        refreshOpenCollectsCount();
+        refreshToDoCount();
       }
       hasLoadedOnceRef.current = true;
 
@@ -122,10 +122,10 @@ export function useAnnouncements({ communityId, onRefresh, role }: UseAnnounceme
         loadingPagesRef.current.delete(loadingPageKey);
       }
     },
-    [communityId, filterIndex, onRefresh, refreshOpenCollectsCount, role],
+    [communityId, filterIndex, onRefresh, refreshToDoCount, role],
   );
 
-  useFocusEffect(refreshOpenCollectsCount);
+  useFocusEffect(refreshToDoCount);
 
   return {
     filteredAnnouncements,
@@ -134,6 +134,6 @@ export function useAnnouncements({ communityId, onRefresh, role }: UseAnnounceme
     isLoading,
     loadPage,
     onFilterChange,
-    openCollectsCount,
+    toDoCount,
   };
 }
